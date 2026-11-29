@@ -30,7 +30,7 @@ jobs:
       - name: Process same-season Collection 1 imagery
         run: |
           mkdir -p output/maps
-          python engine/parcel_indices.py --parcels input/selected-parcels.geojson --start ${{ matrix.year }}-03-01 --end ${{ matrix.year }}-03-31 --max-scenes 3 --shard ${{ matrix.shard }} --shards 4 --out output/spectral-${{ matrix.shard }}.json --map-dir output/maps
+          python engine/parcel_indices.py --parcels input/selected-parcels.geojson --start ${{ matrix.year }}-03-11 --end ${{ matrix.year }}-03-20 --max-scenes 6 --shard ${{ matrix.shard }} --shards 4 --out output/spectral-${{ matrix.shard }}.json --map-dir output/maps
       - uses: actions/upload-artifact@v4
         with:
           name: year-${{ matrix.year }}-shard-${{ matrix.shard }}
