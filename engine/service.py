@@ -42,4 +42,5 @@ def registry():
     with conn() as c:
         rows=c.execute("SELECT r.id,r.enabled,r.updated,r.result,f.feature FROM registry r JOIN fields f ON r.id=f.id").fetchall()
     return {"fields":[{"id":k,"enabled":bool(e),"updated":u,"result":json.loads(r) if r else None,"feature":json.loads(f)} for k,e,u,r,f in rows]}
-app.mount("/",StaticFiles(directory=ROOT,html=True),name="viewer")
+app.mount("/viewer",StaticFiles(directory=ROOT/"viewer",html=True),name="viewer")
+app.mount("/data/demo",StaticFiles(directory=ROOT/"data"/"demo"),name="public_demo")
