@@ -1,0 +1,80 @@
+"""Authenticated Earthdata HDF5 download and parcel-level LiDAR extraction.
+Never write credentials or raw HDF5 into published reports."""
+import argparse,json,os,tempfile
+from pathlib import Path
+from datetime import datetime,timezone
+from collections import defaultdict
+import earthaccess
+import numpy as np
+import h5py
+from shapely.geometry import shape, mapping, Point
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+from lidar import atl08, PRODUCTS
+from gedi_l4a import extract
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--parcels",required=True);p.add_argument("--start",default="2024-01-01")
+    p.add_argument("--end",default="2026-04-30");p.add_argument("--product",choices=["GEDI_L4A_V3","ATL08_V7"],required=True)
+    p.add_argument("--max-granules",type=int,default=5);p.add_argument("--out",required=True)
+    a=p.parse_args()
+    if not 1<=a.max_granules<=30:p.error("max-granules must be 1..30")
+    fs=json.loads(Path(a.parcels).read_text())["features"]
+    geoms=[shape(f["geometry"]) for f in fs];union=unary_union(geoms)
+    tree=STRtree(geoms);pid=[str(f["id"]) for f in fs]
+    report={"product":a.product,"source":"NASA Earthdata","start":a.start,"end":a.end,"authentication":"not_tested",
+        "retrieved_at":datetime.now(timezone.utc).isoformat(),"parcel_count":len(fs),"granules":[],"results":[]}
+    grouped=defaultdict(list);seen=set()
+    try:
+        if not os.environ.get("EARTHDATA_USERNAME") or not os.environ.get("EARTHDATA_PASSWORD"):
+            report["authentication"]="missing_secrets";return 1
+        try:
+            auth=earthaccess.login(strategy="environment",persist=False)
+            if not auth.authenticated:raise RuntimeError("authentication failed")
+            report["authentication"]="success"
+        except Exception:
+            report["authentication"]="failed";return 1
+        try:
+            candidates=earthaccess.search_data(**PRODUCTS[a.product],bounding_box=union.bounds,
+                temporal=(a.start,a.end),count=a.max_granules+1)
+        except Exception as e:
+            report["search_error_type"]=type(e).__name__;return 1
+        report["returned_candidates"]=len(candidates)
+        report["truncated"]=len(candidates)>a.max_granules
+        report["max_granules"]=a.max_granules
+        for granule in candidates[:a.max_granules]:
+            entry={"status":"pending"};report["granules"].append(entry)
+            try:
+                with tempfile.TemporaryDirectory() as d:
+                    paths=earthaccess.download([granule],local_path=d,threads=1)
+                    files=[Path(x) for x in paths if Path(x).suffix.lower() in (".h5",".hdf5")]
+                    if not files:raise RuntimeError("no HDF5 downloaded")
+                    entry["files"]=[]
+                    for f in files:
+                        if not h5py.is_hdf5(f):raise ValueError("invalid HDF5")
+                        result=extract(f,mapping(union)) if a.product=="GEDI_L4A_V3" else atl08(f,mapping(union))
+                        samples=result.get("footprints",result.get("samples",[]))
+                        entry["files"].append({"name":f.name,"bytes":f.stat().st_size,"samples_in_union":len(samples)})
+                        for row in samples:
+                            key=(row["beam"],row["shot_number"]) if a.product=="GEDI_L4A_V3" else (f.name,row["beam"],row["segment_index"])
+                            if key in seen:continue
+                            seen.add(key)
+                            for idx in tree.query(Point(row["lon"],row["lat"]),predicate="intersects"):
+                                grouped[pid[int(idx)]].append({**row,"file":f.name})
+                    entry["status"]="processed"
+            except Exception as e:
+                entry["status"]="failed";entry["error_type"]=type(e).__name__
+        report["downloaded_granules"]=sum(x["status"]=="processed" for x in report["granules"])
+        return 0 if report["downloaded_granules"] or not candidates else 1
+    finally:
+        field="agbd_Mg_ha" if a.product=="GEDI_L4A_V3" else "canopy_height_m"
+        for k in pid:
+            samples=grouped[k]
+            report["results"].append({"parcel_id":k,"count":len(samples),"sample_mean":float(np.mean([r[field] for r in samples])) if samples else None,"samples":samples})
+        report["parcels_with_samples"]=sum(bool(grouped[k]) for k in pid)
+        report["unique_samples"]=len(seen)
+        report["warning"]="Limited search, sample centers intersecting candidate fields; no area-wide biomass estimate. ATL08 numerical screen only."
+        Path(a.out).write_text(json.dumps(report,allow_nan=False))
+        print(json.dumps({k:v for k,v in report.items() if k!="results"},allow_nan=False))
+if __name__=="__main__":raise SystemExit(main())
