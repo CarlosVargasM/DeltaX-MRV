@@ -1,0 +1,31 @@
+name: NASA POWER parcel climate
+on:
+  push:
+    paths: ['.github/workflows/climate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  climate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46313220099
+          name: selected-parcels-200ha
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python engine/parcel_climate.py --parcels input/selected-parcels.geojson --start 2025-01-01 --end 2026-04-30 --out-dir climate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parcel-climate-context
+          path: climate/
+          if-no-files-found: warn
