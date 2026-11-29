@@ -26,6 +26,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'earthaccess>=0.14,<1'
+      - name: Verify secret names without revealing values
+        env:
+          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
+          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+        run: |
+          python -c "import os; print('EARTHDATA_USERNAME present:',bool(os.getenv('EARTHDATA_USERNAME'))); print('EARTHDATA_PASSWORD present:',bool(os.getenv('EARTHDATA_PASSWORD')))"
       - name: Authenticate, download and extract actual LiDAR measurements
         env:
           EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
