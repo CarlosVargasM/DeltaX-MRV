@@ -11,7 +11,7 @@ from rasterio.warp import transform_geom, Resampling
 from rasterio.vrt import WarpedVRT
 from shapely.geometry import shape, mapping, box
 from shapely.ops import unary_union
-from sentinel_ndvi import discover, physical, STAC
+from sentinel_ndvi import discover, physical, STAC, COLLECTION
 from sentinel_indices import SPECS, calculate
 
 def clusters(features, cell=.04):
@@ -37,6 +37,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None):
                     audit={}
                     def read(key):
                         with rasterio.open(assets[key]["href"]) as src:
+                            header_scale=float(src.scales[0]);header_offset=float(src.offsets[0])
                             with WarpedVRT(src,crs=ref.crs,transform=tr,width=width,height=height,
                                 dtype="float32",nodata=float("nan"),resampling=Resampling.nearest) as vrt:
                                 raw=vrt.read(1,masked=True).astype("float64").filled(np.nan)
@@ -44,8 +45,14 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None):
                         b=assets[key]["raster:bands"][0]
                         converted=physical(raw,assets[key])
                         flag=item["properties"].get("earthsearch:boa_offset_applied")
-                        conflict=flag is True and abs(float(b["offset"]))>1e-12
+                        # Collection 1 uses the asset's physical scale/offset; compare independent
+                        # GeoTIFF metadata when it actually declares a conversion.
+                        meaningful_header=abs(header_scale-1)>1e-12 or abs(header_offset)>1e-12
+                        conflict=(item.get("collection")!=COLLECTION or
+                            (meaningful_header and (abs(header_scale-float(b["scale"]))>1e-10 or abs(header_offset-float(b["offset"]))>1e-8)))
                         audit[key]={"scale":b["scale"],"offset":b["offset"],"boa_offset_applied":flag,
+                                    "header_scale":header_scale,"header_offset":header_offset,
+                                    "header_conversion_declared":meaningful_header,"collection":item.get("collection"),
                                     "metadata_conflict":conflict}
                         return converted
                     scl=read("scl"); bands={};bad={}
@@ -113,7 +120,7 @@ def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
         for item in candidates[:max_scenes]:
             rows,err=analyse_scene(item,group,min_coverage,map_dir,best)
             if err:errors.append({"cluster":key,"scene":item["id"],"errors":err})
-            scenes_used[item["id"]]={"datetime":item["properties"]["datetime"],
+            scenes_used[item["id"]]={"datetime":item["properties"]["datetime"],"collection":item.get("collection"),
                 "assets":{k:{"href":v.get("href"),"radiometry":v.get("raster:bands")} for k,v in item["assets"].items() if k in ("red","nir","blue","rededge1","swir16","swir22","scl")}}
             for pid,indices in rows.items():
                 for name,r in indices.items():
@@ -126,7 +133,7 @@ def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
                 "distance_m":p.get("distance_to_field_m"),"indices":best[pid],"candidate_scene_count":len(candidates),
                 "status":"FTW_candidate_not_verified"})
         print(json.dumps({"cluster":key,"parcels":len(group),"candidate_scenes":len(candidates),"processed":min(max_scenes,len(candidates))}),flush=True)
-    return {"source":STAC,"start":start,"end":end,"min_coverage":min_coverage,"min_valid_pixels":5,"shard":shard,
+    return {"source":STAC,"collection":COLLECTION,"start":start,"end":end,"min_coverage":min_coverage,"min_valid_pixels":5,"shard":shard,
             "results":reports,"scenes":scenes_used,"errors":errors}
 
 def main():
