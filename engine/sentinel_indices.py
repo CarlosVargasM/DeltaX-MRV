@@ -21,7 +21,7 @@ SPECS={
  "NDMI":("swir16",20,("nir","swir16"),"(B08-B11)/(B08+B11)"),
  "NBR":("swir22",20,("nir","swir22"),"(B08-B12)/(B08+B12)"),
 }
-def calculate(name, bands, scl, inside, min_coverage=.70):
+def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
     if name not in SPECS: raise ValueError("Unsupported indicator")
     _,_,keys,formula=SPECS[name]
@@ -38,17 +38,20 @@ def calculate(name, bands, scl, inside, min_coverage=.70):
     elif name=="SAVI":
         num=1.5*num;den=den+.5
     valid &= np.isfinite(den) & (den>1e-6)
-    values=num[valid]/den[valid]
-    values=values[np.isfinite(values)]
+    pixels=np.full(inside.shape,np.nan,dtype=np.float32)
+    pixels[valid]=num[valid]/den[valid]
+    pixels[~np.isfinite(pixels)]=np.nan
+    values=pixels[np.isfinite(pixels)]
     # Normalized differences bounded mathematically; EVI/SAVI are not clipped.
     total=int(inside.sum());count=int(values.size)
     frac=count/total if total else None
-    return {"formula":formula,"resolution_m":SPECS[name][1],"aoi_pixels":total,
+    result={"formula":formula,"resolution_m":SPECS[name][1],"aoi_pixels":total,
         "valid_pixels":count,"valid_fraction":frac,
         "quality":"insufficient" if frac is None or frac<min_coverage or not count else "passes_coverage_screen",
         "mean":float(values.mean()) if count else None,"min":float(values.min()) if count else None,
         "max":float(values.max()) if count else None,"median":float(np.median(values)) if count else None,
         "std":float(values.std()) if count else None}
+    return (result,pixels) if return_pixels else result
 def process(item,aoi,min_coverage=.70):
     assets=item["assets"];out={};errors={}
     # Group by native resolution. Full AOI grid, even beyond a tile, to avoid overestimating coverage.
