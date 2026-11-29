@@ -1,0 +1,45 @@
+"""Local/private DeltaX service. Start with uvicorn service:app --app-dir engine.
+Do not expose publicly without authentication and tenant isolation."""
+import os,json,sqlite3,uuid,math
+from pathlib import Path
+from datetime import datetime,timezone
+from fastapi import FastAPI,HTTPException
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel,Field
+from nearby_fields import nearby
+
+ROOT=Path(__file__).resolve().parent.parent
+DB=Path(os.environ.get("DELTAX_DB",str(ROOT/"var"/"monitor.sqlite")))
+app=FastAPI(title="DeltaX MRV local/private API")
+def now():return datetime.now(timezone.utc).isoformat()
+def conn():
+    DB.parent.mkdir(parents=True,exist_ok=True)
+    c=sqlite3.connect(DB,timeout=30)
+    c.execute("CREATE TABLE IF NOT EXISTS fields(id TEXT PRIMARY KEY,feature TEXT NOT NULL)")
+    c.execute("CREATE TABLE IF NOT EXISTS registry(id TEXT PRIMARY KEY,enabled INTEGER NOT NULL,updated TEXT NOT NULL,result TEXT)")
+    return c
+class Selection(BaseModel):
+    ids:list[str]=Field(min_length=1,max_length=10000)
+    enabled:bool=True
+@app.get("/api/nearby")
+def search(lat:float,lon:float,radius:float=30):
+    try:d=nearby(lat,lon,radius)
+    except ValueError as e:raise HTTPException(400,str(e))
+    except Exception:raise HTTPException(502,"FTW source unavailable")
+    with conn() as c:
+        c.executemany("INSERT OR IGNORE INTO fields VALUES (?,?)",[(str(f["id"]),json.dumps(f)) for f in d["features"]])
+    return d
+@app.post("/api/monitor")
+def monitor(s:Selection):
+    ids=list(dict.fromkeys(s.ids))
+    with conn() as c:
+        for k in ids:
+            if not c.execute("SELECT 1 FROM fields WHERE id=?",(k,)).fetchone():raise HTTPException(404,"Unknown candidate field")
+        c.executemany("INSERT INTO registry(id,enabled,updated) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET enabled=excluded.enabled,updated=excluded.updated",[(k,int(s.enabled),now()) for k in ids])
+    return {"registered":len(ids),"enabled":s.enabled,"status":"queued_for_next_worker_cycle" if s.enabled else "disabled"}
+@app.get("/api/monitor")
+def registry():
+    with conn() as c:
+        rows=c.execute("SELECT r.id,r.enabled,r.updated,r.result,f.feature FROM registry r JOIN fields f ON r.id=f.id").fetchall()
+    return {"fields":[{"id":k,"enabled":bool(e),"updated":u,"result":json.loads(r) if r else None,"feature":json.loads(f)} for k,e,u,r,f in rows]}
+app.mount("/",StaticFiles(directory=ROOT,html=True),name="viewer")
