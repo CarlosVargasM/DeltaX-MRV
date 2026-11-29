@@ -6,7 +6,7 @@ from shapely.ops import transform
 from pyproj import CRS,Transformer
 from ftw_parcels import query
 
-def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20),lookup=query):
+def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query):
     if not -89<lat<89 or not -180<lon<180 or not math.isfinite(target_ha) or target_ha<=0:
         raise ValueError("Invalid reference or target")
     laea=CRS.from_proj4(f"+proj=laea +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
@@ -16,7 +16,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20),lookup=query):
     origin=Point(0,0)
     history=[];selected=[];union=GeometryCollection();truncated=False
     for radius in radii:
-        if not 0<radius<=25:raise ValueError("Radius must be 0..25 km")
+        if not 0<radius<=50:raise ValueError("Radius must be 0..50 km")
         dy=radius/110;dx=radius/(110*math.cos(math.radians(lat)))
         data=lookup([lon-dx,lat-dy,lon+dx,lat+dy],year=year,limit=10000)
         ranked=[]
@@ -28,7 +28,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20),lookup=query):
             if area_geom.is_empty or not area_geom.is_valid:continue
             ranked.append((distance,f["id"],f,area_geom))
         ranked.sort(key=lambda v:(v[0],v[1]))
-        selected=[];union=GeometryCollection();truncated=data["metadata"]["truncated"]
+        selected=[];union=GeometryCollection();truncated=data["metadata"]["truncated"];crossed=False
         for distance,_,f,g in ranked:
             expanded=union.union(g)
             incremental=(expanded.area-union.area)/10000
@@ -37,6 +37,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20),lookup=query):
             before=union.area/10000
             after=expanded.area/10000
             if selected and after>=target_ha and abs(before-target_ha)<=abs(after-target_ha):
+                crossed=True
                 break
             p=dict(f["properties"])
             p.update(distance_to_field_m=round(distance,1),computed_area_ha=round(g.area/10000,4),
@@ -48,7 +49,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20),lookup=query):
         history.append({"radius_km":radius,"retrieved":len(data["features"]),"within_radius":len(ranked),
                         "selected_count":len(selected),"union_area_ha":round(area,4),"truncated":truncated})
         # Stop when the nearest prefix reaches target or the next full field would worsen it.
-        if not truncated and (area>=target_ha or (len(selected)<len(ranked) and area>0) or abs(area-target_ha)<=target_ha*.01):
+        if not truncated and (area>=target_ha or crossed or abs(area-target_ha)<=target_ha*.01):
             break
     area=union.area/10000
     return {"type":"FeatureCollection","features":selected,"metadata":{
