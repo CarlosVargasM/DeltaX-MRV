@@ -30,12 +30,14 @@ jobs:
         env:
           EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
           EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
-          python -c "import os; print('EARTHDATA_USERNAME present:',bool(os.getenv('EARTHDATA_USERNAME'))); print('EARTHDATA_PASSWORD present:',bool(os.getenv('EARTHDATA_PASSWORD')))"
+          python -c "import os; print('EARTHDATA_USERNAME present:',bool(os.getenv('EARTHDATA_USERNAME'))); print('EARTHDATA_PASSWORD present:',bool(os.getenv('EARTHDATA_PASSWORD'))); print('EARTHDATA_TOKEN present:',bool(os.getenv('EARTHDATA_TOKEN')))"
       - name: Authenticate, download and extract actual LiDAR measurements
         env:
           EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
           EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
           python engine/earthdata_lidar.py --parcels input/selected-parcels.geojson --product ${{ matrix.product }} --max-granules 5 --out lidar-${{ matrix.product }}.json
       - uses: actions/upload-artifact@v4
