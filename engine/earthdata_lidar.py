@@ -27,8 +27,15 @@ def main():
         "retrieved_at":datetime.now(timezone.utc).isoformat(),"parcel_count":len(fs),"granules":[],"results":[]}
     grouped=defaultdict(list);seen=set()
     try:
-        if not os.environ.get("EARTHDATA_USERNAME") or not os.environ.get("EARTHDATA_PASSWORD"):
+        token_present=bool(os.environ.get("EARTHDATA_TOKEN"))
+        pair_present=bool(os.environ.get("EARTHDATA_USERNAME") and os.environ.get("EARTHDATA_PASSWORD"))
+        report["credential_presence"]={"token":token_present,"username":bool(os.environ.get("EARTHDATA_USERNAME")),"password":bool(os.environ.get("EARTHDATA_PASSWORD"))}
+        if not token_present and not pair_present:
             report["authentication"]="missing_secrets";return 1
+        # Prefer token if supplied; never print any credential or exception detail.
+        if token_present:
+            os.environ.pop("EARTHDATA_USERNAME",None);os.environ.pop("EARTHDATA_PASSWORD",None)
+        report["authentication_method"]="token" if token_present else "username_password"
         try:
             auth=earthaccess.login(strategy="environment",persist=False)
             if not auth.authenticated:raise RuntimeError("authentication failed")
