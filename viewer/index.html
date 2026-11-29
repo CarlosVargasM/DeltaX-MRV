@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeltaX | Resultados por parcela</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{font:15px system-ui;margin:0;color:#16392d;background:#f4f7f3}main{max-width:1200px;margin:auto;padding:18px}header{background:#12382c;color:white;padding:16px}a{color:inherit}section{background:white;border:1px solid #dce4dc;border-radius:10px;padding:14px;margin:12px 0}#map{height:460px}input,select,button{font:inherit;padding:7px;max-width:100%}label{display:block;margin:9px 0}small{color:#52685d}table{border-collapse:collapse;width:100%}th,td{padding:7px;border-bottom:1px solid #ddd;text-align:left}th{background:#eef3ed}.scroll{overflow:auto;max-height:440px}.warning{background:#faf5e6;padding:10px}.legend{display:flex;gap:16px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;background:var(--c)}@media(max-width:600px){#map{height:350px}}</style></head>
+<body><header><b>DeltaX MRV · Resultados por parcela</b> · <a href="../index.html">Inicio</a></header><main>
+<h1>Monitoreo de parcelas</h1><p class="warning">Los polígonos FTW son candidatos agrícolas, no propiedad ni inscripción acreditada. Los valores espectrales solo se presentan como aceptados cuando pasan el control de calidad preliminar. No constituyen créditos de carbono.</p>
+<section><h2>Datos de ejecución</h2><p>Importa los archivos extraídos de los resultados de GitHub. La lectura es local: no se suben archivos ni credenciales.</p>
+<label>Parcelas y resultados espectrales (GeoJSON) <input type="file" id="geo" accept=".geojson,.json"></label>
+<label>Comparación histórica (JSON) <input type="file" id="hist" accept=".json"></label>
+<label>Contexto climático (JSON) <input type="file" id="climate" accept=".json"></label>
+<p><a href="https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/46320654017">Resultados consolidados existentes</a> · <a href="https://github.com/CarlosVargasM/DeltaX-MRV/actions">Ejecuciones nuevas</a></p>
+<p id="status" role="status">Sin datos cargados.</p></section>
+<section><label>Indicador <select id="indicator"></select></label><label>Vista <select id="view"><option value="current">Resultado espectral</option><option value="historical">Cambio interanual</option></select></label>
+<div class="legend"><span style="--c:#278450">Pasa control</span><span style="--c:#b07c23">Revisión radiométrica</span><span style="--c:#888">Insuficiente o sin dato</span></div>
+<div id="map"></div><p id="summary"></p></section>
+<section><h2>Parcela seleccionada</h2><div id="detail">Selecciona una parcela en el mapa o tabla.</div></section>
+<section><h2>Resultados por parcela</h2><div class="scroll"><table><thead><tr><th>N.º</th><th>Área (ha)</th><th>Valor aceptado</th><th>Estado</th><th>Fecha</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+"use strict";const $=id=>document.getElementById(id),names=["NDVI","EVI","SAVI","NDRE","NDMI","NBR"];
+const map=L.map("map").setView([13.77,-88.2],10);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+let data=null,history=new Map(),climate=null,layer=null,selected=null;
+const num=x=>typeof x==="number"&&Number.isFinite(x)?x.toFixed(4):"—";
+const status=s=>({passes_coverage_screen:"Pasa control preliminar",comparable:"Comparable",radiometry_review_required:"Revisión radiométrica",insufficient:"Cobertura insuficiente",quality_not_passed:"No pasa control",seasonal_date_mismatch:"Fechas no comparables",insufficient_common_pixels:"Píxeles comunes insuficientes",not_calculated:"No calculado"}[s]||s||"Sin dato");
+for(const n of names)$("indicator").append(new Option(n,n));
+function record(f){const n=$("indicator").value,p=f.properties||{};if($("view").value==="historical"){const r=history.get(String(f.id)+"|"+n)||{};return{value:r.status==="comparable"?r.delta_mean:null,quality:r.status,date:r.comparison_date,coverage:r.common_valid_fraction}}
+const q=p[n+"_quality"];return{value:q==="passes_coverage_screen"?p[n+"_mean"]:null,quality:q,date:p[n+"_date"],coverage:p[n+"_coverage"]}}
+function style(f){const q=record(f).quality;const c=q==="passes_coverage_screen"||q==="comparable"?"#278450":q==="radiometry_review_required"?"#b07c23":"#888";return{color:c,fillColor:c,fillOpacity:.55,weight:1}}
+function add(parent,t){const p=document.createElement("p");p.textContent=t;parent.append(p)}
+function detail(f){selected=f;const p=f.properties||{},r=record(f),el=$("detail");el.replaceChildren();
+add(el,"Parcela "+(p.selection_order??"—")+" | "+num(p.computed_area_ha)+" ha | ID: "+String(f.id));
+add(el,$("indicator").value+": "+num(r.value)+" · "+status(r.quality)+" · Fecha: "+(r.date||"—")+" · Cobertura: "+(r.coverage==null?"—":num(r.coverage*100)+" %"));
+const g=climate?.parcel_cell_map?.find(x=>x.parcel_id===String(f.id));const cell=climate?.cells?.find(x=>x.climate_cell_id===g?.climate_cell_id);
+if(cell){const m=cell.months.at(-1);add(el,"Clima regional NASA POWER · celda "+cell.climate_cell_id+" · "+m.month+" · precipitación "+num(m.PRECTOTCORR)+" mm · temperatura media "+num(m.T2M)+" °C · humedad "+num(m.RH2M)+" %. No es medición dentro del predio.")}
+add(el,"GEDI candidatos: "+(p.GEDI_L4A_V3_candidates??"—")+" · ICESat-2 candidatos: "+(p.ATL08_V7_candidates??"—")+" (sin confirmar huellas).")}
+function render(fit=false){if(!data)return;if(layer)map.removeLayer(layer);layer=L.geoJSON(data,{style,onEachFeature:(f,l)=>l.on("click",()=>detail(f))}).addTo(map);
+if(fit&&layer.getBounds().isValid())map.fitBounds(layer.getBounds());const tb=$("rows");tb.replaceChildren();let accepted=0;
+for(const f of data.features){const p=f.properties||{},r=record(f);if(r.value!=null)accepted++;const tr=document.createElement("tr");for(const v of [p.selection_order,num(p.computed_area_ha),num(r.value),status(r.quality),r.date||"—"]){const td=document.createElement("td");td.textContent=v??"—";tr.append(td)}tr.onclick=()=>detail(f);tb.append(tr)}
+$("summary").textContent=data.features.length+" parcelas · "+num(data.metadata?.union_area_ha)+" ha de unión · "+accepted+" resultados aceptados para "+$("indicator").value;
+if(selected)detail(selected)}
+async function read(id,fn){try{const f=$(id).files[0];if(!f)return;if(f.size>50*1024*1024)throw Error("Archivo demasiado grande");fn(JSON.parse(await f.text()));$("status").textContent="Cargado: "+f.name;render(id==="geo")}catch(e){$("status").textContent="Error: "+e.message}}
+$("geo").onchange=()=>read("geo",d=>{if(d.type!=="FeatureCollection"||!Array.isArray(d.features)||d.features.some(f=>!["Polygon","MultiPolygon"].includes(f.geometry?.type)))throw Error("GeoJSON de parcelas inválido");data=d;selected=null});
+$("hist").onchange=()=>read("hist",d=>{if(!Array.isArray(d.results))throw Error("Informe histórico inválido");history=new Map(d.results.map(r=>[r.parcel_id+"|"+r.indicator,r]))});
+$("climate").onchange=()=>read("climate",d=>{if(!Array.isArray(d.cells)||!Array.isArray(d.parcel_cell_map))throw Error("Informe climático inválido");climate=d});
+$("indicator").onchange=$("view").onchange=()=>render();
+</script></body></html>
