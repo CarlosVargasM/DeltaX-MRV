@@ -1,6 +1,6 @@
 """Batch spectral analysis of exact FTW candidate parcels, sharing raster reads by local cluster.
 No ownership, biomass or credits are inferred from spectral indicators."""
-import argparse, json, csv, math
+import argparse, json, csv, math, hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 from collections import defaultdict
@@ -21,8 +21,9 @@ def clusters(features, cell=.04):
         groups[(math.floor(p.x/cell),math.floor(p.y/cell))].append(f)
     return sorted(groups.items())
 
-def analyse_scene(item, features, min_coverage=.70):
+def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None):
     assets=item["assets"]; rows={str(f["id"]):{} for f in features}; errors=[]
+    prior=prior or {}
     union=unary_union([shape(f["geometry"]) for f in features])
     for grid,names in [("red",["NDVI","EVI","SAVI"]),("rededge1",["NDRE","NDMI","NBR"])]:
         try:
@@ -33,12 +34,20 @@ def analyse_scene(item, features, min_coverage=.70):
                     width,height=int(win.width),int(win.height)
                     if width*height>5_000_000:raise ValueError("Cluster exceeds pixel limit")
                     tr=ref.window_transform(win)
+                    audit={}
                     def read(key):
                         with rasterio.open(assets[key]["href"]) as src:
                             with WarpedVRT(src,crs=ref.crs,transform=tr,width=width,height=height,
                                 dtype="float32",nodata=float("nan"),resampling=Resampling.nearest) as vrt:
                                 raw=vrt.read(1,masked=True).astype("float64").filled(np.nan)
-                        return raw if key=="scl" else physical(raw,assets[key])
+                        if key=="scl":return raw
+                        b=assets[key]["raster:bands"][0]
+                        converted=physical(raw,assets[key])
+                        flag=item["properties"].get("earthsearch:boa_offset_applied")
+                        conflict=flag is True and abs(float(b["offset"]))>1e-12
+                        audit[key]={"scale":b["scale"],"offset":b["offset"],"boa_offset_applied":flag,
+                                    "metadata_conflict":conflict}
+                        return converted
                     scl=read("scl"); bands={};bad={}
                     for k in sorted({k for n in names for k in SPECS[n][2]}):
                         try:bands[k]=read(k)
@@ -55,15 +64,42 @@ def analyse_scene(item, features, min_coverage=.70):
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
-                            r=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage)
+                            r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True)
+                            land=inside & np.isin(scl[sl],[4,5])
+                            checks={}
+                            for k in keys:
+                                values=bands[k][sl];good=land & np.isfinite(values)
+                                checks[k]={**audit[k],"negative_fraction":float((good & (values<0)).sum()/good.sum()) if good.any() else None}
+                            suspect=any(v["metadata_conflict"] or (v["negative_fraction"] is not None and v["negative_fraction"]>.2) for v in checks.values())
+                            r["radiometry_audit"]=checks
+                            r["radiometry_status"]="review_required" if suspect else "no_screen_alert"
+                            if suspect:r["quality"]="radiometry_review_required"
                             # Require at least 5 native pixels, a preliminary QC threshold.
-                            if r["valid_pixels"]<5:r["quality"]="insufficient"
-                            rows[str(f["id"])][name]=r
+                            if r["valid_pixels"]<5 and not suspect:r["quality"]="insufficient"
+                            pid=str(f["id"])
+                            prev=prior.get(pid,{}).get(name)
+                            if map_dir and r["valid_pixels"] and better(r,prev):
+                                basename=hashlib.sha256(pid.encode()).hexdigest()[:24]+"_"+name+".tif"
+                                path=Path(map_dir)/basename
+                                path.parent.mkdir(parents=True,exist_ok=True)
+                                with rasterio.open(path,"w",driver="GTiff",height=pixels.shape[0],width=pixels.shape[1],
+                                    count=1,dtype="float32",crs=ref.crs,transform=pt,nodata=float("nan"),compress="deflate") as dst:
+                                    dst.write(pixels,1)
+                                    dst.update_tags(parcel_id=pid,indicator=name,scene=item["id"],
+                                        date=item["properties"]["datetime"],quality=r["quality"],formula=r["formula"])
+                                r["raster_file"]=basename
+                            rows[pid][name]=r
                     if bad:errors.append({"grid":grid,"bands":bad})
         except Exception as ex:errors.append({"grid":grid,"error":str(ex)})
     return rows,errors
 
-def run(features,start,end,max_scenes,min_coverage,shard,shards):
+def better(r,prev):
+    def rank(v):
+        return (v["quality"]=="passes_coverage_screen",v["radiometry_status"]!="review_required",
+                v["valid_fraction"] or 0,v["valid_pixels"])
+    return prev is None or rank(r)>rank(prev)
+
+def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
     reports=[];errors=[];scenes_used={}
     for i,(key,group) in enumerate(clusters(features)):
         if i%shards!=shard:continue
@@ -75,14 +111,14 @@ def run(features,start,end,max_scenes,min_coverage,shard,shards):
             candidates=[];errors.append({"cluster":key,"error":str(ex)})
         best={str(f["id"]):{} for f in group}
         for item in candidates[:max_scenes]:
-            rows,err=analyse_scene(item,group,min_coverage)
+            rows,err=analyse_scene(item,group,min_coverage,map_dir,best)
             if err:errors.append({"cluster":key,"scene":item["id"],"errors":err})
             scenes_used[item["id"]]={"datetime":item["properties"]["datetime"],
                 "assets":{k:{"href":v.get("href"),"radiometry":v.get("raster:bands")} for k,v in item["assets"].items() if k in ("red","nir","blue","rededge1","swir16","swir22","scl")}}
             for pid,indices in rows.items():
                 for name,r in indices.items():
                     prev=best[pid].get(name)
-                    if prev is None or (r["valid_fraction"] or 0,r["valid_pixels"])>(prev["valid_fraction"] or 0,prev["valid_pixels"]):
+                    if better(r,prev):
                         best[pid][name]={**r,"scene":item["id"],"date":item["properties"]["datetime"]}
         for f in group:
             p=f["properties"];pid=str(f["id"])
@@ -98,10 +134,10 @@ def main():
     p.add_argument("--parcels",required=True);p.add_argument("--start",required=True);p.add_argument("--end",required=True)
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
     p.add_argument("--max-scenes",type=int,default=3);p.add_argument("--min-coverage",type=float,default=.70)
-    p.add_argument("--out",required=True)
+    p.add_argument("--out",required=True);p.add_argument("--map-dir")
     a=p.parse_args();data=json.loads(Path(a.parcels).read_text())
     if not 0<=a.shard<a.shards or not 1<=a.max_scenes<=20: p.error("Invalid shard or scenes")
-    r=run(data["features"],a.start,a.end,a.max_scenes,a.min_coverage,a.shard,a.shards)
+    r=run(data["features"],a.start,a.end,a.max_scenes,a.min_coverage,a.shard,a.shards,a.map_dir)
     Path(a.out).write_text(json.dumps(r,allow_nan=False))
     print("Processed parcels:",len(r["results"]),flush=True)
 if __name__=="__main__":main()
