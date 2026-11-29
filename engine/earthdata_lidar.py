@@ -10,7 +10,8 @@ import h5py
 from shapely.geometry import shape, mapping, Point
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-from lidar import atl08, PRODUCTS
+from lidar import atl08, PRODUCTS, discover
+from urllib.parse import urlsplit
 from gedi_l4a import extract
 
 def main():
@@ -43,18 +44,27 @@ def main():
         except Exception:
             report["authentication"]="failed";return 1
         try:
-            candidates=earthaccess.search_data(**PRODUCTS[a.product],bounding_box=union.bounds,
-                temporal=(a.start,a.end),count=a.max_granules+1)
+            catalog=discover(mapping(union),a.start,a.end,a.product,limit=a.max_granules+1)
+            candidates=catalog["granules"]
+            report["search_method"]="public_CMR_then_authenticated_HTTPS"
         except Exception as e:
             report["search_error_type"]=type(e).__name__;return 1
         report["returned_candidates"]=len(candidates)
         report["truncated"]=len(candidates)>a.max_granules
         report["max_granules"]=a.max_granules
         for granule in candidates[:a.max_granules]:
-            entry={"status":"pending"};report["granules"].append(entry)
+            entry={"status":"pending","granule_id":granule["id"]};report["granules"].append(entry)
             try:
                 with tempfile.TemporaryDirectory() as d:
-                    paths=earthaccess.download([granule],local_path=d,threads=1)
+                    urls=[]
+                    for url in granule["links"]:
+                        parsed=urlsplit(url);host=parsed.hostname or ""
+                        if parsed.scheme=="https" and (host.endswith(".nasa.gov") or host.endswith(".ornl.gov") or host.endswith(".nsidc.org")) and parsed.path.lower().endswith((".h5",".hdf5")):
+                            urls.append(url)
+                    if not urls:
+                        entry["status"]="no_trusted_hdf5_link";continue
+                    provider=granule["id"].split("-",1)[-1]
+                    paths=earthaccess.download([urls[0]],local_path=d,provider=provider,threads=1)
                     files=[Path(x) for x in paths if Path(x).suffix.lower() in (".h5",".hdf5")]
                     if not files:raise RuntimeError("no HDF5 downloaded")
                     entry["files"]=[]
