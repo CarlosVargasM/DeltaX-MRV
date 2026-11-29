@@ -40,3 +40,21 @@ jobs:
           name: sentinel-ndvi-smoke-report
           path: ndvi-report.json
           if-no-files-found: warn
+  live-ftw:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Query published FTW agricultural boundaries in exploratory Osicala area
+        run: python engine/ftw_parcels.py --bbox=-88.203333,13.766750,-88.193333,13.776750 --year 2025 --out ftw-candidates.geojson
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ftw-candidate-parcels
+          path: ftw-candidates.geojson
+          if-no-files-found: warn
