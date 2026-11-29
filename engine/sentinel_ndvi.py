@@ -12,6 +12,7 @@ from rasterio.vrt import WarpedVRT
 from shapely.geometry import shape
 
 STAC = "https://earth-search.aws.element84.com/v1/search"
+COLLECTION = "sentinel-2-c1-l2a"  # Collection 1, reprocessed; no legacy fallback
 
 def geometry(raw):
     if raw.get("type") == "Feature":
@@ -25,11 +26,14 @@ def geometry(raw):
     return raw
 
 def discover(aoi, start, end, limit=20):
-    r = requests.post(STAC, json={"collections":["sentinel-2-l2a"],
+    r = requests.post(STAC, json={"collections":[COLLECTION],
         "intersects":geometry(aoi), "datetime":f"{start}T00:00:00Z/{end}T23:59:59Z",
         "limit":limit}, timeout=60)
     r.raise_for_status()
-    return r.json()["features"]
+    items=r.json()["features"]
+    if any(item.get("collection") != COLLECTION for item in items):
+        raise ValueError("Unexpected Sentinel-2 collection")
+    return items
 
 def physical(data, asset):
     b = asset["raster:bands"][0]
