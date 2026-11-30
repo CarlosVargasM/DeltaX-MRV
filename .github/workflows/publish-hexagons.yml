@@ -1,0 +1,38 @@
+name: Publish H3 demo panal
+on:
+  push:
+    paths: ['.github/workflows/publish-hexagons.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46326688283
+          name: hexagon-parcel-monitoring
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - name: Publish only public-source pilot H3 data
+        run: |
+          python engine/hexagon_selection.py --nearby data/demo/nearby.geojson --measured input/hexagons.geojson --out data/demo/h3-selection.geojson
+          cp input/parcel-rollup.json data/demo/h3-parcel-rollup.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/demo/h3-selection.geojson data/demo/h3-parcel-rollup.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish public pilot H3 monitoring and panal selection"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
