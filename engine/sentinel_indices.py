@@ -13,14 +13,8 @@ from rasterio.vrt import WarpedVRT
 from sentinel_ndvi import geometry, physical, discover, STAC
 
 # B08=nir, B04=red, B02=blue, B05=rededge1, B11=swir16, B12=swir22.
-SPECS={
- "NDVI":("red",10,("nir","red"),"(B08-B04)/(B08+B04)"),
- "EVI":("red",10,("nir","red","blue"),"2.5*(B08-B04)/(B08+6*B04-7.5*B02+1)"),
- "SAVI":("red",10,("nir","red"),"1.5*(B08-B04)/(B08+B04+0.5)"),
- "NDRE":("rededge1",20,("nir","rededge1"),"(B08-B05)/(B08+B05)"),
- "NDMI":("swir16",20,("nir","swir16"),"(B08-B11)/(B08+B11)"),
- "NBR":("swir22",20,("nir","swir22"),"(B08-B12)/(B08+B12)"),
-}
+from parameters import spectral_configuration
+SPECS, SCL_ALLOWED = spectral_configuration()
 def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
     if name not in SPECS: raise ValueError("Unsupported indicator")
@@ -29,7 +23,7 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False):
         raise ValueError("Misaligned bands")
     n= bands["nir"]
     other=bands[keys[1]]
-    valid=inside & np.isin(scl,[4,5])
+    valid=inside & np.isin(scl,SCL_ALLOWED)
     for k in keys: valid &= np.isfinite(bands[k]) & (bands[k]>=0)
     num=n-other
     den=n+other
@@ -99,7 +93,7 @@ def main():
     scenes.sort(key=lambda x:x["properties"].get("eo:cloud_cover") if isinstance(x["properties"].get("eo:cloud_cover"),(int,float)) else 101)
     results=[process(x,aoi,a.min_coverage) for x in scenes[:a.max_scenes]]
     report={"type":"spectral_indicators_not_carbon","source":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
-        "aoi":aoi,"start":a.start,"end":a.end,"scl_allowed":[4,5],"min_coverage":a.min_coverage,
+        "aoi":aoi,"start":a.start,"end":a.end,"scl_allowed":list(SCL_ALLOWED),"min_coverage":a.min_coverage,
         "coverage_threshold_note":"Configurable preliminary screen, not certification or proof of representativeness.",
         "first_page_count":len(scenes),"results":results}
     Path(a.out).write_text(json.dumps(report,indent=2,allow_nan=False))
