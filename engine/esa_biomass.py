@@ -15,7 +15,7 @@ from hexagon_indices import intersections,area
 BASE="https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff"
 DOI="https://doi.org/10.5285/6429d1aafe1e43b9b414e4a5a7f8b903"
 def tile(lat,lon):
-    y=math.floor(lat/10)*10;x=math.floor(lon/10)*10
+    y=math.floor(lat/10)*10+10;x=math.floor(lon/10)*10
     return f"{'N' if y>=0 else 'S'}{abs(y):02d}{'E' if x>=0 else 'W'}{abs(x):03d}"
 def url(year,t,k):
     return f"{BASE}/{year}/{t}_ESACCI-BIOMASS-L4-{k}-MERGED-100m-{year}-fv7.0.tif"
@@ -30,6 +30,7 @@ def totals(weights,cf):
     biomass=sum(v[0]*v[1] for v in weights.values())
     # Sum SD contributions as a conservative fully correlated scenario.
     sd=sum(v[0]*v[2] for v in weights.values())
+    if not weights:return {"covered_ha":0.0,"native_pixels":0,"biomass_t":None,"carbon_t":None,"co2_stock_t":None,"co2_sd_correlated_t":None}
     return {"covered_ha":ha,"native_pixels":len(weights),"biomass_t":biomass,"carbon_t":biomass*cf,
             "co2_stock_t":biomass*cf*44/12,"co2_sd_correlated_t":sd*cf*44/12}
 def add(dest,src):
@@ -57,6 +58,7 @@ def common(a,b,cf):
     keys=set(a)&set(b);aa={k:a[k] for k in keys};bb={k:b[k] for k in keys}
     for k in keys:
         if abs(a[k][0]-b[k][0])>1e-8:raise ValueError("Common pixel area differs")
+    if not keys:return {"common_ha":0.0,"stock_start_tco2":None,"stock_end_tco2":None,"stock_change_tco2":None,"change_sd_correlated_upper_tco2":None}
     x=totals(aa,cf);y=totals(bb,cf)
     return {"common_ha":x["covered_ha"],"stock_start_tco2":x["co2_stock_t"],"stock_end_tco2":y["co2_stock_t"],
         "stock_change_tco2":y["co2_stock_t"]-x["co2_stock_t"],
@@ -82,8 +84,11 @@ def main():
                     for k in ("AGB","AGB_SD"):
                         u=url(year,t,k);f=Path(d)/(str(year)+t+k+".tif");download(u,f)
                         r=stack.enter_context(rasterio.open(f));pair.append(r)
-                        sources.append({"url":u,"bytes":f.stat().st_size,"crs":str(r.crs),"resolution":list(r.res),"nodata":r.nodata})
+                        sources.append({"url":u,"bytes":f.stat().st_size,"crs":str(r.crs),"resolution":list(r.res),"nodata":r.nodata,"bounds":list(r.bounds)})
                     rasters[year,t]=pair
+            for year in years:
+                footprint=unary_union([box(*rasters[year,t][0].bounds) for t in tiles])
+                if not footprint.covers(union):raise ValueError("Selected tiles do not cover requested geography: "+str([(t,tuple(rasters[year,t][0].bounds)) for t in tiles]))
             for t in tiles:
                 x=rasters[years[0],t][0];y=rasters[years[1],t][0]
                 if x.transform!=y.transform or x.shape!=y.shape or x.crs!=y.crs:raise ValueError("Interannual grids differ")
@@ -98,7 +103,7 @@ def main():
                 for y in years:
                     direct={}
                     for t in tiles:add(direct,raster_weights(shape(f["geometry"]),*rasters[y,t],t))
-                    if not math.isclose(totals(direct,cf)["biomass_t"],totals(pw[y],cf)["biomass_t"],rel_tol=1e-5,abs_tol=1e-5):raise ValueError("H3 biomass rollup mismatch")
+                    if bool(direct)!=bool(pw[y]) or (direct and not math.isclose(totals(direct,cf)["biomass_t"],totals(pw[y],cf)["biomass_t"],rel_tol=1e-5,abs_tol=1e-5)):raise ValueError("H3 biomass rollup mismatch")
                     add(total[y],pw[y])
                 parcels.append({"parcel_id":pid,"area_ha":pha,"stock":{str(y):totals(pw[y],cf) for y in years},"change":common(pw[years[0]],pw[years[1]],cf)})
     summary={"source":"ESA CCI Biomass v7.0","doi":DOI,"retrieved_at":datetime.now(timezone.utc).isoformat(),"years":years,
@@ -109,4 +114,5 @@ def main():
     (out/"carbon-parcels.json").write_text(json.dumps({"summary":summary,"results":parcels},allow_nan=False))
     (out/"carbon-hexagons.json").write_text(json.dumps({"summary":summary,"results":units},allow_nan=False))
     print(json.dumps(summary,allow_nan=False))
+    if not summary["change"]["common_ha"]:raise SystemExit("No common biomass coverage; no carbon estimate")
 if __name__=="__main__":main()
