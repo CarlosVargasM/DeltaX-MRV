@@ -13,6 +13,7 @@ from shapely.geometry import shape, mapping, box
 from shapely.ops import unary_union
 from sentinel_ndvi import discover, physical, STAC, COLLECTION
 from sentinel_indices import SPECS, calculate, SCL_ALLOWED
+import cloud_scene
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -56,6 +57,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                                     "metadata_conflict":conflict}
                         return converted
                     scl=read("scl"); bands={};bad={}
+                    q,meta=cloud_scene.evaluate(item,ref.crs,tr,width,height) if cloud_scene.enabled() else (None,{"status":"not_evaluated","reason":"s2cloudless manifest not configured"})
                     for k in sorted({k for n in names for k in SPECS[n][2]}):
                         try:bands[k]=read(k)
                         except Exception as ex:bad[k]=str(ex)
@@ -71,7 +73,8 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
-                            r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True)
+                            r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True,additional_valid=q["valid"][sl] if q is not None else None)
+                            r["cloud_qc"]={**meta,"counts":{k:int((inside&v[sl]).sum()) for k,v in q.items()} if q is not None else None}
                             land=inside & np.isin(scl[sl],SCL_ALLOWED)
                             checks={}
                             for k in keys:
