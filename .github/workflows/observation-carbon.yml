@@ -1,0 +1,31 @@
+name: Observation-level carbon calibration
+on:
+  push:
+    paths: ['.github/workflows/observation-carbon.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46331098566
+          pattern: monthly-*
+          path: observations
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy 'h3>=4.2,<5'
+      - run: python engine/observation_carbon.py --observations observations --labels data/demo/carbon-hexagons.json --out-dir carbon-model
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observation-carbon-results
+          path: carbon-model/
+          if-no-files-found: warn
