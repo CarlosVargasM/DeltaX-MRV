@@ -1,0 +1,37 @@
+name: Independent daily CO2 uptake
+on:
+  push:
+    paths: ['.github/workflows/daily-gpp.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gpp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46331098566
+          pattern: monthly-*
+          path: observations
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46313220099
+          name: selected-parcels-200ha
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - run: python engine/daily_gpp.py --observations observations --parcels input/selected-parcels.geojson --out-dir result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-daily-co2-results
+          path: result/
+          if-no-files-found: warn
