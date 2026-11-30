@@ -21,7 +21,7 @@ def clusters(features, cell=.04):
         groups[(math.floor(p.x/cell),math.floor(p.y/cell))].append(f)
     return sorted(groups.items())
 
-def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None):
+def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on_pixels=None):
     assets=item["assets"]; rows={str(f["id"]):{} for f in features}; errors=[]
     prior=prior or {}
     union=unary_union([shape(f["geometry"]) for f in features])
@@ -95,6 +95,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None):
                                     dst.update_tags(parcel_id=pid,indicator=name,scene=item["id"],
                                         date=item["properties"]["datetime"],quality=r["quality"],formula=r["formula"])
                                 r["raster_file"]=basename
+                            if on_pixels is not None:on_pixels(f,name,r,pixels,inside,pt,ref.crs,item)
                             rows[pid][name]=r
                     if bad:errors.append({"grid":grid,"bands":bad})
         except Exception as ex:errors.append({"grid":grid,"error":str(ex)})
