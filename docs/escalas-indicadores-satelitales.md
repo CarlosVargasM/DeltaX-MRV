@@ -1,6 +1,6 @@
 # Escalas de referencia de los indicadores satelitales
 
-DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.2
+DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.3
 
 ## 1. Escalas numéricas
 
@@ -48,13 +48,26 @@ Aplicables a NDVI, EVI, SAVI, NDRE, NDMI y NBR, píxel por píxel y antes de ace
 
 - Solo SCL 4 (vegetación) y SCL 5 (superficie sin vegetación) son candidatos a aceptación, sujetos a los demás controles.
 - Excluir si cualquiera de los filtros aplicables identifica contaminación. s2cloudless no es por sí solo un detector de sombras; requiere un método complementario.
-- Umbral de probabilidad de nube, distancia de ampliación y parámetros de detección de sombra: pendientes de calibración y validación. No se fijan valores arbitrarios. Documentar resolución efectiva y alineación de máscaras con las bandas.
+- Los valores iniciales de referencia se establecen en la sección 4; su aplicación y validación local siguen pendientes. Documentar resolución efectiva y alineación de máscaras con las bandas.
 - Registrar coordenadas, fecha, escena, indicador, código de exclusión, SCL, probabilidad de nube cuando exista, versión del filtro y cobertura válida. Conservar la lectura original para auditoría; la medición aceptada debe quedar nula/no válida si se excluye, nunca reemplazada por cero.
 - Excluir observaciones contaminadas de comparaciones temporales y cálculos de crecimiento, biomasa y carbono. No interpolar ni sustituir silenciosamente mediciones excluidas.
 - Si falta un filtro adicional obligatorio, registrar control pendiente/no evaluado; no declarar la observación plenamente validada.
 - Los estados implementados se refieren a la máscara SCL 4/5 constatada en engine/sentinel_indices.py y engine/parcel_indices.py; no acreditan la calidad de resultados históricos.
 
-## 4. Fuentes técnicas
+## 4. Parámetros numéricos de filtros complementarios
+
+| Código | Parámetro | Valor | Fuente |
+|---|---|---:|---|
+| EXC-11.01 | Probabilidad de nube; excluir si supera el umbral | 50 % | F11 |
+| EXC-12.01 | Ampliación de máscara de nubes | 80 m | F8 |
+| EXC-12.02 | Ampliación de máscara de cirros | 20 m | F8 |
+| EXC-13.01 | Reflectancia B08 inferior al umbral para posibles sombras (excluir agua) | 0,15 | F11 |
+| EXC-13.02 | Distancia máxima de proyección de sombra según dirección solar | 1.000 m | F11 |
+| EXC-13.03 | Ampliación de máscara de sombras | 40 m | F8 |
+
+Valores de referencia aprobados para iniciar la implementación, no umbrales obligatorios de Verra. F11 es un ejemplo comunitario de Google Earth Engine; F8 documenta las ampliaciones de Sen2Cor. Evitar aplicar nuevamente las ampliaciones ya presentes en SCL; usarlas para contaminación adicional detectada y validar su efecto. Los seis valores quedan registrados en SQL en cloud_filter_parameters, vinculados a EXC-11, EXC-12 y EXC-13. No se declara que los filtros ya operen.
+
+## 5. Fuentes técnicas
 
 - F1 — USGS, Landsat Normalized Difference Vegetation Index: https://www.usgs.gov/landsat-missions/landsat-normalized-difference-vegetation-index
 - F2 — USGS, Landsat Enhanced Vegetation Index: https://www.usgs.gov/landsat-missions/landsat-enhanced-vegetation-index
@@ -67,5 +80,7 @@ Aplicables a NDVI, EVI, SAVI, NDRE, NDMI y NBR, píxel por píxel y antes de ace
 - F8 — Copernicus, S2 Processing: https://sentiwiki.copernicus.eu/web/s2-processing
 - F9 — Sentinel Hub, Cloud Masks: https://docs.sentinel-hub.com/api/latest/user-guides/cloud-masks/
 - F10 — Digital Earth Australia, Surface Reflectance OA Sentinel-2C MSI (limitación de detección de sombras de s2cloudless): https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-oa-sentinel-2c-msi/
+
+- F11 — Google Earth Engine, tutorial comunitario Sentinel-2 Cloud Masking with s2cloudless: https://developers.google.com/earth-engine/tutorials/community/sentinel-2-s2cloudless
 
 Registro de referencia. No constituye un cambio del código ni una validación de las mediciones existentes.
