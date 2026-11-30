@@ -20,6 +20,9 @@ python engine/gedi_l4a.py --aoi predio.geojson --h5 archivo_gedi_l4a.h5 --out ge
 
 El AOI debe ser GeoJSON WGS84. No publicar polígonos privados ni credenciales en este repositorio público. El procesamiento GEDI requiere previamente obtener el archivo HDF5 autorizado por NASA Earthdata.
 
+## Requisitos metodológicos
+- [Requisitos técnicos de Verra VM0047 para el Stocking Index](docs/requisitos-verra-vm0047.md)
+
 ## Fuentes oficiales y técnicas
 - https://documentation.dataspace.copernicus.eu/APIs/STAC.html
 - https://cmr.earthdata.nasa.gov/search/site/docs/search/api.html
