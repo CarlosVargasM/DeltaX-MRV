@@ -14,8 +14,9 @@ from sentinel_ndvi import geometry, physical, discover, STAC
 
 # B08=nir, B04=red, B02=blue, B05=rededge1, B11=swir16, B12=swir22.
 from parameters import spectral_configuration
+import cloud_scene
 SPECS, SCL_ALLOWED = spectral_configuration()
-def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False):
+def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, additional_valid=None):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
     if name not in SPECS: raise ValueError("Unsupported indicator")
     _,_,keys,formula=SPECS[name]
@@ -24,6 +25,9 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False):
     n= bands["nir"]
     other=bands[keys[1]]
     valid=inside & np.isin(scl,SCL_ALLOWED)
+    if additional_valid is not None:
+        if additional_valid.shape!=inside.shape: raise ValueError("Misaligned cloud mask")
+        valid &= additional_valid
     for k in keys: valid &= np.isfinite(bands[k]) & (bands[k]>=0)
     num=n-other
     den=n+other
@@ -69,11 +73,13 @@ def process(item,aoi,min_coverage=.70):
                                 raw=vrt.read(1,masked=True).astype("float64").filled(np.nan)
                         return raw if key=="scl" else physical(raw,assets[key])
                     scl=read("scl"); cache={}
+                    q,meta=cloud_scene.evaluate(item,ref.crs,tr,width,height) if cloud_scene.enabled() else (None,{"status":"not_evaluated","reason":"s2cloudless manifest not configured"})
                     for name in names:
                         try:
                             for k in SPECS[name][2]:
                                 if k not in cache:cache[k]=read(k)
-                            out[name]=calculate(name,cache,scl,inside,min_coverage)
+                            out[name]=calculate(name,cache,scl,inside,min_coverage,additional_valid=q["valid"] if q is not None else None)
+                            out[name]["cloud_qc"]={**meta,"counts":{k:int((inside&v).sum()) for k,v in q.items()} if q is not None else None}
                             out[name]["assets"]={k:assets[k]["href"] for k in (*SPECS[name][2],"scl")}
                             out[name]["radiometry"]={k:assets[k]["raster:bands"][0] for k in SPECS[name][2]}
                         except Exception as ex:errors[name]=str(ex)
