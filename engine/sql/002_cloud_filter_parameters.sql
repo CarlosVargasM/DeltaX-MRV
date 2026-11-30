@@ -20,8 +20,10 @@ INSERT OR IGNORE INTO cloud_filter_parameters
 (code,exclusion_code,parameter,value,unit,operator,source_url,source_kind,validation_status,version) VALUES
 ('EXC-11.01','EXC-11','cloud_probability',50,'percent','>','https://developers.google.com/earth-engine/tutorials/community/sentinel-2-s2cloudless','community_example','pending','1.3'),
 ('EXC-12.01','EXC-12','cloud_buffer',80,'m','buffer','https://sentiwiki.copernicus.eu/web/s2-processing','sen2cor_processing','pending','1.3'),
-('EXC-12.02','EXC-12','cirrus_buffer',20,'m','buffer','https://sentiwiki.copernicus.eu/web/s2-processing','sen2cor_processing','pending','1.3'),
+('EXC-12.02','EXC-12','cirrus_buffer',20,'m','buffer','docs/escalas-indicadores-satelitales.md','deltax_internal','pending','1.4'),
 ('EXC-13.01','EXC-13','nir_dark_reflectance',0.15,'reflectance','<','https://developers.google.com/earth-engine/tutorials/community/sentinel-2-s2cloudless','community_example','pending','1.3'),
 ('EXC-13.02','EXC-13','shadow_projection_distance',1000,'m','maximum','https://developers.google.com/earth-engine/tutorials/community/sentinel-2-s2cloudless','community_example','pending','1.3'),
 ('EXC-13.03','EXC-13','shadow_buffer',40,'m','buffer','https://sentiwiki.copernicus.eu/web/s2-processing','sen2cor_processing','pending','1.3');
+-- Correct the earlier source attribution without changing the approved numeric value.
+UPDATE cloud_filter_parameters SET source_url='docs/escalas-indicadores-satelitales.md', source_kind='deltax_internal', version='1.4' WHERE code='EXC-12.02' AND version='1.3';
 COMMIT;
