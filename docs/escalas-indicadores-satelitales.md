@@ -1,6 +1,6 @@
 # Escalas de referencia de los indicadores satelitales
 
-DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.1
+DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.2
 
 ## 1. Escalas numéricas
 
@@ -26,7 +26,35 @@ Los productos Landsat USGS citados utilizan enteros de -10000 a +10000 y factor 
 - No utilizar mediciones no validadas para cuantificar crecimiento, biomasa o carbono.
 - Los intervalos de interpretación ambiental específicos de cada indicador y cobertura requieren documentación técnica adicional; este registro no inventa umbrales agronómicos ni acredita el cumplimiento del motor.
 
-## 3. Fuentes técnicas
+## 3. Parámetros de exclusión por calidad — Sentinel-2
+
+Aplicables a NDVI, EVI, SAVI, NDRE, NDMI y NBR, píxel por píxel y antes de aceptar una medición.
+
+| Código | Condición de exclusión | Identificación | Estado en el motor revisado |
+|---|---|---|---|
+| EXC-01 | Ausencia de datos | SCL 0 | Implementado |
+| EXC-02 | Píxel saturado o defectuoso | SCL 1 | Implementado |
+| EXC-03 | Superficie oscura o sombra topográfica según versión de procesamiento | SCL 2 | Implementado |
+| EXC-04 | Sombra de nube | SCL 3 | Implementado |
+| EXC-05 | Agua | SCL 6 | Implementado |
+| EXC-06 | Superficie no clasificada | SCL 7 | Implementado |
+| EXC-07 | Nube de probabilidad media | SCL 8 | Implementado |
+| EXC-08 | Nube de probabilidad alta | SCL 9 | Implementado |
+| EXC-09 | Nube delgada o cirro | SCL 10 | Implementado |
+| EXC-10 | Nieve o hielo | SCL 11 | Implementado |
+| EXC-11 | Nubosidad residual o semitransparente | Probabilidad de nube s2cloudless | Pendiente |
+| EXC-12 | Bordes contaminados por nubes | Ampliación de máscara de nube | Pendiente |
+| EXC-13 | Sombra de nube no detectada por SCL | Filtro complementario de sombras | Pendiente |
+
+- Solo SCL 4 (vegetación) y SCL 5 (superficie sin vegetación) son candidatos a aceptación, sujetos a los demás controles.
+- Excluir si cualquiera de los filtros aplicables identifica contaminación. s2cloudless no es por sí solo un detector de sombras; requiere un método complementario.
+- Umbral de probabilidad de nube, distancia de ampliación y parámetros de detección de sombra: pendientes de calibración y validación. No se fijan valores arbitrarios. Documentar resolución efectiva y alineación de máscaras con las bandas.
+- Registrar coordenadas, fecha, escena, indicador, código de exclusión, SCL, probabilidad de nube cuando exista, versión del filtro y cobertura válida. Conservar la lectura original para auditoría; la medición aceptada debe quedar nula/no válida si se excluye, nunca reemplazada por cero.
+- Excluir observaciones contaminadas de comparaciones temporales y cálculos de crecimiento, biomasa y carbono. No interpolar ni sustituir silenciosamente mediciones excluidas.
+- Si falta un filtro adicional obligatorio, registrar control pendiente/no evaluado; no declarar la observación plenamente validada.
+- Los estados implementados se refieren a la máscara SCL 4/5 constatada en engine/sentinel_indices.py y engine/parcel_indices.py; no acreditan la calidad de resultados históricos.
+
+## 4. Fuentes técnicas
 
 - F1 — USGS, Landsat Normalized Difference Vegetation Index: https://www.usgs.gov/landsat-missions/landsat-normalized-difference-vegetation-index
 - F2 — USGS, Landsat Enhanced Vegetation Index: https://www.usgs.gov/landsat-missions/landsat-enhanced-vegetation-index
@@ -34,5 +62,10 @@ Los productos Landsat USGS citados utilizan enteros de -10000 a +10000 y factor 
 - F4 — Sentinel Hub, definición NDRE: https://custom-scripts.sentinel-hub.com/custom-scripts/planet/planetscope/ndre/ ; catálogo de índices Sentinel-2: https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/indexdb/
 - F5 — USGS, Normalized Difference Moisture Index: https://www.usgs.gov/landsat-missions/normalized-difference-moisture-index
 - F6 — USGS, Landsat Normalized Burn Ratio: https://www.usgs.gov/landsat-missions/landsat-normalized-burn-ratio
+
+- F7 — Copernicus, Sentinel-2 L2A Scene Classification: https://s2.pages.eopf.copernicus.eu/msi/s2msi/main/PDFS_ADFS/L2/PDFS_S2_MSI_L2.html
+- F8 — Copernicus, S2 Processing: https://sentiwiki.copernicus.eu/web/s2-processing
+- F9 — Sentinel Hub, Cloud Masks: https://docs.sentinel-hub.com/api/latest/user-guides/cloud-masks/
+- F10 — Digital Earth Australia, Surface Reflectance OA Sentinel-2C MSI (limitación de detección de sombras de s2cloudless): https://knowledge.dea.ga.gov.au/data/product/dea-surface-reflectance-oa-sentinel-2c-msi/
 
 Registro de referencia. No constituye un cambio del código ni una validación de las mediciones existentes.
