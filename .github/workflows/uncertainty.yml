@@ -1,0 +1,17 @@
+name: DeltaX uncertainty verification
+on:
+  push:
+    paths: ['engine/uncertainty.py','engine/test_uncertainty.py','.github/workflows/uncertainty.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  uncertainty:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy
+      - run: python engine/test_uncertainty.py -v
