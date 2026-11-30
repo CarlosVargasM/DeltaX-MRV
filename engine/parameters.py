@@ -1,0 +1,35 @@
+"""SQLite registry of versioned technical parameters."""
+import os
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MIGRATION = Path(__file__).resolve().parent / "sql" / "001_parameters.sql"
+
+def initialize(connection):
+    connection.executescript(MIGRATION.read_text(encoding="utf-8"))
+
+def load():
+    # CLI workflows use a fresh registry unless a persistent database is configured.
+    path = os.environ.get("DELTAX_DB")
+    if path:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(path or ":memory:", timeout=30)
+    try:
+        initialize(c)
+        c.row_factory = sqlite3.Row
+        return {table: [dict(row) for row in c.execute("SELECT * FROM " + table + " ORDER BY code")]
+                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements")}
+    finally:
+        c.close()
+
+def spectral_configuration():
+    data = load()
+    specs = {r["indicator"]: (r["reference_band"], r["resolution_m"], tuple(r["bands"].split(",")), r["formula"])
+             for r in data["indicator_parameters"]}
+    excluded = {r["scl_code"] for r in data["exclusion_parameters"]
+                if r["method"] == "SCL" and r["implementation"] == "implemented"}
+    allowed = tuple(sorted(set(range(12)) - excluded))
+    if allowed != (4, 5) or set(specs) != {"NDVI","EVI","SAVI","NDRE","NDMI","NBR"}:
+        raise ValueError("Unexpected technical parameter registry")
+    return specs, allowed
