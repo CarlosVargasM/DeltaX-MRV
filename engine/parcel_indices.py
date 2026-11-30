@@ -12,7 +12,7 @@ from rasterio.vrt import WarpedVRT
 from shapely.geometry import shape, mapping, box
 from shapely.ops import unary_union
 from sentinel_ndvi import discover, physical, STAC, COLLECTION
-from sentinel_indices import SPECS, calculate
+from sentinel_indices import SPECS, calculate, SCL_ALLOWED
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -72,7 +72,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
                             r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True)
-                            land=inside & np.isin(scl[sl],[4,5])
+                            land=inside & np.isin(scl[sl],SCL_ALLOWED)
                             checks={}
                             for k in keys:
                                 values=bands[k][sl];good=land & np.isfinite(values)
