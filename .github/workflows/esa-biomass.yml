@@ -1,7 +1,7 @@
 name: ESA biomass carbon pilot
 on:
   push:
-    paths: ['.github/workflows/esa-biomass.yml']
+    paths: ['.github/workflows/esa-biomass.yml', 'engine/esa_biomass.py']
   workflow_dispatch:
 permissions:
   contents: read
