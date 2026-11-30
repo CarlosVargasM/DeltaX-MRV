@@ -1,6 +1,6 @@
 # Escalas de referencia de los indicadores satelitales
 
-DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.3
+DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.4
 
 ## 1. Escalas numéricas
 
@@ -60,12 +60,12 @@ Aplicables a NDVI, EVI, SAVI, NDRE, NDMI y NBR, píxel por píxel y antes de ace
 |---|---|---:|---|
 | EXC-11.01 | Probabilidad de nube; excluir si supera el umbral | 50 % | F11 |
 | EXC-12.01 | Ampliación de máscara de nubes | 80 m | F8 |
-| EXC-12.02 | Ampliación de máscara de cirros | 20 m | F8 |
+| EXC-12.02 | Ampliación de máscara de cirros | 20 m | Parámetro interno provisional |
 | EXC-13.01 | Reflectancia B08 inferior al umbral para posibles sombras (excluir agua) | 0,15 | F11 |
 | EXC-13.02 | Distancia máxima de proyección de sombra según dirección solar | 1.000 m | F11 |
 | EXC-13.03 | Ampliación de máscara de sombras | 40 m | F8 |
 
-Valores de referencia aprobados para iniciar la implementación, no umbrales obligatorios de Verra. F11 es un ejemplo comunitario de Google Earth Engine; F8 documenta las ampliaciones de Sen2Cor. Evitar aplicar nuevamente las ampliaciones ya presentes en SCL; usarlas para contaminación adicional detectada y validar su efecto. Los seis valores quedan registrados en SQL en cloud_filter_parameters, vinculados a EXC-11, EXC-12 y EXC-13. No se declara que los filtros ya operen.
+Valores de referencia aprobados para iniciar la implementación, no umbrales obligatorios de Verra. F11 es un ejemplo comunitario de Google Earth Engine; F8 documenta 80 m para nubes, 40 m para sombras y 20 m para nieve (no cirros). Se conserva el valor de 20 m para cirros únicamente como parámetro interno provisional, pendiente de validación. Evitar aplicar nuevamente las ampliaciones ya presentes en SCL; usarlas para contaminación adicional detectada y validar su efecto. Los seis valores quedan registrados en SQL en cloud_filter_parameters, vinculados a EXC-11, EXC-12 y EXC-13. El modo piloto está integrado en sentinel_indices.py y parcel_indices.py, con máscaras en cloud_quality.py y cloud_scene.py. Requiere DELTAX_S2CLOUDLESS_MANIFEST y un raster s2cloudless de 10 m correspondiente a cada escena. Sin ese dato se registra not_evaluated; el procesamiento heredado SCL no equivale a validación completa. Prueba sintética de 11 condiciones del algoritmo de máscaras satisfactoria; validación de escenas reales y activación general pendientes.
 
 ## 5. Fuentes técnicas
 
