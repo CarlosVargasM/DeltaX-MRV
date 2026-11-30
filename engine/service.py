@@ -7,6 +7,7 @@ from fastapi import FastAPI,HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 from nearby_fields import nearby
+from parameters import initialize
 
 ROOT=Path(__file__).resolve().parent.parent
 DB=Path(os.environ.get("DELTAX_DB",str(ROOT/"var"/"monitor.sqlite")))
@@ -17,6 +18,7 @@ def conn():
     c=sqlite3.connect(DB,timeout=30)
     c.execute("CREATE TABLE IF NOT EXISTS fields(id TEXT PRIMARY KEY,feature TEXT NOT NULL)")
     c.execute("CREATE TABLE IF NOT EXISTS registry(id TEXT PRIMARY KEY,enabled INTEGER NOT NULL,updated TEXT NOT NULL,result TEXT)")
+    initialize(c)
     return c
 class Selection(BaseModel):
     ids:list[str]=Field(min_length=1,max_length=10000)
@@ -42,5 +44,12 @@ def registry():
     with conn() as c:
         rows=c.execute("SELECT r.id,r.enabled,r.updated,r.result,f.feature FROM registry r JOIN fields f ON r.id=f.id").fetchall()
     return {"fields":[{"id":k,"enabled":bool(e),"updated":u,"result":json.loads(r) if r else None,"feature":json.loads(f)} for k,e,u,r,f in rows]}
+@app.get("/api/parameters")
+def parameters():
+    with conn() as c:
+        c.row_factory=sqlite3.Row
+        return {table:[dict(row) for row in c.execute("SELECT * FROM "+table+" ORDER BY code")]
+                for table in ("indicator_parameters","exclusion_parameters","methodology_requirements")}
+
 app.mount("/viewer",StaticFiles(directory=ROOT/"viewer",html=True),name="viewer")
 app.mount("/data/demo",StaticFiles(directory=ROOT/"data"/"demo"),name="public_demo")
