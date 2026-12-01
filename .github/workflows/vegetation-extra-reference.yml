@@ -40,3 +40,5 @@ jobs:
             engine/sentinel_indices.py
             tests/test_vegetation_types.py
           if-no-files-found: warn
+
+# Retry official layer queries using local envelopes.
