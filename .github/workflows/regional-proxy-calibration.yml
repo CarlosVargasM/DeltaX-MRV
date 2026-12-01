@@ -22,3 +22,5 @@ jobs:
           name: san-carlos-regional-proxy-calibration
           path: regional-proxy/
           if-no-files-found: warn
+
+# Retry: sampled nonoverlapping windows.
