@@ -24,12 +24,15 @@ jobs:
           assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
           assert not c.execute('pragma foreign_key_check').fetchall()
           d=load()
-          assert {r['code']:r['status'] for r in d['source_access_register']}=={'SA-01':'connection_verified','SA-02':'download_verified','SA-03':'pending','SA-04':'pending','SA-05':'external_access_denied'}
-          assert len(d['source_access_events'])==3 and len(d['lidar_quality_parameters'])==6
+          assert {r['code']:r['status'] for r in d['source_access_register']}=={'SA-01':'connection_verified','SA-02':'download_verified','SA-03':'request_submitted','SA-04':'request_submitted','SA-05':'request_submitted'}
+          assert len(d['source_access_events'])==4 and len(d['lidar_quality_parameters'])==6
           assert len(d['development_governance_requirements'])==10
           assert len(d['vegetation_type_rules'])==24
           assert len(d['indicator_parameters'])==6
-          print('SQL integrity OK; NASA download verified; two MARN accesses pending; prior registry intact')
+          assert len(d['regional_source_register'])==11
+          assert {r['code'] for r in d['canopy_reference_parameters']}=={'CH-06','CH-07'}
+          assert next(r for r in d['source_eligibility_policy'] if r['code']=='SE-01')['status']=='excluded'
+          print('SQL integrity OK; ETH excluded from active parameters; official provenance policy; MARN request submitted; prior registry intact')
           PY
       - uses: actions/upload-artifact@v4
         with:
