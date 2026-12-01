@@ -1,6 +1,6 @@
 # Escalas de referencia de los indicadores satelitales
 
-DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.5
+DeltaX-MRV | Registro metodológico | 30-11-2026 | Versión 1.6
 
 ## 1. Escalas numéricas
 
@@ -67,20 +67,20 @@ Aplicables a NDVI, EVI, SAVI, NDRE, NDMI y NBR, píxel por píxel y antes de ace
 
 Valores de referencia aprobados para iniciar la implementación, no umbrales obligatorios de Verra. F11 es un ejemplo comunitario de Google Earth Engine; F8 documenta 80 m para nubes, 40 m para sombras y 20 m para nieve (no cirros). Se conserva el valor de 20 m para cirros únicamente como parámetro interno provisional, pendiente de validación. Evitar aplicar nuevamente las ampliaciones ya presentes en SCL; usarlas para contaminación adicional detectada y validar su efecto. Los seis valores quedan registrados en SQL en cloud_filter_parameters, vinculados a EXC-11, EXC-12 y EXC-13. El modo piloto está integrado en sentinel_indices.py y parcel_indices.py, con máscaras en cloud_quality.py y cloud_scene.py. Requiere DELTAX_S2CLOUDLESS_MANIFEST y un raster s2cloudless de 10 m correspondiente a cada escena. Sin ese dato se registra not_evaluated; el procesamiento heredado SCL no equivale a validación completa. Prueba sintética de 11 condiciones del algoritmo de máscaras satisfactoria; validación de escenas reales y activación general pendientes.
 
-## 5. Resolución espacial mínima exigida por DeltaX (RES-01)
+## 5. Resolución espacial (RES-01)
 
-Tamaño de píxel nativo máximo: 10 m por lado (100 m² para píxeles cuadrados). Se admiten resoluciones de mayor detalle. Este requisito interno no sustituye ni modifica el máximo de 30 m de Verra VM0047 para el SI final.
+Se sustituye el requisito interno anterior de 10 m por el límite de 30 m por lado, alineado con el requisito espacial del SI final de Verra VM0047. Se conserva la resolución nativa de cada fuente. El criterio interno no implica certificación ni sustituye la validación del SI.
 
-| Indicador | Resolución nativa efectiva Sentinel-2 | Elegibilidad por resolución |
+| Indicador | Resolución nativa efectiva Sentinel-2 | Elegibilidad espacial interna |
 |---|---:|---|
 | NDVI | 10 m | Cumple |
 | EVI | 10 m | Cumple |
 | SAVI | 10 m | Cumple |
-| NDRE | 20 m | No cumple |
-| NDMI | 20 m | No cumple |
-| NBR | 20 m | No cumple |
+| NDRE | 20 m | Cumple |
+| NDMI | 20 m | Cumple |
+| NBR | 20 m | Cumple |
 
-Remuestrear bandas de 20 m a 10 m no satisface RES-01. Conservar resultados anteriores como evidencia diagnóstica, sin atribuirles elegibilidad por resolución. El registro SQL expone la vista indicator_resolution_status; aún falta integrar el bloqueo de uso en todos los productos y cálculos derivados. No se cambia la resolución declarada de las bandas ni se acredita por este registro la calidad de ninguna medición.
+No presentar remuestreo como mayor resolución efectiva. La fuente ESA CCI Biomass de 100 m se mantiene como contraste regional, no como medición independiente de 30 m. Véase el registro complementario [estándares y fuentes de biomasa](estandares-fuentes-biomasa.md). SQL: migración 004_standards_biomass.sql. No se reprocesaron las mediciones.
 
 ## 6. Fuentes técnicas
 
