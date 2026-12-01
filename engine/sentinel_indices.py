@@ -17,6 +17,7 @@ from parameters import spectral_configuration
 import cloud_scene
 import coverage_gate
 from vegetation_types import reference_grids,type_summary
+from marn_vegetation import marn_grid,summarize_marn
 from negative_review import screen
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
@@ -85,11 +86,13 @@ def process(item,aoi,min_coverage=.70):
                     cover_summary["cloud_qc_available"]=q is not None
                     year=int(item["properties"]["datetime"][:4])
                     veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
+                    marn,marn_meta=marn_grid(ref.crs,tr,width,height)
                     mixed=np.zeros(inside.shape,bool)
                     for k in ("WC_mixed","IO_mixed"):
                         if k in veg_refs:mixed |= veg_refs[k]
                     cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                     cover_summary["vegetation_type"]["source_status"]=veg_meta
+                    cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
                     for name in names:
                         try:
                             for k in SPECS[name][2]:
