@@ -70,9 +70,11 @@ def main():
                     entry["files"]=[]
                     for f in files:
                         if not h5py.is_hdf5(f):raise ValueError("invalid HDF5")
-                        result=extract(f,mapping(union)) if a.product=="GEDI_L4A_V3" else atl08(f,mapping(union))
+                        file_info={"name":f.name,"bytes":f.stat().st_size,"hdf5_valid":True};entry["files"].append(file_info)
+                        result=extract(f,mapping(union),version=3) if a.product=="GEDI_L4A_V3" else atl08(f,mapping(union))
+                        if a.product=="GEDI_L4A_V3":file_info["blocked_footprints"]=result.get("blocked_footprints",[])
                         samples=result.get("footprints",result.get("samples",[]))
-                        entry["files"].append({"name":f.name,"bytes":f.stat().st_size,"samples_in_union":len(samples)})
+                        file_info["samples_in_union"]=len(samples)
                         for row in samples:
                             key=(row["beam"],row["shot_number"]) if a.product=="GEDI_L4A_V3" else (f.name,row["beam"],row["segment_index"])
                             if key in seen:continue
@@ -82,6 +84,7 @@ def main():
                     entry["status"]="processed"
             except Exception as e:
                 entry["status"]="failed";entry["error_type"]=type(e).__name__
+                if isinstance(e,ValueError) and str(e).startswith("Missing GEDI fields in "):entry["reader_error"]=str(e)[:250]
         report["downloaded_granules"]=sum(x["status"]=="processed" for x in report["granules"])
         return 0 if report["downloaded_granules"] or not candidates else 1
     finally:
