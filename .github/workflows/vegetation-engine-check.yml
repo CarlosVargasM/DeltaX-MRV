@@ -1,0 +1,67 @@
+name: Vegetation type engine integration
+on:
+  push:
+    paths: ['.github/workflows/vegetation-engine-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json,requests,sqlite3
+          from pathlib import Path
+          from parameters import initialize,load
+          from parcel_indices import analyse_scene
+          from sentinel_ndvi import STAC,COLLECTION
+          c=sqlite3.connect(':memory:');initialize(c);initialize(c)
+          assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
+          assert not c.execute('pragma foreign_key_check').fetchall()
+          d=load();assert len(d['vegetation_type_rules'])==24
+          assert len(d['vegetation_vector_classes'])==16
+          assert len(d['vegetation_type_parameters'])==29
+          f=json.loads(Path('data/demo/parcel-indicators.geojson').read_text())['features'][0]
+          sid=f['properties']['NDMI_scene'];r=requests.get(STAC.rsplit('/',1)[0]+f'/collections/{COLLECTION}/items/{sid}',timeout=30);r.raise_for_status()
+          rows,err=analyse_scene(r.json(),[f])
+          results=rows[str(f['id'])]
+          Path('vegetation-engine.json').write_text(json.dumps({'rows':rows,'errors':err},allow_nan=False))
+          assert len(results)==6 and not err,(results.keys(),err)
+          for name,v in results.items():
+              t=v['coverage_gate']['vegetation_type']
+              assert sum(t['candidate_counts'].values())==v['aoi_pixels']
+              assert t['living_agb_t'] is None and t['verified_type_pixels']==0
+              assert t['source_status']['WC']['status']=='historical_proxy'
+              assert t['source_status']['IO']['status']=='historical_proxy'
+              assert t['marn_reference']['status']=='undated_context_only'
+              assert sum(t['marn_reference']['original_label_counts'].values())==v['aoi_pixels']
+              print(name,json.dumps(t))
+          print('SQL integrity OK; 24 vegetation types, 16 MARN labels, 29 parameters; six real indices gated')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vegetation-engine-integration
+          path: |
+            vegetation-engine.json
+            docs/piloto-identificacion-vegetal-san-carlos.md
+            AGENTS.md
+            engine/sql/*.sql
+            engine/vegetation*.py
+            engine/marn_vegetation.py
+            engine/coverage_gate.py
+            engine/parcel_indices.py
+            engine/sentinel_indices.py
+            engine/parameters.py
+            engine/service.py
+            tests/test_vegetation_types.py
+            .github/workflows/vegetation*.yml
+          if-no-files-found: warn
