@@ -36,3 +36,5 @@ jobs:
             engine/daily_gpp.py
             tests/test_coverage_gate.py
           if-no-files-found: error
+
+# Retry public infrastructure references with fallback endpoints.
