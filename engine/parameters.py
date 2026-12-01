@@ -19,6 +19,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "010_radar_sources.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "011_vegetation_types.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "012_coffee_reference.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "013_vegetation_reference_default.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
