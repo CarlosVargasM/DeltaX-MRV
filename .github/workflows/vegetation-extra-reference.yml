@@ -1,0 +1,42 @@
+name: San Carlos official vegetation reference
+on:
+  push:
+    paths: ['.github/workflows/vegetation-extra-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46552424112
+          name: san-carlos-vegetation-reference
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python engine/vegetation_extra_reference.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-official-vegetation-reference
+          path: |
+            vegetation-extra/
+            engine/sql/*.sql
+            AGENTS.md
+            engine/vegetation*.py
+            engine/coverage_gate.py
+            engine/parameters.py
+            engine/service.py
+            engine/parcel_indices.py
+            engine/sentinel_indices.py
+            tests/test_vegetation_types.py
+          if-no-files-found: warn
