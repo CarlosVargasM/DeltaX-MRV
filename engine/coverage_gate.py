@@ -14,7 +14,7 @@ def screen_grid(scl,inside,additional_valid=None):
     classes=np.full(scl.shape,NODATA,dtype=np.int16)
     for k in RULES:classes[inside&(scl==k)]=k
     blocked=np.zeros(inside.shape,bool)
-    if additional_valid is not None:blocked=inside&~np.asarray(additional_valid,bool)
+    if additional_valid is not None:blocked=inside&np.isin(scl,[4,5])&~np.asarray(additional_valid,bool)
     return classes,blocked
 def label(code,blocked=False):
     row=RULES.get(int(code))
