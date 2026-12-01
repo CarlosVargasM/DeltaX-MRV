@@ -19,8 +19,28 @@ from sentinel_ndvi import STAC,COLLECTION
 def osm(bounds,crs):
     w,s,e,n=bounds;bb=f"{s},{w},{n},{e}"
     query=f'[out:json][timeout:40];(way["building"]({bb});way["highway"]({bb});way["amenity"="parking"]({bb}););out geom;'
-    r=requests.post("https://overpass-api.de/api/interpreter",data={"data":query},timeout=60)
-    r.raise_for_status();raw=r.json()
+    errors=[]
+    raw=None
+    # Public OSM sources; a refused query does not mean absent infrastructure.
+    for endpoint in ("https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"):
+        try:
+            r=requests.get(endpoint,params={"data":query},headers={"User-Agent":"DeltaX-MRV research pilot (read-only)"},timeout=35)
+            r.raise_for_status();raw=r.json();raw["endpoint"]=endpoint;break
+        except Exception as e:errors.append(str(e).split("?")[0][:200])
+    if raw is None:
+        import xml.etree.ElementTree as ET
+        endpoint="https://api.openstreetmap.org/api/0.6/map"
+        r=requests.get(endpoint,params={"bbox":f"{w},{s},{e},{n}"},headers={"User-Agent":"DeltaX-MRV research pilot (read-only)"},timeout=45)
+        r.raise_for_status();root=ET.fromstring(r.content)
+        nodes={x.attrib["id"]:{"lon":float(x.attrib["lon"]),"lat":float(x.attrib["lat"])} for x in root.findall("node")}
+        elements=[]
+        for x in root.findall("way"):
+            tags={a.attrib["k"]:a.attrib["v"] for a in x.findall("tag")}
+            if not ("building" in tags or "highway" in tags or tags.get("amenity")=="parking"):continue
+            ids=[a.attrib["ref"] for a in x.findall("nd")]
+            if not all(i in nodes for i in ids):continue
+            elements.append({"id":x.attrib["id"],"tags":tags,"geometry":[nodes[i] for i in ids],"timestamp":x.attrib.get("timestamp")})
+        raw={"endpoint":endpoint,"elements":elements,"previous_errors":errors,"note":"Read-only OSM map snapshot; completeness and feature dates not verified."}
     tf=Transformer.from_crs("EPSG:4326",crs,always_xy=True)
     result=[]
     for e in raw.get("elements",[]):
@@ -57,7 +77,7 @@ def main():
         try:
             objects,raw=osm(bounds,crs)
             (out/"osm-source.json").write_text(json.dumps(raw))
-            report["osm"]={"status":"retrieved","objects":dict(Counter(x["kind"] for x in objects)),"retrieved_at":datetime.now(timezone.utc).isoformat()}
+            report["osm"]={"status":"retrieved","endpoint":raw.get("endpoint"),"objects":dict(Counter(x["kind"] for x in objects)),"road_surfaces":dict(Counter(x["surface"] or "unknown" for x in objects if x["kind"]=="road")),"retrieved_at":datetime.now(timezone.utc).isoformat()}
         except Exception as ex:report["osm"]={"status":"unavailable","error":str(ex)[:500]}
         tree=STRtree([o["geom"] for o in objects]) if objects else None
         t10=t*Affine.scale(.5,.5)
