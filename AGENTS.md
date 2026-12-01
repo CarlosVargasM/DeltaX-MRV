@@ -25,3 +25,7 @@ Todo desarrollo, modificación, investigación, procedimiento, control, filtro, 
 9. Continuidad del desarrollo: identificar y resolver las dependencias técnicas sin esperar instrucciones adicionales del usuario, salvo cuando se requieran decisiones estratégicas, metodológicas o autorizaciones específicas.
 
 10. Criterio de finalización: ninguna actividad podrá declararse terminada mientras no esté implementada, probada, documentada, registrada en SQL cuando corresponda y respaldada en los tres repositorios.
+
+## Vigencia y coexistencia
+
+Esta instrucción es complementaria. No deroga, reemplaza ni modifica los requisitos, parámetros, estándares, procedimientos ni decisiones previamente aprobados. Cualquier modificación de estos requiere trazabilidad y, cuando corresponda, aprobación expresa del usuario.
