@@ -12,6 +12,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "003_spatial_resolution.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "004_standards_biomass.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "005_biomass_freshness.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "006_negative_review.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
@@ -23,7 +24,7 @@ def load():
         initialize(c)
         c.row_factory = sqlite3.Row
         return {table: [dict(row) for row in c.execute("SELECT * FROM " + table + " ORDER BY code")]
-                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources")}
+                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters")}
     finally:
         c.close()
 
