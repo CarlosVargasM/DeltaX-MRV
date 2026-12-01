@@ -56,8 +56,18 @@ def reference_grids(crs,transform,width,height,observation_year):
     from rasterio.warp import Resampling
     source=os.getenv("DELTAX_VEGETATION_REFERENCE_MANIFEST")
     arrays={};meta={}
-    if not source:return arrays,{"status":"not_configured"}
-    manifest=json.loads(Path(source).read_text())
+    if source:
+        manifest=json.loads(Path(source).read_text());meta["status"]="configured_manifest"
+    else:
+        # Automatic reference selection only within the validated pilot access area.
+        from rasterio.transform import array_bounds
+        from rasterio.warp import transform_bounds
+        w,s,e,n=transform_bounds(crs,"EPSG:4326",*array_bounds(height,width,transform))
+        bw,bs,be,bn=json.loads(P["san_carlos_reference_bounds"])
+        if not (bw<=w and bs<=s and e<=be and n<=bn):return arrays,{"status":"outside_configured_reference_scope"}
+        manifest={"WC":{"year":int(P["worldcover_year"]),"href":P["worldcover_url"]},
+                  "IO":{"year":int(P["io_tested_year"]),"href":P["io_tested_url"]}}
+        meta["status"]="automatic_san_carlos_reference"
     for key in ("WC","IO"):
         row=manifest.get(key)
         if not row:continue
@@ -65,7 +75,11 @@ def reference_grids(crs,transform,width,height,observation_year):
         if year>=observation_year or (key=="WC" and year!=int(P["worldcover_year"])):
             meta[key]={"status":"not_temporally_eligible","year":year};continue
         try:
-            with rasterio.open(row["href"]) as ds:
+            href=row["href"]
+            if key=="IO" and "blob.core.windows.net" in href and "?" not in href:
+                import requests
+                r=requests.get(P["io_sign_endpoint"],params={"href":href},timeout=30);r.raise_for_status();href=r.json()["href"]
+            with rasterio.open(href) as ds:
                 if not ds.crs or not ((ds.crs.is_projected and all(abs(x-10)<.01 for x in ds.res)) or (key=="WC" and ds.crs.is_geographic and all(abs(x-1/12000)<1e-7 for x in ds.res))):
                     raise ValueError("Expected projected 10m reference grid")
                 # On 20m grid use all four 10m subcenters, retaining mixed class disagreement.
