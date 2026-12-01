@@ -7,29 +7,31 @@ from rasterio.features import geometry_window,geometry_mask
 from rasterio.warp import transform_geom
 from shapely.geometry import shape,mapping
 from shapely.ops import unary_union
-MPC="https://planetarycomputer.microsoft.com/api/stac/v1/search"
+from parameters import load
+P={r["parameter"]:r["value"] for r in load()["radar_source_parameters"]}
+MPC=P["mpc_stac"]
 CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
 def main():
     out=Path("radar-pilot");out.mkdir(exist_ok=True)
     fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
-    f=fs[0];geo=f["geometry"];target=date(2026,11,30);start=target-timedelta(days=30)
+    f=fs[0];geo=f["geometry"];target=date(2026,11,30);start=target-timedelta(days=int(P["pilot_max_age_days"]))
     report={"parcel_id":f["id"],"target":str(target),"start":str(start),"status":"not_measured","catalogs":{},"warning":"Radar backscatter is a structural predictor, not direct biomass. No validated model or verified stock."}
     try:
-        r=requests.get(CMR,params={"short_name":"OPERA_L2_RTC-S1_V1","bounding_box":",".join(map(str,shape(geo).bounds)),"temporal":str(start)+"T00:00:00Z,"+str(target)+"T23:59:59Z","page_size":100},timeout=45);r.raise_for_status()
+        r=requests.get(CMR,params={"short_name":P["opera_collection"],"bounding_box":",".join(map(str,shape(geo).bounds)),"temporal":str(start)+"T00:00:00Z,"+str(target)+"T23:59:59Z","page_size":100},timeout=45);r.raise_for_status()
         g=r.json()["feed"]["entry"]
         report["catalogs"]["OPERA_RTC"]={"count":len(g),"url":r.url,"latest":max((x.get("time_start","") for x in g),default=None)}
         (out/"opera-catalog.json").write_text(json.dumps(g))
     except Exception as e:report["catalogs"]["OPERA_RTC"]={"error":str(e)[:500]}
     try:
-        r=requests.post(MPC,json={"collections":["sentinel-1-rtc"],"intersects":geo,"datetime":str(start)+"T00:00:00Z/"+str(target)+"T23:59:59Z","limit":100},timeout=45);r.raise_for_status();items=r.json()["features"]
+        r=requests.post(MPC,json={"collections":[P["mpc_collection"]],"intersects":geo,"datetime":str(start)+"T00:00:00Z/"+str(target)+"T23:59:59Z","limit":100},timeout=45);r.raise_for_status();items=r.json()["features"]
         items.sort(key=lambda x:x["properties"].get("datetime",""),reverse=True)
         report["catalogs"]["MPC_RTC"]={"count":len(items),"latest":items[0]["properties"].get("datetime") if items else None}
         (out/"rtc-catalog.json").write_text(json.dumps(items))
-        for item in items[:3]:
+        for item in items[:int(P["pilot_scene_limit"])]:
             try:
                 arrays={};metadata={}
                 with rasterio.Env(GDAL_HTTP_TIMEOUT="45",GDAL_HTTP_MAX_RETRY="1",GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
-                    for pol in ("vv","vh"):
+                    for pol in P["polarizations"].split(","):
                         a=item["assets"][pol]
                         href=a["href"]
                         if "blob.core.windows.net" in href:
