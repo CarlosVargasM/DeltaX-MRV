@@ -27,6 +27,7 @@ jobs:
             engine/sql/*.sql
             engine/coverage_gate.py
             engine/mandatory_coverage_pilot.py
+            engine/radar_rtc_pilot.py
             engine/parameters.py
             engine/service.py
             engine/parcel_indices.py
@@ -38,3 +39,5 @@ jobs:
           if-no-files-found: error
 
 # Retry public infrastructure references with fallback endpoints.
+
+# Retry after bounding-box fallback fix and SQL source registration.
