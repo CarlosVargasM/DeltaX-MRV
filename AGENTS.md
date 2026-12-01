@@ -29,3 +29,6 @@ Todo desarrollo, modificación, investigación, procedimiento, control, filtro, 
 ## Vigencia y coexistencia
 
 Esta instrucción es complementaria. No deroga, reemplaza ni modifica los requisitos, parámetros, estándares, procedimientos ni decisiones previamente aprobados. Cualquier modificación de estos requiere trazabilidad y, cuando corresponda, aprobación expresa del usuario.
+
+## Fuentes oficiales (decisión del usuario, 2026-12-01)
+No utilizar ETH Zürich. Para nuevas fuentes, exigir origen oficial de autoridad competente, organismo intergubernamental o agencia espacial pública, y autorización de uso. Bloquear las propuestas no oficiales o de origen no comprobado hasta autorización expresa; conservar evidencia histórica separada. Una licencia abierta o alojamiento en un portal oficial no sustituye la procedencia oficial. No usar Earth Engine no comercial para la demostración empresarial. Esta regla complementa las anteriores.
