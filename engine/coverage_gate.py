@@ -2,6 +2,7 @@
 import numpy as np
 from collections import Counter
 from parameters import load
+from vegetation_types import type_summary
 D=load()
 RULES={r["scl_code"]:r for r in D["coverage_screen_classes"]}
 P={r["parameter"]:r["value"] for r in D["coverage_gate_parameters"]}
@@ -27,11 +28,11 @@ def summary(classes,blocked,inside,resolution_m):
             "grid_resolution_m":resolution_m,"scl_native_m":int(P["scl_native_m"]),
             "classified_pixels":n,"candidate_counts":dict(counts),"independently_verified_pixels":0,
             "verified_biomass_eligible_pixels":0,"verified_biomass_status":"blocked_pending_cover_quality_and_model",
-            "cloud_qc_available":None,"living_agb_t":None,"living_agb_co2_stock_t":None,
+            "vegetation_type":type_summary(classes,inside,blocked),"cloud_qc_available":None,"living_agb_t":None,"living_agb_co2_stock_t":None,
             "note":"SCL preliminary class for each grid pixel, not independent fine-resolution cover. No automatic biomass zero."}
 def require_research_opt_in(allowed):
     if P["allow_exploratory_by_default"]!="true" and allowed is not True:
         raise RuntimeError("Verified biomass/CO2 blocked: independent coverage and approved model missing. Explicit --experimental required for research only.")
 def verified_product_status():
-    return {"status":"blocked","reason":"No independently validated pixel coverage and applicable approved biomass model",
+    return {"status":"blocked","reason":"No independently validated pixel coverage, vegetation type and applicable approved biomass model",
             "approved_model":P["approved_model_status"],"biomass_t":None,"co2_stock_t":None}
