@@ -2,6 +2,7 @@
 Annual ESA labels are weak supervision, not monthly biomass truth.
 Annual spatial/temporal holdouts assess annual agreement only.
 """
+from coverage_gate import require_research_opt_in
 import argparse,csv,gzip,json,math
 from collections import defaultdict,Counter
 from pathlib import Path
@@ -53,7 +54,7 @@ def metrics(rows,pred,base):
     y=np.array([x[1] for x in rows]);w=np.array([x[2] for x in rows]);e=np.asarray(pred)-y;be=np.asarray(base)-y
     return {"n":len(rows),"area_weighted_mae_mg_ha":float(np.average(abs(e),weights=w)),"area_weighted_rmse_mg_ha":float(np.sqrt(np.average(e*e,weights=w))),"baseline_rmse_mg_ha":float(np.sqrt(np.average(be*be,weights=w))),"bias_mg_ha":float(np.average(e,weights=w)),"r2_weighted":float(1-np.sum(w*e*e)/np.sum(w*(y-np.average(y,weights=w))**2)) if np.var(y)>0 else None}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--observations",required=True);p.add_argument("--labels",required=True);p.add_argument("--out-dir",required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--observations",required=True);p.add_argument("--labels",required=True);p.add_argument("--out-dir",required=True);p.add_argument("--experimental",action="store_true",help="Explicitly allow unverified research output only");a=p.parse_args();require_research_opt_in(a.experimental)
     out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     labels=json.loads(Path(a.labels).read_text())["results"];units={(r["parcel_id"],r["h3_id"]):r for r in labels};area=sum(r["area_ha"] for r in labels)
     obs,raw=read_obs(a.observations,units);by=defaultdict(list)
@@ -81,7 +82,7 @@ def main():
     with gzip.open(out/"co2-observations.jsonl.gz","wt") as f:
         for o in obs:
             k=o["key"];area0=units[k]["area_ha"];agb=float(predict(model,o["x"]));co2=agb*area0*CO2
-            r={"parcel_id":k[0],"h3_id":k[1],"date":o["date"],"area_ha":area0,"agb_mg_ha":agb,"co2_stock_t":co2,"parcel_proxy":o["proxy"],"sources":o["source"]}
+            r={"status":"experimental_unverified","parcel_id":k[0],"h3_id":k[1],"date":o["date"],"area_ha":area0,"agb_mg_ha":agb,"co2_stock_t":co2,"parcel_proxy":o["proxy"],"sources":o["source"]}
             f.write(json.dumps(r,allow_nan=False)+"\n");monthly[k+(o["date"][:7],)].append(r);daily[o["date"]][k]=r
     months=[f"{y}-{m:02d}" for y in range(2021,2027) for m in range(1,13) if "2021-11"<=f"{y}-{m:02d}"<="2026-10"]
     rows=[];parcels=[];hexes=[];previous={};previous_month=None;yearly=defaultdict(list)
