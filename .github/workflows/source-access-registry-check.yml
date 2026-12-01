@@ -24,8 +24,8 @@ jobs:
           assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
           assert not c.execute('pragma foreign_key_check').fetchall()
           d=load()
-          assert {r['code']:r['status'] for r in d['source_access_register']}=={'SA-01':'connection_verified','SA-02':'download_verified','SA-03':'pending','SA-04':'pending'}
-          assert len(d['source_access_events'])==2 and len(d['lidar_quality_parameters'])==6
+          assert {r['code']:r['status'] for r in d['source_access_register']}=={'SA-01':'connection_verified','SA-02':'download_verified','SA-03':'pending','SA-04':'pending','SA-05':'external_access_denied'}
+          assert len(d['source_access_events'])==3 and len(d['lidar_quality_parameters'])==6
           assert len(d['development_governance_requirements'])==10
           assert len(d['vegetation_type_rules'])==24
           assert len(d['indicator_parameters'])==6
@@ -43,6 +43,8 @@ jobs:
             engine/earthdata_lidar.py
             engine/gedi_l4a.py
             engine/lidar.py
+            engine/simacc_access_check.py
+            .github/workflows/simacc-access-check.yml
             .github/workflows/earthdata-access-check.yml
             .github/workflows/earth-engine-connection-check.yml
             .github/workflows/source-access-registry-check.yml
