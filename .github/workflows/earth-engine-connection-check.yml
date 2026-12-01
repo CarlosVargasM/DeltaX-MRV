@@ -27,9 +27,10 @@ jobs:
           EE_PROJECT: involuted-smile-247019
         run: |
           python - <<'PY'
-          import ee, os, json
+          import ee, os, json, google.auth
           from pathlib import Path
-          ee.Initialize(project=os.environ['EE_PROJECT'])
+          credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/earthengine','https://www.googleapis.com/auth/cloud-platform'])
+          ee.Initialize(credentials=credentials, project=os.environ['EE_PROJECT'])
           assert ee.Number(1).getInfo()==1
           print('Earth Engine authentication and read-only computation OK')
           p='projects/forestdatapartnership/assets/coffee/model_2026a'
