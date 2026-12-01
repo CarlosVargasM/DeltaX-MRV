@@ -3,6 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"engine"))
 import numpy as np
 from vegetation_types import candidate,type_summary,RULES,MAP
+from marn_vegetation import mapped_type
 class VegetationType(unittest.TestCase):
     def test_tree_not_coffee(self):
         self.assertEqual(candidate(4,False,10,2,2025,2026)[0],"tree_cover_unspecified")
@@ -22,7 +23,14 @@ class VegetationType(unittest.TestCase):
         self.assertIsNone(s["living_agb_t"])
         self.assertEqual(s["verified_type_pixels"],0)
     def test_rules(self):
-        self.assertEqual(len(RULES),20)
+        self.assertEqual(len(RULES),24)
         self.assertIn("coffee_shade",RULES)
         self.assertIn("coffee_sun",RULES)
+    def test_marn_exact_labels(self):
+        self.assertEqual(mapped_type("Cafetal (media altura)"),"coffee_unspecified")
+        self.assertEqual(mapped_type("Cultivos anuales"),"annual_crop")
+        self.assertEqual(mapped_type("Caña de azucar"),"sugarcane")
+        self.assertEqual(mapped_type("Bosque de galeria"),"natural_forest")
+        self.assertEqual(mapped_type("Tejido edificado discontinuo"),"vegetation_unresolved")
+        self.assertEqual(mapped_type("unknown"),"vegetation_unresolved")
 if __name__=="__main__":unittest.main()
