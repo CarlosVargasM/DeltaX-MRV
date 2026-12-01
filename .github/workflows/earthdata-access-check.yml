@@ -24,7 +24,10 @@ jobs:
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
-          python engine/earthdata_lidar.py --parcels data/demo/parcel-indicators.geojson --product ${{ matrix.product }} --start 2025-04-01 --end 2025-04-15 --max-granules 2 --out nasa-${{ matrix.product }}.json
+          start=2025-04-01
+          end=2025-04-15
+          if [ "${{ matrix.product }}" = ATL08_V7 ]; then start=2024-01-01; end=2026-11-30; fi
+          python engine/earthdata_lidar.py --parcels data/demo/parcel-indicators.geojson --product ${{ matrix.product }} --start "$start" --end "$end" --max-granules 2 --out nasa-${{ matrix.product }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
