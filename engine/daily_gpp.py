@@ -1,6 +1,7 @@
 """Observation-driven VPM-inspired GPP. No ESA/biomass labels or regression.
 Gross photosynthetic uptake (not net sequestration). C3 and C4 parameter scenarios.
 """
+from coverage_gate import require_research_opt_in
 import argparse,json,gzip,csv,math,calendar
 from pathlib import Path
 from collections import defaultdict
@@ -54,7 +55,7 @@ def read(root,units):
     for (k,d),(_,e,l,s) in sorted(best.items()):grouped[k].append((d,e,l,s))
     return grouped,raw,len(best)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--observations",required=True);p.add_argument("--parcels",required=True);p.add_argument("--out-dir",required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--observations",required=True);p.add_argument("--parcels",required=True);p.add_argument("--out-dir",required=True);p.add_argument("--experimental",action="store_true",help="Explicitly allow unverified research output only");a=p.parse_args();require_research_opt_in(a.experimental)
     out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
     units={};fs=json.loads(Path(a.parcels).read_text())["features"]
     for f in fs:
