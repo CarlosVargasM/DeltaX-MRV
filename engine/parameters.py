@@ -24,6 +24,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "015_source_access_register.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "016_earthdata_access_validation.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "017_nasa_download_verified.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "018_simacc_access.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
