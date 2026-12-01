@@ -15,6 +15,7 @@ from sentinel_ndvi import discover, physical, STAC, COLLECTION
 from sentinel_indices import SPECS, calculate, SCL_ALLOWED
 import cloud_scene
 import coverage_gate
+from vegetation_types import reference_grids,type_summary
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -62,6 +63,8 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                     for k in sorted({k for n in names for k in SPECS[n][2]}):
                         try:bands[k]=read(k)
                         except Exception as ex:bad[k]=str(ex)
+                    year=int(item["properties"]["datetime"][:4])
+                    veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
                     for f in features:
                         geom=transform_geom("EPSG:4326",ref.crs,f["geometry"])
                         # Crop each parcel's computation to its own grid window, retaining actual pixel centers.
@@ -74,6 +77,12 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         cover,cover_blocked=coverage_gate.screen_grid(scl[sl],inside,q["valid"][sl] if q is not None else None)
                         cover_summary=coverage_gate.summary(cover,cover_blocked,inside,abs(pt.a))
                         cover_summary["cloud_qc_available"]=q is not None
+                        def vr(k):return veg_refs[k][sl] if k in veg_refs else None
+                        mixed=np.zeros(inside.shape,bool)
+                        for k in ("WC_mixed","IO_mixed"):
+                            if k in veg_refs:mixed |= veg_refs[k][sl]
+                        cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                        cover_summary["vegetation_type"]["source_status"]=veg_meta
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
