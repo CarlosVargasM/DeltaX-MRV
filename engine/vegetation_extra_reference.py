@@ -30,14 +30,39 @@ def main():
     try:
         base=P["marn_ecosystem_url"];meta=request(base,{"f":"json"})
         (out/"marn-layer-metadata.json").write_text(json.dumps(meta,ensure_ascii=False))
-        params={"f":"json","where":"1=1","geometry":",".join(map(str,bbox)),"geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects","returnIdsOnly":"true"}
-        ids=request(base+"/query",params).get("objectIds") or []
-        if len(ids)>10000:raise ValueError("too many polygons for pilot; split bbox")
-        features=[]
-        for i in range(0,len(ids),100):
-            q=request(base+"/query",{"f":"geojson","objectIds":",".join(map(str,ids[i:i+100])),"outFields":"objectid,clasifecosistema,cobertura,clasifunesco","returnGeometry":"true","outSR":4326})
-            if q.get("exceededTransferLimit"):raise ValueError("Truncated polygon batch")
-            features.extend(q.get("features",[]))
+        from concurrent.futures import ThreadPoolExecutor
+        groups=defaultdict(list)
+        for i,(lon,lat) in enumerate(ll):groups[(math.floor(lon/.025),math.floor(lat/.025))].append(i)
+        def find_ids(ix):
+            v=ll[ix];w,s,e,n=v[:,0].min(),v[:,1].min(),v[:,0].max(),v[:,1].max()
+            geom={"xmin":float(w)-1e-7,"ymin":float(s)-1e-7,"xmax":float(e)+1e-7,"ymax":float(n)+1e-7,"spatialReference":{"wkid":4326}}
+            params={"f":"json","where":"1=1","geometry":json.dumps(geom),"geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects","returnIdsOnly":"true"}
+            try:
+                found=request(base+"/query",params).get("objectIds") or []
+                if len(found)>4000:raise ValueError("Group polygon limit exceeded")
+                return found,None
+            except Exception as ex:return [],{"pixels":len(ix),"error":str(ex)[:250]}
+        ids=set();query_errors=[]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for i,(found,err) in enumerate(pool.map(find_ids,groups.values())):
+                ids.update(found)
+                if err:query_errors.append(err)
+                print(json.dumps({"marn_group":i+1,"total_groups":len(groups),"ids":len(found),"error":err}),flush=True)
+        ids=sorted(ids)
+        report["marn_query_groups"]=len(groups);report["marn_query_errors"]=query_errors
+        if not ids and query_errors:raise RuntimeError("No successful polygon search")
+        def download_group(ids0):
+            try:
+                q=request(base+"/query",{"f":"geojson","objectIds":",".join(map(str,ids0)),"outFields":"objectid,clasifecosistema,cobertura,clasifunesco","returnGeometry":"true","outSR":4326})
+                if q.get("exceededTransferLimit"):raise ValueError("Truncated polygon batch")
+                return q.get("features",[]),None
+            except Exception as ex:return [],{"ids":len(ids0),"error":str(ex)[:250]}
+        features=[];download_errors=[]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            for batch,err in pool.map(download_group,[ids[i:i+50] for i in range(0,len(ids),50)]):
+                features.extend(batch)
+                if err:download_errors.append(err)
+        report["marn_download_errors"]=download_errors
         (out/"marn-polygons.geojson").write_text(json.dumps({"type":"FeatureCollection","features":features},ensure_ascii=False))
         usable=[];attrs=[]
         for f in features:
@@ -53,7 +78,7 @@ def main():
             if not m:labels["unmapped"]+=1
             elif len(m)>1:labels["overlap_unresolved"]+=1
             else:labels[str(m[0].get("cobertura") or "missing_label")]+=1
-        report["sources"]["MARN"]={"status":"polygon_intersection_reference_only","catalog_ids":len(ids),"downloaded_polygons":len(features),"usable_polygons":len(usable),"pixel_labels":dict(labels),"reference_date":None,"layer":base}
+        report["sources"]["MARN"]={"status":"partial_reference" if query_errors or download_errors else "polygon_intersection_reference_only","catalog_ids":len(ids),"downloaded_polygons":len(features),"usable_polygons":len(usable),"pixel_labels":dict(labels),"reference_date":None,"layer":base}
     except Exception as e:report["sources"]["MARN"]={"status":"unavailable","error":str(e)[:350]}
     io=np.full(len(rows),np.nan);year=None
     try:
