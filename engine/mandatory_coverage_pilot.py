@@ -15,6 +15,8 @@ from affine import Affine
 from coverage_calibration_pilot import WC,read,bands,ratio
 from coverage_gate import screen_grid,label,summary,verified_product_status
 from sentinel_ndvi import STAC,COLLECTION
+from parameters import load
+P={r['parameter']:r['value'] for r in load()['infrastructure_source_parameters']}
 
 def osm(bounds,crs):
     w,s,e,n=bounds;bb=f"{s},{w},{n},{e}"
@@ -22,14 +24,14 @@ def osm(bounds,crs):
     errors=[]
     raw=None
     # Public OSM sources; a refused query does not mean absent infrastructure.
-    for endpoint in ("https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"):
+    for endpoint in (P["overpass_primary"],P["overpass_secondary"]):
         try:
             r=requests.get(endpoint,params={"data":query},headers={"User-Agent":"DeltaX-MRV research pilot (read-only)"},timeout=35)
             r.raise_for_status();raw=r.json();raw["endpoint"]=endpoint;break
         except Exception as e:errors.append(str(e).split("?")[0][:200])
     if raw is None:
         import xml.etree.ElementTree as ET
-        endpoint="https://api.openstreetmap.org/api/0.6/map"
+        endpoint=P["osm_map"]
         r=requests.get(endpoint,params={"bbox":f"{w},{s},{e},{n}"},headers={"User-Agent":"DeltaX-MRV research pilot (read-only)"},timeout=45)
         r.raise_for_status();root=ET.fromstring(r.content)
         nodes={x.attrib["id"]:{"lon":float(x.attrib["lon"]),"lat":float(x.attrib["lat"])} for x in root.findall("node")}
@@ -69,7 +71,7 @@ def main():
         with rasterio.open(item["assets"]["rededge1"]["href"]) as ref:
             geom=shape(transform_geom("EPSG:4326",ref.crs,f["geometry"]))
             # Include nearby settlement and roads, not just agricultural parcel.
-            region=geom.envelope.buffer(1800).envelope
+            region=geom.envelope.buffer(float(P["pilot_halo_m"])).envelope
             win=geometry_window(ref,[mapping(region)],boundless=True);w,h=int(win.width),int(win.height)
             t=ref.window_transform(win);crs=ref.crs
         bounds=shape(transform_geom(crs,"EPSG:4326",mapping(region))).bounds
