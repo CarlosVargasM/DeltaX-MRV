@@ -1,0 +1,24 @@
+name: SIMACC authorized read test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/simacc-access-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect public API specification and authorized read endpoints
+        env:
+          SIMACC_TOKEN: ${{ secrets.SIMACC_TOKEN }}
+        run: python3 engine/simacc_access_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simacc-access-report
+          path: simacc-access-report.json
+          if-no-files-found: error
