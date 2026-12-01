@@ -15,6 +15,9 @@ from sentinel_ndvi import geometry, physical, discover, STAC
 # B08=nir, B04=red, B02=blue, B05=rededge1, B11=swir16, B12=swir22.
 from parameters import spectral_configuration
 import cloud_scene
+from negative_review import screen
+from parameters import load
+RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
 def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, additional_valid=None):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
@@ -49,6 +52,7 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
         "mean":float(values.mean()) if count else None,"min":float(values.min()) if count else None,
         "max":float(values.max()) if count else None,"median":float(np.median(values)) if count else None,
         "std":float(values.std()) if count else None}
+    result['negative_review']=screen(name,pixels,scl,inside,den,num,keys,bands,RANGE_KIND[name])
     return (result,pixels) if return_pixels else result
 def process(item,aoi,min_coverage=.70):
     assets=item["assets"];out={};errors={}
