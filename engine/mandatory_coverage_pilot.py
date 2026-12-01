@@ -28,7 +28,7 @@ def osm(bounds,crs):
         try:
             r=requests.get(endpoint,params={"data":query},headers={"User-Agent":"DeltaX-MRV research pilot (read-only)"},timeout=35)
             r.raise_for_status();raw=r.json();raw["endpoint"]=endpoint;break
-        except Exception as e:errors.append(str(e).split("?")[0][:200])
+        except Exception as exc:errors.append(str(exc).split("?")[0][:200])
     if raw is None:
         import xml.etree.ElementTree as ET
         endpoint=P["osm_map"]
