@@ -16,6 +16,7 @@ from sentinel_indices import SPECS, calculate, SCL_ALLOWED
 import cloud_scene
 import coverage_gate
 from vegetation_types import reference_grids,type_summary
+from marn_vegetation import marn_grid,summarize_marn
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -65,6 +66,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         except Exception as ex:bad[k]=str(ex)
                     year=int(item["properties"]["datetime"][:4])
                     veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
+                    marn,marn_meta=marn_grid(ref.crs,tr,width,height)
                     for f in features:
                         geom=transform_geom("EPSG:4326",ref.crs,f["geometry"])
                         # Crop each parcel's computation to its own grid window, retaining actual pixel centers.
@@ -83,6 +85,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                             if k in veg_refs:mixed |= veg_refs[k][sl]
                         cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                         cover_summary["vegetation_type"]["source_status"]=veg_meta
+                        cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn[sl] if marn is not None else None,inside)}
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
