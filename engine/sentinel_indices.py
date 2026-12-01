@@ -15,6 +15,7 @@ from sentinel_ndvi import geometry, physical, discover, STAC
 # B08=nir, B04=red, B02=blue, B05=rededge1, B11=swir16, B12=swir22.
 from parameters import spectral_configuration
 import cloud_scene
+import coverage_gate
 from negative_review import screen
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
@@ -78,11 +79,15 @@ def process(item,aoi,min_coverage=.70):
                         return raw if key=="scl" else physical(raw,assets[key])
                     scl=read("scl"); cache={}
                     q,meta=cloud_scene.evaluate(item,ref.crs,tr,width,height) if cloud_scene.enabled() else (None,{"status":"not_evaluated","reason":"s2cloudless manifest not configured"})
+                    cover,cover_blocked=coverage_gate.screen_grid(scl,inside,q["valid"] if q is not None else None)
+                    cover_summary=coverage_gate.summary(cover,cover_blocked,inside,abs(tr.a))
+                    cover_summary["cloud_qc_available"]=q is not None
                     for name in names:
                         try:
                             for k in SPECS[name][2]:
                                 if k not in cache:cache[k]=read(k)
                             out[name]=calculate(name,cache,scl,inside,min_coverage,additional_valid=q["valid"] if q is not None else None)
+                            out[name]["coverage_gate"]=cover_summary
                             out[name]["cloud_qc"]={**meta,"counts":{k:int((inside&v).sum()) for k,v in q.items()} if q is not None else None}
                             out[name]["assets"]={k:assets[k]["href"] for k in (*SPECS[name][2],"scl")}
                             out[name]["radiometry"]={k:assets[k]["raster:bands"][0] for k in SPECS[name][2]}
