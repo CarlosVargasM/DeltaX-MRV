@@ -3,6 +3,7 @@ import json
 from datetime import date,timedelta
 from service import conn,now
 from parcel_indices import run
+from coverage_gate import verified_product_status
 
 def main():
     with conn() as c:
@@ -14,7 +15,7 @@ def main():
     report=run(fs,str(start),str(end),6,.70,0,1)
     with conn() as c:
         for row in report["results"]:
-            payload={**row,"processed_at":now(),"start":str(start),"end":str(end),
+            payload={**row,"verified_biomass":verified_product_status(),"processed_at":now(),"start":str(start),"end":str(end),
                      "status":"measured" if any(v["quality"]=="passes_coverage_screen" for v in row["indices"].values()) else "no_accepted_measurement"}
             c.execute("UPDATE registry SET result=? WHERE id=? AND enabled=1",(json.dumps(payload,allow_nan=False),row["parcel_id"]))
     print("Processed",len(report["results"]),"enabled fields")
