@@ -14,6 +14,7 @@ from shapely.ops import unary_union
 from sentinel_ndvi import discover, physical, STAC, COLLECTION
 from sentinel_indices import SPECS, calculate, SCL_ALLOWED
 import cloud_scene
+import coverage_gate
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -70,10 +71,14 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         if x1<=x0 or y1<=y0:continue
                         sl=np.s_[y0:y1,x0:x1];pt=tr*rasterio.Affine.translation(x0,y0)
                         inside=geometry_mask([geom],out_shape=(y1-y0,x1-x0),transform=pt,invert=True)
+                        cover,cover_blocked=coverage_gate.screen_grid(scl[sl],inside,q["valid"][sl] if q is not None else None)
+                        cover_summary=coverage_gate.summary(cover,cover_blocked,inside,abs(pt.a))
+                        cover_summary["cloud_qc_available"]=q is not None
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
                             r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True,additional_valid=q["valid"][sl] if q is not None else None)
+                            r["coverage_gate"]=cover_summary
                             r["cloud_qc"]={**meta,"counts":{k:int((inside&v[sl]).sum()) for k,v in q.items()} if q is not None else None}
                             land=inside & np.isin(scl[sl],SCL_ALLOWED)
                             checks={}
