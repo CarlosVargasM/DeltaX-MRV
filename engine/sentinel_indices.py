@@ -18,7 +18,7 @@ import cloud_scene
 import coverage_gate
 from territorial_surfaces import summarize as summarize_surfaces
 from vegetation_types import reference_grids,type_summary
-from marn_vegetation import marn_grid,summarize_marn
+from marn_vegetation import marn_grid,summarize_marn,context_areas
 from negative_review import screen
 import pixel_audit
 import parallel_evidence
@@ -104,6 +104,7 @@ def process(item,aoi,min_coverage=.70,pixel_dir=None):
                     cover_summary["vegetation_type"]["source_status"]=veg_meta
                     cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,tr,cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                     cover_summary["parallel_evidence"]=parallel_evidence.examine(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed,marn,cover_summary["territorial_surfaces"])
+                    cover_summary["official_reference_areas"]=context_areas(geom,ref.crs)
                     cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
                     for name in names:
                         try:
