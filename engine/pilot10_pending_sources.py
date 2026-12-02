@@ -112,7 +112,7 @@ def infrastructure(geoms,out):
 def gedi(geoms,out,reg):
     import earthaccess,h5py
     from shapely import intersects_xy
-    g=geoms['pilot'];report={'pilot':'PILOT-10HA','product':'GEDI02_B V003','window':['2024-01-01','2026-11-30'],'status':'not_completed','granules':[],'rows':[]}
+    g=geoms['pilot'];report={'pilot':'PILOT-10HA','product':'GEDI02_B V003','window':['2024-01-01','2026-11-30'],'dictionary':'https://lpdaac.usgs.gov/documents/2438/gedi_l2b_v3_product_data_dictionary.html','status':'not_completed','granules':[],'rows':[]}
     try:
         # Existing bounded pilot acquisition; do not describe as exhaustive.
         limit=int(next(r['value'] for r in reg['atl08_read_parameters'] if r['parameter']=='candidate_limit'))
@@ -130,13 +130,17 @@ def gedi(geoms,out,reg):
                     with h5py.File(p,'r') as h:
                         for beam in h:
                             if not re.fullmatch(r'BEAM\d+',beam):continue
-                            b=h[beam];keys=['geolocation/lat_lowestmode','geolocation/lon_lowestmode','cover','rh100','l2b_quality_flag_rel3','geolocation/degrade_flag','shot_number']
+                            b=h[beam];keys=['lat_lowestmode','lon_lowestmode','cover','rch','l2b_quality_flag_rel3','geolocation/degrade_flag','shot_number','l2_algrunflag']
                             if not all(k in b for k in keys):raise ValueError('Required L2B V003 field missing: '+','.join(k for k in keys if k not in b))
                             lat,lon=(b[k][:] for k in keys[:2]);ix=np.flatnonzero(np.isfinite(lat)&np.isfinite(lon));ix=ix[intersects_xy(g,lon[ix],lat[ix])]
                             for j in ix:
-                                cover,height,quality,degrade,shot=[b[k][j] for k in keys[2:]]
-                                v=float(cover);h0=float(height);good=bool(np.isfinite(v) and 0<=v<=1 and np.isfinite(h0) and h0>=0 and h0<1e20 and int(quality)==1 and int(degrade)==0)
-                                report['rows'].append({'granule':e['id'],'beam':beam,'shot':str(shot),'lat':float(lat[j]),'lon':float(lon[j]),'cover_fraction':v if np.isfinite(v) and 0<=v<=1 else None,'rh100_m':h0 if np.isfinite(h0) and 0<=h0<1e20 else None,'quality':int(quality),'degrade':int(degrade),'status':'preliminary_candidate' if good else 'excluded'})
+                                cover,quality,degrade,shot,run=[b[k][j] for k in keys[2:] if k!='rch']
+                                ds=b['rch'];n=len(lat)
+                                if ds.shape==(n,101):height=ds[j,100]
+                                elif ds.shape==(101,n):height=ds[100,j]
+                                else:raise ValueError('Unexpected rch dimensions')
+                                v=float(cover);h0=float(height)/100.0;good=bool(np.isfinite(v) and 0<=v<=1 and np.isfinite(h0) and 0<=h0<=213 and int(quality)==1 and int(degrade)==0 and int(run)==1)
+                                report['rows'].append({'granule':e['id'],'beam':beam,'shot':str(shot),'lat':float(lat[j]),'lon':float(lon[j]),'cover_fraction':v if np.isfinite(v) and 0<=v<=1 else None,'rch100_m':h0 if np.isfinite(h0) and 0<=h0<=213 else None,'rch100_raw_cm':int(height),'quality':int(quality),'degrade':int(degrade),'algorithm_run':int(run),'status':'preliminary_candidate' if good else 'excluded'})
                     item['status']='processed'
             except Exception as ex:item.update(status='error',error=err(ex))
             write(out/'summary.json',report)
