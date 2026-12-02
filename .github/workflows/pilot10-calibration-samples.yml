@@ -1,0 +1,33 @@
+name: MRV step 2 external calibration samples
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - engine/cultivation_calibration.py
+      - engine/sql/028_cultivation_calibration.sql
+      - .github/workflows/pilot10-calibration-samples.yml
+permissions:
+  contents: read
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python engine/cultivation_calibration.py
+      - run: |
+          git rev-parse HEAD > calibration-evidence/commit.txt
+          git archive --format=zip --output=calibration-evidence/DeltaX-MRV-code.zip HEAD
+          cd calibration-evidence
+          sha256sum *.json *.geojson *.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-external-calibration-evidence
+          path: calibration-evidence/
+          if-no-files-found: error
