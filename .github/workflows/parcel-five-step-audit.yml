@@ -1,0 +1,44 @@
+name: MRV real parcels five-step audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/parcel-five-step-audit.yml'
+      - 'engine/parcel_indices.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46313220099
+          name: selected-parcels-200ha
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Verify existing 247 pilot parcels
+        run: python -c "import json; d=json.load(open('input/selected-parcels.geojson')); assert len(d['features'])==247 and abs(d['metadata']['union_area_ha']-199.2949)<0.0001"
+      - name: Audit real pixels and candidate classes across original parcels
+        run: |
+          mkdir -p evidence
+          python engine/parcel_indices.py --parcels input/selected-parcels.geojson --start 2026-01-01 --end 2026-04-30 --max-scenes 1 --shard ${{ matrix.shard }} --shards 4 --out evidence/report.json --pixel-dir evidence/pixels
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-parcel-audit-${{ matrix.shard }}
+          path: evidence/
+          if-no-files-found: warn
