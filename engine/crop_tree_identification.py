@@ -1,4 +1,4 @@
-"""Step 3 experimental identification, reusing archived signatures and valid pixels."""
+"""Step 3: simplified classes; archived measurements and step-2 support only."""
 import argparse,json,math
 from collections import Counter,defaultdict
 from pathlib import Path
@@ -10,14 +10,25 @@ def main():
     ap=argparse.ArgumentParser()
     for k in ('input','step2','out'):ap.add_argument('--'+k,type=Path,required=True)
     a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
-    registry=load()['crop_tree_reference_classes']
-    mapping={r['original_label']:r['output_class'] for r in registry}
-    sig=json.loads((a.step2/'signatures.json').read_text()); prototypes=sig['signatures']; scale=np.array(sig['scale'])
-    if set(prototypes)-set(mapping):raise ValueError('Unregistered reference class')
+    registry=load();mapping={r['original_label']:r['output_class'] for r in registry['crop_tree_reference_classes']}
+    groups={r['output_class']:r['parent_class'] for r in registry['crop_tree_output_classes']}
+    rules={r['parameter']:r['value'] for r in registry['crop_tree_simplified_rules']}
+    if rules['method']!='grouped_reference_signatures':raise ValueError('Unexpected classification method')
+    ext={r['id']:r for r in json.loads((a.input/'external-features.json').read_text()) if r['id']<1000 and r['status']=='usable' and r['properties'].get('original_label') in mapping}
+    split=json.loads((a.input/'model.json').read_text())['split_ids']; parts=[[ext[i] for i in ids if i in ext] for ids in split]
+    blocks=[{tuple(s['block']) for s in p} for p in parts]
+    if any(blocks[i]&blocks[j] for i in range(3) for j in range(i)):raise ValueError('Spatial overlap')
+    sig=json.loads((a.step2/'signatures.json').read_text()); raw=sig['signatures']; scale=np.array(sig['scale'])
+    prototypes={name:{**r,'output_class':mapping[name],'parent_class':r['binary_class']} for name,r in raw.items()}
+    for name,r in prototypes.items():
+        if groups[r['output_class']]!=r['parent_class']:raise ValueError('Parent mismatch')
+    supported={r['output_class'] for r in prototypes.values()}
+    training_counts=Counter()
+    for r in prototypes.values():training_counts[r['output_class']]+=r['n_polygons']
     def predict(v,group=None):
-        ds=[(float(np.linalg.norm((np.array(v)-r['mean'])/scale)),name) for name,r in prototypes.items() if group is None or r['binary_class']==group]
-        if not ds:raise ValueError('No matching group signature')
-        return mapping[min(ds)[1]]
+        ds=[(float(np.linalg.norm((np.array(v)-r['mean'])/scale)),name) for name,r in prototypes.items() if group is None or r['parent_class']==group]
+        if not ds:raise ValueError('No supported class for parent')
+        return prototypes[min(ds)[1]]['output_class']
     pilot=json.loads((a.input/'pilot-features.json').read_text()); old=json.loads((a.step2/'pilot-binary.json').read_text()); parents={(r['row'],r['col']):r for r in old['pixels']}
     pixels=[]
     for p in pilot['pixels']:
@@ -27,18 +38,21 @@ def main():
         if (group=='no_data') != (p['vector'] is None):raise ValueError('Step 2 missing data mismatch')
         cls='no_data' if group=='no_data' else predict(p['vector'],group)
         pixels.append({**parent,'parent_class':group,'class':cls})
-    classes=tuple(sorted(set(mapping.values())));areas=summarize(pixels,pilot['area_m2'],classes)
-    ext={r['id']:r for r in json.loads((a.input/'external-features.json').read_text()) if r['id']<1000 and r['status']=='usable'}
-    split=json.loads((a.input/'model.json').read_text())['split_ids']
-    def evaluate(ids):
-        cm=Counter();n=0
-        for i in ids:
-            if i not in ext:continue
-            s=ext[i];expected=mapping[s['properties']['original_label']];weights=defaultdict(float)
+    if len(pixels)!=len(parents):raise ValueError('Pixel count mismatch')
+    areas=summarize(pixels,pilot['area_m2'],tuple(groups))
+    parent_ha={g:sum(a['ha'] for c,a in areas.items() if (groups.get(c,'no_data'))==g) for g in ('cultivated','noncultivated','no_data')}
+    for g,ha in parent_ha.items():
+        if not math.isclose(ha,old['areas'][g]['ha'],abs_tol=1e-8):raise ValueError('Step 2 area changed')
+    def evaluate(ss):
+        cm=Counter();predictions=[]
+        for s in ss:
+            expected=mapping[s['properties']['original_label']];weights=defaultdict(float)
             for p in s['pixels']:
                 if p['vector'] is not None:weights[predict(p['vector'])]+=p['observed_m2']
-            predicted=max(sorted(weights),key=weights.get);cm[expected+'->'+predicted]+=1;n+=1
-        return {'n':n,'agreement':sum(v for k,v in cm.items() if k.split('->')[0]==k.split('->')[1])/n if n else None,'matrix':dict(cm),'reference_classes_tested':sorted({k.split('->')[0] for k in cm})}
-    summary={'status':'experimental_only','pilot':'PILOT-10HA','source':'MARN / CCAD-GIZ adaptation','areas':areas,'validation':evaluate(split[1]),'test':evaluate(split[2]),'scope_note':'Nine available reference categories only; cereals beyond rice, fruit species, isolated tree counts and other classes not verified. No coffee shade differentiation. Historical labels; test not newly collected ground truth. Classifier selects closest available prototype, not confirmed species identity. Step 2 parent areas preserved.'}
-    (a.out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));(a.out/'pixels.json').write_text(json.dumps(pixels,ensure_ascii=False,indent=2));print(json.dumps(summary,ensure_ascii=False))
+            predicted=max(sorted(weights),key=weights.get);cm[expected+'->'+predicted]+=1
+            predictions.append({'id':s['id'],'expected':expected,'predicted':predicted})
+        n=len(ss)
+        return {'n':n,'agreement':sum(v for k,v in cm.items() if k.split('->')[0]==k.split('->')[1])/n if n else None,'matrix':dict(cm),'reference_classes_tested':sorted({k.split('->')[0] for k in cm}),'predictions':predictions}
+    summary={'status':'experimental_only','pilot':'PILOT-10HA','sql':'037','source':'MARN / CCAD-GIZ adaptation','areas':areas,'step2_parent_ha':parent_ha,'pixel_count':len(pixels),'training_counts':dict(training_counts),'unsupported_classes':sorted(set(groups)-supported),'validation':evaluate(parts[1]),'test':evaluate(parts[2]),'scope_note':'Categorías de salida simplificadas; se conservan firmas espectrales diferenciadas. Bosques: superficie candidata, no inventario ni árboles de sombra dentro del café. Sin firmas de otras superficies, el modelo asigna toda área no cultivada observada a Bosques; no demuestra que toda esa área sea bosque. Cero asignado a otras superficies no acredita ausencia. Concordancia retrospectiva por polígono, no exactitud general ni prueba independiente nueva.'}
+    (a.out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));(a.out/'pixels.json').write_text(json.dumps(pixels,ensure_ascii=False,indent=2));(a.out/'signatures.json').write_text(json.dumps({'scale':scale.tolist(),'signatures':prototypes},ensure_ascii=False,indent=2));print(json.dumps(summary,ensure_ascii=False))
 if __name__=='__main__':main()
