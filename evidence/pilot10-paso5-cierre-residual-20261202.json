@@ -1,0 +1,43 @@
+{
+  "pilot": "PILOT-10HA",
+  "date": "2026-12-02",
+  "step": 5,
+  "status": "processing_complete",
+  "definition": "Otras superficies: no cultivos ni vegetación",
+  "sql_existing": "038 CTS-07; 035 MD-06/07",
+  "source": "evidence/pilot10-step3-prueba03-summary.json",
+  "source_cells": 289,
+  "area_ha": 9.99615204801183,
+  "classes": [
+    {
+      "class": "cultivos",
+      "ha": 8.75,
+      "percent": 87.53368254077647
+    },
+    {
+      "class": "vegetacion_no_cultivo",
+      "ha": 0.86,
+      "percent": 8.603310512579172
+    },
+    {
+      "class": "otras_superficies",
+      "ha": 0,
+      "percent": 0
+    },
+    {
+      "class": "sin_datos",
+      "ha": 0.38615204801182973,
+      "percent": 3.863006946644363
+    }
+  ],
+  "closure_percent": 100,
+  "checks": {
+    "residual_reconciled": true,
+    "prior_steps_unchanged": true,
+    "source_unit_tests": {
+      "passed": 5,
+      "total": 5
+    }
+  },
+  "limitations": "Cero residual del modelo vigente, no prueba de ausencia física de infraestructura. OSM queda contraste separado, no se descuenta ni duplica. No exige subdividir estructuras."
+}
