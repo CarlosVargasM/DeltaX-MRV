@@ -95,10 +95,10 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
-                            r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True,additional_valid=q["valid"][sl] if q is not None else None)
+                            r,pixels,raw_pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_raw=True,additional_valid=q["valid"][sl] if q is not None else None)
                             if pixel_dir is not None:
                                 parcel_key=hashlib.sha256(str(f["id"]).encode()).hexdigest()[:24]
-                                r["pixel_audit"]=pixel_audit.save(Path(pixel_dir)/parcel_key,item["id"],name,{k:bands[k][sl] for k in keys},{k:raw_cache[k][sl] for k in keys},scl[sl],inside,pixels,pt,ref.crs,q["valid"][sl] if q is not None else None)
+                                r["pixel_audit"]=pixel_audit.save(Path(pixel_dir)/parcel_key,item["id"],name,{k:bands[k][sl] for k in keys},{k:raw_cache[k][sl] for k in keys},scl[sl],inside,raw_pixels,pt,ref.crs,q["valid"][sl] if q is not None else None,calculation_pixels=pixels)
                                 r["pixel_audit"]["parcel_key"]=parcel_key
                                 if r["pixel_audit"]["status"]!="passed":errors.append({"parcel":str(f["id"]),"indicator":name,"error":"pixel audit failed or no valid pixels"})
                             r["coverage_gate"]=cover_summary
