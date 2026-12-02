@@ -7,9 +7,14 @@
     "url": "https://simacc.ambiente.gob.sv/p/clasificacion-ecosistemas",
     "probe": "catalog",
     "utility": "Alta: clases de cobertura y cultivo; contraste histórico.",
-    "status": "operativo_previo",
+    "status": "http_error",
     "next_action": "Sin registro para cartografía pública; ya utilizada; conservar evidencia previa.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "operativo_previo",
+    "http": 403,
+    "observed": "Cartografía previamente utilizada; nueva consulta rechazada. No repetir.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-02",
@@ -19,9 +24,14 @@
     "url": "https://simacc.ambiente.gob.sv/api/documentation",
     "probe": "hold",
     "utility": "Alta: automatización.",
-    "status": "solicitud_enviada",
+    "status": "request_submitted",
     "next_action": "Solicitud 2026-12-01 a sea@ambiente.gob.sv; HTTP 403 previo; no repetir ni eludir.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "solicitud_enviada",
+    "http": null,
+    "observed": "Solicitud enviada 2026-12-01; API HTTP403 previa. Esperar respuesta.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-03",
@@ -31,9 +41,14 @@
     "url": "https://www.ambiente.gob.sv/servicios/inventarionacionalbosques/",
     "probe": "catalog",
     "utility": "Alta: DAP, altura, biomasa y sombra si existen datos de parcela.",
-    "status": "pendiente_datos",
+    "status": "http_error",
     "next_action": "Confirmar datos detallados y permisos; no confundir con solicitud API.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_datos",
+    "http": 403,
+    "observed": "No se obtuvieron microdatos; confirmar disponibilidad de inventario.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-04",
@@ -43,9 +58,14 @@
     "url": "https://cloud.cnr.gob.sv/ArcGIS/rest/services/SVWGS84/MapOficial/MapServer",
     "probe": "hold",
     "utility": "Complementaria: geometría de infraestructura.",
-    "status": "403_previo",
+    "status": "prior_http_error",
     "next_action": "No bloqueante; caminos ya cerrados; no repetir.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "403_previo",
+    "http": 403,
+    "observed": "No prioritario, camino cerrado; no repetir.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-05",
@@ -55,9 +75,14 @@
     "url": "https://marn.gob.gt/direccion-de-analisis-geospacial-y-cambio-climatico/",
     "probe": "catalog",
     "utility": "Alta: contexto ambiental.",
-    "status": "pendiente_prueba",
+    "status": "catalog_only",
     "next_action": "Identificar archivo o geoservicio numérico.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Catálogo accesible, sin enlace de datos detectado.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-06",
@@ -67,9 +92,14 @@
     "url": "https://sig.inab.gob.gt/server/rest/services/Hosted/service_5e159101c31b4702b664de122eb3b7c4/FeatureServer/8",
     "probe": "arcgis_count",
     "utility": "Muy alta: inventario y parámetros forestales; no datos personales.",
-    "status": "pendiente_prueba",
+    "status": "count_verified",
     "next_action": "Consultar conteo y metadatos exclusivamente; no descargar registros personales.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Metadatos de árboles y conteo leído: 0; no hay registros accesibles en esa consulta.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-07",
@@ -79,9 +109,14 @@
     "url": "https://apps.maga.gob.gt/sieagro/Normativas?categoriaId=204&clasificacionId=21&tipoId=1",
     "probe": "catalog",
     "utility": "Alta: referencias agrícolas.",
-    "status": "pendiente_prueba",
+    "status": "catalog_only",
     "next_action": "Identificar conjunto geográfico y licencia.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Catálogo accesible; sin enlace directo detectado.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-08",
@@ -91,9 +126,14 @@
     "url": "https://geoportal.icf.gob.hn/",
     "probe": "catalog",
     "utility": "Muy alta: café 2020, palma, bosque 2024.",
-    "status": "pendiente_prueba",
+    "status": "catalog_only",
     "next_action": "Identificar enlace efectivo a mapa, formato y permiso.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Geoportal accesible; enlaces de descarga no expuestos como anclas.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-09",
@@ -103,9 +143,14 @@
     "url": "https://sigmof.icf.gob.hn/mapa-de-cafe/",
     "probe": "catalog",
     "utility": "Alta: metodología y referencia cafetalera.",
-    "status": "pendiente_prueba",
+    "status": "connection_refused",
     "next_action": "Verificar disponibilidad de mapa y metodología.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": null,
+    "observed": "Conexión rechazada.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-10",
@@ -115,9 +160,14 @@
     "url": "https://www.ineter.gob.ni/ide-ineter/direccion-general-de-ordenamiento-territorial/",
     "probe": "catalog",
     "utility": "Alta: series históricas y cultivos.",
-    "status": "pendiente_prueba",
+    "status": "tls_error",
     "next_action": "Identificar WFS/WCS o descarga original; WMS no equivale a datos numéricos.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": null,
+    "observed": "CERTIFICATE_VERIFY_FAILED; no deshabilitar TLS. Alternativa oficial AtlasNacionalSuelo.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-11",
@@ -127,9 +177,14 @@
     "url": "https://www.marena.gob.ni/",
     "probe": "catalog",
     "utility": "Complementaria: bosques y áreas protegidas.",
-    "status": "pendiente_prueba",
+    "status": "tls_error",
     "next_action": "Identificar recurso georreferenciado específico.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": null,
+    "observed": "CERTIFICATE_VERIFY_FAILED.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-12",
@@ -139,9 +194,14 @@
     "url": "https://sinac.go.cr/ES/docu/Paginas/inventariofn.aspx",
     "probe": "catalog",
     "utility": "Alta: metodología y mediciones forestales.",
-    "status": "pendiente_prueba",
+    "status": "tls_error",
     "next_action": "Localizar archivo original; no presumir datos abiertos.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": null,
+    "observed": "CERTIFICATE_VERIFY_FAILED.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-13",
@@ -151,9 +211,14 @@
     "url": "https://www.snitcr.go.cr/snit_condiciones",
     "probe": "hold",
     "utility": "Alta en principio; excluido uso comercial sin autorización.",
-    "status": "restriccion_comercial_reportada",
+    "status": "commercial_restriction",
     "next_action": "Confirmar licencia específica antes de usar; no descargar datos restringidos.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "restriccion_comercial_reportada",
+    "http": null,
+    "observed": "Uso comercial no autorizado según https://www.snitcr.go.cr/snit_condiciones.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-14",
@@ -163,9 +228,14 @@
     "url": "https://geoportal.miambiente.gob.pa/server/rest/services/Nodo_Suelos/MapServer/1",
     "probe": "arcgis_classes",
     "utility": "Alta: leyenda y cartografía 1:25000.",
-    "status": "metadatos_web_verificados",
+    "status": "query_error",
     "next_action": "Consultar clases; sin confundir leyenda con píxeles.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "metadatos_web_verificados",
+    "http": 200,
+    "observed": "Metadatos accesibles; query retorna código API 400 (parámetros no admitidos).",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-15",
@@ -175,9 +245,14 @@
     "url": "https://sinia.gob.pa/datos/Cobertura_boscosa/CoberturaBoscosaUsoSuelo_2021_25k_SHP.zip",
     "probe": "binary_probe",
     "utility": "Alta: geometrías para referencia territorial.",
-    "status": "pendiente_prueba",
+    "status": "file_header_verified",
     "next_action": "Probar cabecera y firma ZIP; no afirmar descarga completa.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 206,
+    "observed": "ZIP, primeros 4096 de 200296818 bytes, SHA256 9d56bb12ac363296f7fa14c4caa84cee5a3f1128f15b3ad553764e26a202787a.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-16",
@@ -187,9 +262,14 @@
     "url": "https://sinia.gob.pa/datos/Cobertura_boscosa/CoberturaBocosaUsoSuelo_2021_25k_TIF.zip",
     "probe": "binary_probe",
     "utility": "Alta: clasificación raster.",
-    "status": "pendiente_prueba",
+    "status": "file_header_verified",
     "next_action": "Probar archivo y distinguir descarga parcial.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 206,
+    "observed": "ZIP, primeros 4096 de 66403332 bytes, SHA256 7a959953c9824409ac10a02a2c8933643035b9d69368f31d57d8b3b496bcf6c7.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-17",
@@ -199,9 +279,14 @@
     "url": "https://www.ipde.gob.pa/geoservicios/",
     "probe": "catalog",
     "utility": "Media: capas fundamentales, límites y WFS.",
-    "status": "catalogo_web_verificado",
+    "status": "catalog_only",
     "next_action": "Identificar URL efectiva WFS/WMS; sin registro para catálogo.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "catalogo_web_verificado",
+    "http": 200,
+    "observed": "Catálogo accesible, URL efectiva de WFS no extraída.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-18",
@@ -211,9 +296,14 @@
     "url": "https://portal.bnsdi.gov.bz/home",
     "probe": "catalog",
     "utility": "Alta: cobertura vegetal y uso suelo.",
-    "status": "pendiente_prueba",
+    "status": "timeout",
     "next_action": "Identificar capas abiertas y licencia.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": null,
+    "observed": "Tiempo de espera agotado.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-19",
@@ -223,9 +313,14 @@
     "url": "https://forest.gov.bz/",
     "probe": "catalog",
     "utility": "Alta: cobertura y cambios forestales.",
-    "status": "pendiente_prueba",
+    "status": "catalog_only",
     "next_action": "Localizar descarga original.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Portal accesible; no enlace directo detectado.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-20",
@@ -235,9 +330,14 @@
     "url": "https://snmf.cnf.gob.mx/datos-del-inventario/",
     "probe": "catalog",
     "utility": "Muy alta: tres ciclos, arbolado y ecuaciones volumen; calibración regional no transferencia automática.",
-    "status": "catalogo_web_verificado",
+    "status": "timeout",
     "next_action": "Localizar enlaces a archivos de datos y diccionario, probar descarga.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "catalogo_web_verificado",
+    "http": null,
+    "observed": "Tiempo de espera agotado; catálogo de inventario público identificado por búsqueda web.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-21",
@@ -247,9 +347,14 @@
     "url": "https://lcidsig.inegi.org.mx/server/rest/services/Hosted/Uso_del_suelo_y_vegetaci%C3%B3n/FeatureServer/0",
     "probe": "arcgis_vegetation",
     "utility": "Alta: etiquetas de cobertura regional; escala 1:250000 no precisión predial.",
-    "status": "metadatos_web_verificados",
+    "status": "tls_error",
     "next_action": "Consultar muestra de clases/geometry; revisar condiciones.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "metadatos_web_verificados",
+    "http": null,
+    "observed": "CERTIFICATE_VERIFY_FAILED; metadatos públicos identificados por web.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-22",
@@ -259,9 +364,14 @@
     "url": "https://bart.ideam.gov.co/smbyc/Superficie%20Cubierta%20Bosque%20Natural/Capas/bnb_2025_v8_260729.img",
     "probe": "binary_probe",
     "utility": "Alta: serie bosque/no bosque; no distingue café bajo sombra ni biomasa directa.",
-    "status": "directorio_web_verificado",
+    "status": "file_header_verified",
     "next_action": "Verificar archivo IMG y luego lectura raster; licencia pendiente.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "directorio_web_verificado",
+    "http": 206,
+    "observed": "ERDAS HFA, primeros 4096 de 39959456 bytes, SHA256 5a249bf97202ea50e0dcf7d87cd863c7b42fdaa09fa660b6afed3fa3eb19a2f4.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-23",
@@ -271,9 +381,14 @@
     "url": "https://bart.ideam.gov.co/smbyc/Superficie%20Cubierta%20Bosque%20Natural/Capas/Contenido_Bosque.txt",
     "probe": "text_data",
     "utility": "Alta: interpretación de clases y documentación.",
-    "status": "directorio_web_verificado",
+    "status": "text_read",
     "next_action": "Leer contenido y verificar códigos.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "directorio_web_verificado",
+    "http": 200,
+    "observed": "Leyenda completa 209 bytes: 1 Bosque; 2 No Bosque; 3 Sin información. SHA256 ebf87bc1cbf949bd190d50082c1eb477ba32c31c506e0a74e7de7f159cd578db.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-24",
@@ -283,9 +398,14 @@
     "url": "https://ideam.gov.co/",
     "probe": "catalog",
     "utility": "Muy alta: datos estructurales y biomasa si disponibles.",
-    "status": "pendiente_prueba",
+    "status": "catalog_only",
     "next_action": "Localizar recurso específico del inventario; portal no confirma microdatos.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "pendiente_prueba",
+    "http": 200,
+    "observed": "Portal accesible; microdatos IFN no verificados.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   },
   {
     "id": "REG-25",
@@ -295,8 +415,13 @@
     "url": "https://www.igac.gov.co/datos-abiertos/datos-abiertos-geoespaciales",
     "probe": "catalog",
     "utility": "Alta: ortofotos, relieve, cartografía; no datos de propietarios.",
-    "status": "catalogo_web_verificado",
+    "status": "catalog_only",
     "next_action": "Identificar WFS/archivo cartográfico no personal y licencia por producto.",
-    "license": "verificar por recurso; no asumir autorización comercial"
+    "license": "verificar por recurso; no asumir autorización comercial",
+    "previous_status": "catalogo_web_verificado",
+    "http": 200,
+    "observed": "Catálogo accesible; no se obtuvieron capas específicas. Licencia verificar por producto.",
+    "run_id": 46968267622,
+    "artifact_id": 15654387920
   }
 ]
