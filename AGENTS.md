@@ -2,7 +2,7 @@
 
 Todo desarrollo, modificación, investigación, procedimiento, control, filtro, parámetro, fórmula, modelo o cálculo de DeltaX deberá cumplir obligatoriamente las siguientes condiciones:
 
-1. Autonomía técnica: identificar e incorporar todos los requisitos, controles y validaciones necesarios para el correcto funcionamiento de la plataforma, aunque no hayan sido solicitados expresamente por el usuario.
+1. Autonomía técnica: resolver las necesidades técnicas dentro del alcance autorizado; no imponer nuevas restricciones metodológicas ni bloqueos sin autorización expresa.
 
 2. Registro SQL: incorporar todos los parámetros, estándares, fórmulas, rangos, umbrales, filtros, criterios de aceptación y exclusión, fuentes de información y procedimientos técnicos en la base de datos SQL, evitando parámetros dispersos o incorporados directamente en el código.
 
@@ -50,3 +50,15 @@ SQL 035, MD-01 a MD-08, aprobadas expresamente por el usuario para toda DeltaX. 
 
 ## Contexto territorial general (SQL 039, 2026-12-02)
 Incorporar covariables geográficas y ambientales oficiales como características complementarias para todas las categorías relevantes. No filtros particulares de manglar, ni exclusiones automáticas por altitud o distancia. Mantener la línea base y evaluar con datos reales antes de activar. No imputar datos auxiliares faltantes ni reabrir pasos 1/2.
+
+## Continuidad de modelos y estimaciones — SQL 041 (2026-12-02)
+- MOD-01: Reconocer modelos DeltaX ya desarrollados y sus pruebas, calibraciones y correcciones; registrar resultados por modelo sin confundir cobertura con biomasa.
+- MOD-02: Utilizar las versiones vigentes corregidas y sus parámetros trazables; conservar resultados históricos.
+- MOD-03: No repetir etapas terminadas sin causa técnica concreta.
+- MOD-04: No exigir modelo validado por terceros como condición para estimar biomasa, carbono o CO2.
+- MOD-05: No condicionar estimaciones a certificación externa; no presentarlas como créditos certificados.
+- MOD-06: Fuentes complementarias ausentes no bloquean otras estimaciones; no imputar mediciones inexistentes.
+- MOD-07: Mostrar estimaciones calculadas, identificando modelo, versión, fecha, unidades, parámetros, cobertura y limitaciones conocidas.
+- MOD-08: No imponer nuevas restricciones de alcance o metodológicas sin autorización expresa; conservar controles de integridad y calidad aprobados.
+- MOD-09: Distinguir existencias estimadas, cambios de existencias y créditos certificados.
+Esta decisión sustituye las restricciones contradictorias sobre estimaciones no certificadas. Los modelos ya desarrollados de clasificación se conservan; no se declara validado un modelo de biomasa que no tenga evidencia correspondiente. No reutilizar datos del área histórica. No modificar los cinco pasos cerrados.
