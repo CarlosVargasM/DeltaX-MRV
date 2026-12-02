@@ -44,6 +44,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "035_missing_data_policy.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "036_crop_tree_identification.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "037_crop_tree_simplified.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "038_other_surfaces_residual.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.

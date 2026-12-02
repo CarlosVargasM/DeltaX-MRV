@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from parameters import load
 from missing_data import summarize
+from crop_tree_residual import account_residual
 
 def main():
     ap=argparse.ArgumentParser()
@@ -22,12 +23,15 @@ def main():
     prototypes={name:{**r,'output_class':mapping[name],'parent_class':r['binary_class']} for name,r in raw.items()}
     for name,r in prototypes.items():
         if groups[r['output_class']]!=r['parent_class']:raise ValueError('Parent mismatch')
+    residual=rules['residual']
+    if groups[residual]!='residual' or any(r['output_class']==residual for r in prototypes.values()):raise ValueError('Residual must not have signatures')
+    relevant={c for c,g in groups.items() if g!='residual'}
     supported={r['output_class'] for r in prototypes.values()}
     training_counts=Counter()
     for r in prototypes.values():training_counts[r['output_class']]+=r['n_polygons']
     def predict(v,group=None):
         ds=[(float(np.linalg.norm((np.array(v)-r['mean'])/scale)),name) for name,r in prototypes.items() if group is None or r['parent_class']==group]
-        if not ds:raise ValueError('No supported class for parent')
+        if not ds:return None
         return prototypes[min(ds)[1]]['output_class']
     pilot=json.loads((a.input/'pilot-features.json').read_text()); old=json.loads((a.step2/'pilot-binary.json').read_text()); parents={(r['row'],r['col']):r for r in old['pixels']}
     pixels=[]
@@ -39,8 +43,7 @@ def main():
         cls='no_data' if group=='no_data' else predict(p['vector'],group)
         pixels.append({**parent,'parent_class':group,'class':cls})
     if len(pixels)!=len(parents):raise ValueError('Pixel count mismatch')
-    areas=summarize(pixels,pilot['area_m2'],tuple(groups))
-    parent_ha={g:sum(a['ha'] for c,a in areas.items() if (groups.get(c,'no_data'))==g) for g in ('cultivated','noncultivated','no_data')}
+    pixels,areas,parent_ha=account_residual(pixels,pilot['area_m2'],groups,residual)
     for g,ha in parent_ha.items():
         if not math.isclose(ha,old['areas'][g]['ha'],abs_tol=1e-8):raise ValueError('Step 2 area changed')
     def evaluate(ss):
@@ -48,11 +51,11 @@ def main():
         for s in ss:
             expected=mapping[s['properties']['original_label']];weights=defaultdict(float)
             for p in s['pixels']:
-                if p['vector'] is not None:weights[predict(p['vector'])]+=p['observed_m2']
+                if p['vector'] is not None:weights[predict(p['vector']) or residual]+=p['observed_m2']
             predicted=max(sorted(weights),key=weights.get);cm[expected+'->'+predicted]+=1
             predictions.append({'id':s['id'],'expected':expected,'predicted':predicted})
         n=len(ss)
         return {'n':n,'agreement':sum(v for k,v in cm.items() if k.split('->')[0]==k.split('->')[1])/n if n else None,'matrix':dict(cm),'reference_classes_tested':sorted({k.split('->')[0] for k in cm}),'predictions':predictions}
-    summary={'status':'experimental_only','pilot':'PILOT-10HA','sql':'037','source':'MARN / CCAD-GIZ adaptation','areas':areas,'step2_parent_ha':parent_ha,'pixel_count':len(pixels),'training_counts':dict(training_counts),'unsupported_classes':sorted(set(groups)-supported),'validation':evaluate(parts[1]),'test':evaluate(parts[2]),'scope_note':'Categorías de salida simplificadas; se conservan firmas espectrales diferenciadas. Bosques: superficie candidata, no inventario ni árboles de sombra dentro del café. Sin firmas de otras superficies, el modelo asigna toda área no cultivada observada a Bosques; no demuestra que toda esa área sea bosque. Cero asignado a otras superficies no acredita ausencia. Concordancia retrospectiva por polígono, no exactitud general ni prueba independiente nueva.'}
+    summary={'status':'experimental_only','pilot':'PILOT-10HA','sql':'038','source':'MARN / CCAD-GIZ adaptation','areas':areas,'step2_parent_ha':parent_ha,'pixel_count':len(pixels),'training_counts':dict(training_counts),'unsupported_relevant_classes':sorted(relevant-supported),'residual_class':residual,'residual_requires_training':False,'validation':evaluate(parts[1]),'test':evaluate(parts[2]),'scope_note':'Categorías de salida simplificadas; se conservan firmas espectrales diferenciadas. Bosques: superficie candidata, no inventario ni árboles de sombra dentro del café. Otras superficies es el área válida no seleccionada por las categorías relevantes; no requiere firmas propias. Cero residual es válido. Se mantiene el selector previo, sin umbrales nuevos; el prototipo más cercano no demuestra por sí solo la identidad en terreno. Concordancia retrospectiva por polígono, no exactitud general ni prueba independiente nueva.'}
     (a.out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));(a.out/'pixels.json').write_text(json.dumps(pixels,ensure_ascii=False,indent=2));(a.out/'signatures.json').write_text(json.dumps({'scale':scale.tolist(),'signatures':prototypes},ensure_ascii=False,indent=2));print(json.dumps(summary,ensure_ascii=False))
 if __name__=='__main__':main()
