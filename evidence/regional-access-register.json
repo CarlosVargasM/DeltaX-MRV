@@ -245,14 +245,21 @@
     "url": "https://sinia.gob.pa/datos/Cobertura_boscosa/CoberturaBoscosaUsoSuelo_2021_25k_SHP.zip",
     "probe": "binary_probe",
     "utility": "Alta: geometrías para referencia territorial.",
-    "status": "file_header_verified",
-    "next_action": "Probar cabecera y firma ZIP; no afirmar descarga completa.",
+    "status": "full_file_verified",
+    "next_action": "Verificar licencia específica y aptitud temática para integración; no alterar piloto.",
     "license": "verificar por recurso; no asumir autorización comercial",
-    "previous_status": "pendiente_prueba",
-    "http": 206,
-    "observed": "ZIP, primeros 4096 de 200296818 bytes, SHA256 9d56bb12ac363296f7fa14c4caa84cee5a3f1128f15b3ad553764e26a202787a.",
+    "previous_status": "file_header_verified",
+    "http": 200,
+    "observed": "Descarga completa verificada: 200296818 bytes. ZIP SHP, 7 componentes, CRC correcto. No se presupone licencia comercial.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "full_download": {
+      "bytes": 200296818,
+      "sha256": "27980a29e92d8616d4f60225e80799544b54b3fd4867ae5c3f883feb430185dd",
+      "format": "ZIP SHP, 7 componentes, CRC correcto"
+    },
+    "download_run_id": 46968669377,
+    "download_artifact_id": 15653157378
   },
   {
     "id": "REG-16",
@@ -262,14 +269,21 @@
     "url": "https://sinia.gob.pa/datos/Cobertura_boscosa/CoberturaBocosaUsoSuelo_2021_25k_TIF.zip",
     "probe": "binary_probe",
     "utility": "Alta: clasificación raster.",
-    "status": "file_header_verified",
-    "next_action": "Probar archivo y distinguir descarga parcial.",
+    "status": "full_file_verified",
+    "next_action": "Verificar licencia específica y aptitud temática para integración; no alterar piloto.",
     "license": "verificar por recurso; no asumir autorización comercial",
-    "previous_status": "pendiente_prueba",
-    "http": 206,
-    "observed": "ZIP, primeros 4096 de 66403332 bytes, SHA256 7a959953c9824409ac10a02a2c8933643035b9d69368f31d57d8b3b496bcf6c7.",
+    "previous_status": "file_header_verified",
+    "http": 200,
+    "observed": "Descarga completa verificada: 66403332 bytes. ZIP TIF, 6 componentes, CRC correcto. No se presupone licencia comercial.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "full_download": {
+      "bytes": 66403332,
+      "sha256": "1a884f2521b4005a52f6d35268e3056123929d42e6fa804f4d275f6bc4e82559",
+      "format": "ZIP TIF, 6 componentes, CRC correcto"
+    },
+    "download_run_id": 46968669377,
+    "download_artifact_id": 15653157378
   },
   {
     "id": "REG-17",
@@ -364,14 +378,30 @@
     "url": "https://bart.ideam.gov.co/smbyc/Superficie%20Cubierta%20Bosque%20Natural/Capas/bnb_2025_v8_260729.img",
     "probe": "binary_probe",
     "utility": "Alta: serie bosque/no bosque; no distingue café bajo sombra ni biomasa directa.",
-    "status": "file_header_verified",
-    "next_action": "Verificar archivo IMG y luego lectura raster; licencia pendiente.",
+    "status": "full_file_verified",
+    "next_action": "Verificar licencia específica y aptitud temática para integración; no alterar piloto.",
     "license": "verificar por recurso; no asumir autorización comercial",
-    "previous_status": "directorio_web_verificado",
-    "http": 206,
-    "observed": "ERDAS HFA, primeros 4096 de 39959456 bytes, SHA256 5a249bf97202ea50e0dcf7d87cd863c7b42fdaa09fa660b6afed3fa3eb19a2f4.",
+    "previous_status": "file_header_verified",
+    "http": 200,
+    "observed": "Descarga completa verificada: 39959456 bytes. HFA, lectura raster confirmada. No se presupone licencia comercial.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "full_download": {
+      "bytes": 39959456,
+      "sha256": "8fa70d7290dfa8d57d516bf57ab4f1afc8dcd9ef6e0b9f3272e928ae5b86e1a5",
+      "format": "HFA, lectura raster confirmada",
+      "width": 45205,
+      "height": 61618,
+      "crs": "EPSG:3116",
+      "resolution_m": [
+        30.7169882661056,
+        30.2624409017902
+      ],
+      "dtype": "uint8",
+      "sample_valid": 16384
+    },
+    "download_run_id": 46968669377,
+    "download_artifact_id": 15653157378
   },
   {
     "id": "REG-23",
