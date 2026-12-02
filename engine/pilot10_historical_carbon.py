@@ -24,6 +24,7 @@ def main():
             if not box(*pair[0].bounds).covers(g):raise RuntimeError("Wrong raster tile")
             weights[y]=raster_weights(g,*pair,t)
     result={"pilot":pilot["code"],"scope_geometry":json.loads(pilot["geometry_geojson"]),"source":"ESA CCI Biomass v7.0","doi":DOI,"carbon_fraction_assumed":cf,"native_resolution_m":100,"stock":{str(y):totals(weights[y],cf) for y in years},"change":common(weights[years[0]],weights[years[1]],cf),"sources":sources,"native_pixel_evidence":{str(y):[{"tile":k[0],"row":k[1],"col":k[2],"area_ha":v[0],"agb_mg_ha":v[1],"sd_mg_ha":v[2]} for k,v in sorted(weights[y].items())] for y in years},"note":"Historical woody aboveground stock; no current 2026 estimate or credit inference."}
-    out=Path("data/pilot10/carbon.json");out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,indent=2))
+    result.update(origin="external_reference_only",excluded_from_operational_results=True)
+    out=Path("evidence/pilot10-esa-reference-2023-2024.json");out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,indent=2))
     print(json.dumps({"stock":result["stock"],"change":result["change"]},allow_nan=False))
 if __name__=="__main__":main()

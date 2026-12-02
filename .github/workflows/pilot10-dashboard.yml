@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [mrv-superficies-territoriales]
-    paths: ['.github/workflows/pilot10-dashboard.yml','engine/sql/042_own_model_provenance.sql']
+    paths: ['.github/workflows/pilot10-dashboard.yml','engine/**','data/pilot10/**','pilot10.html','tests/test_own_carbon_provenance.py']
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,8 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_coverage_gate.py -v
+      - run: python -m unittest discover -s tests -p test_own_carbon_provenance.py -v
+      - run: python engine/own_carbon_provenance.py
       - run: |
           python - <<'PY'
           import json
@@ -29,10 +31,14 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: pilot10-mod10-policy-backup
+          name: pilot10-triple-provenance-backup
           path: |
             AGENTS.md
             engine/sql/042_own_model_provenance.sql
+            engine/sql/043_triple_provenance.sql
+            engine/own_carbon_provenance.py
+            engine/pilot10_historical_carbon.py
+            tests/test_own_carbon_provenance.py
             engine/parameters.py
             tests/test_coverage_gate.py
             pilot10.html

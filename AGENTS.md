@@ -66,3 +66,6 @@ Esta decisión sustituye las restricciones contradictorias sobre estimaciones no
 ## Procedencia obligatoria — SQL 042 (2026-12-02)
 - MOD-10: Las estimaciones propias de biomasa, carbono y CO2 se calculan exclusivamente con el modelo DeltaX vigente y los datos procesados por DeltaX del periodo y poligono solicitados. Los productos de biomasa o carbono ya estimados por terceros solo sirven de referencia o contraste o calibracion, nunca sustituyen el calculo propio. Prohibido copiarlos, recortarlos, convertirlos o extrapolarlos y presentarlos como resultados propios. Prohibido sustituir el periodo solicitado por uno anterior. Conservar evidencia externa separada y no contabilizarla como avance del calculo propio.
 El cálculo ESA 2023/2024 se excluye del resultado operativo y del contador. El piloto no se reabre.
+
+## Triple restricción SQL 043
+PROV-01: SQL rechaza origen externo y alcance incorrecto. PROV-02: el motor exige código e insumos registrados con huellas y reproduce el cálculo. PROV-03: la publicación exige coincidencia con la reproducción, no basta una etiqueta. Los resultados externos quedan en evidencia; la ausencia de estimación propia no bloquea otros módulos. No supone certificación externa ni reapertura de pasos cerrados. No se registra un modelo o insumo ficticio para satisfacer el control.
