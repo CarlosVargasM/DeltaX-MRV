@@ -20,6 +20,7 @@ from territorial_surfaces import summarize as summarize_surfaces
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 from negative_review import screen
+import pixel_audit
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
@@ -42,7 +43,7 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
         num=2.5*num;den=n+6*other-7.5*bands["blue"]+1
     elif name=="SAVI":
         num=1.5*num;den=den+.5
-    valid &= np.isfinite(den) & (den>1e-6)
+    valid &= np.isfinite(den) & (den>pixel_audit.CONFIG['denominator_min'])
     pixels=np.full(inside.shape,np.nan,dtype=np.float32)
     pixels[valid]=num[valid]/den[valid]
     pixels[~np.isfinite(pixels)]=np.nan
@@ -58,7 +59,7 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
         "std":float(values.std()) if count else None}
     result['negative_review']=screen(name,pixels,scl,inside,den,num,keys,bands,RANGE_KIND[name])
     return (result,pixels) if return_pixels else result
-def process(item,aoi,min_coverage=.70):
+def process(item,aoi,min_coverage=.70,pixel_dir=None):
     assets=item["assets"];out={};errors={}
     # Group by native resolution. Full AOI grid, even beyond a tile, to avoid overestimating coverage.
     for ref_key in ("red","rededge1","swir16","swir22"):
@@ -73,12 +74,14 @@ def process(item,aoi,min_coverage=.70):
                     if width*height>5_000_000:raise ValueError("AOI too large")
                     tr=ref.window_transform(win)
                     inside=geometry_mask([geom],out_shape=(height,width),transform=tr,invert=True)
+                    raw_cache={}
                     def read(key):
                         with rasterio.open(assets[key]["href"]) as src:
                             # NaN destination preserves uncovered regions and nodata.
                             with WarpedVRT(src,crs=ref.crs,transform=tr,width=width,height=height,
                                 dtype="float32",nodata=float("nan"),resampling=Resampling.nearest) as vrt:
                                 raw=vrt.read(1,masked=True).astype("float64").filled(np.nan)
+                        if pixel_dir is not None:raw_cache[key]=raw.copy()
                         return raw if key=="scl" else physical(raw,assets[key])
                     scl=read("scl"); cache={}
                     q,meta=cloud_scene.evaluate(item,ref.crs,tr,width,height) if cloud_scene.enabled() else (None,{"status":"not_evaluated","reason":"s2cloudless manifest not configured"})
@@ -99,7 +102,10 @@ def process(item,aoi,min_coverage=.70):
                         try:
                             for k in SPECS[name][2]:
                                 if k not in cache:cache[k]=read(k)
-                            out[name]=calculate(name,cache,scl,inside,min_coverage,additional_valid=q["valid"] if q is not None else None)
+                            out[name],pixels=calculate(name,cache,scl,inside,min_coverage,return_pixels=True,additional_valid=q["valid"] if q is not None else None)
+                            if pixel_dir is not None:
+                                out[name]["pixel_audit"]=pixel_audit.save(pixel_dir,item["id"],name,cache,raw_cache,scl,inside,pixels,tr,ref.crs,q["valid"] if q is not None else None)
+                                if out[name]["pixel_audit"]["status"]!="passed":errors[name]="Pixel audit failed"
                             out[name]["coverage_gate"]=cover_summary
                             out[name]["cloud_qc"]={**meta,"counts":{k:int((inside&v).sum()) for k,v in q.items()} if q is not None else None}
                             out[name]["assets"]={k:assets[k]["href"] for k in (*SPECS[name][2],"scl")}
@@ -114,19 +120,22 @@ def main():
     p.add_argument("--aoi",required=True);p.add_argument("--start",required=True);p.add_argument("--end",required=True)
     p.add_argument("--out",default="spectral-report.json");p.add_argument("--max-scenes",type=int,default=6)
     p.add_argument("--min-coverage",type=float,default=.70)
+    p.add_argument("--pixel-dir",help="Directory for full native-grid per-pixel evidence")
     a=p.parse_args()
     if not 1<=a.max_scenes<=20 or not 0<=a.min_coverage<=1 or datetime.strptime(a.start,"%Y-%m-%d")>datetime.strptime(a.end,"%Y-%m-%d"):p.error("Invalid parameters")
     aoi=geometry(json.loads(Path(a.aoi).read_text()))
     scenes=discover(aoi,a.start,a.end,limit=100)
     scenes.sort(key=lambda x:x["properties"].get("eo:cloud_cover") if isinstance(x["properties"].get("eo:cloud_cover"),(int,float)) else 101)
-    results=[process(x,aoi,a.min_coverage) for x in scenes[:a.max_scenes]]
+    results=[process(x,aoi,a.min_coverage,a.pixel_dir) for x in scenes[:a.max_scenes]]
     report={"type":"spectral_indicators_not_carbon","source":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
         "aoi":aoi,"start":a.start,"end":a.end,"scl_allowed":list(SCL_ALLOWED),"min_coverage":a.min_coverage,
         "coverage_threshold_note":"Configurable preliminary screen, not certification or proof of representativeness.",
         "first_page_count":len(scenes),"results":results}
     Path(a.out).write_text(json.dumps(report,indent=2,allow_nan=False))
     for row in results:
-        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality")} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
+        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality",* (("pixel_audit",) if "pixel_audit" in v else ()))} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
     present={k for row in results for k,v in row["indicators"].items() if v["valid_pixels"]>0}
+    if a.pixel_dir and (not results or any(row["errors"] or set(row["indicators"])!=set(SPECS) or any(v.get("pixel_audit",{}).get("status")!="passed" for v in row["indicators"].values()) for row in results)):
+        raise SystemExit("Per-pixel evidence or validation failed")
     if present!=set(SPECS):raise SystemExit("Missing measured pixels for: "+str(sorted(set(SPECS)-present)))
 if __name__=="__main__":main()
