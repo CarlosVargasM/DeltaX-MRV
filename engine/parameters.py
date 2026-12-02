@@ -29,6 +29,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "020_canopy_reference.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "021_official_source_policy.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "022_atl08_geosegments.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "023_territorial_surfaces.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
@@ -40,7 +41,7 @@ def load():
         initialize(c)
         c.row_factory = sqlite3.Row
         return {table: [dict(row) for row in c.execute("SELECT * FROM " + table + " ORDER BY code")]
-                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters")}
+                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters", "territorial_surface_parameters", "territorial_surface_classes")}
     finally:
         c.close()
 
