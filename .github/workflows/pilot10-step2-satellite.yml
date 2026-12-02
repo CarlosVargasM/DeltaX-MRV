@@ -1,12 +1,6 @@
 name: MRV 10 ha step 2 satellite cultivation
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - engine/cultivation_satellite.py
-      - engine/sql/027_cultivation_satellite.sql
-      - tests/test_cultivation_satellite.py
-      - .github/workflows/pilot10-step2-satellite.yml
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

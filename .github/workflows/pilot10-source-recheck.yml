@@ -1,10 +1,5 @@
 name: MRV 10 ha direct source verification
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - engine/pilot10_source_recheck.py
-      - .github/workflows/pilot10-source-recheck.yml
   workflow_dispatch:
 permissions:
   contents: read

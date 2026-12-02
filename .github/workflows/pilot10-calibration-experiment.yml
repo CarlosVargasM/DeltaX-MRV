@@ -1,11 +1,5 @@
 name: MRV step 2 experimental calibration
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - engine/cultivation_experiment.py
-      - engine/sql/029_cultivation_experiment.sql
-      - .github/workflows/pilot10-calibration-experiment.yml
   workflow_dispatch:
 permissions:
   contents: read

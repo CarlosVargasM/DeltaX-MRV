@@ -1,11 +1,6 @@
 name: MRV step 2 external calibration samples
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - engine/cultivation_calibration.py
-      - engine/sql/028_cultivation_calibration.sql
-      - .github/workflows/pilot10-calibration-samples.yml
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
