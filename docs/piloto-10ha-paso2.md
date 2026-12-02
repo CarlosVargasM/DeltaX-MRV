@@ -5,3 +5,6 @@ Paso 2: se analizó el reporte original del piloto de 10 ha, ejecución 46883745
 
 Fuente: https://geoserver.ambiente.gob.sv/server/rest/services/Clasificacion_por_ecosistemas_y_tipos_de_cobertura/FeatureServer/156
 Evidencia: https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/46883745362
+
+## Contraste de fuentes oficiales (2 diciembre)
+MARN SIMACC documenta mapas históricos y actualizaciones, pero no permite atribuir automáticamente una fecha al objeto 53053. https://simacc.ambiente.gob.sv/p/clasificacion-ecosistemas. Copernicus LCM-10 v2 (2020/2024) es referencia de cobertura física a 10 m, no de uso agrícola actual; una clase arbórea no distingue por sí misma cafetal de bosque. https://data.europa.eu/data/datasets/0d2cafc9-be0e-4146-a20e-55acfbc512c2?locale=en. Se ejecuta consulta de metadatos y servicios oficiales MARN sin recalcular el paso 1. Ninguna nueva superficie confirmada hasta obtener evidencia.
