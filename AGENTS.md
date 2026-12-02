@@ -41,3 +41,6 @@ Decisión expresa del usuario. Después de aplicar los filtros existentes, exclu
 
 ## Reducción autorizada del piloto (2026-12-02)
 Los cinco pasos se ejecutarán consecutivamente exclusivamente sobre PILOT-10HA (10 ha, polígono interno del área anterior, SQL 026). El área de 119,60 ha y sus resultados quedan como archivo histórico: no reutilizar sus resultados para calcular o validar el nuevo piloto, no ejecutar pruebas nuevas sobre ella. Mantener filtros, fórmulas, umbral no bloqueante, fuentes oficiales, respaldos y avisos. Paso 1 primero; no iniciar pasos 2–5 antes de su cierre. La selección central de 10 ha es técnica y provisional respecto de representatividad de las clases; no presumir presencia de café ni infraestructura. No ampliar ni sustituir el polígono sin autorización.
+
+## Regla aprobada de cultivo (2026-12-02)
+SQL 027; el paso 2 utiliza exclusivamente la inferencia satelital de engine/cultivation_satellite.py. Los mapas oficiales son contraste separado, no entrada, requisito ni veto. Ausencia de registro no implica no cultivo; registrar discrepancias sin alterar la inferencia. Evidencia insuficiente: indeterminado. Cuadratura del 100%. Las antiguas clases candidatas dependientes de referencia quedan como contexto y no constituyen resultados operativos del paso 2. No afirmar capacidad agronómica sin calibración y validación independiente.
