@@ -1,0 +1,31 @@
+name: MRV CCAD GIZ reference signatures
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths:
+      - engine/cultivation_signatures.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signatures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-binary-correction-evidence
+          run-id: 46905107506
+          github-token: ${{ github.token }}
+          path: previous
+      - run: python engine/cultivation_signatures.py --input previous --out signature-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-ccad-giz-signatures
+          path: signature-evidence/
