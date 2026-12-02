@@ -25,7 +25,7 @@ import parallel_evidence
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
-def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, additional_valid=None):
+def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, additional_valid=None, return_raw=False):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
     if name not in SPECS: raise ValueError("Unsupported indicator")
     _,_,keys,formula=SPECS[name]
@@ -48,6 +48,9 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
     pixels=np.full(inside.shape,np.nan,dtype=np.float32)
     pixels[valid]=num[valid]/den[valid]
     pixels[~np.isfinite(pixels)]=np.nan
+    raw_pixels=pixels.copy()
+    negative_review=screen(name,raw_pixels,scl,inside,den,num,keys,bands,RANGE_KIND[name])
+    pixels[pixels<pixel_audit.CONFIG['calculation_minimum']]=np.nan
     values=pixels[np.isfinite(pixels)]
     # Normalized differences bounded mathematically; EVI/SAVI are not clipped.
     total=int(inside.sum());count=int(values.size)
@@ -58,7 +61,9 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
         "mean":float(values.mean()) if count else None,"min":float(values.min()) if count else None,
         "max":float(values.max()) if count else None,"median":float(np.median(values)) if count else None,
         "std":float(values.std()) if count else None}
-    result['negative_review']=screen(name,pixels,scl,inside,den,num,keys,bands,RANGE_KIND[name])
+    result['negative_review']=negative_review
+    result['excluded_negative_pixels']=negative_review['negative_pixels']
+    if return_raw:return result,pixels,raw_pixels
     return (result,pixels) if return_pixels else result
 def process(item,aoi,min_coverage=.70,pixel_dir=None):
     assets=item["assets"];out={};errors={}
@@ -104,9 +109,9 @@ def process(item,aoi,min_coverage=.70,pixel_dir=None):
                         try:
                             for k in SPECS[name][2]:
                                 if k not in cache:cache[k]=read(k)
-                            out[name],pixels=calculate(name,cache,scl,inside,min_coverage,return_pixels=True,additional_valid=q["valid"] if q is not None else None)
+                            out[name],pixels,raw_pixels=calculate(name,cache,scl,inside,min_coverage,return_raw=True,additional_valid=q["valid"] if q is not None else None)
                             if pixel_dir is not None:
-                                out[name]["pixel_audit"]=pixel_audit.save(pixel_dir,item["id"],name,cache,raw_cache,scl,inside,pixels,tr,ref.crs,q["valid"] if q is not None else None)
+                                out[name]["pixel_audit"]=pixel_audit.save(pixel_dir,item["id"],name,cache,raw_cache,scl,inside,raw_pixels,tr,ref.crs,q["valid"] if q is not None else None,calculation_pixels=pixels)
                                 if out[name]["pixel_audit"]["status"]!="passed":errors[name]="Pixel audit failed"
                             out[name]["coverage_gate"]=cover_summary
                             out[name]["cloud_qc"]={**meta,"counts":{k:int((inside&v).sum()) for k,v in q.items()} if q is not None else None}
@@ -135,7 +140,7 @@ def main():
         "first_page_count":len(scenes),"results":results}
     Path(a.out).write_text(json.dumps(report,indent=2,allow_nan=False))
     for row in results:
-        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality","negative_review",* (("pixel_audit",) if "pixel_audit" in v else ()))} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
+        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality","excluded_negative_pixels","negative_review",* (("pixel_audit",) if "pixel_audit" in v else ()))} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
     present={k for row in results for k,v in row["indicators"].items() if v["valid_pixels"]>0}
     if a.pixel_dir and (not results or any(row["errors"] or set(row["indicators"])!=set(SPECS) or any(v.get("pixel_audit",{}).get("status")!="passed" for v in row["indicators"].values()) for row in results)):
         raise SystemExit("Per-pixel evidence or validation failed")
