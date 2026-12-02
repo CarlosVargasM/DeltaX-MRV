@@ -26,6 +26,8 @@ Se descargó el artefacto mrv-spectral-territorial-pilot (15560503826), se compr
 
 Total: 134774 válidos, 35 negativos, 134739 operativos; 0.025969 % global; máximo por índice y escena 0.538721 %. No corresponde alerta ni investigación individual por signo. Umbral no bloqueante.
 
-Pendiente: contraste directo de rásteres fuente mediante pilot-source-recheck.yml (la red de la sesión no permitió acceso directo), validación de respaldos completos y cualquier criterio de cierre restante. La máscara independiente de nubosidad no está disponible en este artefacto; SCL sí se aplicó. No se declara cerrado el paso 1.
+Contraste directo de rásteres fuente ejecutado y aprobado en GitHub Actions 46876103287: 57 comparaciones banda/indicador/escena, 440340 comparaciones de celdas dentro del AOI (incluye bandas reutilizadas), cero diferencias de DN. Se releyeron los rásteres fuente mediante ventanas e índices de píxel independientes del WarpedVRT de producción. Pendiente verificar respaldo recuperable de todos los desarrollos y cualquier criterio de cierre restante. La máscara independiente de nubosidad no está disponible en este artefacto; SCL sí se aplicó. No se declara cerrado el paso 1.
+
+Contraste directo: https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/46876103287
 
 Evidencia: https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/46791629284
