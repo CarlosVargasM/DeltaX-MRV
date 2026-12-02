@@ -18,6 +18,8 @@ import coverage_gate
 from territorial_surfaces import summarize as summarize_surfaces
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
+import pixel_audit
+import parallel_evidence
 
 def clusters(features, cell=.04):
     groups=defaultdict(list)
@@ -26,7 +28,7 @@ def clusters(features, cell=.04):
         groups[(math.floor(p.x/cell),math.floor(p.y/cell))].append(f)
     return sorted(groups.items())
 
-def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on_pixels=None):
+def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on_pixels=None, pixel_dir=None):
     assets=item["assets"]; rows={str(f["id"]):{} for f in features}; errors=[]
     prior=prior or {}
     union=unary_union([shape(f["geometry"]) for f in features])
@@ -39,13 +41,14 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                     width,height=int(win.width),int(win.height)
                     if width*height>5_000_000:raise ValueError("Cluster exceeds pixel limit")
                     tr=ref.window_transform(win)
-                    audit={}
+                    audit={}; raw_cache={}
                     def read(key):
                         with rasterio.open(assets[key]["href"]) as src:
                             header_scale=float(src.scales[0]);header_offset=float(src.offsets[0])
                             with WarpedVRT(src,crs=ref.crs,transform=tr,width=width,height=height,
                                 dtype="float32",nodata=float("nan"),resampling=Resampling.nearest) as vrt:
                                 raw=vrt.read(1,masked=True).astype("float64").filled(np.nan)
+                        if pixel_dir is not None:raw_cache[key]=raw.copy()
                         if key=="scl":return raw
                         b=assets[key]["raster:bands"][0]
                         converted=physical(raw,assets[key])
@@ -87,11 +90,17 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                         cover_summary["vegetation_type"]["source_status"]=veg_meta
                         cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,pt,cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                        cover_summary["parallel_evidence"]=parallel_evidence.examine(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed,marn[sl] if marn is not None else None,cover_summary["territorial_surfaces"])
                         cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn[sl] if marn is not None else None,inside)}
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue
                             r,pixels=calculate(name,{k:bands[k][sl] for k in keys},scl[sl],inside,min_coverage,return_pixels=True,additional_valid=q["valid"][sl] if q is not None else None)
+                            if pixel_dir is not None:
+                                parcel_key=hashlib.sha256(str(f["id"]).encode()).hexdigest()[:24]
+                                r["pixel_audit"]=pixel_audit.save(Path(pixel_dir)/parcel_key,item["id"],name,{k:bands[k][sl] for k in keys},{k:raw_cache[k][sl] for k in keys},scl[sl],inside,pixels,pt,ref.crs,q["valid"][sl] if q is not None else None)
+                                r["pixel_audit"]["parcel_key"]=parcel_key
+                                if r["pixel_audit"]["status"]!="passed":errors.append({"parcel":str(f["id"]),"indicator":name,"error":"pixel audit failed or no valid pixels"})
                             r["coverage_gate"]=cover_summary
                             r["cloud_qc"]={**meta,"counts":{k:int((inside&v[sl]).sum()) for k,v in q.items()} if q is not None else None}
                             land=inside & np.isin(scl[sl],SCL_ALLOWED)
@@ -129,7 +138,7 @@ def better(r,prev):
                 v["valid_fraction"] or 0,v["valid_pixels"])
     return prev is None or rank(r)>rank(prev)
 
-def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
+def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None,pixel_dir=None):
     reports=[];errors=[];scenes_used={}
     for i,(key,group) in enumerate(clusters(features)):
         if i%shards!=shard:continue
@@ -141,7 +150,7 @@ def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
             candidates=[];errors.append({"cluster":key,"error":str(ex)})
         best={str(f["id"]):{} for f in group}
         for item in candidates[:max_scenes]:
-            rows,err=analyse_scene(item,group,min_coverage,map_dir,best)
+            rows,err=analyse_scene(item,group,min_coverage,map_dir,best,pixel_dir=pixel_dir)
             if err:errors.append({"cluster":key,"scene":item["id"],"errors":err})
             scenes_used[item["id"]]={"datetime":item["properties"]["datetime"],"collection":item.get("collection"),
                 "assets":{k:{"href":v.get("href"),"radiometry":v.get("raster:bands")} for k,v in item["assets"].items() if k in ("red","nir","blue","rededge1","swir16","swir22","scl")}}
@@ -165,9 +174,12 @@ def main():
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
     p.add_argument("--max-scenes",type=int,default=3);p.add_argument("--min-coverage",type=float,default=.70)
     p.add_argument("--out",required=True);p.add_argument("--map-dir")
+    p.add_argument("--pixel-dir")
     a=p.parse_args();data=json.loads(Path(a.parcels).read_text())
     if not 0<=a.shard<a.shards or not 1<=a.max_scenes<=20: p.error("Invalid shard or scenes")
-    r=run(data["features"],a.start,a.end,a.max_scenes,a.min_coverage,a.shard,a.shards,a.map_dir)
+    r=run(data["features"],a.start,a.end,a.max_scenes,a.min_coverage,a.shard,a.shards,a.map_dir,a.pixel_dir)
     Path(a.out).write_text(json.dumps(r,allow_nan=False))
     print("Processed parcels:",len(r["results"]),flush=True)
+    if a.pixel_dir and (r["errors"] or not r["results"] or any(set(p["indices"])!=set(SPECS) or any(v.get("pixel_audit",{}).get("status")!="passed" for v in p["indices"].values()) for p in r["results"])):
+        raise SystemExit("Incomplete parcel pixel audit: inspect saved evidence")
 if __name__=="__main__":main()
