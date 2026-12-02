@@ -10,6 +10,7 @@ from shapely.geometry import shape,Polygon
 from shapely.ops import transform,unary_union
 from shapely.strtree import STRtree
 from parameters import load
+from missing_data import summarize, status as missing_status
 from cultivation_experiment import fit
 from cultivation_satellite import INDICES
 
@@ -153,8 +154,8 @@ def main():
         rows=classify(pilot["pixels"],w,b,cut,window,protect,use_filter)
         totals=defaultdict(float)
         for r in rows:totals[r["class"]]+=r["observed_m2"];totals["no_data"]+=r["missing_m2"]
-        assert math.isclose(sum(totals.values()),pilot["area_m2"],rel_tol=1e-8,abs_tol=1e-5)
-        summary.update(split_counts=[len(x) for x in parts],split_class_counts=[dict(Counter(s["properties"]["candidate_class"] for s in x)) for x in parts],validation_raw=raw,validation_filtered=smooth,filter_applied=use_filter,test=test_report,areas={k:{"ha":totals[k]/10000,"percent":100*totals[k]/pilot["area_m2"]} for k in ("cultivated","noncultivated","no_data")})
+        areas=summarize(rows,pilot["area_m2"],("cultivated","noncultivated"))
+        summary.update(split_counts=[len(x) for x in parts],split_class_counts=[dict(Counter(s["properties"]["candidate_class"] for s in x)) for x in parts],validation_raw=raw,validation_filtered=smooth,filter_applied=use_filter,test=test_report,areas=areas,missing_data_policy=missing_status())
         (out/"pilot-classification.json").write_text(json.dumps({"status":"experimental_only","pixels":rows,"areas":summary["areas"]},allow_nan=False))
         (out/"model.json").write_text(json.dumps({"status":"draft","features":list(INDICES),"weights":w.tolist(),"intercept":b,"decision_probability":cut,"filter":use_filter,"split_ids":[[s["id"] for s in x] for x in parts],"note":"Historical reference agreement, not independently surveyed current truth."}))
     (out/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False));print(json.dumps(summary,allow_nan=False))

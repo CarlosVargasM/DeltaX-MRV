@@ -1,9 +1,5 @@
 name: MRV Step 2 binary correction
 on:
-  push:
-    branches: [mrv-superficies-territoriales]
-    paths:
-      - engine/cultivation_binary.py
   workflow_dispatch:
 permissions:
   contents: read

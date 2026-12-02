@@ -4,6 +4,7 @@ from collections import Counter,defaultdict
 from pathlib import Path
 import numpy as np
 from parameters import load
+from missing_data import summarize, status as missing_status
 
 def vector(s):
     p=[p for p in s["pixels"] if p["vector"] is not None and p["observed_m2"]>0]
@@ -51,8 +52,8 @@ def main():
         totals[cls]+=p["observed_m2"];totals["no_data"]+=p["missing_m2"]
         pixels.append({"row":p["row"],"col":p["col"],"class":cls,"observed_m2":p["observed_m2"],"missing_m2":p["missing_m2"],"area_m2":p["area_m2"]})
     area=pilot["area_m2"]
-    assert math.isclose(sum(totals.values()),area,rel_tol=1e-8,abs_tol=1e-5)
-    result={"status":"experimental_only","source":"CA-12","features":names,"training_coverage_count":len(signatures),"split_counts":[len(x) for x in groups],"validation":eval_group(val),"test":eval_group(test),"areas":{c:{"ha":totals[c]/10000,"percent":100*totals[c]/area} for c in ("cultivated","noncultivated","no_data")},"missing_training_reference_labels":sorted({s["properties"]["original_label"] for s in eligible.values()}-set(signatures)),"pilot_unchanged":True,"no_step1_recalculation":True,"limitations":"Historical MARN labels; coincident multi-year reference polygons not verified, small previously evaluated holdouts, restricted geographic coverage, source data permission pending. Nearest signature is DeltaX adaptation, not the GIZ algorithm."}
+    areas=summarize(pixels,area,("cultivated","noncultivated"))
+    result={"status":"experimental_only","source":"CA-12","features":names,"training_coverage_count":len(signatures),"split_counts":[len(x) for x in groups],"validation":eval_group(val),"test":eval_group(test),"areas":areas,"missing_data_policy":missing_status(),"missing_training_reference_labels":sorted({s["properties"]["original_label"] for s in eligible.values()}-set(signatures)),"pilot_unchanged":True,"no_step1_recalculation":True,"limitations":"Historical MARN labels; coincident multi-year reference polygons not verified, small previously evaluated holdouts, restricted geographic coverage, source data permission pending. Nearest signature is DeltaX adaptation, not the GIZ algorithm."}
     (a.out/"signatures.json").write_text(json.dumps({"features":names,"scale":scale.tolist(),"signatures":signatures},indent=2,ensure_ascii=False))
     (a.out/"pilot-binary.json").write_text(json.dumps({"areas":result["areas"],"pixels":pixels},indent=2))
     (a.out/"summary.json").write_text(json.dumps(result,indent=2,ensure_ascii=False))

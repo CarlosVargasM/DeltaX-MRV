@@ -8,7 +8,7 @@ Todo desarrollo, modificación, investigación, procedimiento, control, filtro, 
 
 3. Implementación efectiva: no limitarse a documentar los procedimientos. Incorporarlos al motor de procesamiento y comprobar su funcionamiento.
 
-4. Controles obligatorios: establecer controles bloqueantes cuando la ausencia de información, evidencia o validación pueda generar resultados incorrectos.
+4. Controles obligatorios: distinguir errores y falta de validación de ausencia de datos válidos comprobada. Esta última no bloquea el procesamiento ni el cierre de una etapa. Mantener los controles que impiden resultados incorrectos o afirmaciones no verificadas.
 
 5. Validación: ejecutar pruebas con datos reales, comprobar los resultados individualmente y documentar las diferencias, errores y limitaciones.
 
@@ -43,4 +43,7 @@ Decisión expresa del usuario. Después de aplicar los filtros existentes, exclu
 Los cinco pasos se ejecutarán consecutivamente exclusivamente sobre PILOT-10HA (10 ha, polígono interno del área anterior, SQL 026). El área de 119,60 ha y sus resultados quedan como archivo histórico: no reutilizar sus resultados para calcular o validar el nuevo piloto, no ejecutar pruebas nuevas sobre ella. Mantener filtros, fórmulas, umbral no bloqueante, fuentes oficiales, respaldos y avisos. Paso 1 primero; no iniciar pasos 2–5 antes de su cierre. La selección central de 10 ha es técnica y provisional respecto de representatividad de las clases; no presumir presencia de café ni infraestructura. No ampliar ni sustituir el polígono sin autorización.
 
 ## Regla aprobada de cultivo (2026-12-02)
-SQL 027; el paso 2 utiliza exclusivamente la inferencia satelital de engine/cultivation_satellite.py. Los mapas oficiales son contraste separado, no entrada, requisito ni veto. Ausencia de registro no implica no cultivo; registrar discrepancias sin alterar la inferencia. Evidencia insuficiente: indeterminado. Cuadratura del 100%. Las antiguas clases candidatas dependientes de referencia quedan como contexto y no constituyen resultados operativos del paso 2. No afirmar capacidad agronómica sin calibración y validación independiente.
+SQL 027; el paso 2 utiliza exclusivamente la inferencia satelital de engine/cultivation_satellite.py. Los mapas oficiales son contraste separado, no entrada, requisito ni veto. Ausencia de registro no implica no cultivo; registrar discrepancias sin alterar la inferencia. Ausencia comprobada de mediciones válidas: Sin datos (SQL 035), no bloqueante. Falta de modelo o error: informar separadamente. Cuadratura del 100%. Las antiguas clases candidatas dependientes de referencia quedan como contexto y no constituyen resultados operativos del paso 2. No afirmar capacidad agronómica sin calibración y validación independiente.
+
+## Regla permanente: ausencia comprobada de datos (2026-12-02)
+SQL 035, MD-01 a MD-08, aprobadas expresamente por el usuario para toda DeltaX. Registrar Sin datos; no imputar ni reclasificar; no repetir cálculos ni investigar nuevamente ausencia comprobada; no bloquear procesamiento o cierre por esa ausencia; cuadrar 100% de la superficie y reportar hectáreas y porcentajes. Los errores del motor y de integridad deben mantenerse separados y corregirse. Conserva filtros de paso 1 y controles de verificación de biomasa: cerrar procesamiento no equivale a certificar valores inexistentes. La regla es transversal; los módulos futuros deberán utilizar engine/missing_data.py. No reabrir pasos cerrados ni reprocesar resultados históricos por aplicar esta regla.

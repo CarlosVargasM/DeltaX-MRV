@@ -1,9 +1,5 @@
 name: MRV CCAD GIZ reference signatures
 on:
-  push:
-    branches: [mrv-superficies-territoriales]
-    paths:
-      - engine/cultivation_signatures.py
   workflow_dispatch:
 permissions:
   contents: read
