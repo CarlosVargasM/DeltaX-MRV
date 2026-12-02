@@ -65,3 +65,56 @@ def summarize_marn(a,inside):
     return dict(Counter(ID_TO_LABEL.get(int(x),"overlap_unresolved" if x==-2 else "unknown") for x in a[inside]))
 def mapped_type(label):
     return ID_TO_TYPE.get(LABEL_TO_ID.get(label),"vegetation_unresolved")
+
+def context_areas(geometry,crs):
+    """Exact intersection of the original AOI and official undated polygon references.
+    Reference class areas only: no current land cover or shade inference.
+    """
+    from collections import defaultdict
+    from shapely.ops import unary_union
+    from pyproj import CRS
+    target=CRS.from_user_input(crs)
+    if not target.is_projected or any(abs(a.unit_conversion_factor-1)>1e-9 for a in target.axis_info[:2]):
+        raise ValueError("Projected metric CRS required")
+    g=shape(geometry)
+    if g.is_empty or not g.is_valid or g.area<=0:raise ValueError("Invalid AOI")
+    inv=Transformer.from_crs(crs,"EPSG:4326",always_xy=True)
+    w,s,e,n=transform(inv.transform,g).bounds
+    bw,bs,be,bn=json.loads(P["san_carlos_reference_bounds"])
+    if not (bw<=w and bs<=s and e<=be and n<=bn):return {"status":"outside_pilot_scope"}
+    step=float(P["marn_window_degrees"])
+    try:
+        features={}
+        for x in range(math.floor(w/step),math.ceil(e/step)):
+            for y in range(math.floor(s/step),math.ceil(n/step)):
+                for f in polygons((x*step,y*step,(x+1)*step,(y+1)*step)):
+                    features[f["properties"]["objectid"]]=f
+        forward=Transformer.from_crs("EPSG:4326",crs,always_xy=True)
+        groups=defaultdict(list);rejected=0;used=[]
+        for f in features.values():
+            if not f.get("geometry"):rejected+=1;continue
+            h=shape(f["geometry"])
+            if not h.is_valid or h.is_empty or h.geom_type not in ("Polygon","MultiPolygon"):
+                rejected+=1;continue
+            clip=g.intersection(transform(forward.transform,h))
+            if clip.area<=0:continue
+            label=f["properties"].get("cobertura") or "unmapped"
+            groups[label].append(clip)
+            used.append({"objectid":f["properties"]["objectid"],"label":label})
+        dissolved={k:unary_union(v) for k,v in groups.items()}
+        total=float(g.area)
+        union=unary_union(list(dissolved.values())) if dissolved else None
+        rows=[]
+        for k,h in sorted(dissolved.items()):
+            others=[v for j,v in dissolved.items() if j!=k]
+            a=float(h.difference(unary_union(others)).area if others else h.area)
+            rows.append({"original_label":k,"mapped_type":mapped_type(k),"m2":a,"ha":a/10000,"percent":a/total*100})
+        mapped=float(union.area) if union is not None else 0.
+        conflict=max(0,mapped-sum(r["m2"] for r in rows))
+        unknown=max(0,total-mapped)
+        return {"status":"undated_context_only","source":P["marn_ecosystem_url"],"reference_date":None,
+                "total_m2":total,"classes":rows,"conflicting_m2":conflict,"outside_reference_m2":unknown,
+                "rejected_features":rejected,"source_features":used,"crs":target.to_string(),
+                "closure_residual_m2":abs(total-sum(r["m2"] for r in rows)-conflict-unknown),
+                "note":"Official undated reference only. No verified cultivation, shade, infrastructure or current coverage."}
+    except Exception as ex:return {"status":"unavailable","error":type(ex).__name__}
