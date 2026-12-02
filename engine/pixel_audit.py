@@ -39,13 +39,19 @@ def audit(name,bands,scl,inside,pixels,cloud_valid=None):
         "tolerance":CONFIG["recalculation_tolerance"],"negative_valid_pixels":int(np.count_nonzero(actual&(pixels<0))),
         "scope":"arithmetic and mask only; not independent source or land cover validation"}
     return report,expected,delta,mask
-def save(directory,scene,name,bands,raw,scl,inside,pixels,transform,crs,cloud_valid=None):
+def save(directory,scene,name,bands,raw,scl,inside,pixels,transform,crs,cloud_valid=None,calculation_pixels=None):
     report,expected,delta,mask=audit(name,bands,scl,inside,pixels,cloud_valid)
     root=Path(directory);root.mkdir(parents=True,exist_ok=True)
     if not re.fullmatch(r"[A-Za-z0-9_.-]+",scene) or scene in (".",".."):raise ValueError("Invalid scene ID")
     target=root/(scene+"_"+name+".npz")
     metadata={"scene":scene,"indicator":name,"formula":SPECS[name][3],"crs":str(crs),"affine":list(transform)[:6],"grid_shape":list(inside.shape),"cloud_mask_available":cloud_valid is not None,"coordinate_rule":"row and column center via affine transform"}
-    fields={"metadata":np.asarray(json.dumps(metadata)),"inside":inside,"scl":scl,"actual":pixels,"expected":expected,"absolute_difference":delta,"expected_valid":mask}
+    eligible=np.isfinite(pixels)&(pixels>=CONFIG["calculation_minimum"])
+    operational=np.where(eligible,pixels,np.nan)
+    if calculation_pixels is not None and (calculation_pixels.shape!=pixels.shape or not np.array_equal(calculation_pixels,operational,equal_nan=True)):
+        raise ValueError("Operational negative exclusion mismatch")
+    report["operational_pixels"]=int(eligible.sum())
+    report["excluded_negative_pixels"]=int((np.isfinite(pixels)&~eligible).sum())
+    fields={"operational":operational,"operational_valid":eligible,"metadata":np.asarray(json.dumps(metadata)),"inside":inside,"scl":scl,"actual":pixels,"expected":expected,"absolute_difference":delta,"expected_valid":mask}
     if cloud_valid is not None:fields["cloud_valid"]=cloud_valid
     for k in SPECS[name][2]:
         fields["reflectance_"+k]=bands[k]
