@@ -14,7 +14,9 @@
     "http": 403,
     "observed": "Cartografía previamente utilizada; nueva consulta rechazada. No repetir.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para cartografía pública; consulta actual no disponible",
+    "credentials_evidence": "Uso público previo; HTTP 403 posterior no demuestra autenticación obligatoria."
   },
   {
     "id": "REG-02",
@@ -31,7 +33,9 @@
     "http": null,
     "observed": "Solicitud enviada 2026-12-01; API HTTP403 previa. Esperar respuesta.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "Solicitud enviada; HTTP 403 no demuestra que el mecanismo exija credenciales. No repetir ni eludir."
   },
   {
     "id": "REG-03",
@@ -48,7 +52,9 @@
     "http": 403,
     "observed": "No se obtuvieron microdatos; confirmar disponibilidad de inventario.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-04",
@@ -65,7 +71,9 @@
     "http": 403,
     "observed": "No prioritario, camino cerrado; no repetir.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No aplica",
+    "credentials_evidence": "Fuente de infraestructura excluida del alcance y del contador."
   },
   {
     "id": "REG-05",
@@ -82,7 +90,9 @@
     "http": 200,
     "observed": "Catálogo accesible, sin enlace de datos detectado.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-06",
@@ -99,7 +109,9 @@
     "http": 200,
     "observed": "Metadatos de árboles y conteo leído: 0; no hay registros accesibles en esa consulta.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No",
+    "credentials_evidence": "Prueba registrada sin credenciales para el recurso o la consulta indicada; no equivale a autorización comercial."
   },
   {
     "id": "REG-07",
@@ -116,7 +128,9 @@
     "http": 200,
     "observed": "Catálogo accesible; sin enlace directo detectado.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-08",
@@ -133,7 +147,9 @@
     "http": 200,
     "observed": "Geoportal accesible; enlaces de descarga no expuestos como anclas.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-09",
@@ -150,7 +166,9 @@
     "http": null,
     "observed": "Conexión rechazada.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-10",
@@ -167,7 +185,9 @@
     "http": null,
     "observed": "CERTIFICATE_VERIFY_FAILED; no deshabilitar TLS. Alternativa oficial AtlasNacionalSuelo.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-11",
@@ -184,7 +204,9 @@
     "http": null,
     "observed": "CERTIFICATE_VERIFY_FAILED.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-12",
@@ -201,7 +223,9 @@
     "http": null,
     "observed": "CERTIFICATE_VERIFY_FAILED.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-13",
@@ -218,7 +242,9 @@
     "http": null,
     "observed": "Uso comercial no autorizado según https://www.snitcr.go.cr/snit_condiciones.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "Restricción comercial registrada, distinta de autenticación."
   },
   {
     "id": "REG-14",
@@ -235,7 +261,9 @@
     "http": 200,
     "observed": "Metadatos accesibles; query retorna código API 400 (parámetros no admitidos).",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-15",
@@ -259,7 +287,9 @@
       "format": "ZIP SHP, 7 componentes, CRC correcto"
     },
     "download_run_id": 46968669377,
-    "download_artifact_id": 15653157378
+    "download_artifact_id": 15653157378,
+    "credentials_required": "No",
+    "credentials_evidence": "Prueba registrada sin credenciales para el recurso o la consulta indicada; no equivale a autorización comercial."
   },
   {
     "id": "REG-16",
@@ -283,7 +313,9 @@
       "format": "ZIP TIF, 6 componentes, CRC correcto"
     },
     "download_run_id": 46968669377,
-    "download_artifact_id": 15653157378
+    "download_artifact_id": 15653157378,
+    "credentials_required": "No",
+    "credentials_evidence": "Prueba registrada sin credenciales para el recurso o la consulta indicada; no equivale a autorización comercial."
   },
   {
     "id": "REG-17",
@@ -300,7 +332,9 @@
     "http": 200,
     "observed": "Catálogo accesible, URL efectiva de WFS no extraída.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-18",
@@ -317,7 +351,9 @@
     "http": null,
     "observed": "Tiempo de espera agotado.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-19",
@@ -334,7 +370,9 @@
     "http": 200,
     "observed": "Portal accesible; no enlace directo detectado.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-20",
@@ -351,7 +389,9 @@
     "http": null,
     "observed": "Tiempo de espera agotado; catálogo de inventario público identificado por búsqueda web.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-21",
@@ -368,7 +408,9 @@
     "http": null,
     "observed": "CERTIFICATE_VERIFY_FAILED; metadatos públicos identificados por web.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-22",
@@ -401,7 +443,9 @@
       "sample_valid": 16384
     },
     "download_run_id": 46968669377,
-    "download_artifact_id": 15653157378
+    "download_artifact_id": 15653157378,
+    "credentials_required": "No",
+    "credentials_evidence": "Prueba registrada sin credenciales para el recurso o la consulta indicada; no equivale a autorización comercial."
   },
   {
     "id": "REG-23",
@@ -418,7 +462,9 @@
     "http": 200,
     "observed": "Leyenda completa 209 bytes: 1 Bosque; 2 No Bosque; 3 Sin información. SHA256 ebf87bc1cbf949bd190d50082c1eb477ba32c31c506e0a74e7de7f159cd578db.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No",
+    "credentials_evidence": "Prueba registrada sin credenciales para el recurso o la consulta indicada; no equivale a autorización comercial."
   },
   {
     "id": "REG-24",
@@ -435,7 +481,9 @@
     "http": 200,
     "observed": "Portal accesible; microdatos IFN no verificados.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-25",
@@ -452,7 +500,9 @@
     "http": 200,
     "observed": "Catálogo accesible; no se obtuvieron capas específicas. Licencia verificar por producto.",
     "run_id": 46968267622,
-    "artifact_id": 15654387920
+    "artifact_id": 15654387920,
+    "credentials_required": "No para portal/metadatos; datos por verificar",
+    "credentials_evidence": "Acceso sin autenticación observado; la consulta de datos efectiva todavía no se confirma."
   },
   {
     "id": "REG-26",
@@ -464,7 +514,9 @@
     "utility": "Cobertura agrícola y vegetal",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   },
   {
     "id": "REG-27",
@@ -476,7 +528,9 @@
     "utility": "Estadísticas agrícolas agregadas, no parcela",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   },
   {
     "id": "REG-28",
@@ -488,7 +542,9 @@
     "utility": "Inventario forestal",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   },
   {
     "id": "REG-29",
@@ -500,7 +556,9 @@
     "utility": "Biomasa y carbono",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   },
   {
     "id": "REG-30",
@@ -512,7 +570,9 @@
     "utility": "Cobertura y cambios forestales",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   },
   {
     "id": "REG-31",
@@ -524,7 +584,9 @@
     "utility": "Café, bosque, caña, cultivos; metadatos públicos indexados; consulta web actual no accesible. No confundir con API SIMACC restringida.",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Por confirmar",
+    "credentials_evidence": "No se ha probado acceso efectivo sin credenciales; error de conexión o falta de prueba no implica que sean obligatorias."
   },
   {
     "id": "REG-32",
@@ -536,6 +598,8 @@
     "utility": "Cordilleras cafetaleras y cobertura forestal",
     "status": "identified_not_tested",
     "license": "Verificar condiciones específicas; acceso público no implica credenciales ni permiso comercial automático.",
-    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional."
+    "next_action": "Consultar metadatos o muestra pequeña; sin almacenamiento nacional.",
+    "credentials_required": "Público identificado; verificar consulta sin credenciales",
+    "credentials_evidence": "No se acredita todavía la operación de datos en el registro de pruebas."
   }
 ]
