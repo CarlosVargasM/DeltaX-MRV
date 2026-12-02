@@ -62,3 +62,7 @@ Incorporar covariables geográficas y ambientales oficiales como característica
 - MOD-08: No imponer nuevas restricciones de alcance o metodológicas sin autorización expresa; conservar controles de integridad y calidad aprobados.
 - MOD-09: Distinguir existencias estimadas, cambios de existencias y créditos certificados.
 Esta decisión sustituye las restricciones contradictorias sobre estimaciones no certificadas. Los modelos ya desarrollados de clasificación se conservan; no se declara validado un modelo de biomasa que no tenga evidencia correspondiente. No reutilizar datos del área histórica. No modificar los cinco pasos cerrados.
+
+## Procedencia obligatoria — SQL 042 (2026-12-02)
+- MOD-10: Las estimaciones propias de biomasa, carbono y CO2 se calculan exclusivamente con el modelo DeltaX vigente y los datos procesados por DeltaX del periodo y poligono solicitados. Los productos de biomasa o carbono ya estimados por terceros solo sirven de referencia o contraste o calibracion, nunca sustituyen el calculo propio. Prohibido copiarlos, recortarlos, convertirlos o extrapolarlos y presentarlos como resultados propios. Prohibido sustituir el periodo solicitado por uno anterior. Conservar evidencia externa separada y no contabilizarla como avance del calculo propio.
+El cálculo ESA 2023/2024 se excluye del resultado operativo y del contador. El piloto no se reabre.

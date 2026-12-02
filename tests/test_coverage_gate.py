@@ -39,7 +39,8 @@ class CoverageGate(unittest.TestCase):
             self.assertIsNone(a["soil_carbon_t"])
         self.assertIsNone(assess_cover("mixed",quality_valid=True,surface_verified=True,whole_unit_verified=True,evidence_refs=["synthetic-only"])["living_agb_t"])
     def test_block(self):
-        self.assertEqual(len(load()["model_continuity_rules"]),9)
+        self.assertEqual(len(load()["model_continuity_rules"]),10)
+        self.assertTrue(any(r["code"]=="MOD-10" for r in load()["model_continuity_rules"]))
         require_research_opt_in(False)
         require_research_opt_in(True)
         self.assertIsNone(verified_product_status()["co2_stock_t"])

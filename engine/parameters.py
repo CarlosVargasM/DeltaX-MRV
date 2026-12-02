@@ -48,6 +48,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "039_territorial_context.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "040_coffee_shade.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "041_model_continuity.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "042_own_model_provenance.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
