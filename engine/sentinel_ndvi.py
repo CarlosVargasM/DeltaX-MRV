@@ -47,8 +47,11 @@ def ndvi_stats(red, nir, scl, inside):
     good = inside & np.isin(scl, [4,5]) & np.isfinite(red) & np.isfinite(nir)
     good &= (red >= 0) & (nir >= 0) & (red+nir > 0)
     v = (nir[good]-red[good])/(nir[good]+red[good])
+    from negative_review import negative_rate,P
+    rate=negative_rate(int((v<P['calculation_minimum']).sum()),int(v.size))
+    v=v[v>=P['calculation_minimum']]
     n = int(inside.sum())
-    return {"aoi_pixels_in_scene":n, "valid_pixels":int(v.size),
+    return {"negative_review":rate,"excluded_negative_pixels":rate['negative_pixels'],"aoi_pixels_in_scene":n, "valid_pixels":int(v.size),
         "valid_fraction":float(v.size/n) if n else None,
         "ndvi_mean":float(v.mean()) if v.size else None,
         "ndvi_min":float(v.min()) if v.size else None,
