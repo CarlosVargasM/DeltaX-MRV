@@ -21,6 +21,7 @@ from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 from negative_review import screen
 import pixel_audit
+import parallel_evidence
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
@@ -97,6 +98,7 @@ def process(item,aoi,min_coverage=.70,pixel_dir=None):
                     cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                     cover_summary["vegetation_type"]["source_status"]=veg_meta
                     cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,tr,cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                    cover_summary["parallel_evidence"]=parallel_evidence.examine(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed,marn,cover_summary["territorial_surfaces"])
                     cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
                     for name in names:
                         try:
