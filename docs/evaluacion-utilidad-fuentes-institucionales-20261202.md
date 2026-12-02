@@ -30,3 +30,6 @@ Fuentes específicas:
 - MX https://www.datos.gob.mx/dataset/inventario_nacional_forestal_suelos_ciclo_2015_2020
 - BR https://dados.florestal.gov.br/pt_BR/dataset/dap-10-por-uf-ifn ; https://dados.florestal.gov.br/pt_BR/dataset/dap-5-por-uf-ifn ; https://terrabrasilis.dpi.inpe.br/geoserver/ows
 Resultado parcial: no se obtuvieron nuevas observaciones numéricas de campo en esta revisión. No se afirma que los recursos no comprobados sean inútiles; solamente que no están demostrados para integración. No incluir SIMACC ni geovisores como pendientes operativos. No se alteran modelos ni se reabren pasos del piloto.
+
+## Continuidad aprobada por el usuario — 2026-12-02
+Conservar esta evaluación como línea base. Revisar después un sitio institucional por vez, país por país, sin ampliar el alcance. Para cada recurso: identificar campos disponibles, probar consulta puntual sin descarga nacional, registrar credenciales obligatorias o acceso público, y determinar el proceso específico de DeltaX que mejora. Descartar recursos sin utilidad y excluirlos del contador. API SIMACC no es dependencia operativa; no esperar su habilitación. No iniciar otra investigación hasta la siguiente instrucción del usuario.
