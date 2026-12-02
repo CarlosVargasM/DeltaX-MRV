@@ -2,6 +2,11 @@ name: MRV 10 ha pilot - step 1
 on:
   pull_request:
     branches: [main]
+    paths:
+      - engine/sentinel_indices.py
+      - engine/pixel_audit.py
+      - engine/sql/026_pilot_scope.sql
+      - .github/workflows/five-step-validation.yml
   workflow_dispatch:
 permissions:
   contents: read
