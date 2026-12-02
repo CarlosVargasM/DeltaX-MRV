@@ -65,7 +65,7 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
     result['excluded_negative_pixels']=negative_review['negative_pixels']
     if return_raw:return result,pixels,raw_pixels
     return (result,pixels) if return_pixels else result
-def process(item,aoi,min_coverage=.70,pixel_dir=None):
+def process(item,aoi,min_coverage=.70,pixel_dir=None,reference_context=True):
     assets=item["assets"];out={};errors={}
     # Group by native resolution. Full AOI grid, even beyond a tile, to avoid overestimating coverage.
     for ref_key in ("red","rededge1","swir16","swir22"):
@@ -95,17 +95,18 @@ def process(item,aoi,min_coverage=.70,pixel_dir=None):
                     cover_summary=coverage_gate.summary(cover,cover_blocked,inside,abs(tr.a))
                     cover_summary["cloud_qc_available"]=q is not None
                     year=int(item["properties"]["datetime"][:4])
-                    veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
-                    marn,marn_meta=marn_grid(ref.crs,tr,width,height)
-                    mixed=np.zeros(inside.shape,bool)
-                    for k in ("WC_mixed","IO_mixed"):
-                        if k in veg_refs:mixed |= veg_refs[k]
-                    cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
-                    cover_summary["vegetation_type"]["source_status"]=veg_meta
-                    cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,tr,cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
-                    cover_summary["parallel_evidence"]=parallel_evidence.examine(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed,marn,cover_summary["territorial_surfaces"])
-                    cover_summary["official_reference_areas"]=context_areas(geom,ref.crs)
-                    cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
+                    if reference_context:
+                        veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
+                        marn,marn_meta=marn_grid(ref.crs,tr,width,height)
+                        mixed=np.zeros(inside.shape,bool)
+                        for k in ("WC_mixed","IO_mixed"):
+                            if k in veg_refs:mixed |= veg_refs[k]
+                        cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                        cover_summary["vegetation_type"]["source_status"]=veg_meta
+                        cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,tr,cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                        cover_summary["parallel_evidence"]=parallel_evidence.examine(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed,marn,cover_summary["territorial_surfaces"])
+                        cover_summary["official_reference_areas"]=context_areas(geom,ref.crs)
+                        cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
                     for name in names:
                         try:
                             for k in SPECS[name][2]:

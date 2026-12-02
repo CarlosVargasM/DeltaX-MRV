@@ -1,0 +1,46 @@
+name: MRV step 2 experimental calibration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - engine/cultivation_experiment.py
+      - engine/sql/029_cultivation_experiment.sql
+      - .github/workflows/pilot10-calibration-experiment.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-external-calibration-evidence
+          run-id: 46889413681
+          github-token: ${{ github.token }}
+          path: samples
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-step2-satellite-evidence
+          run-id: 46887251343
+          github-token: ${{ github.token }}
+          path: pilot
+      - run: python engine/cultivation_experiment.py --samples samples/candidate-samples.geojson --pilot pilot/step2-satellite.json --out experiment
+      - run: |
+          git rev-parse HEAD > experiment/commit.txt
+          git archive --format=zip --output=experiment/DeltaX-MRV-code.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-experimental-calibration
+          path: experiment/
+          if-no-files-found: error

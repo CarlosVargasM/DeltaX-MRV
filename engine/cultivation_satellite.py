@@ -40,11 +40,15 @@ def contrast(label, reference):
     if label=="undetermined":return "satellite_indeterminate"
     return "agreement" if label==reference else "disagreement"
 
-def extract(bundle, data, reference=None):
+def extract(bundle, data, reference=None, calibration_geometry=None):
     rules={r["parameter"]:r["value"] for r in data["cultivation_satellite_rules"]}
     pilot=next(r for r in data["pilot_scope"] if r["code"]=="PILOT-10HA" and r["status"]=="active")
     report=json.loads((bundle/"spectral-territorial-report.json").read_text())
-    if report["aoi"]!=json.loads(pilot["geometry_geojson"]):raise ValueError("AOI mismatch")
+    if calibration_geometry is not None:
+        if not any(r["parameter"]=="external_authorized" and r["value"]=="true" for r in data["cultivation_calibration_parameters"]):raise ValueError("External calibration not authorized")
+        if shape(report["aoi"]).symmetric_difference(shape(calibration_geometry)).area>1e-15:raise ValueError("Calibration geometry mismatch")
+        data={**data,"cultivation_satellite_models":[]}
+    elif report["aoi"]!=json.loads(pilot["geometry_geojson"]):raise ValueError("AOI mismatch")
     scenes=sorted(report["results"],key=lambda s:s["datetime"])
     dates=[s["datetime"][:10] for s in scenes]
     if len(set(dates))!=len(dates) or not dates:raise ValueError("Duplicate/missing scene dates")
@@ -117,7 +121,7 @@ def extract(bundle, data, reference=None):
     gap=float(g.area)-sum(totals.values())
     if abs(gap)>max(1e-6,g.area*1e-8):raise ValueError("AOI not fully covered by analysis grid")
     totals["undetermined"]+=gap
-    return {"pilot":pilot["code"],"status":"satellite_inference","dates":dates,"crs":crs,"affine":list(tr)[:6],
+    return {"pilot":pilot["code"] if calibration_geometry is None else None,"status":"satellite_inference" if calibration_geometry is None else "external_calibration_features","dates":dates,"crs":crs,"affine":list(tr)[:6],
         "grid_m":tr.a,"total_m2":g.area,"classes":{k:{"m2":v,"ha":v/10000,"percent":100*v/g.area} for k,v in totals.items()},
         "closure_residual_m2":float(g.area)-sum(totals.values()),"contrast_m2":contrasts,
         "model_codes":[m["code"] for m in data["cultivation_satellite_models"] if m["status"]=="approved"],

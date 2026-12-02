@@ -35,6 +35,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "026_pilot_scope.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "027_cultivation_satellite.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "028_cultivation_calibration.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "029_cultivation_experiment.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
