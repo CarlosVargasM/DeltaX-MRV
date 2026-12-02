@@ -1,7 +1,7 @@
 import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"engine"))
-from osm_context import query,parse
+from osm_context import query,parse,parse_map_xml
 class TestOSM(unittest.TestCase):
     def test_bounds(self):
         self.assertIn("out geom",query((-88.2,13.7,-88.19,13.71)))
@@ -22,4 +22,12 @@ class TestOSM(unittest.TestCase):
         self.assertIsNone(result["verified_biomass_t"])
         self.assertFalse(result["historical_evidence"])
         with self.assertRaises(ValueError):parse({**data,"remark":"timeout"},bbox)
+    def test_xml_public_map_fallback(self):
+        xml=b'<osm version="0.6"><node id="1" lat="0" lon="0"/><node id="2" lat="0.005" lon="0.005"/><way id="3"><nd ref="1"/><nd ref="2"/><tag k="highway" v="track"/></way><way id="4"><nd ref="999"/><tag k="building" v="yes"/></way></osm>'
+        r=parse_map_xml(xml,(0,0,.01,.01))
+        self.assertEqual(r["feature_counts"],{"road_candidate":1})
+        self.assertEqual(r["skipped"]["invalid_geometry"],1)
+        self.assertIsNone(r["snapshot_utc"])
+        self.assertFalse(r["historical_evidence"])
+        self.assertFalse(r["features"][0]["properties"]["width_inferred"])
 if __name__=="__main__":unittest.main()
