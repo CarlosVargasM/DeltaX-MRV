@@ -33,13 +33,13 @@ def classify(tags):
     if tags.get("natural")=="water" or tags.get("waterway") in ("river","stream","canal","riverbank"):return "water_candidate"
     return "other_context"
 
-def parse(data,bbox):
+def parse(data,bbox,require_snapshot=True):
     if P["osm_role"]!="complementary_only":raise ValueError("OSM policy missing")
     rows=data.get("elements")
     stamp=data.get("osm3s",{}).get("timestamp_osm_base")
-    if data.get("remark") or not isinstance(rows,list) or not stamp or len(rows)>int(P["osm_max_elements"]):
+    if data.get("remark") or not isinstance(rows,list) or (require_snapshot and not stamp) or len(rows)>int(P["osm_max_elements"]):
         raise ValueError("Incomplete or oversized OSM snapshot")
-    datetime.fromisoformat(stamp.replace("Z","+00:00"))
+    if stamp:datetime.fromisoformat(stamp.replace("Z","+00:00"))
     boundary=box(*bbox);features=[];skipped=Counter();seen=set()
     keys=("building","highway","surface","width","height","building:levels","landuse","leisure","amenity","natural","waterway","area")
     for el in rows:
@@ -66,15 +66,52 @@ def parse(data,bbox):
         except (KeyError,TypeError,ValueError):skipped["invalid_geometry"]+=1
     return {"type":"FeatureCollection","source":"OpenStreetMap","attribution":P["osm_attribution"],"license":P["osm_license"],"license_url":"https://www.openstreetmap.org/copyright","snapshot_utc":stamp,"status":"complementary_unverified","historical_evidence":False,"verified_crop_area_m2":None,"verified_biomass_t":None,"feature_counts":dict(Counter(f["properties"]["category"] for f in features)),"skipped":dict(skipped),"features":features}
 
+def parse_map_xml(payload,bbox):
+    """Public OSM map API response; retrieval time is not a snapshot date."""
+    from xml.etree import ElementTree as ET
+    root=ET.fromstring(payload)
+    if root.tag!="osm":raise ValueError("Unexpected OSM XML root")
+    if len(root)>int(P["osm_max_elements"]):raise ValueError("Oversized OSM map response")
+    nodes={};rows=[]
+    def tags(el):return {t.attrib["k"]:t.attrib["v"] for t in el.findall("tag")}
+    for el in root.findall("node"):
+        ident=int(el.attrib["id"]);coords={"lat":float(el.attrib["lat"]),"lon":float(el.attrib["lon"])}
+        nodes[ident]=coords
+        t=tags(el)
+        if t.get("natural")=="tree":rows.append({"type":"node","id":ident,**coords,"tags":t})
+    for el in root.findall("way"):
+        t=tags(el)
+        if not any(k in t for k in ("building","highway","landuse","leisure","amenity","natural","waterway")):continue
+        refs=[int(nd.attrib["ref"]) for nd in el.findall("nd")]
+        coords=[nodes[k] for k in refs] if all(k in nodes for k in refs) else []
+        rows.append({"type":"way","id":int(el.attrib["id"]),"geometry":coords,"tags":t})
+    for el in root.findall("relation"):
+        rows.append({"type":"relation","id":int(el.attrib["id"]),"tags":tags(el)})
+    result=parse({"elements":rows},bbox,require_snapshot=False)
+    result["snapshot_utc"]=None
+    result["snapshot_date_status"]="unknown_map_api_no_snapshot_timestamp"
+    return result
+
+def diagnostic(endpoint,e):
+    response=getattr(e,"response",None)
+    return {"endpoint":endpoint,"error":type(e).__name__,"http_status":response.status_code if response is not None else None}
+
 def fetch(bbox):
     q=query(bbox);errors=[]
-    for key in ("overpass_primary","overpass_secondary"):
+    for key in ("overpass_primary","overpass_secondary","osm_map"):
         try:
-            r=requests.post(P[key],data={"data":q},timeout=int(P["osm_timeout_s"])+10)
-            r.raise_for_status()
-            result=parse(r.json(),bbox);result["endpoint"]=P[key];result["retrieved_utc"]=datetime.now(timezone.utc).isoformat()
+            if key=="osm_map":
+                r=requests.get(P[key],params={"bbox":",".join(map(str,bbox))},timeout=int(P["osm_timeout_s"])+10)
+                r.raise_for_status()
+                result=parse_map_xml(r.content,bbox)
+            else:
+                r=requests.post(P[key],data={"data":q},timeout=int(P["osm_timeout_s"])+10)
+                r.raise_for_status()
+                result=parse(r.json(),bbox)
+            result["endpoint"]=P[key];result["retrieved_utc"]=datetime.now(timezone.utc).isoformat()
+            result["prior_errors"]=errors
             return result
-        except (requests.RequestException,ValueError) as e:errors.append({"endpoint":P[key],"error":type(e).__name__})
+        except (requests.RequestException,ValueError,KeyError,SyntaxError) as e:errors.append(diagnostic(P[key],e))
     return {"type":"FeatureCollection","features":[],"source":"OpenStreetMap","attribution":P["osm_attribution"],"status":"unavailable_not_absent","errors":errors}
 
 def main():
