@@ -1,16 +1,18 @@
 name: MRV real parcels five-step audit
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/parcel-five-step-audit.yml'
-      - 'engine/parcel_indices.py'
   workflow_dispatch:
+    inputs:
+      authorized_expansion:
+        description: 'Confirm explicit user authorization to expand beyond original pilot'
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 jobs:
   audit:
+    if: ${{ inputs.authorized_expansion == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
