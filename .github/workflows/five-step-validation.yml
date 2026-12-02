@@ -1,0 +1,63 @@
+name: MRV five-step parallel validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Run automated regression tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee unit-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-unit-results
+          path: unit-results.txt
+  spectral-territorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Prepare public exploratory AOI, not a private farm
+        run: |
+          echo '{"type":"Polygon","coordinates":[[[-88.203333,13.766750],[-88.193333,13.766750],[-88.193333,13.776750],[-88.203333,13.776750],[-88.203333,13.766750]]]}' > smoke-aoi.geojson
+      - name: Read actual Sentinel-2 pixels and compute territorial summaries
+        run: python engine/sentinel_indices.py --aoi smoke-aoi.geojson --start 2026-01-01 --end 2026-04-30 --max-scenes 3 --out spectral-territorial-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-spectral-territorial-pilot
+          path: spectral-territorial-report.json
+          if-no-files-found: warn
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Request complementary OSM data for public exploratory area
+        run: python engine/osm_context.py --bbox=-88.203333,13.766750,-88.193333,13.776750 --public-area --out osm-context.geojson
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-osm-context-pilot
+          path: osm-context.geojson
+          if-no-files-found: warn
