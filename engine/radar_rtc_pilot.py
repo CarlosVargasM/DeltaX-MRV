@@ -11,10 +11,10 @@ from parameters import load
 P={r["parameter"]:r["value"] for r in load()["radar_source_parameters"]}
 MPC=P["mpc_stac"]
 CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
-def main():
-    out=Path("radar-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
-    f=fs[0];geo=f["geometry"];target=date(2026,11,30);start=target-timedelta(days=int(P["pilot_max_age_days"]))
+def main(feature=None, start=None, target=None, out=None):
+    out=Path(out or "radar-pilot");out.mkdir(parents=True,exist_ok=True)
+    f=feature if feature is not None else json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"][0]
+    geo=f["geometry"];target=target or date(2026,11,30);start=start or target-timedelta(days=int(P["pilot_max_age_days"]))
     report={"parcel_id":f["id"],"target":str(target),"start":str(start),"status":"not_measured","catalogs":{},"warning":"Radar backscatter is a structural predictor, not direct biomass. No validated model or verified stock."}
     try:
         r=requests.get(CMR,params={"short_name":P["opera_collection"],"bounding_box":",".join(map(str,shape(geo).bounds)),"temporal":str(start)+"T00:00:00Z,"+str(target)+"T23:59:59Z","page_size":100},timeout=45);r.raise_for_status()
