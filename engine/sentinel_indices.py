@@ -16,6 +16,7 @@ from sentinel_ndvi import geometry, physical, discover, STAC
 from parameters import spectral_configuration
 import cloud_scene
 import coverage_gate
+from territorial_surfaces import summarize as summarize_surfaces
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 from negative_review import screen
@@ -92,6 +93,7 @@ def process(item,aoi,min_coverage=.70):
                         if k in veg_refs:mixed |= veg_refs[k]
                     cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                     cover_summary["vegetation_type"]["source_status"]=veg_meta
+                    cover_summary["territorial_surfaces"]=summarize_surfaces(geom,ref.crs,tr,cover,inside,cover_blocked,veg_refs.get("WC"),veg_refs.get("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
                     cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn,inside)}
                     for name in names:
                         try:
