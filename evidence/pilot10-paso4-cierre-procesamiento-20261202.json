@@ -1,0 +1,33 @@
+{
+  "pilot": "PILOT-10HA",
+  "date": "2026-12-02",
+  "step4": {
+    "status": "processing_complete_experimental",
+    "cells": 226,
+    "coffee_ha": 8.47,
+    "shade_ha": 0.9,
+    "no_shade_ha": 7.57,
+    "coverage_percent": 100,
+    "reference_agreement": {
+      "correct": 3,
+      "total": 4,
+      "percent": 75
+    },
+    "independent_test_n": 0,
+    "production_certified": false,
+    "criterion": "No minimum agreement percentage established; do not turn observed disagreement into an unapproved gate. SH-06 experimental-only remains in force.",
+    "source": "evidence/pilot10-shade-model-comparison.csv"
+  },
+  "step5": {
+    "status": "processing_partial",
+    "road_ha": 0.03648775235399776,
+    "road_status": "closed_cartographic_estimate",
+    "roofs_ha": null,
+    "other_infrastructure_ha": null,
+    "reason": "No applicable geometry in consulted sources; CNR HTTP403 is access failure, not proof of physical absence. Keep null, do not impute or repeat confirmed empty OSM query. OSM is separate overlay; no subtraction from crop classes.",
+    "pilot_ha": 9.99615204801183,
+    "unassessed_infrastructure_support_ha": 9.959664295657833,
+    "unassessed_note": "Complement of mapped road buffer only, not measured absence of other infrastructure; no mutually exclusive infrastructure survey established."
+  },
+  "scope": "No changes to steps 1–3, approved thresholds or production status; no claim of integral closure until backup checks complete."
+}
