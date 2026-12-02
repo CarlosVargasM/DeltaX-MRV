@@ -30,6 +30,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "021_official_source_policy.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "022_atl08_geosegments.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "023_territorial_surfaces.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "024_osm_complementary.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
