@@ -135,7 +135,7 @@ def main():
         "first_page_count":len(scenes),"results":results}
     Path(a.out).write_text(json.dumps(report,indent=2,allow_nan=False))
     for row in results:
-        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality",* (("pixel_audit",) if "pixel_audit" in v else ()))} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
+        print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality","negative_review",* (("pixel_audit",) if "pixel_audit" in v else ()))} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
     present={k for row in results for k,v in row["indicators"].items() if v["valid_pixels"]>0}
     if a.pixel_dir and (not results or any(row["errors"] or set(row["indicators"])!=set(SPECS) or any(v.get("pixel_audit",{}).get("status")!="passed" for v in row["indicators"].values()) for row in results)):
         raise SystemExit("Per-pixel evidence or validation failed")
