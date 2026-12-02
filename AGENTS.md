@@ -47,3 +47,6 @@ SQL 027; el paso 2 utiliza exclusivamente la inferencia satelital de engine/cult
 
 ## Regla permanente: ausencia comprobada de datos (2026-12-02)
 SQL 035, MD-01 a MD-08, aprobadas expresamente por el usuario para toda DeltaX. Registrar Sin datos; no imputar ni reclasificar; no repetir cálculos ni investigar nuevamente ausencia comprobada; no bloquear procesamiento o cierre por esa ausencia; cuadrar 100% de la superficie y reportar hectáreas y porcentajes. Los errores del motor y de integridad deben mantenerse separados y corregirse. Conserva filtros de paso 1 y controles de verificación de biomasa: cerrar procesamiento no equivale a certificar valores inexistentes. La regla es transversal; los módulos futuros deberán utilizar engine/missing_data.py. No reabrir pasos cerrados ni reprocesar resultados históricos por aplicar esta regla.
+
+## Contexto territorial general (SQL 039, 2026-12-02)
+Incorporar covariables geográficas y ambientales oficiales como características complementarias para todas las categorías relevantes. No filtros particulares de manglar, ni exclusiones automáticas por altitud o distancia. Mantener la línea base y evaluar con datos reales antes de activar. No imputar datos auxiliares faltantes ni reabrir pasos 1/2.
