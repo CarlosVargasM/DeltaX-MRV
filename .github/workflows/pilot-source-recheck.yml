@@ -1,10 +1,5 @@
-name: MRV original pilot direct source recheck
+name: ARCHIVED - original 119.60 ha source recheck
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - engine/pilot_source_recheck.py
-      - .github/workflows/pilot-source-recheck.yml
   workflow_dispatch:
 permissions:
   contents: read
