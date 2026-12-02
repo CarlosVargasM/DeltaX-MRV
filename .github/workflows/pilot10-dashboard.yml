@@ -1,0 +1,44 @@
+name: PILOT-10HA dashboard and historical biomass
+on:
+  workflow_dispatch:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-dashboard.yml','engine/pilot10_historical_carbon.py']
+permissions:
+  contents: write
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - run: python -m unittest discover -s tests -p test_coverage_gate.py -v
+      - run: python engine/pilot10_historical_carbon.py
+        env:
+          GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+          GDAL_HTTP_TIMEOUT: '30'
+          GDAL_HTTP_MAX_RETRY: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-dashboard-results
+          path: |
+            data/pilot10/carbon.json
+            pilot10.html
+            engine/pilot10_historical_carbon.py
+            engine/sql/041_model_continuity.sql
+            engine/parameters.py
+            engine/coverage_gate.py
+            tests/test_coverage_gate.py
+            AGENTS.md
+      - name: Publish calculated pilot results in working branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/pilot10/carbon.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish historical biomass and CO2 for PILOT-10HA'
+          git push origin HEAD:mrv-superficies-territoriales
