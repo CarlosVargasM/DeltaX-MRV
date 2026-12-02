@@ -1,6 +1,6 @@
 {
   "pilot": "PILOT-10HA",
-  "origin": "deltax_own_model",
+  "origin": "unauthorized_experiment",
   "period_year": 2026,
   "model_id": "DELTAX-RIDGE-SIX",
   "model_version": "2026-12-02-negative-filter",
@@ -137,5 +137,7 @@
     "spectral.zip": "aa97bcf05de4c3e59638150c746852f49071ec255de0bbb267d3eeded932cf62",
     "calibration.zip": "11e25351801cfda9271928fd48f61ed0044b96189e29524c34155846666a9bfd"
   },
-  "note": "Estimaciones experimentales propias. GEDI histórico solo para calibración; seis indicadores propios de 2026; soporte 20m. Error elevado y extrapolación de características en numerosas celdas. No es estimación de cierre anual ni captura neta."
+  "note": "Estimaciones experimentales propias. GEDI histórico solo para calibración; seis indicadores propios de 2026; soporte 20m. Error elevado y extrapolación de características en numerosas celdas. No es estimación de cierre anual ni captura neta.",
+  "excluded_from_operational_results": true,
+  "exclusion_reason": "Ridge no autorizado; las 100 t fueron ejemplo didáctico, no parámetro del piloto."
 }
