@@ -46,6 +46,19 @@ class SingleModel(unittest.TestCase):
         self.assertIsNone(estimate(self.db,{"NDVI":.8},.01)["agbd_t_ha"])
     def test_configuration_persists(self):
         self.configure();initialize(self.db);self.assertEqual(config(self.db)["intercept"],2)
+    def test_temporal_co2(self):
+        from pilot10_formula_execution import compare_co2
+        for run,date in (("a","2026-11-23"),("b","2026-11-26"),("c","2026-12-01")):
+            self.db.execute("INSERT INTO biomass_runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",(run,"PILOT-10HA",2026,run,date,"same_manifest","DELTAX-LINEAR","2","{}","same_engine",date))
+        for run,support,amount,status in (("a","grid:1:1",10,"calculated"),("b","grid:1:1",8,"calculated"),("c","grid:1:1",12,"calculated"),("a","grid:1:2",50,"calculated"),("b","grid:1:2",None,"no_data"),("c","other_grid:1:2",100,"calculated")):
+            self.db.execute("INSERT INTO biomass_pixel_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",(run,support,1,1,.01,"{}",status,"[]",None,None,None,amount))
+        rows=compare_co2(self.db,["a","b","c"])
+        self.assertEqual([x["delta_co2_t"] for x in rows],[-2,2,4])
+        self.assertEqual([x["comparable_pixels"] for x in rows],[1,1,1])
+        self.assertEqual([x["comparable_area_ha"] for x in rows],[.01,.01,.01])
+        self.assertEqual(compare_co2(self.db,["a","b","c"]),rows)
+        self.db.execute("DELETE FROM biomass_pixel_results WHERE run_id='c'")
+        self.assertIsNone(compare_co2(self.db,["a","c"])[0]["delta_co2_t"])
     def test_conversion(self):
         self.assertAlmostEqual(carbon_change(10,.1)["co2_t"],11*.47*44/12)
 if __name__=="__main__":unittest.main()
