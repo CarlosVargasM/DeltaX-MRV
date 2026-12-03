@@ -1,8 +1,8 @@
-name: PILOT-10HA SQL formula execution
+name: PILOT-10HA SQL single biomass model
 on:
   push:
     branches: [mrv-superficies-territoriales]
-    paths: ['engine/formula_engine.py','engine/pilot10_formula_execution.py','engine/sql/054_all_formula_execution.sql','engine/sql/055_formula_inputs.sql','engine/formula_inputs.py','.github/workflows/pilot10-formula-execution.yml']
+    paths: ['engine/formula_engine.py','engine/formula_inputs.py','engine/pilot10_formula_execution.py','engine/sql/056_single_biomass_model.sql','.github/workflows/pilot10-formula-execution.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,22 +15,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
       - run: |
-          python -m unittest discover -s tests -p 'test_formula_execution.py'
-          python -m unittest discover -s tests -p 'test_formula_inputs.py'
+          python -m unittest discover -s tests -p 'test_formula_execution.py' -v
+          python -m unittest discover -s tests -p 'test_formula_inputs.py' -v
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46883745362
-          name: mrv-spectral-pilot-10ha
+          run-id: 47014153330
+          name: pilot10-recent-sql-results
           path: original
-      - run: python engine/pilot10_formula_execution.py --input original --db pilot10-formula-execution.sqlite
+      - run: python engine/pilot10_formula_execution.py --input original/recent --db pilot10-single-model.sqlite
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pilot10-formula-execution
+          name: pilot10-single-model
           path: |
             pilot10-formula-execution.json
-            pilot10-formula-execution.sqlite
+            pilot10-single-model.sqlite
           if-no-files-found: warn

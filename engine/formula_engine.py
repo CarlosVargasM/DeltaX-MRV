@@ -30,19 +30,22 @@ def _t_quantile(p,dof):
     return float(t.ppf(p,dof))
 
 @lru_cache(maxsize=1)
-def registry():
-    with sqlite3.connect(":memory:") as db:
-        db.row_factory=sqlite3.Row
-        initialize(db)
-        rows={r["code"]:dict(r) for r in db.execute("SELECT e.*,c.formula,c.source_url FROM formula_execution e JOIN formula_catalog c USING(code)")}
-        for r in rows.values():r["vector_inputs"]=[];r["fixed"]={}
-        for r in db.execute("SELECT * FROM formula_vector_inputs"):
-            rows[r["code"]]["vector_inputs"]=json.loads(r["symbols_json"])
-        # Only named constants needed by the registered expression. Numeric literals remain in SQL.
-        for r in db.execute("SELECT code,symbol,fixed_value FROM formula_variables WHERE role='constante' AND fixed_value IS NOT NULL"):
-            if r["code"] in rows and r["symbol"].isidentifier():
-                rows[r["code"]]["fixed"][r["symbol"]]=r["fixed_value"]
-        return rows
+def _default_registry():
+    with sqlite3.connect(":memory:") as conn:
+        initialize(conn)
+        return registry(conn)
+
+def registry(db=None):
+    if db is None:return _default_registry()
+    cursor=db.cursor();cursor.row_factory=sqlite3.Row
+    rows={r["code"]:dict(r) for r in cursor.execute("SELECT e.*,c.formula,c.source_url FROM formula_execution e JOIN formula_catalog c USING(code)")}
+    for r in rows.values():r["vector_inputs"]=[];r["fixed"]={}
+    for r in cursor.execute("SELECT * FROM formula_vector_inputs"):
+        rows[r["code"]]["vector_inputs"]=json.loads(r["symbols_json"])
+    for r in cursor.execute("SELECT * FROM formula_support"):
+        row=dict(r);row["vector_inputs"]=json.loads(row["vector_inputs_json"]);row["fixed"]={}
+        rows[row["code"]]=row
+    return rows
 
 def _eval(node,values):
     if isinstance(node,ast.Constant) and _number(node.value):return node.value
@@ -62,8 +65,8 @@ def _eval(node,values):
 def _compile(expr):
     return ast.parse(expr.replace("^","**"),mode="eval").body
 
-def calculate(code,values,*,reference=False):
-    spec=registry()[code]
+def calculate(code,values,*,reference=False,db=None):
+    spec=registry(db)[code]
     if spec["execution_scope"]=="method_reference" and not reference:
         raise ValueError("Institutional reference is not an authorized own model")
     required=json.loads(spec["inputs_json"])

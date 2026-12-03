@@ -1,41 +1,33 @@
-"""SQL-scoped inputs and same-support dependencies; no cross-method matching."""
-import json
-from formula_engine import calculate,registry
-def bindings(db):
-    result={}
-    for c,s,t,k,u,d in db.execute("SELECT code,symbol,binding_type,source_key,unit,source_detail FROM formula_input_bindings"):
-        result.setdefault(c,{})[s]=(t,k,u,d)
-    assert set(result)==set(registry())
-    assert all(set(result[c])==set(json.loads(r["inputs_json"])) for c,r in registry().items())
-    return result
-
-def resolve(db,run_id,code,support,seen=()):
-    if code in seen:raise ValueError("Circular dependency")
-    spec=registry()[code]; vals={}; missing={}; refs={}
-    for sym,(kind,key,unit,detail) in bindings_cached(db)[code].items():
-        if sym in spec["fixed"]:
-            vals[sym]=spec["fixed"][sym];refs[sym]="SQL:"+code+":"+sym;continue
-        row=db.execute("SELECT value_json,unit,source_ref FROM formula_input_observations WHERE run_id=? AND code=? AND support_id=? AND symbol=?",(run_id,code,support,sym)).fetchone()
-        if row:
-            if row[1]!=unit:raise ValueError("Input unit mismatch: "+code+"/"+sym)
-            if kind=="own_stock_required":raise ValueError("Own stock requires PROV verified model execution")
-            vals[sym]=json.loads(row[0]);refs[sym]=row[2];continue
-        if kind=="derived_same_support":
-            r,_,_,_=resolve(db,run_id,key,support,seen+(code,))
-            if r["status"]=="calculated":
-                vals[sym]=r["value"];refs[sym]="derived:"+key+":"+support;continue
-        missing[sym]={"binding_type":kind,"source":detail,"unit":unit}
-    r=calculate(code,vals,reference=True)
-    if r["status"]=="no_data":r["status"]="required_inputs_unavailable"
-    return r,vals,missing,refs
-
-def bindings_cached(db):
-    # Each invocation reads SQL; no stale global connection cache.
-    return bindings(db)
-
-def ingest(db,run_id,code,support,vals,source):
-    for sym,v in vals.items():
-        row=db.execute("SELECT unit,binding_type FROM formula_input_bindings WHERE code=? AND symbol=?",(code,sym)).fetchone()
-        if not row:raise ValueError("Unknown formula input")
-        if row[1]=="own_stock_required":raise ValueError("No unverified stock input")
-        db.execute("INSERT OR REPLACE INTO formula_input_observations VALUES (?,?,?,?,?,?,?)",(run_id,code,support,sym,json.dumps(v,allow_nan=False),row[0],source))
+"""SQL-owned coefficients, no default calibration, explicit missing-data result."""
+import math,json
+from formula_engine import calculate
+INDICES=("NDVI","EVI","SAVI","NDRE","NDMI","NBR")
+def config(db,code="PILOT-10HA"):
+    r=db.execute("SELECT model_code,version,intercept,calibration_ref,approved FROM biomass_config WHERE code=?",(code,)).fetchone()
+    if not r:raise ValueError("Unknown SQL configuration")
+    entries={name:{"enabled":bool(enabled),"coefficient":value} for name,enabled,value in db.execute("SELECT indicator,enabled,coefficient FROM biomass_coefficients WHERE config_code=?",(code,))}
+    if set(entries)!=set(INDICES):raise ValueError("Incomplete SQL predictor configuration")
+    selected=[k for k in INDICES if entries[k]["enabled"]]
+    if not selected:raise ValueError("No predictors selected")
+    return {"code":code,"model_code":r[0],"version":r[1],"intercept":r[2],"calibration_ref":r[3],"approved":bool(r[4]),"predictors":entries,"selected":selected}
+def finite(v):return isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+def estimate(db,observations,area_ha,cfg=None):
+    cfg=cfg or config(db)
+    missing=[]
+    if not cfg["approved"]:missing.append("approved_calibration")
+    if not finite(cfg["intercept"]):missing.append("beta0")
+    for k in cfg["selected"]:
+        if not finite(cfg["predictors"][k]["coefficient"]):missing.append("beta_"+k)
+        if not finite(observations.get(k)):missing.append(k)
+    result={"status":"no_data","missing":missing,"agbd_t_ha":None,"biomass_t":None,"carbon_t":None,"co2_t":None}
+    if missing:return result
+    if any(observations[k]<0 for k in cfg["selected"]):
+        result["status"]="excluded_negative";return result
+    if not finite(area_ha) or area_ha<=0:raise ValueError("Invalid area")
+    v=calculate(cfg["model_code"],{"beta0":cfg["intercept"],"beta":[cfg["predictors"][k]["coefficient"] for k in cfg["selected"]],"X":[observations[k] for k in cfg["selected"]]},db=db)["value"]
+    if v is None or v<0:
+        result["status"]="invalid_model_output";return result
+    b=calculate("BIOMASA",{"AGBD":v,"area_ha":area_ha},db=db)["value"]
+    c=calculate("CARBONO",{"B":b},db=db)["value"]
+    co2=calculate("CO2",{"C":c},db=db)["value"]
+    return {"status":"calculated","missing":[],"agbd_t_ha":v,"biomass_t":b,"carbon_t":c,"co2_t":co2}

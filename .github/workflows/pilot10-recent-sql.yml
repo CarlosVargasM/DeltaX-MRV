@@ -25,8 +25,7 @@ jobs:
           from pathlib import Path
           db=sqlite3.connect("pilot10-recent.sqlite")
           db.row_factory=sqlite3.Row
-          q="""SELECT code, substr(support_id,1,instr(support_id,':')-1) AS scene, count(*) AS pixels, avg(CAST(value_json AS REAL)) AS mean, min(CAST(value_json AS REAL)) AS minimum,max(CAST(value_json AS REAL)) AS maximum FROM formula_execution_results WHERE status='calculated' GROUP BY 1,2 ORDER BY 1,2"""
-          rows=[dict(r) for r in db.execute(q)]
+          rows=[dict(r) for r in db.execute("SELECT * FROM biomass_scene_summary ORDER BY observation_datetime")]
           Path("recent-sql-summary.json").write_text(json.dumps(rows,indent=2))
           print(json.dumps(rows))
           PY

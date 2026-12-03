@@ -6,6 +6,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MIGRATION = Path(__file__).resolve().parent / "sql" / "001_parameters.sql"
 
+def retire_formula_catalog(connection):
+    """Old SQL055 databases retain historical evidence under retired names; never load them as active."""
+    existing={r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "formula_catalog" not in existing:return
+    if "biomass_config" in existing:return
+    tables=("formula_input_observations","formula_input_bindings","formula_execution_results",
+            "formula_execution_runs","formula_vector_inputs","formula_execution","formula_execution_checks",
+            "formula_audit","formula_variables","formula_provenance","formula_source_details",
+            "institutional_method_use","esa_v3_height_coefficients","formula_constants","formula_catalog")
+    for table in tables:
+        if table in existing:
+            connection.execute('ALTER TABLE "'+table+'" RENAME TO "retired_sql055_'+table+'"')
+    connection.commit()
+
 def initialize(connection):
     connection.executescript(MIGRATION.read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "002_cloud_filter_parameters.sql").read_text(encoding="utf-8"))
@@ -51,16 +65,8 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "042_own_model_provenance.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "043_triple_provenance.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "045_revoke_unauthorized_ridge.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "046_formula_catalog.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "047_agricultural_formula_variables.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "048_formula_dictionary_all.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "049_exact_wfp_formulas.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "050_formula_catalog_audit.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "051_formula_source_followup.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "052_esa_fao_source_recovery.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "053_formula_execution.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "054_all_formula_execution.sql").read_text(encoding="utf-8"))
-    connection.executescript((MIGRATION.parent / "055_formula_inputs.sql").read_text(encoding="utf-8"))
+    retire_formula_catalog(connection)
+    connection.executescript((MIGRATION.parent / "056_single_biomass_model.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
@@ -72,7 +78,7 @@ def load():
         initialize(c)
         c.row_factory = sqlite3.Row
         return {table: [dict(row) for row in c.execute("SELECT * FROM " + table + " ORDER BY code")]
-                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters", "territorial_surface_parameters", "territorial_surface_classes", "parallel_evidence_parameters", "pilot_scope", "cultivation_satellite_rules", "cultivation_satellite_models", "cultivation_calibration_parameters", "copernicus_connection_parameters", "worldcereal_parameters", "cultivation_binary_parameters", "spectral_signature_rules", "missing_data_policy", "crop_tree_reference_classes", "crop_tree_output_classes", "crop_tree_simplified_rules", "territorial_context_parameters", "coffee_shade_parameters", "model_continuity_rules", "own_model_provenance_controls", "formula_catalog", "formula_constants", "formula_source_details", "formula_variables", "formula_provenance", "institutional_method_use", "formula_audit", "esa_v3_height_coefficients", "formula_execution", "formula_execution_checks", "formula_vector_inputs", "formula_input_bindings")}
+                for table in ("indicator_parameters", "exclusion_parameters", "methodology_requirements", "cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters", "territorial_surface_parameters", "territorial_surface_classes", "parallel_evidence_parameters", "pilot_scope", "cultivation_satellite_rules", "cultivation_satellite_models", "cultivation_calibration_parameters", "copernicus_connection_parameters", "worldcereal_parameters", "cultivation_binary_parameters", "spectral_signature_rules", "missing_data_policy", "crop_tree_reference_classes", "crop_tree_output_classes", "crop_tree_simplified_rules", "territorial_context_parameters", "coffee_shade_parameters", "model_continuity_rules", "own_model_provenance_controls", "formula_catalog", "formula_variables", "formula_execution", "formula_vector_inputs", "formula_support", "biomass_config", "biomass_coefficients")}
     finally:
         c.close()
 
