@@ -2,7 +2,7 @@ name: PILOT-10HA SQL formula execution
 on:
   push:
     branches: [mrv-superficies-territoriales]
-    paths: ['engine/formula_engine.py','engine/pilot10_formula_execution.py','engine/sql/054_all_formula_execution.sql','.github/workflows/pilot10-formula-execution.yml']
+    paths: ['engine/formula_engine.py','engine/pilot10_formula_execution.py','engine/sql/054_all_formula_execution.sql','engine/sql/055_formula_inputs.sql','engine/formula_inputs.py','.github/workflows/pilot10-formula-execution.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2'
-      - run: python -m unittest discover -s tests -p 'test_formula_execution.py'
+      - run: |
+          python -m unittest discover -s tests -p 'test_formula_execution.py'
+          python -m unittest discover -s tests -p 'test_formula_inputs.py'
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
