@@ -1,0 +1,12 @@
+institucion,producto,version,referencia,vegetacion,parametro,valor,unidad,resolucion,estado,fuente
+NASA,MOD17,C6.1,Tabla 2.2,Bosque perenne de coníferas,epsilon_max,0.962,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Bosque perenne de hoja ancha,epsilon_max,1.268,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Bosque caducifolio de coníferas,epsilon_max,1.086,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Bosque caducifolio de hoja ancha,epsilon_max,1.165,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Bosque mixto,epsilon_max,1.051,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Matorral cerrado,epsilon_max,1.281,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Matorral abierto,epsilon_max,0.841,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Sabana arbolada,epsilon_max,1.239,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Sabana,epsilon_max,1.206,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Pastizales,epsilon_max,0.860,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
+NASA,MOD17,C6.1,Tabla 2.2,Cultivos agrícolas,epsilon_max,1.044,g C/MJ,pendiente cotejo,transcripcion previa no validada para DeltaX,https://www.earthdata.nasa.gov/s3fs-public/2025-04/MOD17_User_Guide_V61.pdf
