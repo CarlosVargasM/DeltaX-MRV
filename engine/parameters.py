@@ -54,6 +54,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "046_formula_catalog.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "047_agricultural_formula_variables.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "048_formula_dictionary_all.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "049_exact_wfp_formulas.sql").read_text(encoding="utf-8"))
 
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
