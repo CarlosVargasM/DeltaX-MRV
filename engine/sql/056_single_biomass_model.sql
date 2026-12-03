@@ -94,4 +94,25 @@ CREATE VIEW IF NOT EXISTS biomass_scene_summary AS
  SUM(p.biomass_t) AS biomass_t,SUM(p.carbon_t) AS carbon_t,SUM(p.co2_t) AS co2_t
  FROM biomass_runs r JOIN biomass_pixel_results p USING(run_id)
  GROUP BY r.run_id,r.scene,r.observation_datetime,r.model_version;
+-- Variación temporal de CO2: instrucción del usuario, 03-12-2026.
+INSERT OR REPLACE INTO formula_support VALUES
+ ('DELTA-CO2-STOCK','CO2_t-CO2_0','delta_CO2','["CO2_t","CO2_0"]','arithmetic','conversion',NULL,'Resta firmada de existencias sobre idéntico soporte, no crédito certificado','[]');
+CREATE TABLE IF NOT EXISTS co2_comparison (
+ initial_run TEXT NOT NULL REFERENCES biomass_runs(run_id) ON DELETE CASCADE,
+ final_run TEXT NOT NULL REFERENCES biomass_runs(run_id) ON DELETE CASCADE,
+ formula_code TEXT NOT NULL REFERENCES formula_support(code),
+ PRIMARY KEY(initial_run,final_run),CHECK(initial_run<>final_run));
+CREATE TABLE IF NOT EXISTS co2_pixel_change (
+ initial_run TEXT NOT NULL,final_run TEXT NOT NULL,support_id TEXT NOT NULL,
+ area_ha REAL NOT NULL CHECK(area_ha>0),initial_co2_t REAL NOT NULL,final_co2_t REAL NOT NULL,delta_co2_t REAL NOT NULL,
+ PRIMARY KEY(initial_run,final_run,support_id),
+ FOREIGN KEY(initial_run,final_run) REFERENCES co2_comparison(initial_run,final_run) ON DELETE CASCADE);
+CREATE VIEW IF NOT EXISTS co2_change_summary AS
+ SELECT c.initial_run,c.final_run,a.observation_datetime AS initial_date,b.observation_datetime AS final_date,
+ c.formula_code,COUNT(p.support_id) AS comparable_pixels,COALESCE(SUM(p.area_ha),0) AS comparable_area_ha,
+ SUM(p.initial_co2_t) AS initial_co2_t,SUM(p.final_co2_t) AS final_co2_t,SUM(p.delta_co2_t) AS delta_co2_t
+ FROM co2_comparison c JOIN biomass_runs a ON a.run_id=c.initial_run
+ JOIN biomass_runs b ON b.run_id=c.final_run
+ LEFT JOIN co2_pixel_change p ON p.initial_run=c.initial_run AND p.final_run=c.final_run
+ GROUP BY c.initial_run,c.final_run;
 COMMIT;
