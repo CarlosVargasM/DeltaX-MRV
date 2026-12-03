@@ -53,6 +53,28 @@ INSERT OR IGNORE INTO biomass_coefficients VALUES
  ('PILOT-10HA:NDRE','PILOT-10HA','NDRE',0,NULL),
  ('PILOT-10HA:NDMI','PILOT-10HA','NDMI',0,NULL),
  ('PILOT-10HA:NBR','PILOT-10HA','NBR',0,NULL);
+-- Fórmulas y factores de origen; conservar la forma matemática publicada.
+CREATE TABLE IF NOT EXISTS biomass_model_source_parameters (
+ version TEXT PRIMARY KEY, biomass_formula TEXT NOT NULL, carbon_formula TEXT NOT NULL,
+ co2_formula TEXT NOT NULL, ndvi_offset REAL NOT NULL, ndvi_multiplier REAL NOT NULL,
+ carbon_fraction REAL NOT NULL, co2_molar_mass REAL NOT NULL, carbon_molar_mass REAL NOT NULL,
+ source_url TEXT NOT NULL, carbon_source_url TEXT NOT NULL, note TEXT NOT NULL);
+INSERT OR IGNORE INTO biomass_model_source_parameters VALUES
+ ('2','(NDVI-0.2)*80','B*0.47','C*44/12',0.2,80,0.47,44,12,
+ 'https://www.agsrt.com/post/forest-carbon-stock-analysis-google-earth-engine-gisblogs',
+ 'https://www.ipcc-nggip.iges.or.jp/public/2006gl/pdf/4_Volume4/V4_04_Ch4_Forest_Land.pdf',
+ 'Incorporación 03-12-2026. La fuente de biomasa no explicita unidades ni calibración; t MS/ha es la convención del motor, pendiente de confirmación.');
+-- Migración de la configuración inicial vacía, sin sustituir configuraciones posteriores.
+UPDATE biomass_config
+ SET version='2',intercept=-(SELECT ndvi_offset*ndvi_multiplier FROM biomass_model_source_parameters WHERE version='2'),
+ calibration_ref=(SELECT source_url FROM biomass_model_source_parameters WHERE version='2'),approved=1
+ WHERE code='PILOT-10HA' AND version='1' AND approved=0 AND intercept IS NULL
+ AND NOT EXISTS (SELECT 1 FROM biomass_coefficients WHERE config_code='PILOT-10HA' AND coefficient IS NOT NULL)
+ AND NOT EXISTS (SELECT 1 FROM biomass_coefficients WHERE config_code='PILOT-10HA' AND indicator<>'NDVI' AND enabled=1)
+ AND EXISTS (SELECT 1 FROM biomass_coefficients WHERE config_code='PILOT-10HA' AND indicator='NDVI' AND enabled=1);
+UPDATE biomass_coefficients SET coefficient=(SELECT ndvi_multiplier FROM biomass_model_source_parameters WHERE version='2')
+ WHERE config_code='PILOT-10HA' AND indicator='NDVI' AND coefficient IS NULL
+ AND EXISTS (SELECT 1 FROM biomass_config WHERE code='PILOT-10HA' AND version='2' AND approved=1 AND intercept=-16);
 CREATE TABLE IF NOT EXISTS biomass_runs (
  run_id TEXT PRIMARY KEY,pilot TEXT NOT NULL REFERENCES pilot_scope(code),period_year INTEGER NOT NULL,
  scene TEXT NOT NULL,observation_datetime TEXT NOT NULL,source_sha256 TEXT NOT NULL,
