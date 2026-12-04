@@ -68,6 +68,16 @@ def initialize(connection):
     retire_formula_catalog(connection)
     connection.executescript((MIGRATION.parent / "056_single_biomass_model.sql").read_text(encoding="utf-8"))
 
+    connection.executescript((MIGRATION.parent / "061_ndvi_correction.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "062_ndvi_cloud_source.sql").read_text(encoding="utf-8"))
+
+def ndvi_filter_configuration():
+    path=os.environ.get("DELTAX_DB")
+    with sqlite3.connect(path or ":memory:",timeout=30) as c:
+        initialize(c)
+        return (dict(c.execute("SELECT parameter,value FROM ndvi_correction_rules")),
+                dict(c.execute("SELECT parameter,value FROM ndvi_cloud_source_rules")))
+
 def load():
     # CLI workflows use a fresh registry unless a persistent database is configured.
     path = os.environ.get("DELTAX_DB")
