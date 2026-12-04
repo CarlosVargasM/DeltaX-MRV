@@ -47,7 +47,7 @@ def compare_co2(db,run_ids):
     for initial,final in combinations(run_ids,2):
         meta=db.execute("SELECT pilot,period_year,model_code,model_version,configuration_json,source_sha256,engine_sha256,observation_datetime FROM biomass_runs WHERE run_id=?",(initial,)).fetchone()
         end=db.execute("SELECT pilot,period_year,model_code,model_version,configuration_json,source_sha256,engine_sha256,observation_datetime FROM biomass_runs WHERE run_id=?",(final,)).fetchone()
-        if not meta or not end or tuple(meta[:7])!=tuple(end[:7]) or meta[7]>=end[7]:raise ValueError("Incomparable CO2 runs")
+        if not meta or not end or (meta[0],*meta[2:7])!=(end[0],*end[2:7]) or meta[7]>=end[7]:raise ValueError("Incomparable CO2 runs")
         db.execute("INSERT OR IGNORE INTO co2_comparison VALUES (?,?,?)",(initial,final,"DELTA-CO2-STOCK"))
         db.execute("DELETE FROM co2_pixel_change WHERE initial_run=? AND final_run=?",(initial,final))
         rows=db.execute("""SELECT a.support_id,a.area_ha,a.co2_t,b.co2_t,b.area_ha
@@ -62,7 +62,7 @@ def compare_co2(db,run_ids):
     cur=db.cursor();cur.row_factory=sqlite3.Row
     return [dict(row) for initial,final in combinations(run_ids,2) for row in cur.execute("SELECT * FROM co2_change_summary WHERE initial_run=? AND final_run=?",(initial,final))]
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--input",required=True);p.add_argument("--db",required=True);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--input",required=True);p.add_argument("--db",required=True);p.add_argument("--monthly",action="store_true");args=p.parse_args()
     inp=Path(args.input);rp=inp/"spectral-territorial-report.json";report=json.loads(rp.read_text())
     db=sqlite3.connect(args.db);db.execute("PRAGMA foreign_keys=ON");initialize(db)
     geom=json.loads(db.execute("SELECT geometry_geojson FROM pilot_scope WHERE code='PILOT-10HA'").fetchone()[0])
@@ -70,7 +70,8 @@ def main():
     cfg=config(db);manifest_sha=sha(rp);engine_sha=hashlib.sha256(b"".join((ROOT/k).read_bytes() for k in ("pilot10_formula_execution.py","formula_engine.py","formula_inputs.py","sql/056_single_biomass_model.sql"))).hexdigest()
     summaries=[];statuses={};source_hashes={};run_ids=[]
     for scene in sorted(report["results"],key=lambda r:r["datetime"]):
-        if not scene["datetime"].startswith("2026-"):raise ValueError("Year mismatch")
+        year=int(scene["datetime"][:4]);month=scene["datetime"][:7]
+        if (args.monthly and not ("2025-12"<=month<="2026-12")) or (not args.monthly and year!=2026):raise ValueError("Period mismatch")
         grids={k:read_grid(inp,scene,k) for k in cfg["selected"]}
         grid=max(grids.values(),key=lambda g:abs(g["tr"].a*g["tr"].e))
         if any(g["crs"]!=grid["crs"] for g in grids.values()):raise ValueError("Unaligned CRS")
@@ -80,7 +81,7 @@ def main():
         run_ids.append(runid)
         grid_id=hashlib.sha256(jd([str(grid["crs"]),list(grid["tr"][:6])]).encode()).hexdigest()
         db.execute("DELETE FROM biomass_pixel_results WHERE run_id=?",(runid,))
-        db.execute("INSERT OR REPLACE INTO biomass_runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",(runid,"PILOT-10HA",2026,scene["scene"],scene["datetime"],manifest_sha,cfg["model_code"],cfg["version"],jd(cfg),engine_sha,datetime.now(timezone.utc).isoformat()))
+        db.execute("INSERT OR REPLACE INTO biomass_runs VALUES (?,?,?,?,?,?,?,?,?,?,?)",(runid,"PILOT-10HA",year,scene["scene"],scene["datetime"],manifest_sha,cfg["model_code"],cfg["version"],jd(cfg),engine_sha,datetime.now(timezone.utc).isoformat()))
         areas=[]
         for r in range(grid["array"].shape[0]):
             for c in range(grid["array"].shape[1]):
@@ -95,7 +96,7 @@ def main():
     db.commit();assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok";assert not db.execute("PRAGMA foreign_key_check").fetchall()
     db.row_factory=sqlite3.Row
     summaries=[dict(x) for x in db.execute("SELECT * FROM biomass_scene_summary ORDER BY observation_datetime")]
-    result={"pilot":"PILOT-10HA","period_year":2026,"active_models":db.execute("SELECT count(*) FROM formula_catalog").fetchone()[0],"formula":db.execute("SELECT formula FROM formula_catalog").fetchone()[0],"configuration":cfg,"statuses":statuses,"scenes":summaries,"co2_comparisons":comparisons,"sources":source_hashes,"publication":"No credit or verified sequestration claim; no own stock publication without PROV-01 to PROV-03."}
+    result={"pilot":"PILOT-10HA","period_year":None if args.monthly else 2026,"active_models":db.execute("SELECT count(*) FROM formula_catalog").fetchone()[0],"formula":db.execute("SELECT formula FROM formula_catalog").fetchone()[0],"configuration":cfg,"statuses":statuses,"scenes":summaries,"co2_comparisons":comparisons,"sources":source_hashes,"publication":"No credit or verified sequestration claim; no own stock publication without PROV-01 to PROV-03."}
     Path("pilot10-formula-execution.json").write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
     print(jd(result));db.close()
 if __name__=="__main__":main()
