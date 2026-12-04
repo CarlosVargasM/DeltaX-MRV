@@ -13,7 +13,7 @@ from rasterio.vrt import WarpedVRT
 from sentinel_ndvi import geometry, physical, discover, STAC
 
 # B08=nir, B04=red, B02=blue, B05=rededge1, B11=swir16, B12=swir22.
-from parameters import spectral_configuration
+from parameters import spectral_configuration, ndvi_filter_configuration
 import cloud_scene
 import coverage_gate
 from territorial_surfaces import summarize as summarize_surfaces
@@ -25,6 +25,7 @@ import parallel_evidence
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
+NDVI_RULES,_=ndvi_filter_configuration()
 def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, additional_valid=None, return_raw=False):
     if not 0<=min_coverage<=1: raise ValueError("Coverage threshold must be 0..1")
     if name not in SPECS: raise ValueError("Unsupported indicator")
@@ -111,9 +112,13 @@ def process(item,aoi,min_coverage=.70,pixel_dir=None,reference_context=True):
                         try:
                             for k in SPECS[name][2]:
                                 if k not in cache:cache[k]=read(k)
-                            out[name],pixels,raw_pixels=calculate(name,cache,scl,inside,min_coverage,return_raw=True,additional_valid=q["valid"] if q is not None else None)
+                            valid=q["valid"] if q is not None else None
+                            if name=="NDVI":
+                                vegetation=scl==int(NDVI_RULES["eligible_scl"])
+                                valid=vegetation if valid is None else valid&vegetation
+                            out[name],pixels,raw_pixels=calculate(name,cache,scl,inside,min_coverage,return_raw=True,additional_valid=valid)
                             if pixel_dir is not None:
-                                out[name]["pixel_audit"]=pixel_audit.save(pixel_dir,item["id"],name,cache,raw_cache,scl,inside,raw_pixels,tr,ref.crs,q["valid"] if q is not None else None,calculation_pixels=pixels)
+                                out[name]["pixel_audit"]=pixel_audit.save(pixel_dir,item["id"],name,cache,raw_cache,scl,inside,raw_pixels,tr,ref.crs,valid,calculation_pixels=pixels)
                                 if out[name]["pixel_audit"]["status"]!="passed":errors[name]="Pixel audit failed"
                             out[name]["coverage_gate"]=cover_summary
                             out[name]["cloud_qc"]={**meta,"counts":{k:int((inside&v).sum()) for k,v in q.items()} if q is not None else None}
