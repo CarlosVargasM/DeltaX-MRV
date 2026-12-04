@@ -79,24 +79,11 @@ def complementary_cloud(scene,entry,z,rules,out):
     # Cloud probability coverage is defined by valid same-scene SCL, not NIR sign.
     # Dark NIR is only relevant to the shadow test, not cloud source availability.
     prob=np.where(np.isin(scl,range(1,12))&np.isfinite(prob)&(prob>=0)&(prob<=100),prob,np.nan)
-    from cloud_quality import dilate,projected_shadow
+    from cloud_quality import official_masks,dilate
+    flags=official_masks(scl,prob,nir,tr.a,az,p)
     known=np.isfinite(prob)&np.isin(scl,range(1,12))
-    land=np.isin(scl,[4,5])
-    clouds=known&(prob>p["cloud_probability"])
-    residual=clouds&land
-    edge=dilate(residual,p["cloud_buffer"],tr.a)&land&~residual
-    cirrus=dilate(scl==10,p["cirrus_buffer"],tr.a)&land
-    projected=projected_shadow(clouds|np.isin(scl,[8,9,10]),az,p["shadow_projection_distance"],tr.a)
-    shadow=projected&known&land&np.isfinite(nir)&(nir>=0)&(nir<p["nir_dark_reflectance"])&~clouds
-    shadow_edge=dilate(shadow,p["shadow_buffer"],tr.a)&land
-    # A missing NIR on water outside the pilot does not invalidate cloud context.
-    # Unknown cloud source within the required halo still excludes observations.
     radius=p["shadow_projection_distance"]+max(p["cloud_buffer"],p["shadow_buffer"],p["cirrus_buffer"])
     unknown=dilate(~known,radius,tr.a)
-    missing_shadow=projected&land&(~np.isfinite(nir)|(nir<0))
-    missing_shadow=dilate(missing_shadow,p["shadow_buffer"],tr.a)&land
-    valid=land&known&~unknown&~residual&~edge&~cirrus&~shadow_edge&~missing_shadow
-    flags={"valid":valid,"EXC-11":residual,"EXC-12":edge|cirrus,"EXC-13":shadow_edge,"not_evaluated":land&(~known|unknown|missing_shadow)}
     diagnostics={"raster_metadata":raster_meta,"halo_pixels":int(known.size),"known_cloud_pixels":int(known.sum()),"zero_probability_pixels":int((prob==0).sum()),"invalid_nir_pixels":int((~np.isfinite(nir)|(nir<0)).sum()),"unknown_cloud_context_pixels":int(unknown.sum())}
     print("CLOUD_CONTEXT "+json.dumps({"scene":scene["scene"],**diagnostics}),flush=True)
     cropped={k:v[sl] for k,v in flags.items()}
