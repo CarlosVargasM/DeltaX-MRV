@@ -7,6 +7,7 @@ from sentinel_ndvi import discover,STAC
 from sentinel_indices import process,SPECS
 from missing_data import policy
 from formula_engine import calculate
+from historical_pixel_control import setup as setup_history, record as record_history, summary as history_summary
 
 ROOT=Path(__file__).resolve().parent
 OUT=Path("monthly")
@@ -20,6 +21,8 @@ def periods(start,end):
 
 def acquire(cfg,aoi,cutoff):
     rows=[];scenes=[];alerts=[]
+    history=sqlite3.connect(OUT/"monthly-native-history.sqlite")
+    setup_history(history)
     for start,end in periods(cfg["start_month"],cfg["end_month"]):
         month=start.isoformat()[:7]
         row={"month":month,"window_start":start.isoformat(),"window_end":min(end,cutoff).isoformat(),
@@ -37,6 +40,7 @@ def acquire(cfg,aoi,cutoff):
         for item in sorted(items,key=lambda x:x["properties"]["datetime"],reverse=True):
             try:
                 scene=process(item,aoi,float(cfg["min_coverage"]),str(OUT/"pixel-evidence"),reference_context=False)
+                record_history(history,OUT,scene)
                 attempted={"scene":scene["scene"],"datetime":scene["datetime"],"errors":scene["errors"],
                     "coverage":{k:v["valid_fraction"] for k,v in scene["indicators"].items()},
                     "negative_review":{k:v["negative_review"] for k,v in scene["indicators"].items()}}
@@ -54,6 +58,7 @@ def acquire(cfg,aoi,cutoff):
         print(json.dumps({"month":month,"status":row["status"],"scene":row.get("scene"),"attempts":len(row["attempted"])}),flush=True)
     dump(OUT/"monthly-acquisition.json",{"parameters":cfg,"cutoff":cutoff.isoformat(),"months":rows,"negative_alerts":alerts})
     dump(OUT/"spectral-territorial-report.json",{"type":"spectral_indicators_not_carbon","source":STAC,"aoi":aoi,"results":scenes,"cutoff":cutoff.isoformat()})
+    dump(OUT/"monthly-native-history-summary.json",history_summary(history));history.close()
     return rows,alerts
 
 def summarize(db,months,pilot_area):
