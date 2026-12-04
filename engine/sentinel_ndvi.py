@@ -41,10 +41,12 @@ def physical(data, asset):
         raise ValueError("Missing STAC radiometric scale/offset")
     return data.astype("float64") * b["scale"] + b["offset"]
 
-def ndvi_stats(red, nir, scl, inside):
+def ndvi_stats(red, nir, scl, inside, additional_valid=None):
     # Only vegetation and non-vegetated land; exclude cloud, shadow, water,
     # snow, unclassified, saturated and nodata pixels.
     good = inside & np.isin(scl, [4,5]) & np.isfinite(red) & np.isfinite(nir)
+    if additional_valid is not None:
+        good &= additional_valid
     good &= (red >= 0) & (nir >= 0) & (red+nir > 0)
     v = (nir[good]-red[good])/(nir[good]+red[good])
     from negative_review import negative_rate,P
@@ -81,12 +83,17 @@ def process_scene(item, aoi):
             nir=physical(align("nir"),a["nir"])
             scl=align("scl")
             inside=geometry_mask([geom],out_shape=red.shape,transform=tr,invert=True)
-            result=ndvi_stats(red,nir,scl,inside)
+            from cloud_scene import evaluate
+            from parameters import ndvi_filter_configuration
+            rules,_=ndvi_filter_configuration()
+            q,cloud_meta=evaluate(item,ref.crs,tr,int(win.width),int(win.height))
+            result=ndvi_stats(red,nir,scl,inside,q["valid"]&(scl==int(rules["eligible_scl"])))
+            result["cloud_qc"]=cloud_meta
     return {"scene":item["id"],"datetime":item["properties"]["datetime"],
             "source":"Element84 Earth Search / Copernicus Sentinel-2 L2A",
             "assets":{k:a[k]["href"] for k in ("red","nir","scl")},
             "radiometry":{k:a[k]["raster:bands"][0] for k in ("red","nir")},
-            "scl_allowed":[4,5],**result}
+            "scl_allowed":[int(rules["eligible_scl"])],**result}
 
 def main():
     p=argparse.ArgumentParser()
