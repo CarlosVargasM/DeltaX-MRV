@@ -52,11 +52,17 @@ def complementary_cloud(scene,entry,z,rules,out):
     p=cloud_config()
     halo=math.ceil((p["shadow_projection_distance"]+max(p["cloud_buffer"],p["shadow_buffer"],p["cirrus_buffer"]))/tr.a)+1
     t=tr*Affine.translation(-halo,-halo);w=width+2*halo;h=height+2*halo
+    raster_meta={}
     def read(k):
         with rasterio.open(assets[k]["href"]) as src:
             if k==key and (not src.crs or not src.crs.is_projected or not all(math.isclose(abs(v),float(rules["native_resolution_m"])) for v in src.res)):
                 raise ValueError("Unexpected cloud probability resolution")
-            with WarpedVRT(src,crs=crs,transform=t,width=w,height=h,dtype="float32",nodata=float("nan"),resampling=Resampling.nearest) as vrt:
+            raster_meta[k]={"nodata":src.nodata,"mask_flags":[str(v) for v in src.mask_flag_enums[0]],"resolution":list(src.res)}
+            options={}
+            # CLDPRB 0 is a real probability. If the COG tags 0 as nodata,
+            # separate the ambiguity using the same scene's SCL footprint.
+            if k==key and src.nodata==0:options["src_nodata"]=-9999
+            with WarpedVRT(src,crs=crs,transform=t,width=w,height=h,dtype="float32",nodata=float("nan"),resampling=Resampling.nearest,**options) as vrt:
                 return vrt.read(1,masked=True).astype("float64").filled(np.nan)
     with rasterio.Env(GDAL_HTTP_TIMEOUT="40",GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         prob=read(key);scl=read("scl");nir=physical(read("nir"),assets["nir"])
@@ -70,12 +76,34 @@ def complementary_cloud(scene,entry,z,rules,out):
     az=item["properties"].get("view:sun_azimuth")
     if az is None:raise ValueError("Missing solar azimuth")
     az=float(az)-Proj(crs).get_factors(lon,lat).meridian_convergence
-    flags=masks(scl,prob,nir,tr.a,az,p)
+    # Cloud probability coverage is defined by valid same-scene SCL, not NIR sign.
+    # Dark NIR is only relevant to the shadow test, not cloud source availability.
+    prob=np.where(np.isin(scl,range(1,12))&np.isfinite(prob)&(prob>=0)&(prob<=100),prob,np.nan)
+    from cloud_quality import dilate,projected_shadow
+    known=np.isfinite(prob)&np.isin(scl,range(1,12))
+    land=np.isin(scl,[4,5])
+    clouds=known&(prob>p["cloud_probability"])
+    residual=clouds&land
+    edge=dilate(residual,p["cloud_buffer"],tr.a)&land&~residual
+    cirrus=dilate(scl==10,p["cirrus_buffer"],tr.a)&land
+    projected=projected_shadow(clouds|np.isin(scl,[8,9,10]),az,p["shadow_projection_distance"],tr.a)
+    shadow=projected&known&land&np.isfinite(nir)&(nir>=0)&(nir<p["nir_dark_reflectance"])&~clouds
+    shadow_edge=dilate(shadow,p["shadow_buffer"],tr.a)&land
+    # A missing NIR on water outside the pilot does not invalidate cloud context.
+    # Unknown cloud source within the required halo still excludes observations.
+    radius=p["shadow_projection_distance"]+max(p["cloud_buffer"],p["shadow_buffer"],p["cirrus_buffer"])
+    unknown=dilate(~known,radius,tr.a)
+    missing_shadow=projected&land&(~np.isfinite(nir)|(nir<0))
+    missing_shadow=dilate(missing_shadow,p["shadow_buffer"],tr.a)&land
+    valid=land&known&~unknown&~residual&~edge&~cirrus&~shadow_edge&~missing_shadow
+    flags={"valid":valid,"EXC-11":residual,"EXC-12":edge|cirrus,"EXC-13":shadow_edge,"not_evaluated":land&(~known|unknown|missing_shadow)}
+    diagnostics={"raster_metadata":raster_meta,"halo_pixels":int(known.size),"known_cloud_pixels":int(known.sum()),"zero_probability_pixels":int((prob==0).sum()),"invalid_nir_pixels":int((~np.isfinite(nir)|(nir<0)).sum()),"unknown_cloud_context_pixels":int(unknown.sum())}
+    print("CLOUD_CONTEXT "+json.dumps({"scene":scene["scene"],**diagnostics}),flush=True)
     cropped={k:v[sl] for k,v in flags.items()}
     target=out/(scene["scene"]+"-cloud-context.npz")
     np.savez_compressed(target,probability=prob,scl=scl,nir=nir,**{k.replace("-","_"):v for k,v in flags.items()})
     return cropped,{"source":rules["source"],"scene":scene["scene"],"cloud_asset":assets[key]["href"],"halo_m":halo*tr.a,
-        "parameters":p,"solar_grid_azimuth":az,"evidence":target.name,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+        "parameters":p,"diagnostics":diagnostics,"solar_grid_azimuth":az,"evidence":target.name,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
         "counts":{k:int((z["inside"]&v).sum()) for k,v in cropped.items()},"status":"applied_same_scene_not_independently_calibrated"}
 
 def main():
