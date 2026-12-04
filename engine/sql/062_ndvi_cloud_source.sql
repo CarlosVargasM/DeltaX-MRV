@@ -9,4 +9,7 @@ INSERT OR REPLACE INTO ndvi_cloud_source_rules VALUES
 ('probability_unit','percent'),('resampling','nearest'),
 ('missing_source','processing_error_no_unfiltered_fallback'),
 ('threshold_source','SQL002 existing filter values; alternative product not locally calibrated'),
-('selection','latest_scene_passing_NDVI_and_complementary_cloud_mask');
+('selection','retain_archived_scene_for_recalculation'),
+('zero_probability_policy','valid_zero_with_same_scene_SCL_footprint'),
+('nir_validity_policy','separate_shadow_test_from_cloud_coverage'),
+('activation','principal_engine_default_same_scene_probability');
