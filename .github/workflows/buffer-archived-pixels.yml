@@ -1,0 +1,71 @@
+name: DeltaX circular viewer - recover archived monthly pixels
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/buffer-archived-pixels.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        month: ['2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47357836452
+          name: san-carlos-ftw-candidate-area
+          path: source
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47359502704
+          name: san-carlos-month-${{ matrix.month }}
+          path: archive
+      - name: Validate archive and export existing results only
+        run: |
+          test "$(sha256sum source/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
+          python engine/buffer_export.py --source source/san-carlos-ftw-694ha.geojson --folder archive --out out/${{ matrix.month }}.geojson
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buffer-pixels-${{ matrix.month }}
+          path: out/
+          if-no-files-found: error
+  bundle:
+    needs: export
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47357836452
+          name: san-carlos-ftw-candidate-area
+          path: bundle/data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: buffer-pixels-*
+          merge-multiple: true
+          path: bundle/monthly
+      - run: |
+          mkdir -p bundle/viewer
+          cp viewer/buffer.html bundle/viewer/
+          test "$(find bundle/monthly -name '*.geojson' | wc -l)" -eq 13
+          printf '%s\n' 'Open viewer/buffer.html, import data/san-carlos-ftw-694ha.geojson, then select the 13 files in monthly. Candidate parcels, not ownership verification. Network needed for map and JS libraries.' > bundle/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deltax-buffer-viewer-13-months
+          path: bundle/
+          if-no-files-found: error
