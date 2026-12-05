@@ -78,14 +78,112 @@ jobs:
                   f.unlink()
           p.write_text(p.read_text().replace('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','../vendor/leaflet.css').replace('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','../vendor/leaflet.js').replace('https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js','../vendor/turf.min.js').replace('<title>DeltaX | Mapa de parcelas interactivo</title>','<title>DeltaX | Revisión temporal (no aprobada)</title>'))
           PY
+      - name: Apply three visual corrections to the review deployment only
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('site/viewer/buffer.html')
+          s=p.read_text()
+          def rep(a,b):
+           global s
+           assert s.count(a)==1,(a[:100],s.count(a))
+           s=s.replace(a,b,1)
+          rep('<small>Variación mensual de CO₂</small><strong id="delta">—</strong></div>', '<small>Variación mensual de CO₂</small><strong id="delta">—</strong></div><div class="metric"><small>Variación mensual de biomasa</small><strong id="deltaBiomass">—</strong></div>')
+          rep('<p class="econ-note" id="econProvenance">', '<div class="econ-totals"><div id="productionVariation"><small>Variación de producción</small><strong id="econDeltaQQ">Sin datos</strong></div><div id="revenueVariation"><small>Variación de ingresos</small><strong id="econDeltaUSD">Sin datos</strong></div></div><p class="econ-note" id="econVariationScope"></p><p class="econ-note" id="econProvenance">')
+          rep('for(const id of ["biomass","carbon","delta"])','for(const id of ["biomass","carbon","delta","deltaBiomass"])')
+          rep('function selectOwn(d,circle,bb){','let ownSelectionCache=new WeakMap();\nfunction selectOwn(d,circle,bb){const key=JSON.stringify(circle.geometry.coordinates);const cached=ownSelectionCache.get(d);if(cached?.key===key)return cached.value;')
+          rep('return{full,partial,area:sum("area_ha"),b:full.size?sum("biomass_t"):null,c:full.size?sum("co2_t"):null}}','const value={full,partial,area:sum("area_ha"),b:full.size?sum("biomass_t"):null,c:full.size?sum("co2_t"):null};ownSelectionCache.set(d,{key,value});return value}')
+          rep('function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}', '''let analysisTimer=0, previewFrame=0, lastSelection="", selectionPending=false;
+          function schedule(){
+           const key=[center.lat,center.lng,$("radius").value].join("|");
+           if(key!==lastSelection){lastSelection=key;selectionPending=true;
+             if(!previewFrame)previewFrame=requestAnimationFrame(()=>{previewFrame=0;previewSelection()});
+           }
+           if(analysisTimer)clearTimeout(analysisTimer);
+           if(frame){cancelAnimationFrame(frame);frame=0}
+           if(selectionPending){analysisTimer=setTimeout(()=>{analysisTimer=0;selectionPending=false;frame=requestAnimationFrame(()=>{frame=0;draw()})},180)}
+           else frame=requestAnimationFrame(()=>{frame=0;draw()});
+          }
+          function previewSelection(){
+           if(!selectionPending)return;
+           if(!resizing)updateResize();updateMapStatus();
+           const radius=Number($("radius").value),circle=turf.circle([center.lng,center.lat],radius/1000,{steps:128,units:"kilometers"});
+           $("radiusLabel").textContent=fmt(radius)+" m";$("circleArea").textContent=fmt(turf.area(circle)/10000)+" ha";
+           if(buffer)buffer.clearLayers().addData(circle);else buffer=L.geoJSON(circle,{pane:"circlePane",interactive:false,style:{color:"#c68e21",weight:2,fillOpacity:.07}});
+           sync(buffer,"showCircle");if(highlight)map.removeLayer(highlight);
+           for(const id of ["count","area","hexCount","hexArea","ndviCount","biomass","carbon","delta","deltaBiomass","econProduction","econRevenue","econDeltaQQ","econDeltaUSD"])$(id).textContent="…";
+           $("indexPublic").textContent="Actualizando selección";$("dimensionDetail").textContent="Actualizando selección…";
+           if(compareEnabled){$("resultA").textContent=$("resultB").textContent="Actualizando selección…"}
+          }''')
+          start=s.index('const prevDate=new Date(month+"-01T00:00:00Z");',s.index('function analyzeOwn'))
+          end=s.index('const peak=',start)
+          s=s[:start]+'''const previous=results.get(previousMonth(month));const change=commonMonthlyVariation(v,previous);if(change){$("delta").textContent=show(change.c);$("deltaBiomass").textContent=show(change.b);$("ownCoverage").textContent+=" Comparación: "+fmt(change.area)+" ha comunes, "+change.count+" píxeles."}else{$("ownCoverage").textContent+=" Sin superficie comparable con el mes anterior."}
+          '''+s[end:]
+          rep('function analyzeOwn(circle,bb){','''function previousMonth(month){const date=new Date(month+"-01T00:00:00Z");date.setUTCMonth(date.getUTCMonth()-1);return date.toISOString().slice(0,7)}
+          function commonMonthlyVariation(v,previous){if(!v||!previous)return null;let c=0,b=0,count=0,area=0;for(const [id,f] of v.full){const p=previous.full.get(id);if(!p||JSON.stringify(p.geometry)!==JSON.stringify(f.geometry)||Math.abs(p.properties.area_ha-f.properties.area_ha)>1e-8)continue;c+=f.properties.co2_t-p.properties.co2_t;b+=f.properties.biomass_t-p.properties.biomass_t;area+=f.properties.area_ha;count++}return count?{c,b,count,area}:null}
+          function analyzeOwn(circle,bb){''')
+          rep('function renderEconomy(){','''function economicVariation(a,b){const x=econSummary(a),y=econSummary(b);return{qty:x.qty!==null&&y.qty!==null&&x.kg===y.kg?y.qty-x.qty:null,revenue:x.revenue!==null&&y.revenue!==null?y.revenue-x.revenue:null,kg:x.kg===y.kg?x.kg:null}}
+          function renderEconomicVariation(){const a=compareEnabled?selectedTime():previousMonth(selectedTime()),b=compareEnabled?$("dateB").value:selectedTime(),v=economicVariation(econGet(a),econGet(b));$("econDeltaQQ").textContent=v.qty===null?"Sin datos comparables":(v.qty>0?"+":"")+fmt(v.qty)+" qq";$("econDeltaUSD").textContent=v.revenue===null?"Sin datos comparables":(v.revenue>0?"+":"")+usd(v.revenue);$("econVariationScope").textContent=a+" → "+b+" · Misma selección territorial.";$("productionVariation").hidden=dimension==="Ingresos";$("revenueVariation").hidden=dimension==="Producción"}
+          function renderEconomy(){renderEconomicVariation();''')
+          p.write_text(s)
+          print('Applied three visual corrections; original style sheet unchanged')
+          PY
       - name: Install local map dependencies
         run: |
-          npm install --no-save --no-package-lock leaflet@1.9.4 @turf/turf@7.2.0
+          npm install --no-save --no-package-lock leaflet@1.9.4 @turf/turf@7.2.0 playwright@1.51.1
           mkdir -p site/vendor
           cp -r node_modules/leaflet/dist/* site/vendor/
           cp node_modules/@turf/turf/turf.min.js site/vendor/
           test -s site/vendor/leaflet.js
           test -s site/vendor/turf.min.js
+      - name: Test the actual viewer with desktop and mobile Chromium before deployment
+        timeout-minutes: 15
+        run: |
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 --bind 127.0.0.1 --directory site >/tmp/deltax-server.log 2>&1 &
+          node <<'JS'
+          const { chromium }=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+           const browser=await chromium.launch({args:['--no-sandbox']});
+           try{
+            for(const mobile of [false,true]){
+             const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},isMobile:mobile,hasTouch:mobile});
+             const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+             await page.goto('http://127.0.0.1:8000/viewer/buffer.html',{waitUntil:'domcontentloaded'});
+             await page.waitForFunction(()=>typeof ownMonths!=='undefined'&&ownMonths.size===13&&source.length===881,{},{timeout:240000});
+             await page.waitForFunction(()=>!selectionPending&&document.getElementById('count').textContent!=='…',{},{timeout:90000});
+             assert.equal(await page.evaluate(()=>source.length),881);
+             await page.evaluate(()=>{const p=source[0].f;move(L.latLng(turf.centerOfMass(p).geometry.coordinates.slice().reverse()));$("radius").value="500";schedule()});
+             await page.waitForFunction(()=>!selectionPending&&document.getElementById('count').textContent!=='…',{},{timeout:90000});
+             await page.locator('#map').scrollIntoViewIfNeeded();
+             await page.evaluate(()=>{$("zoomSelection").click()});
+             const initial=await page.evaluate(()=>({lat:center.lat,lng:center.lng,r:$("radius").value}));
+             const pos=await page.evaluate(()=>{const p=map.latLngToContainerPoint(center),r=map.getContainer().getBoundingClientRect();return{x:r.x+p.x+20,y:r.y+p.y+20}});
+             if(mobile){
+              const cdp=await ctx.newCDPSession(page);
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pos.x,y:pos.y}]});
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pos.x+30,y:pos.y+15}]});
+              await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+             }else{await page.mouse.move(pos.x,pos.y);await page.mouse.down();await page.mouse.move(pos.x+30,pos.y+15,{steps:5});await page.mouse.up()}
+             await page.waitForFunction(()=>!selectionPending&&document.getElementById('count').textContent!=='…',{},{timeout:90000});
+             assert.notDeepEqual(await page.evaluate(()=>({lat:center.lat,lng:center.lng,r:$("radius").value})),initial);
+             await page.evaluate(()=>{$("radius").value="700";schedule()});
+             await page.waitForFunction(()=>!selectionPending&&document.getElementById('radiusLabel').textContent.includes('700'),{},{timeout:90000});
+             await page.locator('[data-dimension="Carbono"]').click();
+             assert.equal(await page.locator('#deltaBiomass').count(),1);
+             await page.locator('[data-dimension="Producción"]').click();
+             assert.match(await page.locator('#econDeltaQQ').innerText(),/Sin datos/);
+             await page.locator('[data-dimension="Ingresos"]').click();
+             assert.match(await page.locator('#econDeltaUSD').innerText(),/Sin datos/);
+             assert.deepEqual(await page.evaluate(()=>economicVariation([{qq:10,kg:46,price:100}],[{qq:15,kg:46,price:90}])),{qty:5,revenue:350,kg:46});
+             assert.deepEqual(errors,[]);
+             console.log('PASS '+(mobile?'mobile touch':'desktop mouse')+': 881 polygons, 13 months, drag, radius, biomass variation and economic UI');
+             await ctx.close();
+            }
+           }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
