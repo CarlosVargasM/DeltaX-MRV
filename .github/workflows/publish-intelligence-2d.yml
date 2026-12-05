@@ -125,6 +125,7 @@ jobs:
           rep('function renderEconomy(){','''function economicVariation(a,b){const x=econSummary(a),y=econSummary(b);return{qty:x.qty!==null&&y.qty!==null&&x.kg===y.kg?y.qty-x.qty:null,revenue:x.revenue!==null&&y.revenue!==null?y.revenue-x.revenue:null,kg:x.kg===y.kg?x.kg:null}}
           function renderEconomicVariation(){const a=compareEnabled?selectedTime():previousMonth(selectedTime()),b=compareEnabled?$("dateB").value:selectedTime(),v=economicVariation(econGet(a),econGet(b));$("econDeltaQQ").textContent=v.qty===null?"Sin datos comparables":(v.qty>0?"+":"")+fmt(v.qty)+" qq";$("econDeltaUSD").textContent=v.revenue===null?"Sin datos comparables":(v.revenue>0?"+":"")+usd(v.revenue);$("econVariationScope").textContent=a+" → "+b+" · Misma selección territorial.";$("productionVariation").hidden=dimension==="Ingresos";$("revenueVariation").hidden=dimension==="Producción"}
           function renderEconomy(){renderEconomicVariation();''')
+          rep('map.fitBounds(circle.getBounds(),{padding:[20,20]})','map.fitBounds(circle.getBounds(),{padding:[20,20],animate:false})')
           p.write_text(s)
           print('Applied three visual corrections; original style sheet unchanged')
           PY
@@ -157,9 +158,12 @@ jobs:
              await page.evaluate(()=>{const p=source[0].f;move(L.latLng(turf.centerOfMass(p).geometry.coordinates.slice().reverse()));$("radius").value="500";schedule()});
              await page.waitForFunction(()=>!selectionPending&&document.getElementById('count').textContent!=='…',{},{timeout:90000});
              await page.locator('#map').scrollIntoViewIfNeeded();
-             await page.evaluate(()=>{$("zoomSelection").click()});
+             await page.evaluate(()=>{$("zoomSelection").click();map.stop();map.invalidateSize({animate:false});map.setView(center,map.getZoom(),{animate:false})});
+             await page.locator('#map').scrollIntoViewIfNeeded();
+             await page.waitForFunction(()=>!map._animatingZoom&&!map._panAnim?true:!map._animatingZoom&&!map._panAnim._inProgress);
              const initial=await page.evaluate(()=>({lat:center.lat,lng:center.lng,r:$("radius").value}));
-             const pos=await page.evaluate(()=>{const p=map.latLngToContainerPoint(center),r=map.getContainer().getBoundingClientRect();return{x:r.x+p.x+20,y:r.y+p.y+20}});
+             const pos=await page.evaluate(()=>{const p=map.latLngToContainerPoint(center),r=map.getContainer().getBoundingClientRect();const x=r.x+p.x+24,y=r.y+p.y+24;const target=document.elementFromPoint(x,y);return{x,y,inside:!!target&&map.getContainer().contains(target),distance:center.distanceTo(map.containerPointToLatLng(p.add([24,24]))),target:target?.className?.baseVal||target?.className}});
+             console.log('Gesture target',JSON.stringify(pos));assert.equal(pos.inside,true);assert.ok(pos.distance<Number(initial.r));
              if(mobile){
               const cdp=await ctx.newCDPSession(page);
               await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pos.x,y:pos.y}]});
@@ -167,7 +171,7 @@ jobs:
               await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
              }else{await page.mouse.move(pos.x,pos.y);await page.mouse.down();await page.mouse.move(pos.x+30,pos.y+15,{steps:5});await page.mouse.up()}
              await page.waitForFunction(()=>!selectionPending&&document.getElementById('count').textContent!=='…',{},{timeout:90000});
-             assert.notDeepEqual(await page.evaluate(()=>({lat:center.lat,lng:center.lng,r:$("radius").value})),initial);
+             assert.notDeepEqual(await page.evaluate(()=>({lat:center.lat,lng:center.lng,r:$("radius").value})),initial,'circle must move from an interior gesture');
              await page.evaluate(()=>{$("radius").value="700";schedule()});
              await page.waitForFunction(()=>!selectionPending&&document.getElementById('radiusLabel').textContent.includes('700'),{},{timeout:90000});
              await page.locator('[data-dimension="Carbono"]').click();
