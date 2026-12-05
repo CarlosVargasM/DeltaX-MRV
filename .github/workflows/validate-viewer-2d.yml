@@ -1,0 +1,119 @@
+name: DeltaX 2D - package and browser validation
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/validate-viewer-2d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: historical-reference
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47458467146
+          name: deltax-buffer-viewer-13-months
+          path: bundle
+      - name: Assemble current viewer without reprocessing
+        run: |
+          cp viewer/buffer.html bundle/viewer/
+          cp viewer/index.html bundle/viewer/
+          mkdir -p bundle/data/demo evidence
+          cp historical-reference/data/demo/{parcel-indicators,h3-selection}.geojson bundle/data/demo/
+          test "$(find bundle/monthly -name '*.geojson' | wc -l)" -eq 13
+          test "$(sha256sum bundle/data/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
+          git rev-parse HEAD > bundle/VIEWER_VERSION.txt
+          printf '%s\n' 'DeltaX Intelligence 2D. Extract the ZIP and serve bundle on localhost with python -m http.server 8000, then visit http://localhost:8000/viewer/buffer.html. Import data/san-carlos-ftw-694ha.geojson, then all 13 monthly GeoJSON files. Candidate parcels, not ownership verification. Network needed for CDN libraries and backgrounds. Regional NASA imagery is not the MRV source scene. Economic inputs are session-only; future automatic estimates are not implemented.' > bundle/README.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser and pinned viewer libraries
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1 leaflet@1.9.4 @turf/turf@7.2.0
+          npx playwright install --with-deps chromium
+      - name: Desktop and mobile browser checks with recovered data
+        run: |
+          python -m http.server 8000 --directory bundle > evidence/http.log 2>&1 &
+          node <<'JS' | tee evidence/browser-test.txt
+          const {chromium}=require('playwright');
+          const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const errors=[];
+            try{
+              for(const size of [{width:1366,height:900},{width:390,height:844}]){
+                const context=await browser.newContext({viewport:size,isMobile:size.width<500,hasTouch:size.width<500});
+                const page=await context.newPage();
+                page.on('pageerror',e=>errors.push(e.message));
+                // Real local libraries; only background imagery mocked, so no new acquisition.
+                await page.route('https://unpkg.com/leaflet@1.9.4/dist/**',route=>{
+                  const tail=new URL(route.request().url()).pathname.split('/dist/')[1];
+                  const file=path.resolve('node_modules/leaflet/dist',tail);
+                  return fs.existsSync(file)?route.fulfill({path:file}):route.abort();
+                });
+                await page.route('https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js',route=>route.fulfill({path:path.resolve('node_modules/@turf/turf/turf.min.js')}));
+                const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf0sAAAAASUVORK5CYII=','base64');
+                await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({contentType:'image/png',body:tile}));
+                await page.route('https://gibs.earthdata.nasa.gov/**',r=>r.fulfill({contentType:'image/png',body:tile}));
+                await page.goto('http://127.0.0.1:8000/viewer/buffer.html');
+                await page.waitForFunction(()=>document.getElementById('status').textContent.includes('247 parcelas'),{},{timeout:120000});
+                await page.locator('#radius').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input'))});
+                await page.locator('#file').setInputFiles('bundle/data/san-carlos-ftw-694ha.geojson');
+                await page.waitForFunction(()=>document.getElementById('status').textContent.includes('881 parcelas'),{},{timeout:120000});
+                await page.locator('#ownFiles').setInputFiles(fs.readdirSync('bundle/monthly').filter(f=>f.endsWith('.geojson')).map(f=>path.resolve('bundle/monthly',f)));
+                await page.waitForFunction(()=>document.getElementById('ownStatus').textContent.includes('13 meses importados'),{},{timeout:180000});
+                for(const dimension of ['Vegetación','Carbono','Producción','Ingresos']){
+                  await page.locator('#dimensionTabs button').filter({hasText:dimension}).click();
+                  await page.waitForFunction(d=>document.getElementById('dimensionHeadline').textContent.startsWith(d),dimension);
+                  assert.equal(await page.locator('[data-dimension-panel]:visible').count(),1);
+                }
+                await page.locator('#dimensionTabs button').filter({hasText:'Vegetación'}).click();
+                await page.locator('#vegCards button[data-indicator="EVI"]').click();
+                assert.equal(await page.locator('#indicator').inputValue(),'EVI');
+                await page.locator('#compareToggle').click();
+                for(const mode of ['past-current','current-future','past-future']){
+                  await page.locator('#compareMode').selectOption(mode);
+                  await page.waitForFunction(()=>document.getElementById('mapDateB').textContent.length>0);
+                  const a=await page.locator('#dateA').inputValue(),b=await page.locator('#dateB').inputValue();
+                  assert.ok(a<b);
+                  if(mode!=='past-current')assert.ok(b>'2026-12');
+                }
+                await page.locator('#compareToggle').click();
+                await page.locator('#timeRange').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input'))});
+                await page.waitForFunction(()=>document.getElementById('timePhase').textContent.includes('Futuro'));
+                await page.locator('#dimensionTabs button').filter({hasText:'Carbono'}).click();
+                await page.waitForFunction(()=>document.getElementById('carbon').textContent==='—');
+                await page.locator('#baseType').selectOption('satellite');
+                assert.match(await page.locator('#satNotice').textContent(),/no imagen futura/);
+                await page.locator('#timeCurrent').click();
+                await page.locator('#baseType').selectOption('street');
+                await page.screenshot({path:'evidence/viewer-'+size.width+'.png',fullPage:true});
+                await context.close();
+                console.log('PASS '+size.width+'px: real catalog 881, 13 months, four dimensions, three comparisons, future no invented values.');
+              }
+              assert.deepEqual(errors,[]);
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deltax-2d-browser-evidence
+          path: evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: deltax-intelligence-2d-validated
+          path: bundle/
+          if-no-files-found: error
