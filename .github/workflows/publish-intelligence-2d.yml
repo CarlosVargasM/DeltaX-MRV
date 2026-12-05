@@ -1,4 +1,4 @@
-name: Publish DeltaX Intelligence 2D
+name: Withdraw rejected DeltaX viewer
 on:
   push:
     branches: [main]
@@ -6,122 +6,22 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
   pages: write
   id-token: write
 concurrency:
   group: deltax-intelligence-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  withdraw:
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47466073374
-          name: deltax-intelligence-2d-validated
-          path: site
-      - name: Prepare direct access and load archived data automatically
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import hashlib,json
-          root=Path('site')
-          assert len(list((root/'monthly').glob('*.geojson')))==13
-          catalog=root/'data/san-carlos-ftw-694ha.geojson'
-          assert hashlib.sha256(catalog.read_bytes()).hexdigest()=='b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4'
-          p=root/'viewer/buffer.html'
-          html=p.read_text()
-          marker='</script></body></html>'
-          assert html.count(marker)==1
-          script="""
-          // Published browser edition: load only the validated existing archive.
-          manual=true;
-          (async()=>{
-            try{
-              $("status").textContent="Cargando las 881 parcelas existentes…";
-              const response=await fetch("../data/san-carlos-ftw-694ha.geojson");
-              if(!response.ok)throw Error("Catálogo HTTP "+response.status);
-              const bytes=await response.arrayBuffer();
-              load(JSON.parse(new TextDecoder().decode(bytes)),"San Carlos Dos · catálogo de parcelas candidatas",await sha256(bytes));
-              const hash=sourceHash;
-              let count=0;
-              for(const month of timeMonths.slice(0,13)){
-                if(sourceHash!==hash)throw Error("El catálogo cambió durante la carga");
-                $("ownStatus").textContent="Cargando archivo mensual "+(++count)+" de 13…";
-                const r=await fetch("../monthly/"+month+".geojson");
-                if(!r.ok)throw Error(month+" HTTP "+r.status);
-                const dt=new DataTransfer();
-                dt.items.add(new File([await r.blob()],month+".geojson",{type:"application/geo+json"}));
-                $("ownFiles").files=dt.files;
-                await $("ownFiles").onchange();
-                if(!ownMonths.has(month))throw Error($("ownStatus").textContent);
-              }
-              $("ownStatus").textContent="13 meses cargados automáticamente. Resultados propios archivados; no constituyen certificación externa.";
-              schedule();
-            }catch(e){$("ownStatus").textContent="Error de carga web: "+e.message}
-          })();
-          """
-          p.write_text(html.replace(marker,script+"\n"+marker))
-          (root/'index.html').write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DeltaX Intelligence</title><meta http-equiv="refresh" content="0;url=viewer/buffer.html"><a href="viewer/buffer.html">Abrir DeltaX Intelligence 2D</a></html>')
-          (root/'.nojekyll').touch()
-          PY
-      - name: Publish standalone map with local libraries
-        run: |
-          npm install --no-save --no-package-lock leaflet@1.9.4 @turf/turf@7.2.0 playwright@1.51.1
-          mkdir -p site/vendor
-          cp -r node_modules/leaflet/dist/* site/vendor/
-          cp node_modules/@turf/turf/turf.min.js site/vendor/
-          cp viewer/map-only.html site/viewer/
-          python - <<'PY'
-          from pathlib import Path
-          Path('site/index.html').write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DeltaX Mapa</title><meta http-equiv="refresh" content="0;url=viewer/map-only.html"><a href="viewer/map-only.html">Abrir mapa</a></html>')
-          PY
-          npx playwright install --with-deps chromium
-          python -m http.server 8000 --directory site >/tmp/map-server.log 2>&1 &
-          node <<'JS'
-          const {chromium}=require('playwright'),assert=require('node:assert/strict');
-          (async()=>{
-            const browser=await chromium.launch();
-            try{
-              for(const mobile of [false,true]){
-                const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},isMobile:mobile,hasTouch:mobile});
-                const page=await ctx.newPage();
-                await page.goto('http://localhost:8000/viewer/map-only.html');
-                await page.waitForFunction(()=>features.length===881);
-                const p=await page.evaluate(()=>{const p=map.latLngToContainerPoint(center);return {x:p.x,y:p.y}});
-                const before=await page.evaluate(()=>center.lng);
-                if(mobile){
-                  const cdp=await ctx.newCDPSession(page);
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x,y:p.y}]});
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:p.x+50,y:p.y+25}]});
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-                }else{await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+50,p.y+25,{steps:5});await page.mouse.up()}
-                assert.notEqual(await page.evaluate(()=>center.lng),before,'circle must move with pointer');
-                const ep=await page.evaluate(()=>{const p=map.latLngToContainerPoint(edgePos());return {x:p.x,y:p.y}});
-                const r=await page.evaluate(()=>radius);
-                if(mobile){
-                  const cdp=await ctx.newCDPSession(page);
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:ep.x,y:ep.y}]});
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:ep.x+40,y:ep.y}]});
-                  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-                }else{await page.mouse.move(ep.x,ep.y);await page.mouse.down();await page.mouse.move(ep.x+40,ep.y,{steps:4});await page.mouse.up()}
-                assert.notEqual(await page.evaluate(()=>radius),r,'radius must respond');
-                await page.locator('#parcels').uncheck();
-                assert.equal(await page.evaluate(()=>map.hasLayer(original)),false);
-                await page.locator('#parcels').check();
-                assert.equal(await page.evaluate(()=>map.hasLayer(original)),true);
-                console.log('PASS '+(mobile?'TOUCH':'MOUSE')+' drag, resize, layer switch, 881 original polygons');
-                await ctx.close();
-              }
-            }finally{await browser.close()}
-          })().catch(e=>{console.error(e);process.exitCode=1});
-          JS
+      - run: |
+          mkdir -p site
+          printf '%s' '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DeltaX</title><p>Visor retirado. No hay una versión aprobada publicada.</p></html>' > site/index.html
+          touch site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
