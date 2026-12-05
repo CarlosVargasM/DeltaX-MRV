@@ -1,0 +1,70 @@
+name: Verify map integrated
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['viewer/map-integrated.html','.github/workflows/verify-map-integrated.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47466073374
+          name: deltax-intelligence-2d-validated
+          path: site
+      - name: Test existing archive explicitly as fixture, not cooperative territory
+        run: |
+          npm install --no-save --no-package-lock leaflet@1.9.4 @turf/turf@7.2.0 playwright@1.51.1
+          mkdir -p site/vendor
+          cp -r node_modules/leaflet/dist/* site/vendor/
+          cp node_modules/@turf/turf/turf.min.js site/vendor/
+          cp viewer/map-integrated.html site/viewer/
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 --directory site >/tmp/map-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+          (async()=>{
+            const browser=await chromium.launch();
+            try{
+              for(const mobile of [false,true]){
+                const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1366,height:900},isMobile:mobile,hasTouch:mobile});
+                const page=await ctx.newPage();
+                await page.route('https://**/*',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=','base64')}));
+                const errors=[];page.on('pageerror',e=>errors.push(e.message));
+                await page.goto('http://localhost:8000/viewer/map-integrated.html');
+                await page.waitForFunction(()=>typeof refreshLive==='function'&&!!document.getElementById('liveStats'));
+                assert.equal(await page.evaluate(()=>source.length),0,'no substitute territory automatically loaded');
+                await page.locator('#file').setInputFiles(path.resolve('site/data/san-carlos-ftw-694ha.geojson'));
+                await page.waitForFunction(()=>source.length===881);
+                await page.evaluate(()=>{const f=source[0].f;const c=turf.centroid(f).geometry.coordinates;map.setView([c[1],c[0]],16,{animate:false});center=L.latLng(c[1],c[0]);$("radius").value="150";schedule()});
+                await page.waitForFunction(()=>Number($("count").textContent)>0);
+                const area=await page.locator('#liveCircle').textContent();
+                await page.locator('#map').scrollIntoViewIfNeeded();
+                const p=await page.evaluate(()=>{const b=map.getContainer().getBoundingClientRect(),p=map.latLngToContainerPoint(center);return {x:b.left+p.x,y:b.top+p.y}});
+                const before=await page.evaluate(()=>center.lng);
+                const gesture=async(p,dx,dy)=>{
+                  if(mobile){const cdp=await ctx.newCDPSession(page);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:p.x+dx,y:p.y+dy}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach()}
+                  else{await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+dx,p.y+dy,{steps:4});await page.mouse.up()}
+                };
+                await gesture(p,35,15);assert.notEqual(await page.evaluate(()=>center.lng),before);
+                const ep=await page.evaluate(()=>{const b=map.getContainer().getBoundingClientRect(),p=map.latLngToContainerPoint(edgePoint());return{x:b.left+p.x,y:b.top+p.y}});
+                await gesture(ep,25,0);await page.waitForFunction(()=>Number($("radius").value)!==150);
+                await page.waitForFunction(v=>$("liveCircle").textContent!==v,area);
+                assert.equal(await page.evaluate(()=>map.getPane("outlinePane").style.zIndex),"450");
+                await page.evaluate(()=>$("showParcels").click());assert.equal(await page.evaluate(()=>map.hasLayer(base)),false);
+                await page.evaluate(()=>$("showParcels").click());assert.equal(await page.evaluate(()=>map.hasLayer(base)),true);
+                await page.locator('[data-dimension="Carbono"]').click();
+                await page.evaluate(()=>setTime(13));assert.equal(await page.locator('#carbon').textContent(),'—');
+                assert.deepEqual(errors,[]);
+                console.log('PASS '+(mobile?'TOUCH':'MOUSE')+' map-first controls, live area, original contours and no automatic candidate substitution');
+                await ctx.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
