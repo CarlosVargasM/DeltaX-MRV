@@ -1,0 +1,47 @@
+name: MRV 10 ha pilot - step 1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Run automated regression tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee unit-results.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-unit-results
+          path: unit-results.txt
+  spectral-territorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Prepare authorized 10 ha AOI from SQL
+        run: |
+          python -c 'import sys,json; sys.path.insert(0,"engine"); from parameters import load; from pathlib import Path; r=next(x for x in load()["pilot_scope"] if x["code"]=="PILOT-10HA"); Path("smoke-aoi.geojson").write_text(r["geometry_geojson"])'
+      - name: Read actual Sentinel-2 pixels and compute territorial summaries
+        run: python engine/sentinel_indices.py --aoi smoke-aoi.geojson --start 2026-01-01 --end 2026-04-30 --max-scenes 3 --out spectral-territorial-report.json --pixel-dir pixel-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-spectral-pilot-10ha
+          path: |
+            spectral-territorial-report.json
+            pixel-evidence/
+            smoke-aoi.geojson
+          if-no-files-found: warn

@@ -1,0 +1,36 @@
+{
+  "status": "experimental_only",
+  "pilot": "PILOT-10HA",
+  "sql": "037",
+  "areas_ha": {
+    "cafe": 8.47,
+    "cana_azucar": 0,
+    "arroz": 0,
+    "otros_cultivos": 0.28,
+    "bosques": 0.86,
+    "otras_superficies": 0,
+    "no_data": 0.38615204801182973
+  },
+  "pixel_count": 289,
+  "validation": {
+    "n": 8,
+    "correct": 6,
+    "agreement": 0.75
+  },
+  "test": {
+    "n": 5,
+    "correct": 4,
+    "agreement": 0.8
+  },
+  "user_confirmation": {
+    "category": "bosques",
+    "area_ha": 0.86,
+    "date": "2026-12-02",
+    "source": "Confirmación expresa del usuario en conversación del proyecto",
+    "independent_verification": false
+  },
+  "unsupported_classes": [
+    "otras_superficies"
+  ],
+  "step2_unchanged": true
+}

@@ -1,0 +1,62 @@
+{
+  "status": "experimental_only",
+  "sql": "040",
+  "pilot": "PILOT-10HA",
+  "coffee_area_ha": 8.47,
+  "coffee_cells": 226,
+  "areas": {
+    "cafe_bajo_sombra": {
+      "ha": 1.28,
+      "percent_coffee": 15.112160566706022,
+      "percent_pilot": 12.804927274536654,
+      "cells": 35
+    },
+    "cafe_sin_sombra": {
+      "ha": 7.19,
+      "percent_coffee": 84.88783943329398,
+      "percent_pilot": 71.92767742493636,
+      "cells": 191
+    }
+  },
+  "training_counts": {
+    "cafe_bajo_sombra": 4,
+    "cafe_sin_sombra": 4
+  },
+  "validation": {
+    "n": 4,
+    "agreement": 0.5,
+    "matrix": {
+      "cafe_sin_sombra->cafe_bajo_sombra": 1,
+      "cafe_sin_sombra->cafe_sin_sombra": 1,
+      "cafe_bajo_sombra->cafe_sin_sombra": 1,
+      "cafe_bajo_sombra->cafe_bajo_sombra": 1
+    },
+    "predictions": [
+      {
+        "id": 22,
+        "expected": "cafe_sin_sombra",
+        "predicted": "cafe_bajo_sombra"
+      },
+      {
+        "id": 26,
+        "expected": "cafe_sin_sombra",
+        "predicted": "cafe_sin_sombra"
+      },
+      {
+        "id": 16,
+        "expected": "cafe_bajo_sombra",
+        "predicted": "cafe_sin_sombra"
+      },
+      {
+        "id": 18,
+        "expected": "cafe_bajo_sombra",
+        "predicted": "cafe_bajo_sombra"
+      }
+    ]
+  },
+  "test": {
+    "n": 0,
+    "agreement": null
+  },
+  "step3_unchanged": true
+}

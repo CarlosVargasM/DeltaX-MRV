@@ -1,0 +1,23 @@
+name: Regional verified data downloads
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/regional-data-download.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install rasterio
+      - run: python engine/regional_data_download.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regional-data-download-results
+          path: regional-download-output/results.json

@@ -1,0 +1,53 @@
+{
+  "run_id": 46956653157,
+  "pilot": "PILOT-10HA",
+  "polygons": 45,
+  "dem": {
+    "artifact_id": 15645253254,
+    "sha256": "6e835df817f26e7d2548bd657118a2fb35373899ed9b3a2859bbd2d3fc6c2302",
+    "mean_m": 1502.0800759928093,
+    "mean_slope_deg": 22.51441773141062,
+    "native_cells_pilot": 121,
+    "polygons_read": 45,
+    "cell_hash_discrepancies": 0
+  },
+  "gsw": {
+    "occurrence": {
+      "artifact_id": 15644519637,
+      "sha256": "0e8ceb246fc948041bf4247533ed83eed54a89da616b7f8152b9561e3d9b35cb",
+      "mean_percent": 0,
+      "cells": 156
+    },
+    "seasonality": {
+      "artifact_id": 15644619663,
+      "sha256": "d1892426085da88c7bf7b241b05dfcd5697f78126fdd91a67bbad24a31952426",
+      "mean_months_2024": 0,
+      "cells": 156
+    },
+    "polygons_read": 45,
+    "cell_hash_discrepancies": 0,
+    "source": "JRC GSW v1.5 numeric original windows; no whole-file SHA claimed"
+  },
+  "infrastructure": {
+    "artifact_id": 15646137546,
+    "sha256": "9e071cc57ca3b80613660d3a2ca1dd15b10767b42a0ce94f61110690ac0ef295",
+    "source": "OSM complementary; not official",
+    "osm_id": 559215317,
+    "length_m": 183.5104400847691,
+    "width_tag_m": 2,
+    "width_verified": false,
+    "mapped_approx_ha": 0.03648775235399776,
+    "verified_road_area_ha": null,
+    "roof_area_ha": null,
+    "other_infrastructure_ha": null,
+    "cnr_http": 403
+  },
+  "gedi": {
+    "artifact_id": 15646232624,
+    "sha256": "a81f51fa35bff02f30f4d85f497a54a3bf2dcaa29093d96c5688bc8cf4f47b90",
+    "granules_downloaded": 5,
+    "field_errors": 5,
+    "status": "reader_correction_required",
+    "dictionary": "https://lpdaac.usgs.gov/documents/2438/gedi_l2b_v3_product_data_dictionary.html"
+  }
+}

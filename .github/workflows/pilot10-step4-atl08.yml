@@ -1,0 +1,35 @@
+name: Step 4 exact pilot ATL08 evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-step4-atl08.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46905107506
+          name: pilot10-binary-correction-evidence
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'earthaccess>=0.16,<1'
+      - name: Native ATL08 on exact pilot and existing coffee references
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: python engine/step4_atl08_coverage.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-step4-atl08-coverage
+          path: step4-atl08-coverage.json
+          if-no-files-found: warn

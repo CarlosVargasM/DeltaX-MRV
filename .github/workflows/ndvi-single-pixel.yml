@@ -1,0 +1,36 @@
+name: NDVI archived single pixel filter trace
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/ndvi-single-pixel.yml','engine/ndvi_single_pixel_trace.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-monthly-biomass-co2
+          path: monthly-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47413674582'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ndvi-corrected-monthly
+          path: filtered-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47419144829'
+      - run: python engine/ndvi_single_pixel_trace.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: single-pixel-filter-trace
+          path: pixel-filter-trace.json

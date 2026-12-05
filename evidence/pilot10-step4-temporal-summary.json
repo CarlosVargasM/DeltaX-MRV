@@ -1,0 +1,44 @@
+{
+  "status": "experimental_only",
+  "pilot": "PILOT-10HA",
+  "coffee_area_ha": 8.47,
+  "coffee_cells": 226,
+  "pilot_dates": [
+    "2026-02-04",
+    "2026-02-14",
+    "2026-03-01"
+  ],
+  "source_files_verified": 234,
+  "matched_ha": 8.47,
+  "training_n": 8,
+  "validation_n": 4,
+  "test_n": 0,
+  "original_agreement": 0.5,
+  "experiments": {
+    "mean": {
+      "agreement": 0.5,
+      "correct": 2,
+      "shade_ha": 1.18,
+      "no_shade_ha": 7.29
+    },
+    "three_dates": {
+      "agreement": 0.5,
+      "correct": 2,
+      "shade_ha": 1.52,
+      "no_shade_ha": 6.95
+    },
+    "mean_and_slope": {
+      "agreement": 0.75,
+      "correct": 3,
+      "shade_ha": 0.9,
+      "no_shade_ha": 7.57,
+      "incorrect_reference_ids": [
+        16
+      ]
+    }
+  },
+  "unassessed_temporal_ha": 0,
+  "step3_unchanged": true,
+  "backup_sha256": "bd08670bce26220a5228d5a539a0f8e7b8a58b44c86f452a78eeb7d71a842b8c",
+  "production_activation": false
+}

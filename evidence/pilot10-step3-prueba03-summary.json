@@ -1,0 +1,56 @@
+{
+  "status": "experimental_only",
+  "pilot": "PILOT-10HA",
+  "sql": "038",
+  "areas_ha": {
+    "cafe": 8.47,
+    "cana_azucar": 0,
+    "arroz": 0,
+    "otros_cultivos": 0.28,
+    "bosques": 0.86,
+    "otras_superficies": 0,
+    "no_data": 0.38615204801182973
+  },
+  "step2_parent_ha": {
+    "cultivated": 8.75,
+    "noncultivated": 0.86,
+    "no_data": 0.38615204801182973
+  },
+  "pixel_count": 289,
+  "training_counts": {
+    "arroz": 2,
+    "bosques": 9,
+    "cafe": 8,
+    "cana_azucar": 2,
+    "otros_cultivos": 10
+  },
+  "unsupported_relevant_classes": [],
+  "residual_requires_training": false,
+  "validation": {
+    "n": 8,
+    "correct": 6,
+    "agreement": 0.75,
+    "matrix": {
+      "bosques->bosques": 2,
+      "cafe->bosques": 1,
+      "cafe->cafe": 3,
+      "otros_cultivos->otros_cultivos": 1,
+      "cana_azucar->otros_cultivos": 1
+    }
+  },
+  "test": {
+    "n": 5,
+    "correct": 4,
+    "agreement": 0.8,
+    "matrix": {
+      "cana_azucar->otros_cultivos": 1,
+      "bosques->bosques": 2,
+      "otros_cultivos->otros_cultivos": 2
+    }
+  },
+  "unit_tests": {
+    "passed": 5,
+    "total": 5
+  },
+  "step2_unchanged": true
+}
