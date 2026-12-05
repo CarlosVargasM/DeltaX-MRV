@@ -9,7 +9,7 @@ permissions:
   actions: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +42,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Desktop and mobile browser checks with recovered data
         run: |
+          set -o pipefail
           python -m http.server 8000 --directory bundle > evidence/http.log 2>&1 &
           node <<'JS' | tee evidence/browser-test.txt
           const {chromium}=require('playwright');
@@ -82,7 +83,7 @@ jobs:
                 await page.locator('#compareToggle').click();
                 for(const mode of ['past-current','current-future','past-future']){
                   await page.locator('#compareMode').selectOption(mode);
-                  await page.waitForFunction(()=>document.getElementById('mapDateB').textContent.length>0);
+                  await page.waitForFunction(mode=>{const a=document.getElementById('dateA').value,b=document.getElementById('dateB').value;return document.getElementById('mapDateB').textContent.length>0 && (mode==='past-current'?a<'2026-12'&&b==='2026-12':mode==='current-future'?a==='2026-12'&&b>'2026-12':a<'2026-12'&&b>'2026-12')},mode);
                   const a=await page.locator('#dateA').inputValue(),b=await page.locator('#dateB').inputValue();
                   assert.ok(a<b);
                   if(mode!=='past-current')assert.ok(b>'2026-12');
