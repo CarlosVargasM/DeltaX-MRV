@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeltaX | Mapa de parcelas interactivo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f3;color:#16392d;font:15px system-ui}header{background:#12382c;color:white;padding:18px}header a{color:white}main{max-width:1400px;margin:auto;padding:18px}h1{margin:0}h2{font-size:17px}.layout{display:grid;grid-template-columns:2fr 1fr;gap:14px}.panel{background:white;border:1px solid #dce4dc;border-radius:12px;padding:14px;min-width:0}#map{height:560px;border-radius:8px}.metric{border-bottom:1px solid #dce4dc;padding:11px 0}.metric strong{display:block;font-size:26px}small{color:#52685d}input[type=range]{width:100%;accent-color:#236b4e}button,input,select{font:inherit}button{padding:8px;background:white;border:1px solid #b9c7bd;border-radius:6px;color:#16392d}a{color:#165b46}.notice{background:#faf5e6;padding:10px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.handle{background:#e5bb58;border:3px solid white;border-radius:50%;box-shadow:0 0 4px #12382c}.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px} @media(max-width:760px){.layout{grid-template-columns:1fr}#map{height:400px}}
-</style></head><body><header><b>ΔX · DeltaX MRV</b> · <a href="index.html">Resultados por parcela</a></header><main><h1>Explorador de parcelas</h1><p>San Carlos Dos · El Salvador · Selección circular dinámica</p><p class="notice">Polígonos agrícolas candidatos FTW; no acreditan propiedad ni límites de la cooperativa. Las áreas calculadas son aproximaciones geoespaciales de visualización.</p>
+</style></head><body><header><b>ΔX · DeltaX MRV</b> · <a href="index.html">Resultados por parcela</a></header><main><h1>Explorador de parcelas</h1><p>San Carlos Dos · El Salvador · Selección circular dinámica · arrastra el círculo con el dedo o el mouse.</p><p class="notice">Polígonos agrícolas candidatos FTW; no acreditan propiedad ni límites de la cooperativa. Las áreas calculadas son aproximaciones geoespaciales de visualización.</p>
 <div class="layout"><section class="panel"><div id="map"></div><fieldset style="margin-top:12px;border:1px solid #dce4dc;border-radius:8px"><legend>Capas independientes</legend><div class="row"><label><input type="checkbox" id="showMap" checked> Mapa base</label><label><input type="checkbox" id="showParcels" checked> Contornos de parcelas</label><label><input type="checkbox" id="showHex" checked> Panal H3 recortado</label><label><input type="checkbox" id="showCircle" checked> Círculo y selección</label></div><small id="hexStatus" role="status">Cargando capa H3 existente…</small></fieldset><div class="legend"><span>🟩 Parcela candidata</span><span>⬡ Panal dentro de cada parcela</span><span>🟨 Porción dentro del círculo</span><span>⚪ Centro arrastrable</span></div><p><label for="radius">Radio: <b id="radiusLabel"></b></label><input id="radius" type="range" min="100" max="10000" step="100" value="1000"></p><div class="row"><button id="fit">Ver todas las parcelas</button><label>Importar parcelas GeoJSON <input id="file" type="file" accept=".geojson,.json"></label></div><p><a href="https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/47357836452">Archivo de parcelas ampliadas de San Carlos Dos (881 candidatas)</a></p><small id="status" role="status">Cargando datos existentes…</small></section>
 <section class="panel"><h2>Dentro del círculo</h2><div class="metric"><small>Superficie del círculo</small><strong id="circleArea">—</strong></div><div class="metric"><small>Parcelas intersectadas</small><strong id="count">—</strong></div><div class="metric"><small>Superficie agrícola candidata dentro del círculo (unión)</small><strong id="area">—</strong></div><div class="metric"><small>Parcelas con NDVI preliminar no negativo</small><strong id="ndviCount">—</strong></div><div class="metric"><small>Biomasa propia DeltaX</small><strong>—</strong></div><div class="metric"><small>CO₂ almacenado propio DeltaX</small><strong>—</strong></div><div class="metric"><small>Variación mensual de CO₂</small><strong>—</strong></div><p><small>Los indicadores existentes son por parcela completa, no por la porción del círculo. No se extrapolan ni se suman existencias de carbono sin datos propios georreferenciados por píxel y periodo.</small></p><h2>Parcelas seleccionadas</h2><div id="list" style="max-height:240px;overflow:auto"></div></section></div><p><small>Cartografía: OpenStreetMap (complementaria). Parcelas: FTW 2e, CC BY 4.0, geometrías previamente recuperadas por DeltaX. <a href="https://creativecommons.org/licenses/by/4.0/">Licencia</a>.</small></p></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.2.0/turf.min.js"></script>
@@ -14,6 +14,35 @@ const marker=L.marker(center,{draggable:true,icon:L.divIcon({className:"handle",
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
 function move(p){center=p;marker.setLatLng(p);schedule()}
 marker.on("drag",()=>{center=marker.getLatLng();schedule()});map.on("click",e=>move(e.latlng));$("radius").oninput=schedule;
+// Drag from anywhere inside the visible analysis circle, using touch, pen or mouse.
+const surface=map.getContainer();let drag=null,suppressClickUntil=0;
+surface.style.touchAction="none";
+function mapPoint(e){return map.mouseEventToContainerPoint(e)}
+surface.addEventListener("pointerdown",e=>{
+ if(drag||!$("showCircle").checked||!e.isPrimary||e.button!==0||e.target.closest(".leaflet-control,.leaflet-marker-icon"))return;
+ const point=mapPoint(e),location=map.containerPointToLatLng(point);
+ if(center.distanceTo(location)>Number($("radius").value))return;
+ const origin=map.latLngToContainerPoint(center);
+ drag={id:e.pointerId,offset:origin.subtract(point),wasDragging:map.dragging.enabled(),start:point,moved:false};
+ map.dragging.disable();surface.setPointerCapture(e.pointerId);e.preventDefault();e.stopImmediatePropagation();
+},true);
+surface.addEventListener("pointermove",e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const p=mapPoint(e);if(p.distanceTo(drag.start)>3)drag.moved=true;
+ if(drag.moved)move(map.containerPointToLatLng(p.add(drag.offset)));
+ e.preventDefault();e.stopImmediatePropagation();
+},true);
+function finishDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const previous=drag;drag=null;
+ if(previous.wasDragging)map.dragging.enable();
+ if(surface.hasPointerCapture(e.pointerId))surface.releasePointerCapture(e.pointerId);
+ if(previous.moved)suppressClickUntil=performance.now()+400;
+ e.preventDefault();e.stopImmediatePropagation();
+}
+for(const type of ["pointerup","pointercancel","lostpointercapture"])surface.addEventListener(type,finishDrag,true);
+surface.addEventListener("click",e=>{if(performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+
 function boundsOverlap(a,b){return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1]}
 function sync(layer,id){if(!layer)return;if($(id).checked){if(!map.hasLayer(layer))layer.addTo(map)}else if(map.hasLayer(layer))map.removeLayer(layer)}
 function visibility(){sync(tiles,"showMap");sync(base,"showParcels");sync(hexLayer,"showHex");sync(buffer,"showCircle");sync(highlight,"showCircle");sync(marker,"showCircle")}
