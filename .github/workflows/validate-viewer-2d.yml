@@ -32,12 +32,15 @@ jobs:
           test "$(find bundle/monthly -name '*.geojson' | wc -l)" -eq 13
           test "$(sha256sum bundle/data/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
           python - <<'PY' | tee evidence/archive-metadata.txt
-          import json,pathlib,hashlib
+          import json,pathlib,hashlib,collections,math
           root=pathlib.Path('bundle')
           source=hashlib.sha256((root/'data/san-carlos-ftw-694ha.geojson').read_bytes()).hexdigest()
           for p in sorted((root/'monthly').glob('*.geojson')):
               d=json.loads(p.read_text());m=d['metadata']
-              print(p.name, json.dumps(m,ensure_ascii=False), 'features=',len(d['features']), 'hash_match=',m.get('source_sha256')==source)
+              kinds=collections.Counter(f['geometry']['type'] for f in d['features'])
+              print(p.name, json.dumps(m,ensure_ascii=False), 'features=',len(d['features']), 'hash_match=',m.get('source_sha256')==source, 'geometry_types=',dict(kinds))
+              assert m.get('source_sha256')==source and m['pixels']==len(d['features'])
+              assert all(all(isinstance(f['properties'][k],(int,float)) and math.isfinite(f['properties'][k]) and f['properties'][k]>=0 for k in ('area_ha','ndvi','biomass_t','carbon_t','co2_t')) for f in d['features'])
           PY
           git rev-parse HEAD > bundle/VIEWER_VERSION.txt
           printf '%s\n' 'DeltaX Intelligence 2D. Extract the ZIP and serve bundle on localhost with python -m http.server 8000, then visit http://localhost:8000/viewer/buffer.html. Import data/san-carlos-ftw-694ha.geojson, then all 13 monthly GeoJSON files. Candidate parcels, not ownership verification. Network needed for CDN libraries and backgrounds. Regional NASA imagery is not the MRV source scene. Economic inputs are session-only; future automatic estimates are not implemented.' > bundle/README.txt
