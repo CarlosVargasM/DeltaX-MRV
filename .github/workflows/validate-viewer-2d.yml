@@ -31,6 +31,14 @@ jobs:
           cp historical-reference/data/demo/{parcel-indicators,h3-selection}.geojson bundle/data/demo/
           test "$(find bundle/monthly -name '*.geojson' | wc -l)" -eq 13
           test "$(sha256sum bundle/data/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
+          python - <<'PY' | tee evidence/archive-metadata.txt
+          import json,pathlib,hashlib
+          root=pathlib.Path('bundle')
+          source=hashlib.sha256((root/'data/san-carlos-ftw-694ha.geojson').read_bytes()).hexdigest()
+          for p in sorted((root/'monthly').glob('*.geojson')):
+              d=json.loads(p.read_text());m=d['metadata']
+              print(p.name, json.dumps(m,ensure_ascii=False), 'features=',len(d['features']), 'hash_match=',m.get('source_sha256')==source)
+          PY
           git rev-parse HEAD > bundle/VIEWER_VERSION.txt
           printf '%s\n' 'DeltaX Intelligence 2D. Extract the ZIP and serve bundle on localhost with python -m http.server 8000, then visit http://localhost:8000/viewer/buffer.html. Import data/san-carlos-ftw-694ha.geojson, then all 13 monthly GeoJSON files. Candidate parcels, not ownership verification. Network needed for CDN libraries and backgrounds. Regional NASA imagery is not the MRV source scene. Economic inputs are session-only; future automatic estimates are not implemented.' > bundle/README.txt
       - uses: actions/setup-node@v4
@@ -44,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           python -m http.server 8000 --directory bundle > evidence/http.log 2>&1 &
-          node <<'JS' | tee evidence/browser-test.txt
+          node <<'JS' 2>&1 | tee evidence/browser-test.txt
           const {chromium}=require('playwright');
           const fs=require('fs'),path=require('path'),assert=require('assert/strict');
           (async()=>{
@@ -54,7 +62,7 @@ jobs:
               for(const size of [{width:1366,height:900},{width:390,height:844}]){
                 const context=await browser.newContext({viewport:size,isMobile:size.width<500,hasTouch:size.width<500});
                 const page=await context.newPage();
-                page.on('pageerror',e=>errors.push(e.message));
+                page.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR:',e.message)});
                 // Real local libraries; only background imagery mocked, so no new acquisition.
                 await page.route('https://unpkg.com/leaflet@1.9.4/dist/**',route=>{
                   const tail=new URL(route.request().url()).pathname.split('/dist/')[1];
@@ -70,8 +78,17 @@ jobs:
                 await page.locator('#radius').evaluate(el=>{el.value='100';el.dispatchEvent(new Event('input'))});
                 await page.locator('#file').setInputFiles('bundle/data/san-carlos-ftw-694ha.geojson');
                 await page.waitForFunction(()=>document.getElementById('status').textContent.includes('881 parcelas'),{},{timeout:120000});
-                await page.locator('#ownFiles').setInputFiles(fs.readdirSync('bundle/monthly').filter(f=>f.endsWith('.geojson')).map(f=>path.resolve('bundle/monthly',f)));
-                await page.waitForFunction(()=>document.getElementById('ownStatus').textContent.includes('13 meses importados'),{},{timeout:180000});
+                const files=fs.readdirSync('bundle/monthly').filter(f=>f.endsWith('.geojson')).sort().map(f=>path.resolve('bundle/monthly',f));
+                assert.equal(files.length,13);
+                for(let i=0;i<files.length;i++){
+                  await page.locator('#ownFiles').setInputFiles(files[i]);
+                  try{
+                    await page.waitForFunction(n=>{const s=document.getElementById('ownStatus').textContent;return s.startsWith(n+' meses importados')||s.startsWith('Error:')},i+1,{timeout:60000});
+                  }catch(e){console.error('IMPORT TIMEOUT',files[i],await page.locator('#ownStatus').textContent(),errors);throw e}
+                  const status=await page.locator('#ownStatus').textContent();
+                  console.log('IMPORT',files[i],status);
+                  assert.ok(status.startsWith((i+1)+' meses importados'),status);
+                }
                 for(const dimension of ['Vegetación','Carbono','Producción','Ingresos']){
                   await page.locator('#dimensionTabs button').filter({hasText:dimension}).click();
                   await page.waitForFunction(d=>document.getElementById('dimensionHeadline').textContent.startsWith(d),dimension);
@@ -111,6 +128,12 @@ jobs:
         with:
           name: deltax-2d-browser-evidence
           path: evidence/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: deltax-intelligence-2d-pending-validation
+          path: bundle/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: success()
