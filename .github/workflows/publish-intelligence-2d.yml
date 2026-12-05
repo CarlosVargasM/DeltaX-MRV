@@ -1,0 +1,78 @@
+name: Publish DeltaX Intelligence 2D
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-intelligence-2d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: deltax-intelligence-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47466073374
+          name: deltax-intelligence-2d-validated
+          path: site
+      - name: Prepare direct access and load archived data automatically
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json
+          root=Path('site')
+          assert len(list((root/'monthly').glob('*.geojson')))==13
+          catalog=root/'data/san-carlos-ftw-694ha.geojson'
+          assert hashlib.sha256(catalog.read_bytes()).hexdigest()=='b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4'
+          p=root/'viewer/buffer.html'
+          html=p.read_text()
+          marker='</script></body></html>'
+          assert html.count(marker)==1
+          script="""
+          // Published browser edition: load only the validated existing archive.
+          manual=true;
+          (async()=>{
+            try{
+              $("status").textContent="Cargando las 881 parcelas existentes…";
+              const response=await fetch("../data/san-carlos-ftw-694ha.geojson");
+              if(!response.ok)throw Error("Catálogo HTTP "+response.status);
+              const bytes=await response.arrayBuffer();
+              load(JSON.parse(new TextDecoder().decode(bytes)),"San Carlos Dos · catálogo de parcelas candidatas",await sha256(bytes));
+              const hash=sourceHash;
+              let count=0;
+              for(const month of timeMonths.slice(0,13)){
+                if(sourceHash!==hash)throw Error("El catálogo cambió durante la carga");
+                $("ownStatus").textContent="Cargando archivo mensual "+(++count)+" de 13…";
+                const r=await fetch("../monthly/"+month+".geojson");
+                if(!r.ok)throw Error(month+" HTTP "+r.status);
+                const dt=new DataTransfer();
+                dt.items.add(new File([await r.blob()],month+".geojson",{type:"application/geo+json"}));
+                $("ownFiles").files=dt.files;
+                await $("ownFiles").onchange();
+                if(!ownMonths.has(month))throw Error($("ownStatus").textContent);
+              }
+              $("ownStatus").textContent="13 meses cargados automáticamente. Resultados propios archivados; no constituyen certificación externa.";
+              schedule();
+            }catch(e){$("ownStatus").textContent="Error de carga web: "+e.message}
+          })();
+          """
+          p.write_text(html.replace(marker,script+"\n"+marker))
+          (root/'index.html').write_text('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>DeltaX Intelligence</title><meta http-equiv="refresh" content="0;url=viewer/buffer.html"><a href="viewer/buffer.html">Abrir DeltaX Intelligence 2D</a></html>')
+          (root/'.nojekyll').touch()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v4
