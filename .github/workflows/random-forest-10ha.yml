@@ -1,0 +1,103 @@
+name: Random Forest independent 10 ha research
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment-random-forest-10ha]
+    paths: ['.github/workflows/random-forest-10ha.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-binary-correction-evidence
+          run-id: 46905107506
+          github-token: ${{ github.token }}
+          path: archived
+      - name: Compare archived baseline and Random Forest
+        run: |
+          python - <<'PY'
+          import json, math, csv
+          from pathlib import Path
+          from collections import Counter, defaultdict
+          import numpy as np
+          from sklearn.ensemble import RandomForestClassifier
+          from sklearn.metrics import confusion_matrix, accuracy_score, balanced_accuracy_score, f1_score
+          root=Path('archived')
+          def read(name):
+              files=list(root.rglob(name))
+              assert len(files)==1,(name,len(files))
+              return json.loads(files[0].read_text())
+          model=read('model.json')
+          samples=read('external-features.json')
+          pilot=read('pilot-features.json')
+          baseline=read('summary.json')
+          old=read('pilot-classification.json')
+          lookup={s['id']:s for s in samples if s['status']=='usable'}
+          assert len(lookup)==sum(s['status']=='usable' for s in samples)
+          train,val,test=[[lookup[i] for i in ids] for ids in model['split_ids']]
+          blocks=[{tuple(s['block']) for s in part} for part in (train,val,test)]
+          assert not any(blocks[i]&blocks[j] for i in range(3) for j in range(i))
+          labels=['noncultivated','cultivated']
+          counts=Counter(s['properties']['candidate_class'] for s in train)
+          assert set(counts)==set(labels)
+          x=[];y=[];w=[]
+          for s in train:
+              lab=s['properties']['candidate_class']
+              for v in s['vectors']:
+                  x.append(v);y.append(lab);w.append(1/(2*counts[lab]*len(s['vectors'])))
+          clf=RandomForestClassifier(n_estimators=100,max_features='sqrt',min_samples_leaf=1,random_state=42,n_jobs=2)
+          clf.fit(x,y,sample_weight=np.array(w)*len(w))
+          def classify(rows):
+              out=[dict(p) for p in rows]
+              ids=[i for i,p in enumerate(out) if p['vector'] is not None]
+              if ids:
+                  probabilities=clf.predict_proba([out[i]['vector'] for i in ids])[:,list(clf.classes_).index('cultivated')]
+                  for i,p in zip(ids,probabilities):
+                      out[i].update({'class':'cultivated' if p>=.5 else 'noncultivated','probability':float(p)})
+              for p in out:
+                  if p['vector'] is None:p.update({'class':'no_data','probability':None})
+              return out
+          def evaluation(part):
+              details=[]
+              for s in part:
+                  a=defaultdict(float)
+                  for p in classify(s['pixels']):a[p['class']]+=p['observed_m2']
+                  pred='cultivated' if a['cultivated']>=a['noncultivated'] else 'noncultivated'
+                  details.append({'id':s['id'],'expected':s['properties']['candidate_class'],'predicted':pred,'block':s['block']})
+              t=[d['expected'] for d in details];p=[d['predicted'] for d in details]
+              return {'n':len(t),'agreement':accuracy_score(t,p),'balanced_accuracy':balanced_accuracy_score(t,p),'macro_f1':f1_score(t,p,average='macro',zero_division=0),'matrix_order':labels,'matrix':confusion_matrix(t,p,labels=labels).tolist(),'predictions':details}
+          def areas(rows):
+              a=defaultdict(float)
+              for p in rows:
+                  a[p['class']]+=p['observed_m2']
+                  a['no_data']+=p['missing_m2']
+              assert math.isclose(sum(a.values()),pilot['area_m2'],abs_tol=.1)
+              return {k:a[k]/10000 for k in labels+['no_data']}
+          new=classify(pilot['pixels']); old_rows=old['pixels']
+          assert {(p['row'],p['col']) for p in new}=={(p['row'],p['col']) for p in old_rows}
+          b=areas(old_rows);r=areas(new)
+          report={'status':'experimental_only','source_run':46905107506,'geometry_area_ha':pilot['area_m2']/10000,'dates':pilot['dates'],'model':{'trees':100,'seed':42,'postfilter':'none','features':len(x[0])},'split_ids':model['split_ids'],'baseline':{'areas_ha':b,'test':baseline['test'],'postfilter':model['filter']},'random_forest':{'areas_ha':r,'validation':evaluation(val),'test':evaluation(test)},'difference_ha':{k:r[k]-b[k] for k in r},'note':'Historical reference agreement, not surveyed ground truth. Existing pilot observations reused without changing formulas or masks. RF raw; archived baseline may include its validated filter.'}
+          out=Path('rf-results');out.mkdir(exist_ok=True)
+          (out/'comparison.json').write_text(json.dumps(report,indent=2,allow_nan=False))
+          (out/'pixels.json').write_text(json.dumps(new,allow_nan=False))
+          with (out/'areas.csv').open('w') as f:
+              writer=csv.writer(f);writer.writerow(['class','baseline_ha','random_forest_ha','difference_ha'])
+              for k in r:writer.writerow([k,b[k],r[k],r[k]-b[k]])
+          print(json.dumps(report,allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: random-forest-mrv-10ha
+          path: rf-results/
+          if-no-files-found: error
