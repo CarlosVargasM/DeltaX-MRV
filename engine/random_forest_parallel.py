@@ -125,7 +125,13 @@ def main():
                 old=previous.get(key)
                 results[key]={'classes':summary,'temporal_change':change(old[1],parts) if old and old[0]==crs else None}
                 previous[key]=(crs,parts)
-            result.update(status='experimental',scene=scene['scene'],date=scene['datetime'][:10],classification=results)
+            def diff(a,b):
+                if isinstance(a,dict) and isinstance(b,dict):
+                    return {k:diff(a[k],b[k]) for k in a.keys()&b.keys()}
+                if a is None or b is None:return None
+                return b-a if isinstance(a,(float,int)) and isinstance(b,(float,int)) else None
+            differences={label:diff(results['baseline_classifier']['classes'][label],results['random_forest']['classes'][label]) for label in (*CLASSES,'no_data')}
+            result.update(status='experimental',scene=scene['scene'],date=scene['datetime'][:10],classification=results,difference_rf_minus_baseline=differences)
         except Exception as e:
             result.update(status='error',reason=str(e));previous={}
         out.append(result)
