@@ -31,3 +31,7 @@ El AOI debe ser GeoJSON WGS84. No publicar polígonos privados ni credenciales e
 
 ## Límites
 La página GitHub Pages es una interfaz estática; todavía no ejecuta los módulos Python. La selección de escenas usa la primera página del catálogo y no constituye una serie exhaustiva. El NDVI es un indicador de vegetación y no determina carbono por sí solo. Las huellas GEDI no demuestran representatividad espacial. Falta validar las consultas reales, integrar procesamiento con la interfaz, implementar metodología de cuantificación de cambio de carbono y requisitos específicos de Verra/Gold Standard.
+
+### Consultar un territorio propio
+
+La pantalla inicial puede tomar un `Polygon` o una entidad GeoJSON WGS84 con un polígono simple. La importación reutiliza el validador geográfico de MRV, muestra el área de búsqueda y carga los límites del rectángulo para la consulta Sentinel-2. También puedes introducir las coordenadas directamente o retomar el piloto de San Carlos Dos.
