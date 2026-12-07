@@ -30,7 +30,7 @@ El AOI debe ser GeoJSON WGS84. No publicar polígonos privados ni credenciales e
 - https://daac.ornl.gov/GEDI/guides/GEDI_L4A_AGB_Density_V3.html
 
 ## Límites
-La página GitHub Pages es una interfaz estática; todavía no ejecuta los módulos Python. La selección de escenas usa la primera página del catálogo y no constituye una serie exhaustiva. El NDVI es un indicador de vegetación y no determina carbono por sí solo. Las huellas GEDI no demuestran representatividad espacial. Falta validar las consultas reales, integrar procesamiento con la interfaz, implementar metodología de cuantificación de cambio de carbono y requisitos específicos de Verra/Gold Standard.
+La página GitHub Pages es una interfaz estática; todavía no ejecuta los módulos Python. La consulta Sentinel-2 sigue los enlaces `next` del catálogo STAC, elimina identificadores duplicados y exporta el número de páginas consultadas. Si falla una página, cambia el total informado o se alcanza el límite de seguridad, no se presenta una consulta incompleta como exitosa. La ausencia de un enlace siguiente no prueba disponibilidad de píxeles útiles; validar la respuesta del catálogo real. Esta mejora afecta metadatos, no descarga imágenes completas. El NDVI es un indicador de vegetación y no determina carbono por sí solo. Las huellas GEDI no demuestran representatividad espacial. Falta validar las consultas reales, integrar procesamiento con la interfaz, implementar metodología de cuantificación de cambio de carbono y requisitos específicos de Verra/Gold Standard.
 
 ### Consultar un territorio propio
 
