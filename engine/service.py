@@ -51,5 +51,20 @@ def parameters():
         return {table:[dict(row) for row in c.execute("SELECT * FROM "+table+" ORDER BY code")]
                 for table in ("indicator_parameters","exclusion_parameters","methodology_requirements","cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters", "territorial_surface_parameters", "territorial_surface_classes")}
 
+
+@app.get("/api/cooperatives/2026")
+def cooperative_monthly():
+    """Read the master registry and the existing monthly observations without recalculation."""
+    with conn() as c:
+        c.row_factory=sqlite3.Row
+        groups=[]
+        for row in c.execute("SELECT * FROM cooperative_registry ORDER BY id"):
+            group=dict(row)
+            group["location"]=group.pop("locality")
+            group["reference"]={"lat":group["reference_lat"],"lon":group["reference_lon"],"scope":group["reference_scope"],"status":"reference_only"} if group["reference_lat"] is not None else None
+            groups.append(group)
+        results=[dict(r) for r in c.execute("SELECT * FROM cooperative_monthly ORDER BY cooperative_id,month")]
+    return {"schema_version":1,"year":2026,"cooperatives":groups,"results":results}
+
 app.mount("/viewer",StaticFiles(directory=ROOT/"viewer",html=True),name="viewer")
 app.mount("/data/demo",StaticFiles(directory=ROOT/"data"/"demo"),name="public_demo")
