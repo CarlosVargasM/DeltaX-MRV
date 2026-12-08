@@ -20,7 +20,19 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Santa Tecla, La Libertad, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      },
+      "additional_references": [
+        {
+          "lat": 13.667188,
+          "lon": -89.485563,
+          "scope": "Finca San Luis, candidata; vínculo no acreditado"
+        }
+      ]
     },
     {
       "id": "SV-02",
@@ -34,7 +46,12 @@
       "area_status": "not_reported",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Dulce Nombre de María, Chalatenango, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-03",
@@ -53,7 +70,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Izalco, Sonsonate, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-04",
@@ -72,7 +94,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "El Congo, Santa Ana, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-05",
@@ -91,7 +118,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Osicala, Morazán, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-06",
@@ -105,7 +137,12 @@
       "area_status": "reported_not_delimited",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Berlín, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-07",
@@ -119,7 +156,12 @@
       "area_status": "not_reported",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Berlín, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-08",
@@ -138,7 +180,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Chinameca, San Miguel, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-09",
@@ -157,7 +204,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Tierra Blanca, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-10",
@@ -171,7 +223,12 @@
       "area_status": "reported_not_delimited",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Salinas del Potrero, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-11",
@@ -185,7 +242,12 @@
       "area_status": "reported_not_delimited",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Cantón Manuel Rafael Lazo, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-12",
@@ -199,7 +261,12 @@
       "area_status": "not_reported",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Salinas de Sisiguayo, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-13",
@@ -218,7 +285,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "El Zamorán, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-14",
@@ -230,9 +302,19 @@
       "country": "SV",
       "reported_area_ha": 81,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 13.4076,
+        "lon": -88.710969,
+        "scope": "Instalación de acopio, San Marcos Lempa; antecedente de investigación 2026-12-07",
+        "status": "reference_only"
+      },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "San Marcos Lempa, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-15",
@@ -251,7 +333,19 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Cantón El Sunza, Izalco, Sonsonate, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      },
+      "additional_references": [
+        {
+          "lat": 13.75283,
+          "lon": -89.55366,
+          "scope": "Hacienda El Sunza, referencia histórica"
+        }
+      ]
     },
     {
       "id": "SV-16",
@@ -270,7 +364,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Cantón Nueva Esperanza, Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-17",
@@ -282,9 +381,26 @@
       "country": "SV",
       "reported_area_ha": 25,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 14.149766667,
+        "lon": -88.905,
+        "scope": "Entrada brecha cortafuegos colindante con cooperativa Vainillas, plan de manejo La Montañona 2006; límite histórico, no centro de parcela",
+        "status": "reference_only"
+      },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "El Carrizal, Chalatenango, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      },
+      "additional_references": [
+        {
+          "lat": 14.169,
+          "lon": -88.922,
+          "scope": "Mapa histórico PRISMA, georreferenciación aproximada"
+        }
+      ]
     },
     {
       "id": "SV-18",
@@ -303,7 +419,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Ciudad Barrios, San Miguel, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-19",
@@ -315,9 +436,31 @@
       "country": "SV",
       "reported_area_ha": 32,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 13.349337,
+        "lon": -88.244141,
+        "scope": "Referencia cartográfica Plus Code 8QX4+P8Q, recuperada del chat anterior; alcance productivo no comprobado",
+        "status": "reference_only"
+      },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "El Tránsito, San Miguel, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      },
+      "additional_references": [
+        {
+          "lat": 13.345988,
+          "lon": -88.259734,
+          "scope": "Plus Code 8PWR+94R"
+        },
+        {
+          "lat": 13.342162,
+          "lon": -88.241984,
+          "scope": "Plus Code 8QR5+V66"
+        }
+      ]
     },
     {
       "id": "SV-20",
@@ -331,7 +474,12 @@
       "area_status": "not_reported",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Agua Blanca, Cacaopera, Morazán, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-21",
@@ -350,7 +498,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Puerto Parada, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-22",
@@ -364,7 +517,12 @@
       "area_status": "not_applicable",
       "reference": null,
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Puerto El Triunfo, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-23",
@@ -383,7 +541,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Jucuarán, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-24",
@@ -402,7 +565,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Jiquilisco, Usulután, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     },
     {
       "id": "SV-25",
@@ -421,7 +589,12 @@
         "status": "reference_only"
       },
       "territory_status": "boundary_pending",
-      "territory_id": null
+      "territory_id": null,
+      "locality_reference": {
+        "name": "Sesori, San Miguel, El Salvador",
+        "scope": "localidad registrada, no polígono productivo",
+        "source": "Padrón DeltaX 2026-12-07"
+      }
     }
   ],
   "results": []
