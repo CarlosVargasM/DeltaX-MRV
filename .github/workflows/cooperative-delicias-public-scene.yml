@@ -79,6 +79,27 @@ jobs:
               assets[key] = asset
           signed["assets"] = assets
           model.discover = lambda polygon,start,end,limit: [signed]
+          original_process = model.process
+          def process_with_diagnostics(*args, **kwargs):
+              output = original_process(*args, **kwargs)
+              for band, error in output.get("errors", {}).items():
+                  # URLs can carry signed credentials. Report only recognized failure classes.
+                  low = str(error).lower()
+                  reasons = {
+                      "403": "asset_access_denied", "404": "asset_missing",
+                      "pixel audit failed": "pixel_audit_failed",
+                      "outside": "outside_image_footprint",
+                      "scale/offset": "missing_radiometry", "timeout": "asset_timeout",
+                      "not recognized": "unreadable_raster", "does not exist": "asset_missing",
+                  }
+                  labels = [label for term,label in reasons.items() if term in low]
+                  print("scene_diagnostic", band, labels or ["other_processing_error"], flush=True)
+              ndvi = output.get("indicators", {}).get("NDVI")
+              if ndvi:
+                  print("ndvi_diagnostic", {k:ndvi.get(k) for k in
+                        ("valid_fraction","valid_pixels","quality")}, flush=True)
+              return output
+          model.process = process_with_diagnostics
           model.main()
           path = Path("earth-search-recovery/2026-04.json")
           result = json.loads(path.read_text())
