@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-08",
+  "scope": "Local isolated migration and preparation; no remote satellite processing",
+  "python_compile": "passed (4 files)",
+  "sql064_isolated_migration": "passed",
+  "areas": {
+    "ready": 18,
+    "missing_area": 7
+  },
+  "monthly": {
+    "pending_processing": 234,
+    "missing_area": 91,
+    "total": 325
+  },
+  "san_carlos_dos": {
+    "area_ha": 490,
+    "radius_m": 1248.8868813069398
+  },
+  "forbidden_url_checks": {
+    "earth_search": "rejected",
+    "planetary_computer": "rejected",
+    "other": "rejected"
+  },
+  "sql_policy_update": "rejected",
+  "full_repository_tests": "not run",
+  "real_cdse_extraction": "not run",
+  "active_legacy_guard": "principal NDVI and six-index paths; other workflows not yet comprehensively audited",
+  "backup": {
+    "zip": "DeltaX-MRV_SQL064_respaldo_20261208.zip",
+    "sha256": "6d04621a8bcf6b5a904d1757541f1f804e8566ddbcb943d386e5f9fae9044442",
+    "library": "/Plataforma DeltaX/DeltaX-MRV_SQL064_respaldo_20261208.zip",
+    "drive": "/Google Drive/DeltaX-MRV — Respaldo técnico/DeltaX-MRV_SQL064_respaldo_20261208.zip"
+  }
+}
