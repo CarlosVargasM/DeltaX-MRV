@@ -67,6 +67,8 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
     if return_raw:return result,pixels,raw_pixels
     return (result,pixels) if return_pixels else result
 def process(item,aoi,min_coverage=.70,pixel_dir=None,reference_context=True):
+    from task7_policy import require_url
+    require_url(STAC)  # SQL064: no external raster acquisition or archived inputs.
     assets=item["assets"];out={};errors={}
     # Group by native resolution. Full AOI grid, even beyond a tile, to avoid overestimating coverage.
     for ref_key in ("red","rededge1","swir16","swir22"):
