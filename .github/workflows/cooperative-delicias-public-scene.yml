@@ -40,6 +40,7 @@ jobs:
           from pathlib import Path
           import planetary_computer
           import requests
+          import re
           from xml.etree import ElementTree
           import cooperative_earth_search_recovery as model
 
@@ -93,7 +94,11 @@ jobs:
                       "not recognized": "unreadable_raster", "does not exist": "asset_missing",
                   }
                   labels = [label for term,label in reasons.items() if term in low]
-                  print("scene_diagnostic", band, labels or ["other_processing_error"], flush=True)
+                  message = re.sub(r"(?:https?://|/vsicurl/)\S+", "[asset]", str(error))
+                  message = re.sub(r"\?[^\s\"']+", "[query]", message)
+                  message = re.sub(r"(?i)(sig|token|secret|authorization)=[^\s&]+", r"\1=[redacted]", message)
+                  print("scene_diagnostic", band, labels or ["other_processing_error"],
+                        message[:180] if not labels else "", flush=True)
               ndvi = output.get("indicators", {}).get("NDVI")
               if ndvi:
                   print("ndvi_diagnostic", {k:ndvi.get(k) for k in
