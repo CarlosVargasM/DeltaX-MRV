@@ -44,7 +44,14 @@
       "country": "SV",
       "reported_area_ha": null,
       "area_status": "not_reported",
-      "reference": null,
+      "reference": {
+        "lat": 14.21777,
+        "lon": -89.01822,
+        "scope": "Cantón El Común, referencia de localidad; padrón histórico 3445-139",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/19518798",
+        "association_source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -135,7 +142,14 @@
       "country": "SV",
       "reported_area_ha": 84,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 13.4971,
+        "lon": -88.5303,
+        "scope": "Berlín, cabecera distrital; APAOSIETE opera en varios municipios",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/Berl%C3%ADn_%28El_Salvador%29",
+        "association_source": "https://www.acicafoc.org/2022/08/17/conservacion-de-la-biodiversidad-en-la-sierra-tecapa-con-sistemas-productivos-agroecologicos-y-organicos/"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -154,7 +168,14 @@
       "country": "SV",
       "reported_area_ha": null,
       "area_status": "not_reported",
-      "reference": null,
+      "reference": {
+        "lat": 13.4971,
+        "lon": -88.5303,
+        "scope": "Berlín, referencia urbana (no sede exacta ni parcelas de ACOMUDT); asociación de 23 comunidades",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/Berl%C3%ADn_%28El_Salvador%29",
+        "association_source": "https://storymaps.arcgis.com/stories/a53d0c73f26f485e80df315659fcf0ee"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -221,7 +242,14 @@
       "country": "SV",
       "reported_area_ha": 71,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 13.3,
+        "lon": -88.66667,
+        "scope": "Salinas El Potrero, localidad; no centroide de la camaronera",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/19513512",
+        "association_source": "https://sea.ambiente.gob.sv/Home/Getproyectos?page=2195"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -240,7 +268,14 @@
       "country": "SV",
       "reported_area_ha": 61,
       "area_status": "reported_not_delimited",
-      "reference": null,
+      "reference": {
+        "lat": 13.315,
+        "lon": -88.39624,
+        "scope": "Obrajuelo, referencia regional; expediente DGA19113-2013 y caserío Santa Rosa; discrepancia con localidad del padrón",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/19514160",
+        "association_source": "https://sea.ambiente.gob.sv/Home/Getproyectos?page=2265"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -259,7 +294,14 @@
       "country": "SV",
       "reported_area_ha": null,
       "area_status": "not_reported",
-      "reference": null,
+      "reference": {
+        "lat": 13.28636,
+        "lon": -88.6823,
+        "scope": "Salinas de Sisiguayo, localidad; no centroide de camaronera",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapcarta.com/es/19513516",
+        "association_source": "https://www.mag.gob.sv/2022/12/20/cooperativa-camaronera-incrementa-su-productividad-con-apoyo-del-programa-rural-adelante/"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -472,7 +514,14 @@
       "country": "SV",
       "reported_area_ha": null,
       "area_status": "not_reported",
-      "reference": null,
+      "reference": {
+        "lat": 13.8167,
+        "lon": -88.05,
+        "scope": "Agua Blanca, Cacaopera, referencia de localidad según padrón interno; vínculo productivo específico pendiente",
+        "status": "locality_context_only",
+        "coordinate_source": "https://mapasamerica.dices.net/elsalvador/mapa.php?id=2169&nombre=Agua-Blanca",
+        "association_source": null
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
@@ -515,7 +564,14 @@
       "country": "SV",
       "reported_area_ha": null,
       "area_status": "not_applicable",
-      "reference": null,
+      "reference": {
+        "lat": 13.20555,
+        "lon": -88.53444,
+        "scope": "Corral de Mulas II, referencia de localidad según registro pesquero histórico; no zona de pesca ni acopio delimitado",
+        "status": "locality_context_only",
+        "coordinate_source": "https://el-salvador.worldplaces.me/es/view-place/72971475-corral-de-mulas-ii-pto-el-triunfo.html",
+        "association_source": "https://es.scribd.com/document/392264714/COOP-en-Registro-Nac-de-Pesca-y-Acuic-Oct-2016"
+      },
       "territory_status": "boundary_pending",
       "territory_id": null,
       "locality_reference": {
