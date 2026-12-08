@@ -1,0 +1,71 @@
+name: Locate the additional Copernicus image and retry Marias catalogue
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-copernicus-targeted.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Verify date, tile and available public raster assets
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import requests
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+
+          delicias = [-89.0946723, 14.1319119, -89.0046027, 14.1729643]
+          marias = [-88.3841276, 13.4687251, -88.3744644, 13.4849992]
+          copernicus = 'https://stac.dataspace.copernicus.eu/v1/search'
+          cases = [
+              ('marias-copernicus', copernicus, 'sentinel-2-l2a', marias,
+               '2026-03-01T00:00:00Z/2026-03-31T23:59:59Z'),
+              ('delicias-earth-search', 'https://earth-search.aws.element84.com/v1/search',
+               'sentinel-2-l2a', delicias, '2026-04-25T00:00:00Z/2026-04-25T23:59:59Z'),
+              ('delicias-planetary-computer', 'https://planetarycomputer.microsoft.com/api/stac/v1/search',
+               'sentinel-2-l2a', delicias, '2026-04-25T00:00:00Z/2026-04-25T23:59:59Z'),
+              ('delicias-copernicus', copernicus, 'sentinel-2-l2a', delicias,
+               '2026-04-25T00:00:00Z/2026-04-25T23:59:59Z'),
+          ]
+          with requests.Session() as session:
+              retry=Retry(total=3,backoff_factor=1,status_forcelist=(429,502,503,504),allowed_methods={'POST'})
+              session.mount('https://',HTTPAdapter(max_retries=retry))
+              for name,url,collection,bbox,period in cases:
+                  try:
+                      response=session.post(url,json={'collections':[collection],'bbox':bbox,
+                                                       'datetime':period,'limit':100},timeout=25)
+                      response.raise_for_status()
+                      data=response.json()
+                      assert not any(l.get('rel')=='next' for l in data.get('links',[]))
+                      result=[]
+                      for item in data['features']:
+                          properties=item['properties']
+                          result.append({'id':item['id'],'datetime':properties.get('datetime'),
+                                         'product':properties.get('s2:product_uri') or properties.get('title'),
+                                         'tile':properties.get('s2:mgrs_tile') or properties.get('mgrs:tile'),
+                                         'cloud_cover':properties.get('eo:cloud_cover'),
+                                         'assets':{k:{'type':v.get('type'),'roles':v.get('roles'),
+                                                      'href':v.get('href','').split('?')[0]}
+                                                   for k,v in item.get('assets',{}).items()}})
+                      record={'status':'ok','items':result}
+                  except (requests.RequestException,ValueError,KeyError,AssertionError) as error:
+                      record={'status':'error','error':type(error).__name__}
+                  Path('evidence',name+'.json').write_text(json.dumps(record,indent=2))
+                  print(name,record['status'],len(record.get('items',[])),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copernicus-targeted-scene-access
+          path: evidence/
+          if-no-files-found: error
