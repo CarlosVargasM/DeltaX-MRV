@@ -40,6 +40,7 @@ jobs:
           from pathlib import Path
           import planetary_computer
           import requests
+          from xml.etree import ElementTree
           import cooperative_earth_search_recovery as model
 
           item_id = "S2C_MSIL2A_20260425T162941_R140_T16PBA_20260425T203059"
@@ -53,15 +54,28 @@ jobs:
                         "rededge2":"B06","rededge3":"B07","nir08":"B8A","swir16":"B11",
                         "swir22":"B12","scl":"SCL"}
           signed = planetary_computer.sign(item)
+          metadata_response = requests.get(signed["assets"]["product-metadata"]["href"], timeout=30)
+          metadata_response.raise_for_status()
+          xml = ElementTree.fromstring(metadata_response.content)
+          elements = list(xml.iter())
+          product = next(e.text for e in elements if e.tag.rsplit("}",1)[-1] == "PRODUCT_URI")
+          assert product == item["properties"]["s2:product_uri"]
+          quantification = float(next(e.text for e in elements if e.tag.rsplit("}",1)[-1] == "BOA_QUANTIFICATION_VALUE"))
+          assert quantification > 0
+          offsets = {int(e.attrib["band_id"]): float(e.text) for e in elements
+                     if e.tag.rsplit("}",1)[-1] == "BOA_ADD_OFFSET"}
+          native_names = ["B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12"]
           assets = {}
           for key, band in band_names.items():
               asset = signed["assets"][band]
               if key != "scl":
-                  metadata = asset.get("raster:bands", [])
-                  if not metadata or not {"scale","offset"} <= metadata[0].keys():
-                      print("Radiometric metadata missing for", band, flush=True)
-                  else:
-                      print(band, metadata[0]["scale"], metadata[0]["offset"], flush=True)
+                  declared = {"scale": 1 / quantification,
+                              "offset": offsets[native_names.index(band)] / quantification}
+                  metadata = asset.get("raster:bands", [{}])[0]
+                  for parameter, value in declared.items():
+                      if parameter in metadata:
+                          assert abs(float(metadata[parameter]) - value) < 1e-9
+                  asset["raster:bands"] = [{**metadata, **declared}]
               assets[key] = asset
           signed["assets"] = assets
           model.discover = lambda polygon,start,end,limit: [signed]
@@ -70,6 +84,7 @@ jobs:
           result = json.loads(path.read_text())
           result["source"] = "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer"
           result["scene_id"] = item_id
+          result["radiometry_source"] = "Matching Sentinel-2 L2A product XML"
           path.write_text(json.dumps(result, indent=2, allow_nan=False))
           PY
       - uses: actions/upload-artifact@v4
