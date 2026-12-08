@@ -48,8 +48,14 @@ def acquire(access, p, item, geo, resolution):
 function setup() {
   return {input:[{bands:BANDS,units:UNITS}],output:{id:"default",bands:COUNT,sampleType:"FLOAT32"},mosaicking:"TILE"};
 }
+var candidates=[];
+function productMatches(t) {
+  let parts=String(t.dataPath||"").split("/").map(s=>s.replace(/\.SAFE$/i,""));
+  return parts.includes(PRODUCT) && String(t.date||"").slice(0,10)===DAY;
+}
 function preProcessScenes(c) {
-  c.scenes.tiles=c.scenes.tiles.filter(t=>new Date(t.date).getTime()===Date.parse(WHEN) && String(t.dataPath).includes(TILEPATH));
+  candidates=c.scenes.tiles.map(t=>({date:t.date,dataPath:t.dataPath,shId:t.shId}));
+  c.scenes.tiles=c.scenes.tiles.filter(productMatches);
   return c;
 }
 function evaluatePixel(samples) {
@@ -58,20 +64,21 @@ function evaluatePixel(samples) {
   return VALUES;
 }
 function updateOutputMetadata(scenes,inputMetadata,outputMetadata) {
-  outputMetadata.userData={tiles:scenes.tiles};
+  outputMetadata.userData={tiles:scenes.tiles,candidates:candidates};
 }
-""".replace("BANDS",dumps(names)).replace("UNITS",dumps(units)).replace("COUNT",str(len(names))).replace("WHEN",dumps(when)).replace("TILEPATH",dumps("/"+str(int(tile[:2]))+"/"+tile[2]+"/"+tile[3:]+"/")).replace("EMPTY",dumps([0]*len(names))).replace("VALUES","["+ ",".join("s."+k for k in names)+"]")
+""".replace("BANDS",dumps(names)).replace("UNITS",dumps(units)).replace("COUNT",str(len(names))).replace("PRODUCT",dumps(re.sub(r"\.SAFE$","",item["id"],flags=re.I))).replace("DAY",dumps(when[:10])).replace("EMPTY",dumps([0]*len(names))).replace("VALUES","["+ ",".join("s."+k for k in names)+"]")
     # Request only the actual analysis circle, never a complete Sentinel tile.
     payload={"input":{"bounds":{"bbox":[w,s,e,n],"geometry":mapping(poly),"properties":{"crs":f"http://www.opengis.net/def/crs/EPSG/0/{epsg}"}},
-        "data":[{"type":p["collection"],"dataFilter":{"timeRange":{"from":when,"to":when}},
+        "data":[{"type":p["collection"],"dataFilter":{"timeRange":{"from":when[:10]+"T00:00:00Z","to":when[:10]+"T23:59:59Z"}},
         "processing":{"upsampling":"NEAREST","downsampling":"NEAREST","harmonizeValues":False}}]},
         "output":{"width":width,"height":height,"responses":[{"identifier":"default","format":{"type":"image/tiff"}},{"identifier":"userdata","format":{"type":"application/json"}}]},"evalscript":script}
     raw=process_response(access,payload,p)
     with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
         meta=json.load(tar.extractfile("userdata.json"))
         tiles=meta.get("tiles",[])
-        if len(tiles)!=1 or not tiles[0].get("dataPath"):
-            raise ValueError("Process API tile provenance ambiguous or absent")
+        expected=re.sub(r"\.SAFE$","",item["id"],flags=re.I)
+        if len(tiles)!=1 or expected not in [re.sub(r"\.SAFE$","",part,flags=re.I) for part in str(tiles[0].get("dataPath","")).split("/")] or str(tiles[0].get("date",""))[:10]!=when[:10]:
+            raise ValueError("CDSE provenance mismatch: "+dumps({"catalog_product":item["id"],"catalog_date":when,"process_candidates":meta.get("candidates",[]),"matched_tiles":tiles}))
         raster=tar.extractfile("default.tif").read()
     with MemoryFile(raster) as mem, mem.open() as ds:
         if ds.crs.to_epsg()!=epsg or ds.width!=width or ds.height!=height or ds.count!=len(names):
