@@ -5,7 +5,8 @@ from datetime import date,datetime,timezone
 from pathlib import Path
 import numpy as np
 from shapely.geometry import shape,mapping,GeometryCollection
-from shapely.ops import unary_union
+from shapely.ops import transform, unary_union
+from pyproj import Transformer
 from rasterio.warp import transform_geom
 from parameters import initialize
 from formula_inputs import config,estimate
@@ -82,17 +83,37 @@ def monthly(month,source,out,territory=None):
                 for n,v in scene["indicators"].items():
                     nr=v["negative_review"]
                     if nr["negative_alert"]:alerts.append({"month":month,"group":key,"scene":scene["scene"],"indicator":n,"percent":nr["negative_percent"]})
+                candidate_scope = territory is not None and territory["scope_type"] == "candidate_fields_near_reference"
+                audits = [v["pixel_audit"] for v in scene["indicators"].values()]
+                if (candidate_scope and set(scene["indicators"]) == set(SPECS)
+                        and all(audit["pixels_inside"] > 0 and audit["compared_pixels"] == 0
+                                and audit["mask_mismatches"] == 0
+                                and audit["calculation_mismatches"] == 0
+                                and audit["mathematical_range_violations"] == 0 for audit in audits)
+                        and all(error == "Pixel audit failed" for error in scene["errors"].values())):
+                    # A scene with no valid support supplies no estimate; keep searching.
+                    continue
                 if scene["errors"] or set(scene["indicators"])!=set(SPECS) or any(v["pixel_audit"]["status"]!="passed" for v in scene["indicators"].values()):
                     failed=True;continue
                 if not all(v["quality"]=="passes_coverage_screen" for v in scene["indicators"].values()):continue
                 grid=read_grid(folder,scene,"NDVI")
-                if str(grid["crs"]) not in ("EPSG:32616","epsg:32616"):raise ValueError("Unexpected CRS; do not resample")
+                native_crs = str(grid["crs"]).upper()
+                reproject_cell = None
+                if native_crs != "EPSG:32616":
+                    if not candidate_scope or native_crs != "EPSG:32615":
+                        raise ValueError("Unexpected CRS; do not resample")
+                    # Project cell boundaries for area accounting. The raster stays on its native grid.
+                    reproject_cell = Transformer.from_crs(native_crs, "EPSG:32616", always_xy=True).transform
                 tr=grid["tr"]
                 valid=0.;count=0;invalid_model=0
                 with resultdb:
                     for rr,cc in np.argwhere(grid["mask"] & np.isfinite(grid["array"]) & (grid["array"]>=0)):
                         rr=int(rr);cc=int(cc)
-                        clip=cell(grid,rr,cc).intersection(poly);ha=clip.area/10000
+                        pixel = cell(grid, rr, cc)
+                        if reproject_cell is not None:
+                            pixel = transform(reproject_cell, pixel)
+                        clip = pixel.intersection(poly)
+                        ha = clip.area / 10000
                         if ha<=0:continue
                         ndvi=float(grid["array"][rr,cc]);v=estimate(db,{"NDVI":ndvi},ha,cfg)
                         if v["status"]!="calculated":
@@ -100,6 +121,8 @@ def monthly(month,source,out,territory=None):
                         x,y=tr*(cc,rr)
                         # Stable absolute native coordinates, same disjoint group across all months.
                         support=f"{key}:{x:.6f}:{y:.6f}:{tr.a:.6f}:{tr.e:.6f}"
+                        if reproject_cell is not None:
+                            support += ":" + native_crs
                         resultdb.execute("INSERT INTO pixels VALUES (?,?,?,?,?,?,?,?)",(support,ha,ndvi,v["biomass_t"],v["carbon_t"],v["co2_t"],scene["scene"],scene["datetime"]))
                         valid+=ha;count+=1
                 if valid>area+1e-6:raise ValueError("Area double count")
