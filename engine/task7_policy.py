@@ -98,7 +98,7 @@ def process_response(access_token,payload,p=None):
     data=payload["input"]["data"]
     if len(data)!=1 or data[0]["type"]!=p["collection"]: raise ValueError("Unauthorized data collection")
     if "dataFilter" not in data[0] or "timeRange" not in data[0]["dataFilter"]: raise ValueError("Time range required")
-    return post(p["process_url"],p=p,headers={"Authorization":"Bearer "+access_token},json=payload).content
+    return post(p["process_url"],p=p,headers={"Authorization":"Bearer "+access_token,"Accept":"application/x-tar"},json=payload).content
 
 if __name__=="__main__":
     import argparse
