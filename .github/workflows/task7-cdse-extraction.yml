@@ -1,0 +1,42 @@
+name: SQL064 CDSE numeric extraction
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-cdse-extraction.yml']
+  workflow_dispatch:
+    inputs:
+      cooperative:
+        description: Registered cooperative ID
+        required: true
+        default: SV-05
+      month:
+        description: Month in approved SQL064 range
+        required: true
+        default: '2025-12'
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Extract numeric pixels in the existing registered cooperative circle
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+          COOPERATIVE: ${{ inputs.cooperative || 'SV-05' }}
+          MONTH: ${{ inputs.month || '2025-12' }}
+        run: |
+          mkdir -p task7-output
+          python engine/task7_cdse_extract.py --cooperative "$COOPERATIVE" --month "$MONTH" --db task7-output/task7.sqlite --out task7-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: task7-cdse-numeric-evidence
+          path: task7-output/
+          if-no-files-found: error
