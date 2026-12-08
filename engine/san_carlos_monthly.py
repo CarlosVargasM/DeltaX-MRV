@@ -43,11 +43,22 @@ def monthly(month,source,out,territory=None):
     if territory is None:
         if len(d["features"])!=881 or d["metadata"]["scope"]!=p["scope"] or d["metadata"]["ownership"]!="unverified":raise ValueError("Scope mismatch")
     else:
-        # Explicitly registered productive scope, independent of the historical pilot.
-        if not d.get("features") or d.get("metadata",{}).get("scope")!=territory["territory_id"]:raise ValueError("Scope mismatch")
-        if sha(source)!=territory["sha256"]:raise ValueError("Geometry digest mismatch")
-        if territory.get("scope_type")!="documented_productive_territory" or not territory.get("source_ref") or not territory.get("version"):raise ValueError("Productive scope provenance missing")
-        p={**p,"scope":territory["territory_id"]}
+        metadata = d.get("metadata", {})
+        if not d.get("features") or metadata.get("scope") != territory["territory_id"]:
+            raise ValueError("Scope mismatch")
+        if sha(source) != territory["sha256"]:
+            raise ValueError("Geometry digest mismatch")
+        scope_type = territory.get("scope_type")
+        if not territory.get("source_ref") or not territory.get("version"):
+            raise ValueError("Scope provenance missing")
+        if scope_type == "candidate_fields_near_reference":
+            if (metadata.get("ownership") != "unverified"
+                    or metadata.get("source") != "FTW 2e"
+                    or metadata.get("scope_type") != scope_type):
+                raise ValueError("Candidate scope provenance missing")
+        elif scope_type != "documented_productive_territory":
+            raise ValueError("Unsupported scope type")
+        p = {**p, "scope": territory["territory_id"]}
     if not p["start_month"]<=month<=p["end_month"]:raise ValueError("Period mismatch")
     y,m=map(int,month.split("-"));start=date(y,m,1);end=date(y,m,calendar.monthrange(y,m)[1])
     cutoff=min(end,datetime.now(timezone.utc).date())
@@ -113,10 +124,13 @@ def monthly(month,source,out,territory=None):
     dump(out/"summary.json",result)
     print("SAN_CARLOS_MONTH "+json.dumps({k:v for k,v in result.items() if k!="groups"}),flush=True)
 
-def aggregate(root,out):
-    db,p,q,cfg=setup();root=Path(root);out=Path(out);out.mkdir(parents=True,exist_ok=True)
+def aggregate(root, out, territory=None):
+    db,p,q,cfg=setup()
+    if territory is not None:
+        p = {**p, "scope": territory["territory_id"], "target_area_ha": territory.get("area_ha"), "parcel_count": territory["parcel_count"]}
+    root=Path(root);out=Path(out);out.mkdir(parents=True,exist_ok=True)
     months=[p["start_month"]]+[f"2026-{m:02d}" for m in range(1,13)]
-    rows=[];alerts=[];prev=None;expected_sha=None
+    rows=[];alerts=[];prev=None;expected_sha=territory["sha256"] if territory is not None else None
     for month in months:
         folder=root/f"san-carlos-month-{month}";path=folder/"summary.json"
         row={"month":month,"status":"processing_error","biomass_t":None,"carbon_t":None,"co2_t":None,"area_ha":None,"area_valid_ha":None,"area_missing_ha":None,"area_error_ha":None,"area_common_ha":None,"delta_biomass_t":None,"delta_co2_t":None,"delta_biomass_pct":None,"delta_co2_pct":None}
@@ -139,7 +153,7 @@ def aggregate(root,out):
                     row.update(area_common_ha=a,delta_biomass_t=delta_b,delta_co2_t=delta_c,delta_biomass_pct=100*delta_b/b0 if b0 else None,delta_co2_pct=100*delta_c/c0 if c0 else None)
         prev=folder/"pixels.sqlite" if (folder/"pixels.sqlite").exists() else None
         rows.append(row)
-    result={"scope":p["scope"],"ownership":"unverified","target_area_ha":float(p["target_area_ha"]),"parcels":881,"model":"SQL056 v2","months":rows,"negative_alerts":alerts}
+    result={"scope":p["scope"],"ownership":"unverified","target_area_ha":float(p["target_area_ha"]) if p["target_area_ha"] is not None else None,"parcels":p.get("parcel_count",881),"model":"SQL056 v2","months":rows,"negative_alerts":alerts}
     dump(out/"results.json",result)
     fields=list(dict.fromkeys(k for r in rows for k in r))
     with (out/"results.csv").open("w",newline="") as f:
