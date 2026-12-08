@@ -2,7 +2,7 @@ name: SQL064 CDSE numeric extraction
 on:
   push:
     branches: [mrv-superficies-territoriales]
-    paths: ['.github/workflows/task7-cdse-extraction.yml']
+    paths: ['.github/workflows/task7-cdse-extraction.yml', 'engine/task7_cdse_extract.py', 'engine/task7_policy.py']
   workflow_dispatch:
     inputs:
       cooperative:
