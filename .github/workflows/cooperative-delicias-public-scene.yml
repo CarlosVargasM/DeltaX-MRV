@@ -1,0 +1,80 @@
+name: Test the additional public Delicias Sentinel-2 scene
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-delicias-public-scene.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  delicias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: engine
+      COOPERATIVE: SV-02
+      MONTHS: '["2026-04"]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-evidence-SV-02
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-summary-SV-02
+          path: manifest
+      - run: pip install -r requirements.txt planetary-computer
+      - name: Apply the DeltaX NDVI and area controls to the matched image
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import planetary_computer
+          import requests
+          import cooperative_earth_search_recovery as model
+
+          item_id = "S2C_MSIL2A_20260425T162941_R140_T16PBA_20260425T203059"
+          url = ("https://planetarycomputer.microsoft.com/api/stac/v1/collections/"
+                 "sentinel-2-l2a/items/" + item_id)
+          response = requests.get(url, timeout=30)
+          response.raise_for_status()
+          item = response.json()
+          assert item["id"] == item_id and item["properties"]["datetime"].startswith("2026-04-25")
+          band_names = {"red":"B04","nir":"B08","blue":"B02","green":"B03","rededge1":"B05",
+                        "rededge2":"B06","rededge3":"B07","nir08":"B8A","swir16":"B11",
+                        "swir22":"B12","scl":"SCL"}
+          signed = planetary_computer.sign(item)
+          assets = {}
+          for key, band in band_names.items():
+              asset = signed["assets"][band]
+              if key != "scl":
+                  metadata = asset.get("raster:bands", [])
+                  if not metadata or not {"scale","offset"} <= metadata[0].keys():
+                      print("Radiometric metadata missing for", band, flush=True)
+                  else:
+                      print(band, metadata[0]["scale"], metadata[0]["offset"], flush=True)
+              assets[key] = asset
+          signed["assets"] = assets
+          model.discover = lambda polygon,start,end,limit: [signed]
+          model.main()
+          path = Path("earth-search-recovery/2026-04.json")
+          result = json.loads(path.read_text())
+          result["source"] = "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer"
+          result["scene_id"] = item_id
+          path.write_text(json.dumps(result, indent=2, allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: delicias-copernicus-april-2026
+          path: earth-search-recovery/2026-04.json
+          if-no-files-found: warn
