@@ -26,6 +26,8 @@ def geometry(raw):
     return raw
 
 def discover(aoi, start, end, limit=20):
+    from task7_policy import require_url
+    require_url(STAC)  # SQL064 rejects legacy source before network access.
     r = requests.post(STAC, json={"collections":[COLLECTION],
         "intersects":geometry(aoi), "datetime":f"{start}T00:00:00Z/{end}T23:59:59Z",
         "limit":limit}, timeout=60)
@@ -60,6 +62,8 @@ def ndvi_stats(red, nir, scl, inside, additional_valid=None):
         "ndvi_max":float(v.max()) if v.size else None}
 
 def process_scene(item, aoi):
+    from task7_policy import require_url
+    require_url(STAC)  # Archived external raster path is prohibited.
     a = item["assets"]
     for k in ("red","nir","scl"):
         if k not in a:
