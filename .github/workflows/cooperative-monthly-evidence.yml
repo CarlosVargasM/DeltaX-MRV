@@ -1,0 +1,39 @@
+name: Recover existing cooperative monthly results
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-monthly-evidence.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Recover existing summaries without recomputing
+        run: |
+          mkdir -p monthly
+          for workflow in cooperative-carbon-2026.yml san-carlos-monthly.yml pilot10-monthly.yml; do
+            gh run list -R "$GITHUB_REPOSITORY" --branch mrv-superficies-territoriales --workflow "$workflow" --limit 15 --json databaseId,status,conclusion,createdAt > "monthly/$workflow.json" || continue
+            for id in $(jq -r '.[].databaseId' "monthly/$workflow.json"); do
+              gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.expired == false) | [.id,.name] | @tsv' > "monthly/$id-index.tsv"
+              while IFS="$(printf '\t')" read -r aid name; do
+                case "$name" in
+                  san-carlos-candidate-2026-results|cooperative-carbon-territory-inventory|cooperative-productive-*|san-carlos-month-*)
+                    gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$aid/zip" > candidate.zip || continue
+                    mkdir -p "monthly/$id/$name"
+                    unzip -oj candidate.zip '*.json' '*.csv' -d "monthly/$id/$name" || true
+                    ;;
+                esac
+              done < "monthly/$id-index.tsv"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooperative-monthly-existing-evidence
+          path: monthly/
+          if-no-files-found: error
