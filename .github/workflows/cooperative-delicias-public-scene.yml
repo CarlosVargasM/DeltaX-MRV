@@ -78,8 +78,41 @@ jobs:
                           assert abs(float(metadata[parameter]) - value) < 1e-9
                   asset["raster:bands"] = [{**metadata, **declared}]
               assets[key] = asset
-          signed["assets"] = assets
-          model.discover = lambda polygon,start,end,limit: [signed]
+          from parameters import ndvi_filter_configuration
+          _, cloud_rules = ndvi_filter_configuration()
+          cloud_key = cloud_rules["asset"]
+          earth_id = "S2C_T16PBA_20260425T162941_L2A"
+          earth_url = ("https://earth-search.aws.element84.com/v1/collections/"
+                       "sentinel-2-l2a/items/" + earth_id)
+          earth = requests.get(earth_url, timeout=25)
+          print("exact_earth_search_http", earth.status_code, flush=True)
+          matching = None
+          if earth.ok:
+              candidate = earth.json()
+              if candidate.get("id") == earth_id and cloud_key in candidate["assets"]:
+                  if candidate["properties"].get("view:sun_azimuth") is not None:
+                      matching = candidate
+          if matching is None:
+              granule = signed["assets"]["granule-metadata"]["href"]
+              start_of_asset = granule.split("?", 1)[0].rsplit("/", 1)[0]
+              # Copernicus catalog lists this exact relative location for the SAFE granule.
+              cloud_url = start_of_asset + "/QI_DATA/MSK_CLDPRB_20m.jp2"
+              cloud_signed = planetary_computer.sign_url(cloud_url)
+              with requests.get(cloud_signed, headers={"Range":"bytes=0-63"},
+                                stream=True, timeout=25) as cloud_response:
+                  print("matched_cloud_asset_http", cloud_response.status_code, flush=True)
+                  if cloud_response.status_code not in (200, 206):
+                      raise SystemExit("Exact cloud-probability raster unavailable from the public mirror")
+              granule_xml = requests.get(granule, timeout=25)
+              granule_xml.raise_for_status()
+              root = ElementTree.fromstring(granule_xml.content)
+              sun = next(e for e in root.iter() if e.tag.rsplit("}",1)[-1] == "Mean_Sun_Angle")
+              azimuth = next(e.text for e in sun if e.tag.rsplit("}",1)[-1] == "AZIMUTH_ANGLE")
+              signed["properties"]["view:sun_azimuth"] = float(azimuth)
+              assets[cloud_key] = {"href": cloud_signed}
+              signed["assets"] = assets
+              matching = signed
+          model.discover = lambda polygon,start,end,limit: [matching]
           original_process = model.process
           def process_with_diagnostics(*args, **kwargs):
               output = original_process(*args, **kwargs)
