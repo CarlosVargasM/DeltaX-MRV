@@ -32,7 +32,58 @@
           "lon": -89.485563,
           "scope": "Finca San Luis, candidata; vínculo no acreditado"
         }
-      ]
+      ],
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "SIGLO XXI de R.L.",
+          "legal_name": "Sociedad Cooperativa de Caficultores Siglo XXI de R.L.",
+          "acronym": null,
+          "activity": "Café",
+          "location": "Santa Tecla, La Libertad"
+        },
+        "registrations": [
+          {
+            "number": "28, libro 1569",
+            "institution_scope": "CNR, escritura social; matrícula 2000035099, inscripción de empresa 235, establecimiento 236, libro 190",
+            "source": "https://www.cnr.gob.sv/documentos/rc/septiembre_octubre_2008/Carteles%20de%20matr%C3%ADcula%20Primera%20Vez.pdf#page=210",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 80,
+            "unit": "mz",
+            "scope": "Finca San Luis de un socio, 2015",
+            "source": "https://bdigital.zamorano.edu/bitstream/11036/5805/1/AGN-2016-T030.pdf#page=20",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 75,
+            "unit": "ha",
+            "scope": "Café Finca San Luis; fuente comercial",
+            "source": "https://cafesmoreno.com/wp-content/uploads/2023/12/El-Salvador-Finca-San-Luis.pdf",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.821688,
+            "lon": -89.447913,
+            "scope": "Fuente de agua",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- Siglo XXI: 21 fundadores, año 2000; APAOSIETE: 34 fundadores y 6 municipios, antecedente de 111 ha en proyecto de reforestación; Marías 93: 35 socios beneficiados por programa 2023.",
+          "- Finca San Luis, Jayaque, La Libertad: unidad productiva cafetalera de un socio de Siglo XXI documentada en 2015, 80 manzanas (~56 ha usando 0,70 ha/mz), densidad media de 2.500 plantas/manzana. No equivale a toda la superficie de la cooperativa. Fuente: [estudio Zamorano](https://bdigital.zamorano.edu/bitstream/11036/5805/1/AGN-2016-T030.pdf#page=20). Fuente comercial complementaria: https://shop.list-beisler.coffee/de/103235.4-1126.html . Coordenadas exactas de la finca pendientes, no asignar las de Jayaque ni de la fuente de agua anterior.",
+          "- El Instituto Salvadoreño del Café registra el recibidero Siglo XXI Opico en cantón San Antonio, caserío Loma del Frío, San Juan Opico, La Libertad: https://www.isc.gob.sv/wp-content/uploads/2024/11/Recibideros-al-17-de-diciembre.pdf#page=3 . Es instalación de recepción, no parcela productiva.",
+          "- **Siglo XXI:** punto candidato Finca San Luis, El Mojón, La Libertad, 13.667188, -89.485563, Plus Code 765GMG87+VQ, https://www.google.com/maps?q=13.667188,-89.485563 . La vinculación del establecimiento cartográfico concreto con la finca de Jayaque del estudio Zamorano no está acreditada; conservar como candidato, no como coordenada definitiva de la cooperativa. Una segunda fuente comercial confirma Finca San Luis de Jayaque y reporta 75 ha de café (https://cafesmoreno.com/wp-content/uploads/2023/12/El-Salvador-Finca-San-Luis.pdf); no sustituir las 56 ha históricas ni extrapolar a toda la cooperativa.",
+          "- Siglo XXI: dirección km 39½ carretera a Santa Ana, cantón La Reforma, Ciudad Arce, La Libertad; beneficiado de café. NIT histórico 0614-170300-104-6. Fuente oficial CNR, p. 210: https://www.cnr.gob.sv/documentos/rc/septiembre_octubre_2008/Carteles%20de%20matr%C3%ADcula%20Primera%20Vez.pdf#page=210 . Texto consultado; captura visual de página no disponible."
+        ],
+        "discrepancies": []
+      }
     },
     {
       "id": "SV-02",
@@ -58,6 +109,29 @@
         "name": "Dulce Nombre de María, Chalatenango, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPADC LAS DELICIAS de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Las Delicias del Común de R.L.",
+          "acronym": "ACOPADC",
+          "activity": "Café",
+          "location": "Dulce Nombre de María, Chalatenango"
+        },
+        "registrations": [
+          {
+            "number": "3445-139",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [],
+        "evidence": [],
+        "discrepancies": []
       }
     },
     {
@@ -82,6 +156,36 @@
         "name": "Izalco, Sonsonate, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "LAS LAJAS de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Las Lajas de R.L.",
+          "acronym": null,
+          "activity": "Café",
+          "location": "Izalco, Sonsonate"
+        },
+        "registrations": [
+          {
+            "number": "03-01",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [
+          {
+            "lat": 13.816688,
+            "lon": -89.578391,
+            "scope": "Plus Code RC8C+MJH",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [],
+        "discrepancies": []
       }
     },
     {
@@ -106,6 +210,46 @@
         "name": "El Congo, Santa Ana, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPALP LOS PINOS de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Los Pinos de R.L.",
+          "acronym": "ACOPALP",
+          "activity": "Café",
+          "location": "El Congo, Santa Ana"
+        },
+        "registrations": [
+          {
+            "number": "35-02",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 285,
+            "unit": "ha",
+            "scope": "Estudio 2024; alcance por conciliar",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.854338,
+            "lon": -89.520763,
+            "scope": "Oficina",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- Los Pinos: 90 socios (20 mujeres, 70 hombres), 4 comunidades; estudio 2024 referido a 285 ha vs 388 ha internas."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -130,6 +274,60 @@
         "name": "Osicala, Morazán, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPA SAN CARLOS DOS de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria San Carlos Dos de R.L.",
+          "acronym": "ACPA",
+          "activity": "Café, cacao",
+          "location": "Osicala, Morazán"
+        },
+        "registrations": [
+          {
+            "number": "217-09",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 992,
+            "unit": "mz",
+            "scope": "Territorio histórico",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 847,
+            "unit": "mz",
+            "scope": "Café histórico",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 15,
+            "unit": "mz",
+            "scope": "Ficha interna El Tablón; no total",
+            "source": "https://docs.google.com/spreadsheets/d/1D3cZRZA7MuKuSa63LMK3PXA9eP5KbjbhYg0zZHWH96o/edit",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.77175,
+            "lon": -88.198333,
+            "scope": "Caserío El Tablón; [ficha interna](https://docs.google.com/spreadsheets/d/1D3cZRZA7MuKuSa63LMK3PXA9eP5KbjbhYg0zZHWH96o/edit), 1425 m; ficha de 15 manzanas, no total cooperativa",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- San Carlos Dos: 122 familias de socios; antecedentes de 992 manzanas territoriales y 847 manzanas de café. No confundir con piloto 10 ha ni superficie del registro interno."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -156,6 +354,32 @@
         "name": "Berlín, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "APAOSIETE de R.L.",
+          "legal_name": "Asociación de Productores Agroecológicos y Orgánicos de La Sierra Tecapa de R.L.",
+          "acronym": "APAOSIETE",
+          "activity": "Café, cacao",
+          "location": "Berlín, Usulután"
+        },
+        "registrations": [],
+        "area_observations": [
+          {
+            "value": 111,
+            "unit": "ha",
+            "scope": "Proyecto de reforestación histórico",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "- Siglo XXI: 21 fundadores, año 2000; APAOSIETE: 34 fundadores y 6 municipios, antecedente de 111 ha en proyecto de reforestación; Marías 93: 35 socios beneficiados por programa 2023."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -182,6 +406,32 @@
         "name": "Berlín, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOMUDT de R.L.",
+          "legal_name": "Asociación Cooperativa de Ahorro, Crédito y Comercialización Mujeres de Usulután de R.L.",
+          "acronym": "ACOMUDT",
+          "activity": "Café, cacao, frutales, hortalizas",
+          "location": "Berlín, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "7, libro 34",
+            "institution_scope": "INSAFOCOOP, antecedente comunicado previamente, pendiente de recuperar publicación original",
+            "source": null,
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [],
+        "evidence": [
+          "### 07 — ACOMUDT\nDenominación alternativa: Mujeres Dispuestas a Triunfar. 325 mujeres de 23 comunidades en Berlín, Alegría y Mercedes Umaña. Referencia histórica, 2023; no equivale a padrón de socias vigente en 2026. [Fuente: Las comunidades que impulsan el desarrollo en El Salvador](https://storymaps.arcgis.com/stories/a53d0c73f26f485e80df315659fcf0ee).",
+          "- ACOMUDT: inscripción reportada el 07/11/2008, folios 65 frente a 85 frente, domicilio Berlín, Usulután, publicación del 09/12/2008 según respuesta previa. No se recuperó de nuevo el documento original en esta revisión; referencia provisional."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -206,6 +456,38 @@
         "name": "Chinameca, San Miguel, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "MARIAS NOVENTA Y TRES de R.L. de C.V.",
+          "legal_name": "Sociedad Marías Noventa y Tres de Producción, Transformación, Exportación de Café y Servicios Múltiples de R.L.",
+          "acronym": "Las Marías",
+          "activity": "Café, maíz, frijol",
+          "location": "Chinameca, San Miguel"
+        },
+        "registrations": [
+          {
+            "number": "Inscripción 14, libro 2265",
+            "institution_scope": "CNR, modificación de 2007",
+            "source": null,
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [
+          {
+            "lat": 13.46923,
+            "lon": -88.38074,
+            "scope": "Instalación",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- Siglo XXI: 21 fundadores, año 2000; APAOSIETE: 34 fundadores y 6 municipios, antecedente de 111 ha en proyecto de reforestación; Marías 93: 35 socios beneficiados por programa 2023."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -230,6 +512,46 @@
         "name": "Tierra Blanca, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPAP LA CARRANZA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Pesquera La Carranza de R.L.",
+          "acronym": "ACPAP",
+          "activity": "Camarón",
+          "location": "Tierra Blanca, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1876-76",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 10.3,
+            "unit": "ha",
+            "scope": "Estanques ITCA-FEPADE",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.312222,
+            "lon": -88.643742,
+            "scope": "Granja camaronera, ITCA-FEPADE",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- La Carranza: 28 socios (11 mujeres, 17 hombres), 140 beneficiarios indirectos; 10,3 ha de estanques según ITCA-FEPADE."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -256,6 +578,40 @@
         "name": "Salinas del Potrero, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPAC CAMARONERA SALVADOREÑA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Camaronera La Salvadoreña de R.L.",
+          "acronym": "ACPAC",
+          "activity": "Camarón",
+          "location": "Salinas del Potrero, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1491-60",
+            "institution_scope": "MAG, padrón histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 35,
+            "unit": "ha",
+            "scope": "Estudio 2004–2005",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "- La Salvadoreña: 21 socios (5 mujeres, 16 hombres), 35 ha según estudio 2004–2005.",
+          "- La Salvadoreña: inscripción 15/12/1997, Salinas El Potrero, Jiquilisco, Usulután; 23 asociados (6 mujeres, 17 hombres), activa en padrón 2020."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -282,6 +638,46 @@
         "name": "Cantón Manuel Rafael Lazo, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPAP LAS DOCE PLAYAS de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Pesquera Las Doce Playas de R.L.",
+          "acronym": "ACOPAP",
+          "activity": "Camarón",
+          "location": "Cantón Manuel Rafael Lazo, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1767-71",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 87.96,
+            "unit": "ha",
+            "scope": "Territorio según estudio UES resolución 227/2013",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 79.16,
+            "unit": "ha",
+            "scope": "Agua según estudio UES",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "- Las Doce Playas: inversión MOP 2016 USD 227.718,80 y extracción de sedimento 112.500 m³ (fuente original a recuperar); Bosque Salado y Wilber Mendoza también beneficiados. Estudio UES referido a resolución ambiental 227/2013: 87,96 ha territoriales, 79,16 ha de agua, 13 estanques; caserío Santa Rosa, cantón El Obrajuelo. No convertir manzanas o equiparar superficies sin verificar unidad original."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -308,6 +704,41 @@
         "name": "Salinas de Sisiguayo, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPAWM de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Servicios Múltiples Wilber Mendoza de R.L.",
+          "acronym": "ACPAWM",
+          "activity": "Camarón",
+          "location": "Salinas de Sisiguayo, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1137-46",
+            "institution_scope": "MAG, padrón histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 16.76,
+            "unit": "ha",
+            "scope": "Concesión histórica DGA9218-2006",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "- Las Doce Playas: inversión MOP 2016 USD 227.718,80 y extracción de sedimento 112.500 m³ (fuente original a recuperar); Bosque Salado y Wilber Mendoza también beneficiados. Estudio UES referido a resolución ambiental 227/2013: 87,96 ha territoriales, 79,16 ha de agua, 13 estanques; caserío Santa Rosa, cantón El Obrajuelo. No convertir manzanas o equiparar superficies sin verificar unidad original.",
+          "- Wilber Mendoza: 33 socios (17 mujeres, 16 hombres), 16,76 ha de concesión histórica; expediente DGA9218-2006.",
+          "- Wilber Mendoza: inscripción 13/01/1994, Salinas de Sisiguayo, Jiquilisco, Usulután; 27 asociados (16 mujeres, 11 hombres), activa en padrón 2020."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -332,6 +763,53 @@
         "name": "El Zamorán, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPAPET de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Pesquera El Torno de R.L.",
+          "acronym": "ACOPAPET",
+          "activity": "Camarón",
+          "location": "El Zamorán, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1880-76",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 15,
+            "unit": "ha",
+            "scope": "Estanques ITCA-FEPADE",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 7.5,
+            "unit": "ha",
+            "scope": "Concesión histórica",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.333738,
+            "lon": -88.651172,
+            "scope": "Referencia de mapa",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- El Torno: 29 socios (9 mujeres, 20 hombres), 145 beneficiarios indirectos; 15 ha de estanques según ITCA-FEPADE; otra referencia 7,50 ha de concesión, no equivalentes."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -356,6 +834,40 @@
         "name": "San Marcos Lempa, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPA LA MAROMA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria La Maroma de R.L.",
+          "acronym": "ACPA",
+          "activity": "Caña",
+          "location": "San Marcos Lempa, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "164-07",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 38.5,
+            "unit": "ha",
+            "scope": "Frijol reportado 2026",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "### 14, 16 y 24 — La Maroma, Nuevo Modelo de Esperanza y Los Manunes\nMAG, 27-04-2022: las tres figuran entre las siete organizaciones proveedoras de semilla para PIATEC. Diferenciar producción de semilla certificada de grano de consumo. [Fuente oficial MAG](https://www.mag.gob.sv/2022/04/27/piatec-la-modernizacion-de-los-paquetes-agricolas/).",
+          "- La Maroma: 150 socios (68 mujeres, 82 hombres), registro 2017; 38,5 ha de frijol reportadas 2026."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -387,7 +899,77 @@
           "lon": -89.55366,
           "scope": "Hacienda El Sunza, referencia histórica"
         }
-      ]
+      ],
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPA EL SUNZA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria El Sunza de R.L.",
+          "acronym": "ACPA",
+          "activity": "Caña, café",
+          "location": "Cantón El Sunza, Izalco, Sonsonate"
+        },
+        "registrations": [
+          {
+            "number": "345-14",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 608.4,
+            "unit": "ha",
+            "scope": "Total histórico CESPPO/CLAC 2020",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 508,
+            "unit": "ha",
+            "scope": "Caña",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 83.8,
+            "unit": "ha",
+            "scope": "Café",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 8.3,
+            "unit": "ha",
+            "scope": "Frijol",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 8.3,
+            "unit": "ha",
+            "scope": "Maíz",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.750163,
+            "lon": -89.551672,
+            "scope": "Plus Code QC2X+388",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- El Sunza: 209 socios (28 mujeres, 181 hombres); estudio basado en CESPPO/CLAC 2020: caña 508 ha, café 83,8 ha, frijol 8,3 ha, maíz 8,3 ha; 608,4 ha totales históricas.",
+          "- **El Sunza:** Google Maps identifica la Cooperativa El Sunza y su salón de usos múltiples con el mismo Plus Code QC2X+388, cantón El Sunza, Izalco, Sonsonate. Coordenadas del centro de la celda del Plus Code completo 765GQC2X+388: 13.750163, -89.551703. https://www.google.com/maps/search/?api=1&query=13.750163%2C-89.551703 . CESPPO confirma dirección de la organización: km 46½ carretera a Sonsonate, https://www.cesppo.org.sv/el-sunza-2/ . Punto de sede/salón, no centroide de parcelas de cultivo. No es un nuevo polígono agrícola.",
+          "- El Sunza: Hacienda El Sunza, punto cartográfico 13.752830, -89.553660 (https://el-salvador.worldplaces.me/es/view-place/27616795-hacienda-el-sunza.html); CESPPO documenta origen histórico de la cooperativa en la Hacienda El Sunza (https://www.cesppo.org.sv/el-sunza-2/). Referencia de hacienda; no acredita límites ni centroide de cultivo actual. Denominaciones alternativas: El Zunza, Hacienda Finca el Zunza (GeoNames, referencia de localidad, no parcela). Sigla histórica ACOOPAES (Diario Oficial 2004)."
+        ],
+        "discrepancies": []
+      }
     },
     {
       "id": "SV-16",
@@ -411,6 +993,39 @@
         "name": "Cantón Nueva Esperanza, Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPANME NUEVO MODELO DE ESPERANZA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Nuevo Modelo de Esperanza de R.L.",
+          "acronym": "ACPANME",
+          "activity": "Caña, frijol blanco",
+          "location": "Cantón Nueva Esperanza, Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1103-45",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [
+          {
+            "lat": 13.330363,
+            "lon": -88.687516,
+            "scope": "Referencia de mapa",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "### 14, 16 y 24 — La Maroma, Nuevo Modelo de Esperanza y Los Manunes\nMAG, 27-04-2022: las tres figuran entre las siete organizaciones proveedoras de semilla para PIATEC. Diferenciar producción de semilla certificada de grano de consumo. [Fuente oficial MAG](https://www.mag.gob.sv/2022/04/27/piatec-la-modernizacion-de-los-paquetes-agricolas/).",
+          "- ACPANME: informe de supervisión FIDA septiembre 2024: 453.500 plátanos previstos, 869.000 obtenidos, +91,6%; ingreso del primer ciclo USD 78.000; precio USD 9 por 100 unidades vs USD 11 proyectados. Frutales: plátano, coco, mango, marañón; antecedentes de investigación de semillas con CENTA en 2021. [Ficha del informe FIDA](https://www.ifad.org/es/w/el-salvador-1100001736-rural-adelante-supervision-report-september-2024). Cifras por conciliar contra informe íntegro."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -442,7 +1057,65 @@
           "lon": -88.922,
           "scope": "Mapa histórico PRISMA, georreferenciación aproximada"
         }
-      ]
+      ],
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPA DIOS CON NOSOTROS VAINILLA de R.L.",
+          "legal_name": "Cooperativa Dios con Nosotros Vainilla de R.L.",
+          "acronym": "ACPA",
+          "activity": "Bosque, maíz",
+          "location": "El Carrizal, Chalatenango"
+        },
+        "registrations": [
+          {
+            "number": "513-21",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 182,
+            "unit": "ha",
+            "scope": "Bosque histórico La Montañona",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 9.8,
+            "unit": "ha",
+            "scope": "Área agrícola junto a El Camalote",
+            "source": "https://prismaregional.org/wp-content/uploads/2020/03/capital_social_estrategias_de_vida_y_gestion_ambiental_ESV_la-montanona.pdf#page=24",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 366,
+            "unit": "ha",
+            "scope": "Históricas redistribuidas; alcance por conciliar",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          },
+          {
+            "value": 336,
+            "unit": "ha",
+            "scope": "Otra referencia histórica; alcance por conciliar",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "- Dios con Nosotros Vainilla: 182 ha de bosque en referencia histórica La Montañona; conciliar alcance y localización.",
+          "- **Dios con Nosotros Vainillas:** PRISMA identifica históricamente 9,8 ha de área agrícola de la cooperativa junto al espacio colectivo de El Camalote, El Carrizal, Chalatenango (https://prismaregional.org/wp-content/uploads/2020/03/capital_social_estrategias_de_vida_y_gestion_ambiental_ESV_la-montanona.pdf#page=24). FUNPROCOOP documenta casa maya con riego por goteo y estanque de tilapia gris: https://funprocoop.org.sv/actividades/sistema-de-riego-instalado-en-casa-maya/ y https://funprocoop.org.sv/actividades/proyecto-de-engorde-de-tilapia-gris/ . No se obtuvo punto GPS de estas instalaciones o parcela; no sustituirlo por la coordenada del cantón, escuelas o iglesias.",
+          "- Dios con Nosotros Vainillas: Plan de manejo integral del área natural La Montañona (2006) registra entrada a brecha cortafuegos colindante con la Cooperativa de Vainillas a N 14° 08.986′, W 088° 54.300′, 1376 msnm; conversión decimal 14.149766667, -88.905000. Fuente: https://www.academia.edu/45490606/Plan_de_manejo_integral_del_%C3%A1rea_natural_La_Monta%C3%B1ona_Chalatenango_El_Salvador_2006_ . Punto de límite histórico, no centro de parcela ni polígono. Área forestal histórica de 182 ha según estudio de biodiversidad; no sustituir superficie interna de 25 ha. Área agrícola de 9,8 ha aledaña a El Camalote documentada por PRISMA, coordenadas específicas pendientes. No atribuir todo el bosque La Montañona a esta cooperativa.",
+          "- Ubicación estimada del punto rojo «Cooperativas Vainillas» del mapa de PRISMA, página impresa 11, Recuadro 1: 14.169, -88.922 (WGS84, estimación comunicada en el chat; georreferenciación no auditada y sin precisión GPS certificada). https://www.google.com/maps?q=14.169,-88.922 . No representa centroide de parcela ni límite forestal. Fuente: https://prismaregional.org/wp-content/uploads/2020/03/capital_social_estrategias_de_vida_y_gestion_ambiental_ESV_la-montanona.pdf . El mapa indica 366 ha históricas redistribuidas; conservar separadas de 336 ha reportadas en otras referencias y 25 ha internas.",
+          "- Registro de Asociaciones Agropecuarias atribuido al MAG: 513-21; cantón Vainillas, El Carrizal, Chalatenango; copia del padrón al 6 de julio de 2020: 29 socios (20 hombres, 9 mujeres), activa en la fecha del padrón. https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp . Ficha original MAG no recuperada; no confundir con registro forestal de CORBELAM."
+        ],
+        "discrepancies": []
+      }
     },
     {
       "id": "SV-18",
@@ -466,6 +1139,36 @@
         "name": "Ciudad Barrios, San Miguel, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "AGADECIBA CIUDAD BARRIOS de R.L.",
+          "legal_name": "Asociación Agropecuaria Ganaderos de Ciudad Barrios de R.L.",
+          "acronym": "AGADECIBA",
+          "activity": "Ganadería, maíz",
+          "location": "Ciudad Barrios, San Miguel"
+        },
+        "registrations": [
+          {
+            "number": "2132, libro 86",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [
+          {
+            "lat": 13.767263,
+            "lon": -88.272984,
+            "scope": "Plus Code QP8G+WR2",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [],
+        "discrepancies": []
       }
     },
     {
@@ -502,7 +1205,41 @@
           "lon": -88.241984,
           "scope": "Plus Code 8QR5+V66"
         }
-      ]
+      ],
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPA EL JOCOTAL de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Pesquera y Servicios Múltiples El Jocotal de R.L.",
+          "acronym": "ACPA",
+          "activity": "Hortalizas, tilapia",
+          "location": "El Tránsito, San Miguel"
+        },
+        "registrations": [
+          {
+            "number": "1054-43",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 300,
+            "unit": "m2",
+            "scope": "Casa malla MAG 2024",
+            "source": "https://www.mag.gob.sv/2024/03/16/mag-y-rural-adelante-tecnifican-a-los-pescadores-de-el-jocotal-para-que-produzcan-hortalizas-y-dinamicen-sus-economias/",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [],
+        "evidence": [
+          "### 19 — El Jocotal\nMAG / Rural Adelante, 16-03-2024: 25 familias pescadoras beneficiadas, producción escalonada de chile verde; casa malla de 300 m², nebulización, bombas, celdas fotovoltaicas. Inversión superior a USD 43.000, de los cuales USD 9.000 para mitigación. [Fuente oficial MAG](https://www.mag.gob.sv/2024/03/16/mag-y-rural-adelante-tecnifican-a-los-pescadores-de-el-jocotal-para-que-produzcan-hortalizas-y-dinamicen-sus-economias/).",
+          "- El Jocotal: 17 socios (6 mujeres, 11 hombres) según FACOPADES, ventas semanales de USD 200–400 informadas en 2024; fechas y fuentes específicas por recuperar. No sumar 17 socios con 25 familias."
+        ],
+        "discrepancies": []
+      }
     },
     {
       "id": "SV-20",
@@ -528,6 +1265,22 @@
         "name": "Agua Blanca, Cacaopera, Morazán, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ASOC. COOPERATIVA DE MUJERES GUADALUPANAS",
+          "legal_name": "Asociación Cooperativa de Mujeres Guadalupanas de R.L.",
+          "acronym": null,
+          "activity": "Miel, café",
+          "location": "Agua Blanca, Cacaopera, Morazán"
+        },
+        "registrations": [],
+        "area_observations": [],
+        "coordinate_references": [],
+        "evidence": [],
+        "discrepancies": []
       }
     },
     {
@@ -552,6 +1305,39 @@
         "name": "Puerto Parada, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPBOSAL BOSQUE SALADO de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Pesquera y Agropecuaria Bosque Salado de R.L.",
+          "acronym": "ACOPBOSAL",
+          "activity": "Pesca",
+          "location": "Puerto Parada, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "2286-92",
+            "institution_scope": "MAG, padrón histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [
+          {
+            "lat": 13.337188,
+            "lon": -88.430297,
+            "scope": "Referencia de mapa",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- Las Doce Playas: inversión MOP 2016 USD 227.718,80 y extracción de sedimento 112.500 m³ (fuente original a recuperar); Bosque Salado y Wilber Mendoza también beneficiados. Estudio UES referido a resolución ambiental 227/2013: 87,96 ha territoriales, 79,16 ha de agua, 13 estanques; caserío Santa Rosa, cantón El Obrajuelo. No convertir manzanas o equiparar superficies sin verificar unidad original.",
+          "- Bosque Salado: inscripción 16/06/2010, municipio y departamento Usulután; 26 asociados (12 mujeres, 14 hombres), activa en padrón 2020."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -578,6 +1364,29 @@
         "name": "Puerto El Triunfo, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPP El Varadero de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Pesquera El Varadero de R.L.",
+          "acronym": "ACPP",
+          "activity": "Pesca",
+          "location": "Puerto El Triunfo, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "2112-85",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [],
+        "coordinate_references": [],
+        "evidence": [],
+        "discrepancies": []
       }
     },
     {
@@ -602,6 +1411,46 @@
         "name": "Jucuarán, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOOPAPPF de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria y Pesquera Puerto Flor de Responsabilidad Limitada",
+          "acronym": "ACOOPAPPF",
+          "activity": "Pesca",
+          "location": "Jucuarán, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "1403-57",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 48.3,
+            "unit": "ha",
+            "scope": "Concesión histórica DGA19490-2013 y DGA19491-2013",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.176438,
+            "lon": -88.293078,
+            "scope": "Camaronera Santa Fe",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "- Puerto Flor: 48,30 ha de concesión histórica; instalaciones Santa Fe y Puerto Flor, expedientes ambientales DGA19490-2013 y DGA19491-2013."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -626,6 +1475,47 @@
         "name": "Jiquilisco, Usulután, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACPALMA de R.L.",
+          "legal_name": "Asociación Cooperativa de Producción Agropecuaria Los Manunes",
+          "acronym": "ACPALMA",
+          "activity": "Plátano, papaya, caña",
+          "location": "Jiquilisco, Usulután"
+        },
+        "registrations": [
+          {
+            "number": "2525-102",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 12,
+            "unit": "mz",
+            "scope": "Plátano MAG 2021",
+            "source": "https://www.mag.gob.sv/2021/10/26/rural-adelante-continua-beneficiando-a-cooperativas-para-generar-empleos-y-dinamizar-comercializacion/",
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.351313,
+            "lon": -88.601188,
+            "scope": "Referencia de mapa",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "### 24 — Los Manunes\nMAG / Rural Adelante, 26-10-2021: 12 manzanas (~8,4 ha, usando 0,70 ha/mz) de plátano cuerno enano; 2.500 plantas/mz, unas 30.000 plantas; densidad aproximada 3.571 plantas/ha. Siembra escalonada para producción todo el año. Aporte MAG USD 34.000, material vegetativo, insumos, riego por goteo y asistencia técnica. [Fuente MAG](https://www.mag.gob.sv/2021/10/26/rural-adelante-continua-beneficiando-a-cooperativas-para-generar-empleos-y-dinamizar-comercializacion/).",
+          "### 14, 16 y 24 — La Maroma, Nuevo Modelo de Esperanza y Los Manunes\nMAG, 27-04-2022: las tres figuran entre las siete organizaciones proveedoras de semilla para PIATEC. Diferenciar producción de semilla certificada de grano de consumo. [Fuente oficial MAG](https://www.mag.gob.sv/2022/04/27/piatec-la-modernizacion-de-los-paquetes-agricolas/)."
+        ],
+        "discrepancies": []
       }
     },
     {
@@ -650,8 +1540,285 @@
         "name": "Sesori, San Miguel, El Salvador",
         "scope": "localidad registrada, no polígono productivo",
         "source": "Padrón DeltaX 2026-12-07"
+      },
+      "research_backup": {
+        "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
+        "cutoff": "2026-12-08",
+        "identity": {
+          "short_name": "ACOPAM de R.L.",
+          "legal_name": "Asociación Cooperativa Mazatepeque de R.L.",
+          "acronym": "ACOPAM",
+          "activity": "Yuca, pepino, elote",
+          "location": "Sesori, San Miguel"
+        },
+        "registrations": [
+          {
+            "number": "3230-130",
+            "institution_scope": "MAG, histórico",
+            "source": "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp",
+            "status": "historical_or_provisional_not_current_certification"
+          }
+        ],
+        "area_observations": [
+          {
+            "value": 0.05,
+            "unit": "ha",
+            "scope": "Parcela experimental UES 2022; no total",
+            "source": null,
+            "status": "historical_or_scope_limited_not_validated_for_mrv"
+          }
+        ],
+        "coordinate_references": [
+          {
+            "lat": 13.678667,
+            "lon": -88.368194,
+            "scope": "Parcela experimental UES 2022, 0,05 ha, 450 m; no extensión de ACOPAM",
+            "status": "backup_reference_not_productive_boundary"
+          }
+        ],
+        "evidence": [
+          "### 25 — Mazatepeque\nPublicación de 2024: 46 integrantes, producción de hortalizas y granos básicos; pérdidas anteriores al apoyo de hasta 70%, producción de tomate reportada de 17 cajas por semana después del apoyo. [Diario El Salvador](https://www.diarioelsalvador.com/depais/programa-rural-adelante-mejoro-la-calidad-de-vida-de-las-familias-en-la-zona-oriental/601433)."
+        ],
+        "discrepancies": []
       }
     }
   ],
-  "results": []
+  "results": [],
+  "research_reconciliation": {
+    "date": "2026-12-08",
+    "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
+    "primary_roster": "https://docs.google.com/spreadsheets/d/1bDv-o3PTawfPD3a2BybxF0TPPrNrufLe/edit",
+    "historical_areas": "https://docs.google.com/spreadsheets/d/1NJq1oBwvOY-1XOicsrLFngV7HhCX6yjQaKqvC75uKYw/edit",
+    "cooperatives": 25,
+    "internal_area_matches": 25,
+    "registered_historical_or_provisional": 23,
+    "notes": "Preserve existing operational keys and all backup evidence. Historical and partial areas are not total or confirmed boundaries. No spectral results produced.",
+    "audit": [
+      {
+        "id": "SV-01",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 5,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-02",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-03",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-04",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-05",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 3,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-06",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 0,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-07",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-08",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-09",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-10",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-11",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-12",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 3,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-13",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-14",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-15",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 5,
+        "evidence": 3,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-16",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-17",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 4,
+        "evidence": 5,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-18",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-19",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-20",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 0,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-21",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-22",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-23",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-24",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-25",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      }
+    ]
+  }
 }
