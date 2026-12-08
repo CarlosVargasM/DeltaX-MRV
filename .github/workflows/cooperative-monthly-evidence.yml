@@ -18,12 +18,12 @@ jobs:
         run: |
           mkdir -p monthly
           for workflow in cooperative-carbon-2026.yml san-carlos-monthly.yml pilot10-monthly.yml; do
-            gh run list -R "$GITHUB_REPOSITORY" --branch mrv-superficies-territoriales --workflow "$workflow" --limit 15 --json databaseId,status,conclusion,createdAt > "monthly/$workflow.json" || continue
+            gh run list -R "$GITHUB_REPOSITORY" --branch mrv-superficies-territoriales --workflow "$workflow" --limit 5 --json databaseId,status,conclusion,createdAt > "monthly/$workflow.json" || continue
             for id in $(jq -r '.[].databaseId' "monthly/$workflow.json"); do
               gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.expired == false) | [.id,.name] | @tsv' > "monthly/$id-index.tsv"
               while IFS="$(printf '\t')" read -r aid name; do
                 case "$name" in
-                  san-carlos-candidate-2026-results|cooperative-carbon-territory-inventory|cooperative-productive-*|san-carlos-month-*)
+                  san-carlos-candidate-2026-results|cooperative-carbon-territory-inventory|cooperative-productive-*)
                     gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$aid/zip" > candidate.zip || continue
                     mkdir -p "monthly/$id/$name"
                     unzip -oj candidate.zip '*.json' '*.csv' -d "monthly/$id/$name" || true
