@@ -3,12 +3,11 @@ on:
   push:
     branches: [mrv-superficies-territoriales]
     paths:
-      - '.github/workflows/cooperative-acquisition-2026.yml'
-      - 'engine/cooperative_reference_acquisition.py'
       - 'data/cooperatives-2026.json'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   catalogue:
     runs-on: ubuntu-latest
@@ -21,7 +20,13 @@ jobs:
       - run: pip install requests
       - run: python -m unittest discover -s tests -p 'test_cooperative_monthly.py' -v
       - run: node --check cooperatives-2026.js
-      - run: python engine/cooperative_reference_acquisition.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48073736001
+          name: cooperative-reference-catalogue-2026
+          path: prior
+      - run: python engine/cooperative_reference_resume.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
