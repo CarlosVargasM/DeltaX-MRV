@@ -38,9 +38,16 @@ def groups(features):
         if remainder.is_empty:continue
         if remainder.geom_type not in ("Polygon","MultiPolygon"):raise ValueError("Nonpolygon support")
         yield str(key),mapping(remainder)
-def monthly(month,source,out):
+def monthly(month,source,out,territory=None):
     db,p,q,cfg=setup();d=json.loads(Path(source).read_text())
-    if len(d["features"])!=881 or d["metadata"]["scope"]!=p["scope"] or d["metadata"]["ownership"]!="unverified":raise ValueError("Scope mismatch")
+    if territory is None:
+        if len(d["features"])!=881 or d["metadata"]["scope"]!=p["scope"] or d["metadata"]["ownership"]!="unverified":raise ValueError("Scope mismatch")
+    else:
+        # Explicitly registered productive scope, independent of the historical pilot.
+        if not d.get("features") or d.get("metadata",{}).get("scope")!=territory["territory_id"]:raise ValueError("Scope mismatch")
+        if sha(source)!=territory["sha256"]:raise ValueError("Geometry digest mismatch")
+        if territory.get("scope_type")!="documented_productive_territory" or not territory.get("source_ref") or not territory.get("version"):raise ValueError("Productive scope provenance missing")
+        p={**p,"scope":territory["territory_id"]}
     if not p["start_month"]<=month<=p["end_month"]:raise ValueError("Period mismatch")
     y,m=map(int,month.split("-"));start=date(y,m,1);end=date(y,m,calendar.monthrange(y,m)[1])
     cutoff=min(end,datetime.now(timezone.utc).date())
@@ -128,7 +135,7 @@ def aggregate(root,out):
                 if a:
                     if diff>1e-8:raise ValueError("Common support area mismatch")
                     delta_b=calculate("DELTA-B",{"B_t":bt,"B_0":b0},db=db)["value"]
-                    delta_c=calculate("DELTA-CO2-STOCK",{"CO2_t":ct,"CO2_0":c0},db=db)["value"]
+                    delta_c=calculate("DELTA-CO2",{"B_t":bt,"B_0":b0},db=db)["value"]
                     row.update(area_common_ha=a,delta_biomass_t=delta_b,delta_co2_t=delta_c,delta_biomass_pct=100*delta_b/b0 if b0 else None,delta_co2_pct=100*delta_c/c0 if c0 else None)
         prev=folder/"pixels.sqlite" if (folder/"pixels.sqlite").exists() else None
         rows.append(row)
