@@ -1,4 +1,4 @@
-"""SQL065 presentation-only projection of existing SQL056 variations."""
+"""SQL065 v2 presentation-only projection of existing SQL056 variations."""
 import argparse,json,math,sqlite3
 from pathlib import Path
 def apply(db, records):
@@ -12,13 +12,13 @@ def apply(db, records):
         rows.append((cid,month,status,v))
     with db:
         db.executemany('INSERT INTO co2_presentation_input VALUES(?,?,?,?) ON CONFLICT(cooperative_id,month) DO UPDATE SET comparison_status=excluded.comparison_status,delta_co2_t=excluded.delta_co2_t',rows)
-    cur=db.execute('SELECT cooperative_id,month,original_delta_co2_t,previous_delta_co2_t,presentation_co2_t,presentation_status,presentation_version FROM co2_presentation_v1')
+    cur=db.execute('SELECT cooperative_id,month,original_delta_co2_t,previous_variation_month,previous_delta_co2_t,next_variation_month,next_delta_co2_t,presentation_co2_t,presentation_status,presentation_version FROM co2_presentation_v2')
     out={}
-    for cid,month,original,previous,value,status,version in cur:
+    for cid,month,original,prev_month,previous,next_month,following,value,status,version in cur:
         key=cid+'/'+month
         if key not in records:continue
         if original!=records[key].get('delta_co2_t'):raise ValueError('Original mismatch')
-        out[key]={**records[key],'previous_delta_co2_t':previous,'presentation_co2_t':value,'presentation_status':status,'presentation_version':version}
+        out[key]={**records[key],'previous_variation_month':prev_month,'previous_delta_co2_t':previous,'next_variation_month':next_month,'next_delta_co2_t':following,'presentation_co2_t':value,'presentation_status':status,'presentation_version':version}
     assert len(out)==len(records)
     return out
 if __name__=='__main__':
