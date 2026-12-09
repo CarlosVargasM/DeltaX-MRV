@@ -1,0 +1,81 @@
+name: SQL056 biomass carbon CO2 from existing CDSE pixels
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-co2-results.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48192297917
+          github-token: ${{ github.token }}
+          pattern: sql064-territory-*
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48189263407
+          github-token: ${{ github.token }}
+          name: task7-cdse-numeric-evidence
+          path: initial
+      - name: Apply existing SQL056 model to eligible original 10m NDVI pixels
+        env:
+          PYTHONPATH: engine
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json, sqlite3, pathlib, math, csv
+          from parameters import initialize
+          from formula_inputs import config, estimate
+          model=sqlite3.connect(':memory:');initialize(model)
+          cfg=config(model)
+          assert cfg['approved'] and cfg['version']=='2' and cfg['selected']==['NDVI']
+          assert cfg['intercept']==-16 and cfg['predictors']['NDVI']['coefficient']==80
+          roster=json.load(open('data/cooperatives-2026.json'))['cooperatives']
+          months=['2025-12']+[f'2026-{i:02}' for i in range(1,13)]
+          results={}
+          sources=list(pathlib.Path('input').glob('*/task7.sqlite'))+[pathlib.Path('initial/task7.sqlite')]
+          assert len(sources)==22
+          for path in sources:
+              with sqlite3.connect(path) as db:
+                  for cid,month,product,day in db.execute('SELECT DISTINCT cooperative_id,month,product_id,observed_at FROM task7_pixels WHERE resolution_m=10'):
+                      key=cid+'/'+month
+                      assert key not in results
+                      totals=[0.,0.,0.]; valid=area=0.; count=excluded=0
+                      for scl,mask,ha,v in db.execute("SELECT scl,data_mask,area_ha,json_extract(valid_indices_json,'$.NDVI') FROM task7_pixels WHERE cooperative_id=? AND month=? AND product_id=? AND resolution_m=10",(cid,month,product)):
+                          area+=ha
+                          if scl!=4 or mask!=1 or v is None or v<0:excluded+=1;continue
+                          out=estimate(model,{'NDVI':v},ha,cfg)
+                          if out['status']!='calculated':excluded+=1;continue
+                          for i,k in enumerate(['biomass_t','carbon_t','co2_t']):totals[i]+=out[k]
+                          valid+=ha;count+=1
+                      results[key]={'cooperative':cid,'month':month,'observed_at':day,'product':product,'source':'CDSE','model':'SQL056 v2','status':'estimated_observation' if count else 'no_valid_pixels','monthly_aggregation':False,'area_observed_ha':area,'area_valid_ha':valid,'valid_pixels':count,'excluded_pixels':excluded,'biomass_t':totals[0] if count else None,'carbon_t':totals[1] if count else None,'co2_t':totals[2] if count else None}
+          assert len(results)==273
+          for c in roster:
+              for m in months:
+                  k=c['id']+'/'+m
+                  if k not in results:results[k]={'cooperative':c['id'],'month':m,'status':'missing_area','biomass_t':None,'carbon_t':None,'co2_t':None}
+          assert len(results)==325
+          out=pathlib.Path('output')
+          (out/'co2-observations.json').write_text(json.dumps(results,ensure_ascii=False,allow_nan=False))
+          keys=list(dict.fromkeys(k for r in results.values() for k in r))
+          with (out/'co2-observations.csv').open('w') as f:
+              w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(results.values())
+          valid=[v for v in results.values() if v['status']=='estimated_observation']
+          print(json.dumps({'calculated':len(valid),'no_valid_pixels':273-len(valid),'missing_area':52,'san_carlos':[results['SV-05/'+m] for m in months]},ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sql056-co2-observations
+          path: output/
