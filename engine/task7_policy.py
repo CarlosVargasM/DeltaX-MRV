@@ -15,7 +15,7 @@ def policy(connection=None):
         initialize(connection)
     try:
         p = dict(connection.execute("SELECT parameter,value FROM task7_policy"))
-        if (p["version"],p["source"],p["collection"],p["eligible_scl"],p["fallback"]) != ("2026-12-08-v1","CDSE","sentinel-2-l2a","4","forbidden"):
+        if (p["version"],p["source"],p["collection"],p["eligible_scl"],p["fallback"]) != ("2026-12-09-v2","CDSE","sentinel-2-l2a","4","forbidden"):
             raise ValueError("Unauthorized Task 7 policy")
         return p
     finally:

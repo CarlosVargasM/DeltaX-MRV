@@ -31,7 +31,7 @@ jobs:
   extract:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 360
     strategy:
       fail-fast: true
       max-parallel: 2
@@ -43,18 +43,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - name: Process available periods without changing SQL064 or registry
+      - name: Extract all monthly CDSE observations within SQL067 dates
         env:
           COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
           COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
           COOPERATIVE: ${{ matrix.cooperative }}
         run: |
           mkdir -p task7-output
-          for month in 2025-12 2026-{01..12}; do
-            if [[ "$COOPERATIVE" == SV-05 && "$month" == 2025-12 ]]; then
-              echo "Already acquired successfully in run 48189263407, artifact 16231016224; not repeated."
-              continue
-            fi
+          months=$(PYTHONPATH=engine python -c 'from task7_policy import policy; p=policy(); y,m=map(int,p["start_month"].split("-")); z,n=map(int,p["end_month"].split("-")); print(" ".join(f"{i//12:04d}-{i%12+1:02d}" for i in range(y*12+m-1,z*12+n)))')
+          for month in $months; do
             mkdir -p "task7-output/$month"
             python engine/task7_cdse_extract.py --cooperative "$COOPERATIVE" --month "$month" --db task7-output/task7.sqlite --out "task7-output/$month" || true
             if grep -Eq 'HTTP (402|403|429)' "task7-output/$month/extraction.json"; then
