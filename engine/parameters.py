@@ -73,6 +73,7 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "063_cooperative_monthly.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "064_task7_policy.sql").read_text(encoding="utf-8"))
     connection.executescript((MIGRATION.parent / "065_co2_presentation.sql").read_text(encoding="utf-8"))
+    connection.executescript((MIGRATION.parent / "066_co2_presentation_absolute.sql").read_text(encoding="utf-8"))
 
 def ndvi_filter_configuration():
     path=os.environ.get("DELTAX_DB")
