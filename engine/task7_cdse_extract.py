@@ -1,6 +1,6 @@
 """SQL064 CDSE numeric pixel extraction; no full scenes or raster files on disk.
 
-One actual acquisition per invocation; no monthly aggregation is implied.
+All overlapping catalog acquisitions per month; no monthly aggregation is implied.
 All scopes are loaded exclusively from task7_areas. The older generic
 COG acquisition paths must not be used.
 """
@@ -136,20 +136,26 @@ def main():
                 report["status"]="no_data"
                 db.execute("UPDATE task7_monthly SET status='no_data' WHERE cooperative_id=? AND month=?",(args.cooperative,args.month))
             else:
-                # Initial acquisition only; not a monthly estimate. Prefer newest full-cover product.
-                full=[i for i in items if i.get("geometry") and shape(i["geometry"]).covers(shape(geo))]
-                if not full:raise ValueError("No single catalog product covers entire circle; multi-tile extraction not yet validated")
-                item=max(full,key=lambda i:i["properties"]["datetime"])
-                evidence=[]
-                for res in (10,20):
-                    rows,meta=acquire(access,p,item,geo,res);evidence.append(meta)
-                    db.executemany("INSERT OR REPLACE INTO task7_pixels VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                        [(args.cooperative,args.month,item["id"],item["properties"]["datetime"],"CDSE",res,*r) for r in rows])
+                # Extract every catalog product intersecting the registered circle.
+                # Each product remains an independent observation at both resolutions.
+                area=shape(geo)
+                products=sorted({i["id"]:i for i in items if i.get("geometry") and shape(i["geometry"]).intersection(area).area>0}.values(),key=lambda i:(i["properties"]["datetime"],i["id"]))
+                if not products:raise ValueError("No catalog product overlaps the analysis circle")
+                report["selected_product_count"]=len(products)
+                report["skipped_catalog_products"]=[i["id"] for i in items if i["id"] not in {j["id"] for j in products}]
+                evidence=[]; stored=0
+                for item in products:
+                    for res in (10,20):
+                        rows,meta=acquire(access,p,item,geo,res);evidence.append(meta)
+                        db.executemany("INSERT OR REPLACE INTO task7_pixels VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            [(args.cooperative,args.month,item["id"],item["properties"]["datetime"],"CDSE",res,*r) for r in rows])
+                        stored+=len(rows)
                 report["acquisitions"]=evidence
                 report["status"]="numeric_pixels_stored"
-                report["stored_pixels"]=db.execute("SELECT COUNT(*) FROM task7_pixels WHERE cooperative_id=? AND month=?",(args.cooperative,args.month)).fetchone()[0]
-                # Keep monthly status pending until the approved aggregation and all observations are verified.
-                db.execute("UPDATE task7_monthly SET product_ids_json=?,observation_dates_json=?,evidence_sha256=?,summary_json=? WHERE cooperative_id=? AND month=?",(dumps([item["id"]]),dumps([item["properties"]["datetime"]]),hashlib.sha256(dumps(evidence).encode()).hexdigest(),dumps(report),args.cooperative,args.month))
+                report["stored_pixels"]=stored
+                report["stored_product_count"]=len(products)
+                # Raw acquisitions only; do not publish them as a monthly aggregate.
+                db.execute("UPDATE task7_monthly SET status='pending_processing',product_ids_json=?,observation_dates_json=?,evidence_sha256=?,summary_json=? WHERE cooperative_id=? AND month=?",(dumps([i["id"] for i in products]),dumps([i["properties"]["datetime"] for i in products]),hashlib.sha256(dumps(evidence).encode()).hexdigest(),dumps(report),args.cooperative,args.month))
     except Exception as ex:
         report["error"]=str(ex)
     finally:
