@@ -50,13 +50,12 @@ function setup() {
 }
 var candidates=[];
 function productMatches(t) {
-  // Exact SAFE identity is mandatory; normalize the API date as a Date or ISO string.
-  let parts=String(t.dataPath||"").split("/").map(s=>s.toUpperCase().endsWith(".SAFE")?s.slice(0,-5):s);
-  let d=new Date(t.date);
-  return parts.includes(PRODUCT) && !isNaN(d.getTime()) && d.toISOString().slice(0,10)===DAY;
+  // Match the entire SAFE path segment. Python independently validates the date and identity.
+  var path = "/" + String(t.dataPath || "") + "/";
+  return path.indexOf("/" + PRODUCT + ".SAFE/") !== -1 || path.indexOf("/" + PRODUCT + "/") !== -1;
 }
 function preProcessScenes(c) {
-  candidates=c.scenes.tiles.map(t=>({date:t.date,dataPath:t.dataPath,shId:t.shId}));
+  candidates=c.scenes.tiles.map(t=>({date:t.date,dataPath:t.dataPath,shId:t.shId,productMatch:productMatches(t)}));
   c.scenes.tiles=c.scenes.tiles.filter(productMatches);
   return c;
 }
