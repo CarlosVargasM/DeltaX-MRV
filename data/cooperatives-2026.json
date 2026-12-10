@@ -2426,9 +2426,21 @@
           "status": "historical_or_provisional_not_current_certification"
         }
       ],
-      "area_references": [],
+      "area_references": [
+        {
+          "value": 0.0036,
+          "unit": "ha",
+          "scope": "Área del centro de acopio: 36 m², en comodato; estudio histórico UES 2013 con datos OSPESCA, tabla 101, p. impresa 249. No área asignada de pesca.",
+          "source": "https://repositorio.ues.edu.sv/bitstreams/25566020-e348-45b6-a9ac-bd0c2fae06d2/download#page=297",
+          "status": "historical_scope_limited"
+        }
+      ],
       "coordinate_references": [],
-      "research_evidence": [],
+      "research_evidence": [
+        "2026-12-10: UES/OSPESCA, tabla 101, p. 249, centro de acopio 36 m² en comodato; acceso marítimo. No equivale a concesión pesquera. https://repositorio.ues.edu.sv/bitstreams/25566020-e348-45b6-a9ac-bd0c2fae06d2/download#page=297",
+        "MAG 2023-11-11 confirma actividad artesanal y apoyo con motores y equipos a cinco cooperativas (más de 170 familias en conjunto), incluida El Varadero; no informa superficie asignada. https://www.mag.gob.sv/2023/11/11/mag-apoya-a-mas-de-170-familias-pescadoras-de-usulutan-con-su-programa-rural-adelante/",
+        "Registro Nacional de Pesca y Acuicultura octubre 2016, entrada 94: Corral de Mulas 2; no indica superficie. https://es.scribd.com/document/392264714/COOP-en-Registro-Nac-de-Pesca-y-Acuic-Oct-2016"
+      ],
       "control_interno": {
         "source": "https://docs.google.com/spreadsheets/d/1NJq1oBwvOY-1XOicsrLFngV7HhCX6yjQaKqvC75uKYw/edit",
         "row": 27,
@@ -2463,7 +2475,13 @@
         "original_area_status": "not_applicable",
         "provisional_area_ha": 1,
         "fishing_assigned_area_ha": null,
-        "authorization_date": "2026-12-10"
+        "authorization_date": "2026-12-10",
+        "fishing_area_search": {
+          "date": "2026-12-10",
+          "status": "not_found_in_public_sources",
+          "authority": "ASEA (sucesora de CENDEPESCA)",
+          "source": "https://www.asamblea.gob.sv/node/13854"
+        }
       }
     },
     {
