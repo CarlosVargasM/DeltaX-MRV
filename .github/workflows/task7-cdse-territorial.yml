@@ -1,0 +1,83 @@
+name: SQL064 CDSE territorial processing
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-cdse-territorial.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sql064-territorial
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.roster.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: roster
+        run: |
+          python - <<'PY'
+          import json, os
+          j=json.load(open('data/cooperatives-2026.json'))
+          assert len(j['cooperatives'])==25
+          ready=[c['id'] for c in j['cooperatives'] if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
+          print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j['cooperatives'] if c['id'] not in ready]}))
+          pending=['SV-08','SV-15']
+          assert all(x in ready for x in pending), 'Pending cooperative missing area or reference'
+          ready=pending
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps(ready)+'\n')
+          PY
+  extract:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        cooperative: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Extract all monthly CDSE observations within SQL067 dates
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+          COOPERATIVE: ${{ matrix.cooperative }}
+        run: |
+          mkdir -p task7-output
+          months=$(PYTHONPATH=engine python -c 'from task7_policy import policy; p=policy(); y,m=map(int,p["start_month"].split("-")); z,n=map(int,p["end_month"].split("-")); print(" ".join(f"{i//12:04d}-{i%12+1:02d}" for i in range(y*12+m-1,z*12+n)))')
+          if [ "$COOPERATIVE" = 'SV-15' ]; then months='2026-03'; fi
+          for month in $months; do
+            mkdir -p "task7-output/$month"
+            python engine/task7_cdse_extract.py --cooperative "$COOPERATIVE" --month "$month" --db task7-output/task7.sqlite --out "task7-output/$month" || true
+            if grep -Eq 'HTTP (402|403|429)' "task7-output/$month/extraction.json"; then
+              echo "Provider access or quota limit; stopping without retry or paid fallback."
+              exit 1
+            fi
+            if grep -q "CDSE provenance mismatch" "task7-output/$month/extraction.json"; then
+              echo "Provenance still fails; stop to avoid repeating invalid requests."
+              break
+            fi
+          done
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('task7-output')
+          data=[json.loads(f.read_text()) for f in sorted(p.glob('*/extraction.json'))]
+          (p/'observations.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          print(json.dumps({'reports':len(data),'stored':sum(d.get('stored_pixels',0) for d in data),'errors':[d['month'] for d in data if d['status']=='processing_error']}))
+          if not data or any(d['status']!='numeric_pixels_stored' for d in data):
+              raise SystemExit('Incomplete numeric extraction; inspect uploaded reports')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql070-provenance-${{ matrix.cooperative }}
+          path: task7-output/
+          if-no-files-found: error

@@ -1,0 +1,45 @@
+name: MRV 10 ha step 2 satellite cultivation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p 'test_cultivation_satellite.py' -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: mrv-spectral-pilot-10ha
+          run-id: 46883745362
+          github-token: ${{ github.token }}
+          path: pinned-evidence
+      - run: |
+          python engine/cultivation_satellite.py pinned-evidence --out step2-satellite.json
+          python -c 'import json; from pathlib import Path; p=Path("step2-satellite.json"); a=json.loads(p.read_text()); Path("official-contrast.json").write_text(json.dumps({str(x["row"])+","+str(x["col"]):"cultivated" for x in a["pixels"]}))'
+          python engine/cultivation_satellite.py pinned-evidence --reference official-contrast.json --out step2-with-marn-context.json
+          python -c 'import json; a=json.load(open("step2-satellite.json")); b=json.load(open("step2-with-marn-context.json")); assert a["classes"]==b["classes"]; assert all(x["class"]==y["class"] and x["probability"]==y["probability"] for x,y in zip(a["pixels"],b["pixels"])); assert abs(sum(x["percent"] for x in a["classes"].values())-100)<1e-7'
+      - run: |
+          git rev-parse HEAD > commit.txt
+          git archive --format=zip --output=DeltaX-MRV-code.zip HEAD
+          sha256sum DeltaX-MRV-code.zip step2-satellite.json step2-with-marn-context.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-step2-satellite-evidence
+          path: |
+            step2-satellite.json
+            step2-with-marn-context.json
+            official-contrast.json
+            DeltaX-MRV-code.zip
+            commit.txt
+            SHA256SUMS
+          if-no-files-found: error

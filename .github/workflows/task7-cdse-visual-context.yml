@@ -1,0 +1,122 @@
+name: SQL064 Copernicus recent visual context
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-cdse-visual-context.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sql064-visual-context
+  cancel-in-progress: false
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt Pillow
+      - name: Three latest available Copernicus acquisitions, seven display layers
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+          PYTHONPATH: engine
+        run: |
+          mkdir -p visual-output
+          python - <<'PY'
+          import json, sqlite3, math, io, tarfile, re, time
+          from datetime import datetime, timezone, timedelta
+          from pathlib import Path
+          import numpy as np
+          from PIL import Image
+          from shapely.geometry import shape, box, mapping
+          from pyproj import CRS, Transformer
+          from rasterio.io import MemoryFile
+          from parameters import initialize
+          from task7_policy import prepare, policy, token, catalog, process_response
+          from task7_cdse_extract import product_tile
+          root=Path('visual-output')
+          db=sqlite3.connect(':memory:');initialize(db);prepare(db);p=policy(db)
+          roster=json.load(open('data/cooperatives-2026.json'))['cooperatives']
+          manifest={}
+          def render(a):
+              blue,green,red,nir,sw1,sw2,scl,mask=a
+              def rgb(*v):return np.stack(v,axis=-1)
+              def norm(x):return np.clip(x,0,1)
+              def ratio(x,y):return np.divide(x-y,x+y,out=np.full_like(x,np.nan),where=(x+y)!=0)
+              def palette(x,lo,hi,colors):
+                  q=norm((x-lo)/(hi-lo)); nodes=np.linspace(0,1,len(colors))
+                  return rgb(*[np.interp(q,nodes,[c[k] for c in colors])/255 for k in range(3)])
+              natural=norm(rgb(red,green,blue)*2.6)**.85
+              vivid=norm(rgb(red,green,blue)*3.5)**.65
+              false=norm(rgb(nir,red,green)*2.5)**.8
+              ndvi=ratio(nir,red);ndmi=ratio(nir,sw1);mndwi=ratio(green,sw1)
+              veg=palette(ndvi,-.1,.9,[(150,80,45),(234,217,116),(35,135,47)])
+              moisture=palette(ndmi,-.6,.6,[(145,82,38),(225,218,150),(26,118,204)])
+              water=palette(mndwi,-.6,.6,[(138,103,60),(194,208,174),(19,93,200)])
+              swir=norm(rgb(sw2,nir,red)*2.8)**.8
+              return [natural,vivid,false,veg,swir,moisture,water]
+          def request(access,item,extent):
+              when=item['properties']['datetime'];pid=re.sub(r'\.SAFE$','',item['id'],flags=re.I)
+              tile=product_tile(item); epsg=(32600 if tile[2]>='N' else 32700)+int(tile[:2])
+              from shapely.ops import transform
+              bounds=transform(Transformer.from_crs(4326,epsg,always_xy=True).transform,extent).bounds
+              w,s,e,n=bounds;res=max(10,math.ceil(max(e-w,n-s)/512/10)*10)
+              w,s,e,n=math.floor(w/res)*res,math.floor(s/res)*res,math.ceil(e/res)*res,math.ceil(n/res)*res
+              names=['B02','B03','B04','B08','B11','B12','SCL','dataMask']
+              script='//VERSION=3\nfunction setup(){return {input:[{bands:'+json.dumps(names)+',units:'+json.dumps(['REFLECTANCE']*6+['DN','DN'])+'}],output:{id:"default",bands:8,sampleType:"FLOAT32"},mosaicking:"TILE"}}\n'
+              script+='function preProcessScenes(c){c.scenes.tiles=c.scenes.tiles.filter(t=>String(t.dataPath||"").split("/").map(s=>s.replace(/\\.SAFE$/i,"")).includes('+json.dumps(pid)+')&&String(t.date||"").slice(0,10)==='+json.dumps(when[:10])+');return c}\n'
+              script+='function evaluatePixel(s){if(s.length!==1||!s[0].dataMask)return [0,0,0,0,0,0,0,0];return ['+','.join('s[0].'+k for k in names)+']}\nfunction updateOutputMetadata(s,i,o){o.userData={tiles:s.tiles}}'
+              payload={'input':{'bounds':{'bbox':[w,s,e,n],'properties':{'crs':f'http://www.opengis.net/def/crs/EPSG/0/{epsg}'}},'data':[{'type':p['collection'],'dataFilter':{'timeRange':{'from':when[:10]+'T00:00:00Z','to':when[:10]+'T23:59:59Z'}},'processing':{'upsampling':'NEAREST','downsampling':'NEAREST','harmonizeValues':False}}]},'output':{'width':round((e-w)/res),'height':round((n-s)/res),'responses':[{'identifier':'default','format':{'type':'image/tiff'}},{'identifier':'userdata','format':{'type':'application/json'}}]},'evalscript':script}
+              raw=process_response(access,payload,p)
+              with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+                  meta=json.load(tar.extractfile('userdata.json'));tiles=meta.get('tiles',[])
+                  if len(tiles)!=1 or pid not in [re.sub(r'\.SAFE$','',q,flags=re.I) for q in tiles[0]['dataPath'].split('/')]:raise ValueError('Source product mismatch')
+                  with MemoryFile(tar.extractfile('default.tif').read()) as mem,mem.open() as ds:
+                      a=ds.read();tr=ds.transform
+              if not (a[-1]==1).any():raise ValueError('No visual coverage')
+              return a,tr,epsg
+          for c in roster:
+              cid=c['id'];r=c.get('reference') or {};area=c.get('reported_area_ha')
+              rec={'source':'CDSE','images':[],'visual_only':True};manifest[cid]=rec
+              if r.get('lat') is None or r.get('lon') is None:rec['status']='missing_coordinates';continue
+              radius=math.sqrt(area*10000/math.pi) if area and area>0 else 1000
+              rec['context_only_without_registered_area']=not bool(area and area>0)
+              local=CRS.from_proj4(f"+proj=laea +lat_0={r['lat']} +lon_0={r['lon']} +datum=WGS84 +units=m")
+              from shapely.ops import transform
+              extent=transform(Transformer.from_crs(local,4326,always_xy=True).transform,box(-radius*2.5,-radius*2.5,radius*2.5,radius*2.5))
+              try:
+                  access=token(p);now=datetime.now(timezone.utc)
+                  items=catalog(access,mapping(extent),(now-timedelta(days=45)).strftime('%Y-%m-%dT00:00:00Z'),now.strftime('%Y-%m-%dT%H:%M:%SZ'),p)
+                  dates=set()
+                  for item in sorted(items,key=lambda x:x['properties']['datetime'],reverse=True):
+                      day=item['properties']['datetime'][:10]
+                      if day in dates or not item.get('geometry') or not shape(item['geometry']).covers(extent):continue
+                      dates.add(day)
+                      a,tr,epsg=request(access,item,extent)
+                      dest=root/cid/day;dest.mkdir(parents=True,exist_ok=True)
+                      names=[]
+                      for i,v in enumerate(render(a)):
+                          arr=np.nan_to_num(np.clip(v,0,1),nan=0);arr[a[-1]!=1]=0
+                          fn=f'{cid}/{day}/{i}.jpg';Image.fromarray(np.uint8(arr*255),'RGB').save(root/fn,quality=87);names.append(fn)
+                      t=Transformer.from_crs(epsg,local,always_xy=True)
+                      X,Y=t.transform(*(tr*(0,0)));X1,Y1=t.transform(*(tr*(1,0)));X2,Y2=t.transform(*(tr*(0,1)))
+                      rec['images'].append({'date':day,'product':item['id'],'files':names,'w':a.shape[2],'h':a.shape[1],'aff':[X1-X,-(Y1-Y),X2-X,-(Y2-Y),X,-Y],'cloud_percent':float(np.isin(a[-2],[8,9,10]).sum()/max(1,(a[-1]==1).sum())*100)})
+                      if len(rec['images'])==3:break
+                  rec['status']='complete' if len(rec['images'])==3 else 'partial'
+              except Exception as exc:
+                  rec['status']='error';rec['error']=str(exc)
+                  if re.search(r'HTTP (402|403|429)',str(exc)):
+                      (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False));raise
+              print(cid,rec['status'],len(rec['images']),flush=True)
+              (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql064-recent-visual-context
+          path: visual-output/
+          if-no-files-found: error

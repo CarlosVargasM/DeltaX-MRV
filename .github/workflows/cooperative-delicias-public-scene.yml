@@ -1,0 +1,154 @@
+name: Test the additional public Delicias Sentinel-2 scene
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-delicias-public-scene.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  delicias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: engine
+      COOPERATIVE: SV-02
+      MONTHS: '["2026-04"]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-evidence-SV-02
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-summary-SV-02
+          path: manifest
+      - run: pip install -r requirements.txt planetary-computer
+      - name: Apply the DeltaX NDVI and area controls to the matched image
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import planetary_computer
+          import requests
+          import re
+          from xml.etree import ElementTree
+          import cooperative_earth_search_recovery as model
+
+          item_id = "S2C_MSIL2A_20260425T162941_R140_T16PBA_20260425T203059"
+          url = ("https://planetarycomputer.microsoft.com/api/stac/v1/collections/"
+                 "sentinel-2-l2a/items/" + item_id)
+          response = requests.get(url, timeout=30)
+          response.raise_for_status()
+          item = response.json()
+          assert item["id"] == item_id and item["properties"]["datetime"].startswith("2026-04-25")
+          band_names = {"red":"B04","nir":"B08","blue":"B02","green":"B03","rededge1":"B05",
+                        "rededge2":"B06","rededge3":"B07","nir08":"B8A","swir16":"B11",
+                        "swir22":"B12","scl":"SCL"}
+          signed = planetary_computer.sign(item)
+          metadata_response = requests.get(signed["assets"]["product-metadata"]["href"], timeout=30)
+          metadata_response.raise_for_status()
+          xml = ElementTree.fromstring(metadata_response.content)
+          elements = list(xml.iter())
+          product = next(e.text for e in elements if e.tag.rsplit("}",1)[-1] == "PRODUCT_URI")
+          assert product == item["properties"]["s2:product_uri"]
+          quantification = float(next(e.text for e in elements if e.tag.rsplit("}",1)[-1] == "BOA_QUANTIFICATION_VALUE"))
+          assert quantification > 0
+          offsets = {int(e.attrib["band_id"]): float(e.text) for e in elements
+                     if e.tag.rsplit("}",1)[-1] == "BOA_ADD_OFFSET"}
+          native_names = ["B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12"]
+          assets = {}
+          for key, band in band_names.items():
+              asset = signed["assets"][band]
+              if key != "scl":
+                  declared = {"scale": 1 / quantification,
+                              "offset": offsets[native_names.index(band)] / quantification}
+                  metadata = asset.get("raster:bands", [{}])[0]
+                  for parameter, value in declared.items():
+                      if parameter in metadata:
+                          assert abs(float(metadata[parameter]) - value) < 1e-9
+                  asset["raster:bands"] = [{**metadata, **declared}]
+              assets[key] = asset
+          from parameters import ndvi_filter_configuration
+          _, cloud_rules = ndvi_filter_configuration()
+          cloud_key = cloud_rules["asset"]
+          earth_id = "S2C_T16PBA_20260425T162941_L2A"
+          earth_url = ("https://earth-search.aws.element84.com/v1/collections/"
+                       "sentinel-2-l2a/items/" + earth_id)
+          earth = requests.get(earth_url, timeout=25)
+          print("exact_earth_search_http", earth.status_code, flush=True)
+          matching = None
+          if earth.ok:
+              candidate = earth.json()
+              if candidate.get("id") == earth_id and cloud_key in candidate["assets"]:
+                  if candidate["properties"].get("view:sun_azimuth") is not None:
+                      matching = candidate
+          if matching is None:
+              granule = signed["assets"]["granule-metadata"]["href"]
+              start_of_asset = granule.split("?", 1)[0].rsplit("/", 1)[0]
+              # Copernicus catalog lists this exact relative location for the SAFE granule.
+              cloud_url = start_of_asset + "/QI_DATA/MSK_CLDPRB_20m.jp2"
+              cloud_signed = planetary_computer.sign_url(cloud_url)
+              with requests.get(cloud_signed, headers={"Range":"bytes=0-63"},
+                                stream=True, timeout=25) as cloud_response:
+                  print("matched_cloud_asset_http", cloud_response.status_code, flush=True)
+                  if cloud_response.status_code not in (200, 206):
+                      raise SystemExit("Exact cloud-probability raster unavailable from the public mirror")
+              granule_xml = requests.get(granule, timeout=25)
+              granule_xml.raise_for_status()
+              root = ElementTree.fromstring(granule_xml.content)
+              sun = next(e for e in root.iter() if e.tag.rsplit("}",1)[-1] == "Mean_Sun_Angle")
+              azimuth = next(e.text for e in sun if e.tag.rsplit("}",1)[-1] == "AZIMUTH_ANGLE")
+              signed["properties"]["view:sun_azimuth"] = float(azimuth)
+              assets[cloud_key] = {"href": cloud_signed}
+              signed["assets"] = assets
+              matching = signed
+          model.discover = lambda polygon,start,end,limit: [matching]
+          original_process = model.process
+          def process_with_diagnostics(*args, **kwargs):
+              output = original_process(*args, **kwargs)
+              for band, error in output.get("errors", {}).items():
+                  # URLs can carry signed credentials. Report only recognized failure classes.
+                  low = str(error).lower()
+                  reasons = {
+                      "403": "asset_access_denied", "404": "asset_missing",
+                      "pixel audit failed": "pixel_audit_failed",
+                      "outside": "outside_image_footprint",
+                      "scale/offset": "missing_radiometry", "timeout": "asset_timeout",
+                      "not recognized": "unreadable_raster", "does not exist": "asset_missing",
+                  }
+                  labels = [label for term,label in reasons.items() if term in low]
+                  message = re.sub(r"(?:https?://|/vsicurl/)\S+", "[asset]", str(error))
+                  message = re.sub(r"\?[^\s\"']+", "[query]", message)
+                  message = re.sub(r"(?i)(sig|token|secret|authorization)=[^\s&]+", r"\1=[redacted]", message)
+                  print("scene_diagnostic", band, labels or ["other_processing_error"],
+                        message[:180] if not labels else "", flush=True)
+              ndvi = output.get("indicators", {}).get("NDVI")
+              if ndvi:
+                  print("ndvi_diagnostic", {k:ndvi.get(k) for k in
+                        ("valid_fraction","valid_pixels","quality")}, flush=True)
+              return output
+          model.process = process_with_diagnostics
+          model.main()
+          path = Path("earth-search-recovery/2026-04.json")
+          result = json.loads(path.read_text())
+          result["source"] = "Copernicus Sentinel-2 L2A via Microsoft Planetary Computer"
+          result["scene_id"] = item_id
+          result["radiometry_source"] = "Matching Sentinel-2 L2A product XML"
+          path.write_text(json.dumps(result, indent=2, allow_nan=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: delicias-copernicus-april-2026
+          path: earth-search-recovery/2026-04.json
+          if-no-files-found: warn

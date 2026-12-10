@@ -2,6 +2,7 @@
 No temporal aggregation, no inferred conversion of spectral indices into mass.
 """
 import math
+from formula_engine import value
 INDICATORS=("NDVI","EVI","SAVI","NDRE","NDMI","NBR")
 def finite(x):
     return isinstance(x,(float,int)) and not isinstance(x,bool) and math.isfinite(x)
@@ -14,4 +15,5 @@ def carbon_change(biomass_t,change_factor):
     if not finite(change_factor):raise ValueError("Invalid change factor")
     increment=biomass_t*max(0,change_factor)
     b=biomass_t+increment
-    return dict(zip(keys,(b,b*.47,b*.47*44/12,increment,increment*.47*44/12)))
+    c=value('CARBONO',B=b)
+    return dict(zip(keys,(b,c,value('CO2',C=c),increment,value('CO2-DIRECTO',B=increment))))

@@ -59,3 +59,30 @@ def masks(scl, probability, nir, pixel_m, sun_grid_azimuth, params=None):
     valid=land&known&~unknown&~residual&~edge&~cirrus_edge&~shadow_edge
     return {"valid":valid,"EXC-11":residual,"EXC-12":edge|cirrus_edge,
             "EXC-13":shadow_edge,"not_evaluated":land&(~known|unknown)}
+
+def official_masks(scl,prob,nir,pixel_m,az,p=None):
+    """Same-scene CLDPRB: valid zero probability and separate shadow-band validity."""
+    if scl.ndim!=2 or scl.shape!=prob.shape or scl.shape!=nir.shape or pixel_m<=0 or not math.isfinite(az):
+        raise ValueError("Invalid cloud input grid")
+    p=config() if p is None else p
+    # Cloud probability coverage is defined by valid same-scene SCL, not NIR sign.
+    # Dark NIR is only relevant to the shadow test, not cloud source availability.
+    prob=np.where(np.isin(scl,range(1,12))&np.isfinite(prob)&(prob>=0)&(prob<=100),prob,np.nan)
+    known=np.isfinite(prob)&np.isin(scl,range(1,12))
+    land=np.isin(scl,[4,5])
+    clouds=known&(prob>p["cloud_probability"])
+    residual=clouds&land
+    edge=dilate(residual,p["cloud_buffer"],pixel_m)&land&~residual
+    cirrus=dilate(scl==10,p["cirrus_buffer"],pixel_m)&land
+    projected=projected_shadow(clouds|np.isin(scl,[8,9,10]),az,p["shadow_projection_distance"],pixel_m)
+    shadow=projected&known&land&np.isfinite(nir)&(nir>=0)&(nir<p["nir_dark_reflectance"])&~clouds
+    shadow_edge=dilate(shadow,p["shadow_buffer"],pixel_m)&land
+    # A missing NIR on water outside the pilot does not invalidate cloud context.
+    # Unknown cloud source within the required halo still excludes observations.
+    radius=p["shadow_projection_distance"]+max(p["cloud_buffer"],p["shadow_buffer"],p["cirrus_buffer"])
+    unknown=dilate(~known,radius,pixel_m)
+    missing_shadow=projected&land&(~np.isfinite(nir)|(nir<0))
+    missing_shadow=dilate(missing_shadow,p["shadow_buffer"],pixel_m)&land
+    valid=land&known&~unknown&~residual&~edge&~cirrus&~shadow_edge&~missing_shadow
+    flags={"valid":valid,"EXC-11":residual,"EXC-12":edge|cirrus,"EXC-13":shadow_edge,"not_evaluated":land&(~known|unknown|missing_shadow)}
+    return flags

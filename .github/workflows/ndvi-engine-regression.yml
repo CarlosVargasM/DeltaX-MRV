@@ -1,0 +1,42 @@
+name: MRV integrated NDVI filter regression
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/ndvi-engine-regression.yml','engine/ndvi_engine_regression.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-monthly-biomass-co2
+          path: monthly-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47413674582'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ndvi-corrected-monthly
+          path: filtered-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: '47419144829'
+      - run: python engine/ndvi_engine_regression.py
+      - run: |
+          git rev-parse HEAD > commit.txt
+          git archive --format=zip HEAD -o engine-code.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: integrated-ndvi-regression-and-code
+          path: |
+            engine-filter-regression.json
+            engine-code.zip
+            commit.txt

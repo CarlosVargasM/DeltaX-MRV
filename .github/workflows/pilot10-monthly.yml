@@ -1,0 +1,54 @@
+name: PILOT-10HA monthly biomass and CO2
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['engine/pilot10_monthly.py','engine/sql/057_pilot10_monthly.sql','.github/workflows/pilot10-monthly.yml','tests/test_pilot10_monthly.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
+      - run: |
+          python -m unittest discover -s tests -p 'test_formula_execution.py' -v
+          python -m unittest discover -s tests -p 'test_formula_inputs.py' -v
+          python -m unittest discover -s tests -p 'test_pilot10_monthly.py' -v
+      - run: python engine/pilot10_monthly.py
+      - name: Retrieve frozen RF training evidence
+        id: rf-training
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: pilot10-binary-correction-evidence
+          run-id: 46905107506
+          github-token: ${{ github.token }}
+          path: rf-training
+      - name: Parallel classification and class-dependent results
+        if: steps.rf-training.outcome == 'success'
+        continue-on-error: true
+        run: |
+          pip install scikit-learn
+          python engine/random_forest_parallel.py --monthly monthly --training rf-training --out rf-parallel
+      - name: Publish separate parallel RF results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-monthly-random-forest-parallel
+          path: rf-parallel/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-monthly-biomass-co2
+          path: |
+            monthly/
+            pilot10-formula-execution.json
+          if-no-files-found: warn

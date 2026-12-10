@@ -1,0 +1,148 @@
+name: Cooperative 2026 biomass and CO2 execution
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-carbon-2026.yml','data/cooperative-territories-2026.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    outputs:
+      territories: ${{ steps.scope.outputs.territories }}
+      count: ${{ steps.scope.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: scope
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          registry=json.loads(pathlib.Path('data/cooperatives-2026.json').read_text())['cooperatives']
+          manifest=json.loads(pathlib.Path('data/cooperative-territories-2026.json').read_text())
+          ids={c['id'] for c in registry}
+          assert len(ids)==25
+          scopes=manifest['productive_territories']
+          assert len({x['cooperative_id'] for x in scopes})==len(scopes)
+          assert all(x['cooperative_id'] in ids and x['scope_type']=='documented_productive_territory' for x in scopes)
+          by_id={x['cooperative_id']:x for x in scopes}
+          matrix=[{'territory':x,'month':m} for x in scopes for m in ['2025-12']+[f'2026-{i:02d}' for i in range(1,13)]]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('territories='+json.dumps(matrix,separators=(',',':'))+'\ncount='+str(len(matrix))+'\n')
+          rows=[{'cooperative_id':c['id'],'name':c['name'],'month':f'2026-{m:02d}','status':'ready' if c['id'] in by_id else 'productive_geometry_not_recovered','co2_t':None,'candidate_scope_available':c['id']=='SV-05'} for c in registry for m in range(1,13)]
+          pathlib.Path('inventory.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+          print(json.dumps({'cooperatives':len(ids),'months':len(rows),'documented_productive_scopes':len(scopes),'candidate_scopes':1}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooperative-carbon-territory-inventory
+          path: inventory.json
+  san-carlos-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        month: ['2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover previously computed month if available
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ matrix.month }}
+        run: |
+          mkdir -p evidence
+          ids=$(gh run list --workflow san-carlos-monthly.yml --branch mrv-superficies-territoriales --limit 30 --json databaseId --jq '.[].databaseId' || true)
+          for id in $ids; do
+            gh run download "$id" -n "san-carlos-month-$MONTH" -D evidence >/dev/null 2>&1 || continue
+            if python - <<'PY'
+          import json,os,datetime,pathlib
+          p=pathlib.Path('evidence/summary.json')
+          if not p.exists():raise SystemExit(1)
+          d=json.loads(p.read_text())
+          assert d['month']==os.environ['MONTH'] and d['scope']=='SAN-CARLOS-DOS-FTW-CANDIDATES'
+          assert d['source_sha256']=='b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4'
+          assert d['model']=='SQL056 v2' and d['status'] in ('calculated','no_data')
+          assert d.get('area_error_ha',0)==0
+          assert pathlib.Path('evidence/pixels.sqlite').exists()
+          if os.environ['MONTH']=='2026-12':assert d['cutoff']==datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+          PY
+            then echo "Recovered completed month $MONTH from run $id"; touch evidence/reused; break; fi
+            rm -rf evidence; mkdir evidence
+          done
+      - uses: actions/download-artifact@v4
+        if: ${{ hashFiles('evidence/reused') == '' }}
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47357836452
+          name: san-carlos-ftw-candidate-area
+          path: input
+      - uses: actions/setup-python@v5
+        if: ${{ hashFiles('evidence/reused') == '' }}
+        with:
+          python-version: '3.12'
+      - if: ${{ hashFiles('evidence/reused') == '' }}
+        run: |
+          pip install -r requirements.txt
+          test "$(sha256sum input/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
+          python engine/san_carlos_monthly.py --month ${{ matrix.month }} --source input/san-carlos-ftw-694ha.geojson --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-month-${{ matrix.month }}
+          path: evidence/
+          if-no-files-found: warn
+  san-carlos-summary:
+    if: always()
+    needs: san-carlos-candidate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: san-carlos-month-*
+          path: monthly-input
+      - run: python engine/san_carlos_monthly.py --root monthly-input --out summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-candidate-2026-results
+          path: summary/
+  productive:
+    if: needs.inventory.outputs.count != '0'
+    needs: inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include: ${{ fromJSON(needs.inventory.outputs.territories) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - env:
+          TERRITORY: ${{ toJSON(matrix.territory) }}
+          MONTH: ${{ matrix.month }}
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import json,os
+          from san_carlos_monthly import monthly
+          t=json.loads(os.environ['TERRITORY'])
+          monthly(os.environ['MONTH'],t['path'],'evidence',territory=t)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-productive-${{ matrix.territory.cooperative_id }}-${{ matrix.month }}
+          path: evidence/
+          if-no-files-found: warn

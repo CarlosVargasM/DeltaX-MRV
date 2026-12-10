@@ -1,0 +1,367 @@
+{
+  "pilot": "PILOT-10HA",
+  "scope_geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -88.19979511637683,
+          13.770320863123521
+        ],
+        [
+          -88.19687088362319,
+          13.770320863123521
+        ],
+        [
+          -88.19687086589623,
+          13.773179103246118
+        ],
+        [
+          -88.1997951341038,
+          13.773179103246118
+        ],
+        [
+          -88.19979511637683,
+          13.770320863123521
+        ]
+      ]
+    ]
+  },
+  "source": "ESA CCI Biomass v7.0",
+  "doi": "https://doi.org/10.5285/6429d1aafe1e43b9b414e4a5a7f8b903",
+  "carbon_fraction_assumed": 0.47,
+  "native_resolution_m": 100,
+  "stock": {
+    "2023": {
+      "covered_ha": 9.99999999669174,
+      "native_pixels": 16,
+      "biomass_t": 1368.3802180813657,
+      "carbon_t": 643.1387024982419,
+      "co2_stock_t": 2358.1752424935535,
+      "co2_sd_correlated_t": 2066.468364769893
+    },
+    "2024": {
+      "covered_ha": 9.99999999669174,
+      "native_pixels": 16,
+      "biomass_t": 1440.6699796097992,
+      "carbon_t": 677.1148904166056,
+      "co2_stock_t": 2482.7545981942208,
+      "co2_sd_correlated_t": 1713.2361813864047
+    }
+  },
+  "change": {
+    "common_ha": 9.99999999669174,
+    "stock_start_tco2": 2358.1752424935535,
+    "stock_end_tco2": 2482.7545981942208,
+    "stock_change_tco2": 124.57935570066729,
+    "change_sd_correlated_upper_tco2": 3779.7045461562975
+  },
+  "sources": [
+    {
+      "url": "https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff/2023/N20W090_ESACCI-BIOMASS-L4-AGB-MERGED-100m-2023-fv7.0.tif",
+      "year": 2023,
+      "type": "AGB",
+      "resolution": [
+        0.0008888888888888889,
+        0.0008888888888888889
+      ],
+      "crs": "EPSG:4326"
+    },
+    {
+      "url": "https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff/2023/N20W090_ESACCI-BIOMASS-L4-AGB_SD-MERGED-100m-2023-fv7.0.tif",
+      "year": 2023,
+      "type": "AGB_SD",
+      "resolution": [
+        0.0008888888888888889,
+        0.0008888888888888889
+      ],
+      "crs": "EPSG:4326"
+    },
+    {
+      "url": "https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff/2024/N20W090_ESACCI-BIOMASS-L4-AGB-MERGED-100m-2024-fv7.0.tif",
+      "year": 2024,
+      "type": "AGB",
+      "resolution": [
+        0.0008888888888888889,
+        0.0008888888888888889
+      ],
+      "crs": "EPSG:4326"
+    },
+    {
+      "url": "https://dap.ceda.ac.uk/neodc/esacci/biomass/data/agb/maps/v7.0/geotiff/2024/N20W090_ESACCI-BIOMASS-L4-AGB_SD-MERGED-100m-2024-fv7.0.tif",
+      "year": 2024,
+      "type": "AGB_SD",
+      "resolution": [
+        0.0008888888888888889,
+        0.0008888888888888889
+      ],
+      "crs": "EPSG:4326"
+    }
+  ],
+  "native_pixel_evidence": {
+    "2023": [
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2025,
+        "area_ha": 0.6012287442383096,
+        "agb_mg_ha": 116,
+        "sd_mg_ha": 102
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2026,
+        "area_ha": 0.7813002429902554,
+        "agb_mg_ha": 99,
+        "sd_mg_ha": 87
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2027,
+        "area_ha": 0.7813002429962158,
+        "agb_mg_ha": 167,
+        "sd_mg_ha": 145
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2028,
+        "area_ha": 0.4064896586474702,
+        "agb_mg_ha": 86,
+        "sd_mg_ha": 72
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2025,
+        "area_ha": 0.727444392789365,
+        "agb_mg_ha": 35,
+        "sd_mg_ha": 28
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2026,
+        "area_ha": 0.9453251688629389,
+        "agb_mg_ha": 135,
+        "sd_mg_ha": 118
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2027,
+        "area_ha": 0.9453251688748598,
+        "agb_mg_ha": 152,
+        "sd_mg_ha": 133
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2028,
+        "area_ha": 0.4918220944131029,
+        "agb_mg_ha": 81,
+        "sd_mg_ha": 67
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2025,
+        "area_ha": 0.7274412259805888,
+        "agb_mg_ha": 200,
+        "sd_mg_ha": 180
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2026,
+        "area_ha": 0.9453286725789308,
+        "agb_mg_ha": 135,
+        "sd_mg_ha": 119
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2027,
+        "area_ha": 0.9453286725968123,
+        "agb_mg_ha": 150,
+        "sd_mg_ha": 131
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2028,
+        "area_ha": 0.49181805430687364,
+        "agb_mg_ha": 115,
+        "sd_mg_ha": 99
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2025,
+        "area_ha": 0.2829948668774223,
+        "agb_mg_ha": 273,
+        "sd_mg_ha": 248
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2026,
+        "area_ha": 0.3677612015843391,
+        "agb_mg_ha": 173,
+        "sd_mg_ha": 153
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2027,
+        "area_ha": 0.3677612015873194,
+        "agb_mg_ha": 209,
+        "sd_mg_ha": 185
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2028,
+        "area_ha": 0.1913303873669362,
+        "agb_mg_ha": 157,
+        "sd_mg_ha": 137
+      }
+    ],
+    "2024": [
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2025,
+        "area_ha": 0.6012287442383096,
+        "agb_mg_ha": 168,
+        "sd_mg_ha": 111
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2026,
+        "area_ha": 0.7813002429902554,
+        "agb_mg_ha": 139,
+        "sd_mg_ha": 91
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2027,
+        "area_ha": 0.7813002429962158,
+        "agb_mg_ha": 190,
+        "sd_mg_ha": 133
+      },
+      {
+        "tile": "N20W090",
+        "row": 7005,
+        "col": 2028,
+        "area_ha": 0.4064896586474702,
+        "agb_mg_ha": 102,
+        "sd_mg_ha": 59
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2025,
+        "area_ha": 0.727444392789365,
+        "agb_mg_ha": 133,
+        "sd_mg_ha": 86
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2026,
+        "area_ha": 0.9453251688629389,
+        "agb_mg_ha": 92,
+        "sd_mg_ha": 51
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2027,
+        "area_ha": 0.9453251688748598,
+        "agb_mg_ha": 131,
+        "sd_mg_ha": 87
+      },
+      {
+        "tile": "N20W090",
+        "row": 7006,
+        "col": 2028,
+        "area_ha": 0.4918220944131029,
+        "agb_mg_ha": 100,
+        "sd_mg_ha": 62
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2025,
+        "area_ha": 0.7274412259805888,
+        "agb_mg_ha": 198,
+        "sd_mg_ha": 157
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2026,
+        "area_ha": 0.9453286725789308,
+        "agb_mg_ha": 128,
+        "sd_mg_ha": 87
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2027,
+        "area_ha": 0.9453286725968123,
+        "agb_mg_ha": 149,
+        "sd_mg_ha": 105
+      },
+      {
+        "tile": "N20W090",
+        "row": 7007,
+        "col": 2028,
+        "area_ha": 0.49181805430687364,
+        "agb_mg_ha": 114,
+        "sd_mg_ha": 74
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2025,
+        "area_ha": 0.2829948668774223,
+        "agb_mg_ha": 186,
+        "sd_mg_ha": 154
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2026,
+        "area_ha": 0.3677612015843391,
+        "agb_mg_ha": 164,
+        "sd_mg_ha": 124
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2027,
+        "area_ha": 0.3677612015873194,
+        "agb_mg_ha": 201,
+        "sd_mg_ha": 154
+      },
+      {
+        "tile": "N20W090",
+        "row": 7008,
+        "col": 2028,
+        "area_ha": 0.1913303873669362,
+        "agb_mg_ha": 186,
+        "sd_mg_ha": 141
+      }
+    ]
+  },
+  "note": "Historical woody aboveground stock; no current 2026 estimate or credit inference.",
+  "origin": "external_reference_only",
+  "excluded_from_operational_results": true,
+  "exclusion_reason": "MOD-10: producto ESA previamente estimado, 2023/2024, no estimación propia DeltaX 2026"
+}

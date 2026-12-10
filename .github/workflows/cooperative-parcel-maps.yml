@@ -1,0 +1,114 @@
+name: Cooperative FTW and H3 map layers
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths:
+      - '.github/workflows/cooperative-parcel-maps.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  map-layers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.4,<2' 'shapely>=2,<3' 'h3>=4.2,<5' 'pyproj>=3.6,<4'
+      - name: Retrieve FTW candidates and intersect H3 with each field
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHONPATH: engine
+        run: |
+          mkdir -p layers
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          import h3
+          from pyproj import CRS, Transformer
+          from shapely.geometry import Polygon, mapping, shape
+          from shapely.ops import transform
+          from shapely.validation import make_valid
+
+          from ftw_parcels import db, query
+
+          # Existing first search radius and H3 resolution used by the MRV viewer.
+          radius_m = 2000
+          year = 2025
+          resolution = 10
+          groups = 6
+          register = json.loads(Path("data/cooperatives-2026.json").read_text())
+          cooperatives = [c for c in register["cooperatives"] if c["id"] != "SV-05"]
+          assert len(cooperatives) == 24
+          connection = db()
+
+          def retrieve(cooperative):
+              point = cooperative["reference"]
+              lat, lon = point["lat"], point["lon"]
+              local = CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
+              to_local = Transformer.from_crs("EPSG:4326", local, always_xy=True)
+              to_geo = Transformer.from_crs(local, "EPSG:4326", always_xy=True)
+              bounds = to_geo.transform_bounds(-radius_m, -radius_m, radius_m, radius_m)
+              catalogue = query(bounds, year=year, limit=10000, connection=connection)
+              if catalogue["metadata"]["truncated"]:
+                  raise ValueError("FTW query truncated")
+              parcels, cells = [], []
+              from shapely.geometry import Point
+              search = Point(0, 0).buffer(radius_m)
+              for feature in catalogue["features"]:
+                  field = shape(feature["geometry"])
+                  if not transform(to_local.transform, field).intersects(search):
+                      continue
+                  parcels.append(feature)
+                  components = [field] if field.geom_type == "Polygon" else list(field.geoms)
+                  indexes = set()
+                  for component in components:
+                      geometry = h3.geo_to_h3shape(mapping(component))
+                      indexes.update(h3.h3shape_to_cells_experimental(geometry, resolution, contain="overlap"))
+                  for index in sorted(indexes):
+                      hexagon = Polygon([(x, y) for y, x in h3.cell_to_boundary(index)])
+                      clipped = make_valid(field.intersection(hexagon))
+                      polygons = list(clipped.geoms) if hasattr(clipped, "geoms") else [clipped]
+                      for polygon in polygons:
+                          if polygon.geom_type != "Polygon" or polygon.is_empty or polygon.area <= 0:
+                              continue
+                          assert polygon.difference(field).area < 1e-15
+                          cells.append({"type": "Feature", "geometry": mapping(polygon),
+                                        "properties": {"parcel_id": feature["id"], "h3": index}})
+              return {
+                  "cooperative_id": cooperative["id"],
+                  "reference": point,
+                  "scope": "candidate_fields_near_reference",
+                  "radius_m": radius_m,
+                  "year": year,
+                  "resolution": resolution,
+                  "source": catalogue["metadata"],
+                  "status": "ok" if parcels and cells else "no_candidates" if not parcels else "error",
+                  "parcels": parcels,
+                  "hex": cells,
+              }
+
+          for cooperative in cooperatives[int(os.environ["GROUP"])::groups]:
+              try:
+                  result = retrieve(cooperative)
+              except Exception as error:
+                  result = {"cooperative_id": cooperative["id"], "status": "error", "error": str(error)}
+              path = Path("layers") / (cooperative["id"] + ".json")
+              path.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+              print(cooperative["id"], result["status"], len(result.get("parcels", [])),
+                    len(result.get("hex", [])), result.get("error", ""), flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cooperative-parcel-maps-${{ matrix.group }}
+          path: layers/
+          if-no-files-found: error

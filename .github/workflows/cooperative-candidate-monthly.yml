@@ -1,0 +1,110 @@
+name: Cooperative 2026 candidate-area monthly calculations
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-candidate-monthly.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix:
+        cooperative: [SV-01, SV-02, SV-03, SV-04, SV-06, SV-07, SV-08, SV-09, SV-10, SV-11, SV-12, SV-13, SV-14, SV-15, SV-16, SV-17, SV-18, SV-19, SV-20, SV-21, SV-22, SV-23, SV-24, SV-25]
+    env:
+      COOPERATIVE: ${{ matrix.cooperative }}
+      PYTHONPATH: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48128066012
+          pattern: cooperative-parcel-maps-*
+          path: first
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48128283252
+          pattern: cooperative-parcel-maps-extended-*
+          path: extended
+          merge-multiple: true
+      - run: pip install -r requirements.txt
+      - name: Run the existing monthly model on mapped candidate fields
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          from concurrent.futures import ProcessPoolExecutor, as_completed
+          import json
+          import os
+          from pathlib import Path
+
+          from san_carlos_monthly import aggregate, monthly, sha
+
+          cooperative = os.environ["COOPERATIVE"]
+          filename = cooperative + ".json"
+          first = Path("first") / filename
+          extended = Path("extended") / filename
+          source_input = extended if extended.exists() else first
+          result = json.loads(source_input.read_text())
+          scope_type = "candidate_fields_near_reference"
+          assert result["status"] == "ok" and result["scope"] == scope_type
+          assert result["cooperative_id"] == cooperative and result["year"] == 2025
+          assert result["parcels"] and all(p["properties"]["source"] == "FTW" for p in result["parcels"])
+          scope_id = cooperative + "-FTW-CANDIDATES"
+          evidence = Path("evidence")
+          source = evidence / "parcels.geojson"
+          metadata = {
+              "source": "FTW 2e", "scope": scope_id, "scope_type": scope_type,
+              "ownership": "unverified", "reference": result["reference"],
+              "radius_m": result["radius_m"], "source_year": result["year"],
+          }
+          source.write_text(json.dumps({"type": "FeatureCollection", "features": result["parcels"], "metadata": metadata}))
+          run_id = 48128283252 if source_input == extended else 48128066012
+          territory = {"territory_id": scope_id, "scope_type": scope_type,
+                       "sha256": sha(source), "version": "2025-ftw2e",
+                       "source_ref": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
+                       "parcel_count": len(result["parcels"])}
+          (evidence / "scope.json").write_text(json.dumps(territory, indent=2))
+          months = ["2025-12"] + [f"2026-{month:02}" for month in range(1, 13)]
+          failures = {}
+          with ProcessPoolExecutor(max_workers=3) as pool:
+              futures = {pool.submit(monthly, month, source, evidence / ("san-carlos-month-" + month), territory): month
+                         for month in months}
+              for future in as_completed(futures):
+                  month = futures[future]
+                  try:
+                      future.result()
+                  except Exception as error:
+                      failures[month] = str(error)
+                      print(month, str(error), flush=True)
+          (evidence / "failures.json").write_text(json.dumps(failures, indent=2))
+          aggregate(evidence, evidence / "consolidated", territory=territory)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-2026-summary-${{ matrix.cooperative }}
+          path: |
+            evidence/scope.json
+            evidence/failures.json
+            evidence/consolidated/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-2026-evidence-${{ matrix.cooperative }}
+          path: |
+            evidence/parcels.geojson
+            evidence/san-carlos-month-*/summary.json
+            evidence/san-carlos-month-*/pixels.sqlite
+          if-no-files-found: warn

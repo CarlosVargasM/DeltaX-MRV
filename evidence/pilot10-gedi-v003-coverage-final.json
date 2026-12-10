@@ -1,0 +1,36 @@
+{
+  "pilot": "PILOT-10HA",
+  "run_id": 46957294180,
+  "artifact_id": 15646788168,
+  "sha256": "987fa0fac798716d522285954112ca9b97c164d59c8e63886877c9d1780b372c",
+  "product": "GEDI02_B V003",
+  "period": [
+    "2024-01-01",
+    "2026-11-30"
+  ],
+  "catalog_returned": 5,
+  "query_truncated": false,
+  "processed_granules": 5,
+  "processing_errors": 0,
+  "in_pilot_shot_centers": 1,
+  "eligible": 0,
+  "excluded": 1,
+  "shot": {
+    "granule": "G4423465570-LPCLOUD",
+    "beam": "BEAM0011",
+    "shot": "393750300200037471",
+    "lat": 13.77035162895415,
+    "lon": -88.19701386154765,
+    "cover_fraction": null,
+    "rch100_raw_cm": 0,
+    "rch100_m": 0,
+    "quality": 0,
+    "degrade": 50,
+    "algorithm_run": 0,
+    "status": "excluded"
+  },
+  "status": "coverage_checked_no_eligible_measurement",
+  "missing_policy": "SQL035: nonblocking; no inference from excluded zero; no repeated processing of confirmed unavailable measurements",
+  "dictionary": "https://lpdaac.usgs.gov/documents/2438/gedi_l2b_v3_product_data_dictionary.html",
+  "prior_error_artifact": 15646232624
+}

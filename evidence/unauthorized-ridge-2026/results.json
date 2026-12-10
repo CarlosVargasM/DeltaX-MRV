@@ -1,0 +1,143 @@
+{
+  "pilot": "PILOT-10HA",
+  "origin": "unauthorized_experiment",
+  "period_year": 2026,
+  "model_id": "DELTAX-RIDGE-SIX",
+  "model_version": "2026-12-02-negative-filter",
+  "input_id": "PILOT-10HA-2026-OBS-GEDI-CAL",
+  "model_source": "engine/gedi_sentinel_calibration_pilot.py",
+  "scope_geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -88.19979511637683,
+          13.770320863123521
+        ],
+        [
+          -88.19687088362319,
+          13.770320863123521
+        ],
+        [
+          -88.19687086589623,
+          13.773179103246118
+        ],
+        [
+          -88.1997951341038,
+          13.773179103246118
+        ],
+        [
+          -88.19979511637683,
+          13.770320863123521
+        ]
+      ]
+    ]
+  },
+  "area_ha": 9.996152048011666,
+  "training_n": 21,
+  "excluded_negative_training": 7,
+  "model_parameters": {
+    "indices": [
+      "NDVI",
+      "EVI",
+      "SAVI",
+      "NDRE",
+      "NDMI",
+      "NBR"
+    ],
+    "mu": [
+      0.7480613453869371,
+      0.6091013781407157,
+      0.5244897496542228,
+      0.5011979044377723,
+      0.206362104557215,
+      0.4882083335063999
+    ],
+    "sd": [
+      0.12800573890821193,
+      0.1476203352006459,
+      0.10995591199018424,
+      0.10789022515199326,
+      0.12126487219189507,
+      0.1395431607872935
+    ],
+    "beta": [
+      19.18030665318178,
+      -29.197701272639314,
+      -30.410279608325407,
+      -14.452250366449277,
+      56.59420836489899,
+      19.698400887225233,
+      -4.468166821587371
+    ],
+    "ridge_lambda": 1,
+    "carbon_fraction": 0.47
+  },
+  "calibration_cv": {
+    "spatial_group": {
+      "status": "exploratory",
+      "groups": 10,
+      "n": 21,
+      "rmse": 55.62443225709806,
+      "mae": 32.87244840887508,
+      "bias": 2.654428276600205,
+      "r2": -0.5113273771126154,
+      "baseline_rmse": 48.56117521500681
+    },
+    "date": {
+      "status": "exploratory",
+      "groups": 5,
+      "n": 21,
+      "rmse": 59.99437789782351,
+      "mae": 39.498121795143526,
+      "bias": 10.488438435340566,
+      "r2": -0.7581198429477669,
+      "baseline_rmse": 49.7568381221246
+    }
+  },
+  "observations": [
+    {
+      "date": "2026-02-04",
+      "cells": 256,
+      "covered_ha": 9.61,
+      "biomass_t": 369.32103343281904,
+      "carbon_t": 173.58088571342495,
+      "co2_t": 636.4632476158914,
+      "outside_training_range_cells": 186
+    },
+    {
+      "date": "2026-02-14",
+      "cells": 256,
+      "covered_ha": 9.61,
+      "biomass_t": 343.68744984912365,
+      "carbon_t": 161.5331014290881,
+      "co2_t": 592.288038573323,
+      "outside_training_range_cells": 179
+    },
+    {
+      "date": "2026-03-01",
+      "cells": 256,
+      "covered_ha": 9.61,
+      "biomass_t": 563.4275875430849,
+      "carbon_t": 264.8109661452499,
+      "co2_t": 970.9735425325829,
+      "outside_training_range_cells": 150
+    }
+  ],
+  "stock": {
+    "2026": {
+      "observation_date": "2026-03-01",
+      "covered_ha": 9.61,
+      "biomass_t": 563.4275875430849,
+      "carbon_t": 264.8109661452499,
+      "co2_stock_t": 970.9735425325829
+    }
+  },
+  "source_artifact_sha256": {
+    "spectral.zip": "aa97bcf05de4c3e59638150c746852f49071ec255de0bbb267d3eeded932cf62",
+    "calibration.zip": "11e25351801cfda9271928fd48f61ed0044b96189e29524c34155846666a9bfd"
+  },
+  "note": "Estimaciones experimentales propias. GEDI histórico solo para calibración; seis indicadores propios de 2026; soporte 20m. Error elevado y extrapolación de características en numerosas celdas. No es estimación de cierre anual ni captura neta.",
+  "excluded_from_operational_results": true,
+  "exclusion_reason": "Ridge no autorizado; las 100 t fueron ejemplo didáctico, no parámetro del piloto."
+}

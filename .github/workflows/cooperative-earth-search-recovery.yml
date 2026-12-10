@@ -1,0 +1,94 @@
+name: Earth Search recovery of missing 2026 cooperative CO2
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/cooperative-earth-search-recovery.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        include:
+          - cooperative: SV-01
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-12"]'
+          - cooperative: SV-02
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-12"]'
+          - cooperative: SV-03
+            months: '["2026-05","2026-09"]'
+          - cooperative: SV-04
+            months: '["2026-03","2026-04"]'
+          - cooperative: SV-06
+            months: '["2026-02","2026-03","2026-04","2026-05","2026-06"]'
+          - cooperative: SV-07
+            months: '["2026-02","2026-03","2026-04","2026-05","2026-06"]'
+          - cooperative: SV-08
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05"]'
+          - cooperative: SV-09
+            months: '["2026-12"]'
+          - cooperative: SV-10
+            months: '["2026-03","2026-04","2026-05"]'
+          - cooperative: SV-11
+            months: '["2026-04","2026-05"]'
+          - cooperative: SV-12
+            months: '["2026-04","2026-05"]'
+          - cooperative: SV-14
+            months: '["2026-04","2026-05"]'
+          - cooperative: SV-15
+            months: '["2026-02","2026-03","2026-04","2026-05"]'
+          - cooperative: SV-16
+            months: '["2026-04"]'
+          - cooperative: SV-17
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-12"]'
+          - cooperative: SV-18
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05"]'
+          - cooperative: SV-19
+            months: '["2026-01","2026-03","2026-04"]'
+          - cooperative: SV-20
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-08"]'
+          - cooperative: SV-21
+            months: '["2026-01","2026-02","2026-03","2026-05"]'
+          - cooperative: SV-22
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-08","2026-09"]'
+          - cooperative: SV-23
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-07","2026-08","2026-09"]'
+          - cooperative: SV-24
+            months: '["2026-02","2026-03","2026-04","2026-05"]'
+          - cooperative: SV-25
+            months: '["2026-01","2026-02","2026-03","2026-04","2026-05","2026-07","2026-08","2026-12"]'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-evidence-${{ matrix.cooperative }}
+          path: prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48133308100
+          name: cooperative-2026-summary-${{ matrix.cooperative }}
+          path: manifest
+      - run: pip install -r requirements.txt
+      - name: Recover missing periods from audited Sentinel-2 pixels in Earth Search
+        env:
+          PYTHONPATH: engine
+          COOPERATIVE: ${{ matrix.cooperative }}
+          MONTHS: ${{ matrix.months }}
+        run: python engine/cooperative_earth_search_recovery.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earth-search-cooperative-${{ matrix.cooperative }}
+          path: earth-search-recovery/2026-*.json
+          if-no-files-found: warn

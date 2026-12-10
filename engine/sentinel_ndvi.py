@@ -26,6 +26,8 @@ def geometry(raw):
     return raw
 
 def discover(aoi, start, end, limit=20):
+    from task7_policy import require_url
+    require_url(STAC)  # SQL064 rejects legacy source before network access.
     r = requests.post(STAC, json={"collections":[COLLECTION],
         "intersects":geometry(aoi), "datetime":f"{start}T00:00:00Z/{end}T23:59:59Z",
         "limit":limit}, timeout=60)
@@ -41,20 +43,27 @@ def physical(data, asset):
         raise ValueError("Missing STAC radiometric scale/offset")
     return data.astype("float64") * b["scale"] + b["offset"]
 
-def ndvi_stats(red, nir, scl, inside):
+def ndvi_stats(red, nir, scl, inside, additional_valid=None):
     # Only vegetation and non-vegetated land; exclude cloud, shadow, water,
     # snow, unclassified, saturated and nodata pixels.
     good = inside & np.isin(scl, [4,5]) & np.isfinite(red) & np.isfinite(nir)
+    if additional_valid is not None:
+        good &= additional_valid
     good &= (red >= 0) & (nir >= 0) & (red+nir > 0)
     v = (nir[good]-red[good])/(nir[good]+red[good])
+    from negative_review import negative_rate,P
+    rate=negative_rate(int((v<P['calculation_minimum']).sum()),int(v.size))
+    v=v[v>=P['calculation_minimum']]
     n = int(inside.sum())
-    return {"aoi_pixels_in_scene":n, "valid_pixels":int(v.size),
+    return {"negative_review":rate,"excluded_negative_pixels":rate['negative_pixels'],"aoi_pixels_in_scene":n, "valid_pixels":int(v.size),
         "valid_fraction":float(v.size/n) if n else None,
         "ndvi_mean":float(v.mean()) if v.size else None,
         "ndvi_min":float(v.min()) if v.size else None,
         "ndvi_max":float(v.max()) if v.size else None}
 
 def process_scene(item, aoi):
+    from task7_policy import require_url
+    require_url(STAC)  # Archived external raster path is prohibited.
     a = item["assets"]
     for k in ("red","nir","scl"):
         if k not in a:
@@ -78,12 +87,17 @@ def process_scene(item, aoi):
             nir=physical(align("nir"),a["nir"])
             scl=align("scl")
             inside=geometry_mask([geom],out_shape=red.shape,transform=tr,invert=True)
-            result=ndvi_stats(red,nir,scl,inside)
+            from cloud_scene import evaluate
+            from parameters import ndvi_filter_configuration
+            rules,_=ndvi_filter_configuration()
+            q,cloud_meta=evaluate(item,ref.crs,tr,int(win.width),int(win.height))
+            result=ndvi_stats(red,nir,scl,inside,q["valid"]&(scl==int(rules["eligible_scl"])))
+            result["cloud_qc"]=cloud_meta
     return {"scene":item["id"],"datetime":item["properties"]["datetime"],
             "source":"Element84 Earth Search / Copernicus Sentinel-2 L2A",
             "assets":{k:a[k]["href"] for k in ("red","nir","scl")},
             "radiometry":{k:a[k]["raster:bands"][0] for k in ("red","nir")},
-            "scl_allowed":[4,5],**result}
+            "scl_allowed":[int(rules["eligible_scl"])],**result}
 
 def main():
     p=argparse.ArgumentParser()
