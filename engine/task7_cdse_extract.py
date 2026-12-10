@@ -50,8 +50,10 @@ function setup() {
 }
 var candidates=[];
 function productMatches(t) {
-  let parts=String(t.dataPath||"").split("/").map(s=>s.replace(/\.SAFE$/i,""));
-  return parts.includes(PRODUCT) && String(t.date||"").slice(0,10)===DAY;
+  // Exact SAFE identity is mandatory; normalize the API date as a Date or ISO string.
+  let parts=String(t.dataPath||"").split("/").map(s=>s.toUpperCase().endsWith(".SAFE")?s.slice(0,-5):s);
+  let d=new Date(t.date);
+  return parts.includes(PRODUCT) && !isNaN(d.getTime()) && d.toISOString().slice(0,10)===DAY;
 }
 function preProcessScenes(c) {
   candidates=c.scenes.tiles.map(t=>({date:t.date,dataPath:t.dataPath,shId:t.shId}));
