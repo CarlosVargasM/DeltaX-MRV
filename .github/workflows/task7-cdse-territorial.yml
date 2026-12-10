@@ -61,6 +61,10 @@ jobs:
               echo "Provider access or quota limit; stopping without retry or paid fallback."
               exit 1
             fi
+            if grep -q "CDSE provenance mismatch" "task7-output/$month/extraction.json"; then
+              echo "Provenance still fails; stop to avoid repeating invalid requests."
+              break
+            fi
           done
           python - <<'PY'
           import json,pathlib
@@ -74,6 +78,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sql069-provenance-${{ matrix.cooperative }}
+          name: sql070-provenance-${{ matrix.cooperative }}
           path: task7-output/
           if-no-files-found: error
