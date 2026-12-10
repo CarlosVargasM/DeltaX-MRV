@@ -25,7 +25,7 @@ jobs:
           assert len(j['cooperatives'])==25
           ready=[c['id'] for c in j['cooperatives'] if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
           print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j['cooperatives'] if c['id'] not in ready]}))
-          pending=['SV-02','SV-07','SV-20','SV-22','SV-08','SV-15']
+          pending=['SV-08','SV-15']
           assert all(x in ready for x in pending), 'Pending cooperative missing area or reference'
           ready=pending
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps(ready)+'\n')
@@ -68,10 +68,12 @@ jobs:
           data=[json.loads(f.read_text()) for f in sorted(p.glob('*/extraction.json'))]
           (p/'observations.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
           print(json.dumps({'reports':len(data),'stored':sum(d.get('stored_pixels',0) for d in data),'errors':[d['month'] for d in data if d['status']=='processing_error']}))
+          if not data or any(d['status']!='numeric_pixels_stored' for d in data):
+              raise SystemExit('Incomplete numeric extraction; inspect uploaded reports')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sql068-pending-${{ matrix.cooperative }}
+          name: sql069-provenance-${{ matrix.cooperative }}
           path: task7-output/
           if-no-files-found: error
