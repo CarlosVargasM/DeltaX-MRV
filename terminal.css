@@ -1,0 +1,30 @@
+/* DeltaX MRV terminal — presentation only; no data or engine changes. */
+:root{color-scheme:dark;--ink:#e2e6e9;--muted:#a0acb5;--line:#353b42;--accent:#ffad42;--dx-bg:#080a0c;--dx-panel:#101419;--dx-raised:#181d23;--dx-orange:#ffad42;--dx-cyan:#64d8f4;--dx-green:#5bda97;--dx-red:#ff7979}
+html{background:var(--dx-bg);scroll-behavior:smooth}
+body{margin:0;background:var(--dx-bg);color:var(--ink);font:13px/1.45 "IBM Plex Mono","Cascadia Mono",Consolas,monospace}
+header{background:#0d1014;color:var(--ink);padding:12px clamp(12px,3vw,38px);border-bottom:2px solid var(--dx-orange);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header b{font-size:20px;letter-spacing:0;color:#f4f6f8}header small{color:var(--dx-orange)}
+main{max-width:1600px;margin:auto;padding:16px;min-width:0}
+h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.6px;color:#f3f5f7;margin:0 0 10px;font-weight:700}
+h2{font-size:13px;letter-spacing:.055em;text-transform:uppercase;color:var(--dx-orange);margin:0 0 10px;font-weight:700}
+p{line-height:1.5}small,.sub,.muted,.eyebrow,.map-caption,.map-status,.time-labels,.legend-ends,.veg-description,footer{color:var(--muted)}
+.panel,section,.metric,.module,.forecast-controls,.compare-controls,.compare-result>div{background:var(--dx-panel);border:1px solid var(--line);border-radius:2px;box-shadow:none;min-width:0}
+.panel,section{padding:13px}.section,section{margin-top:10px}.layout,.metrics,.modules{gap:8px}.metric{padding:12px}.metric strong,.timeline-head strong{font-size:clamp(20px,2.5vw,30px);color:var(--dx-cyan);font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+a,header a{color:var(--dx-cyan);text-underline-offset:3px}a:hover{color:var(--dx-orange)}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,button{background:var(--dx-raised);border:1px solid #4a535d;color:var(--ink);border-radius:2px;font:inherit;padding:8px;max-width:100%}
+input[type=range]{accent-color:var(--dx-orange)}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--dx-orange);color:var(--dx-orange)}button.primary{background:var(--dx-orange);border-color:var(--dx-orange);color:#14100a}button:disabled{opacity:.45;cursor:not-allowed}label{color:#c0c8d0}
+:focus-visible{outline:2px solid var(--dx-cyan);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}th{background:#1a2026;color:var(--dx-orange);font-weight:600;position:sticky;top:0;z-index:1}tbody tr:nth-child(even){background:#151a1f}tbody tr:hover{background:#202932}td{color:#e2e6e9}.scroll{overflow:auto;max-width:100%}
+.status,.notice,.warning,.future-note{border:1px solid #3b444d;border-left:3px solid var(--dx-orange);background:#1a1a17;color:#e4d4b8;padding:10px;border-radius:2px}.status{border-left-color:var(--dx-cyan);background:#141c22;color:#d1e8f2}
+#map,#compareMap,#coopGeoMap,#grid{border:1px solid var(--line);border-radius:2px!important;background:#13191e!important}
+.leaflet-container{font:12px system-ui,sans-serif}.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-control-layers{background:#151b20!important;color:#e8edf1!important}.leaflet-control-attribution{background:rgba(10,15,20,.85)!important;color:#a0acb5!important}
+.leaflet-control-attribution a{color:var(--dx-cyan)!important}
+#coopChart text{fill:#aab7c2}#coopChart line[stroke="#a8b9af"]{stroke:#515e69}#coopChart [stroke="#278450"]{stroke:var(--dx-green)}#coopChart [fill="#278450"]{fill:var(--dx-green)}#coopChart [stroke="#b07c23"]{stroke:var(--dx-orange)}#coopChart [fill="#b07c23"]{fill:var(--dx-orange)}
+.phase,.map-date{background:#1c2925;color:#8de4ae;border-radius:2px}.phase[data-kind=future],.map-date[data-future=true]{background:#1c2937;color:#a0cbff}.map-shell.expanded{background:var(--dx-bg)}.veg-card[aria-pressed=true]{background:#183029;border-color:var(--dx-green);color:#e3f9ec}.date-markers button{padding:0;min-height:0}.sources a{border-radius:2px}
+#cooperativeMonitoring{border-top:2px solid var(--dx-orange)}
+#coopInfo{font-size:16px;color:var(--dx-cyan)}#coopDetails{font-size:12px;color:var(--muted)}#coopSummary{color:var(--dx-orange)}
+#cooperativeMonitoring table th:nth-child(n+2):nth-child(-n+7),#cooperativeMonitoring table td:nth-child(n+2):nth-child(-n+7){text-align:right;white-space:nowrap}
+#cooperativeMonitoring .scroll{border:1px solid var(--line)}
+@media(min-width:1000px){#cooperativeMonitoring{display:grid;grid-template-columns:minmax(290px, .9fr) minmax(0,1.7fr);gap:10px 14px;align-items:start}#cooperativeMonitoring>h2,#cooperativeMonitoring>.fields,#cooperativeMonitoring>.actions,#cooperativeMonitoring>.notice{grid-column:1/-1}#coopInfo,#coopDetails,#coopGeoMap,#coopSummary{grid-column:1}#coopInfo{margin:0}#coopGeoMap{grid-row:5/8;height:320px!important;margin-top:0!important}#cooperativeMonitoring>.scroll{grid-column:2;grid-row:3/7;max-height:425px}#coopChart{grid-column:2;grid-row:7/9;background:#0b0f13;border:1px solid var(--line)}#coopChartNote{grid-column:2;grid-row:9}#coopSummary{grid-row:8;margin:0}}
+@media(max-width:760px){main{padding:9px}.panel,section{padding:10px}.metrics{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.fields{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.scroll{max-width:100%;overflow-x:auto}#cooperativeMonitoring table{min-width:790px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
