@@ -158,8 +158,8 @@
       "activity": "Café",
       "location": "Dulce Nombre de María, Chalatenango",
       "country": "SV",
-      "reported_area_ha": null,
-      "area_status": "not_reported",
+      "reported_area_ha": 140,
+      "area_status": "reported_not_delimited",
       "reference": {
         "lat": 14.21777,
         "lon": -89.01822,
@@ -236,10 +236,25 @@
         "status": "as_reported_not_independently_verified"
       },
       "area_basis": {
-        "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
-        "scope": "No se encontró cifra en respaldos consultados",
-        "kind": "not_found",
-        "cooperative_total_confirmed": false
+        "source": "https://docs.google.com/spreadsheets/d/1zTP8N5aECvxDhqdzxU2emVn8-0UsbJDO/edit",
+        "scope": "1,400,000 m² (200 manzanas)",
+        "kind": "innovatech_declared",
+        "cooperative_total_confirmed": false,
+        "authorization_date": "2026-12-10"
+      },
+      "innovatech_2026": {
+        "source": "https://docs.google.com/spreadsheets/d/1zTP8N5aECvxDhqdzxU2emVn8-0UsbJDO/edit",
+        "review_date": "2026-12-10",
+        "area_original": "1,400,000 m² (200 manzanas)",
+        "members": 36,
+        "women": 6,
+        "youth": 7,
+        "indigenous": null,
+        "products": [
+          "Café"
+        ],
+        "annual_tonnes": 60,
+        "status": "as_reported_not_independently_verified"
       }
     },
     {
@@ -704,8 +719,8 @@
       "activity": "Café, cacao, frutales, hortalizas",
       "location": "Berlín, Usulután",
       "country": "SV",
-      "reported_area_ha": null,
-      "area_status": "not_reported",
+      "reported_area_ha": 1,
+      "area_status": "provisional_not_verified",
       "reference": {
         "lat": 13.4971,
         "lon": -88.5303,
@@ -770,10 +785,28 @@
         "source": "https://storymaps.arcgis.com/stories/a53d0c73f26f485e80df315659fcf0ee"
       },
       "area_basis": {
-        "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
-        "scope": "No se encontró cifra en respaldos consultados",
-        "kind": "not_found",
-        "cooperative_total_confirmed": false
+        "source": "https://docs.google.com/spreadsheets/d/1FnOmaNjpNSqKKP6JUtrYr7Zt4P_b08KS/edit",
+        "scope": "1 ha provisional autorizada para procesamiento de referencia; no superficie productiva acreditada",
+        "kind": "provisional_user_assigned",
+        "cooperative_total_confirmed": false,
+        "authorization_date": "2026-12-10",
+        "provisional_area_ha": 1
+      },
+      "innovatech_2026": {
+        "source": "https://docs.google.com/spreadsheets/d/1FnOmaNjpNSqKKP6JUtrYr7Zt4P_b08KS/edit",
+        "review_date": "2026-12-10",
+        "area_original": null,
+        "members": 100,
+        "women": 100,
+        "youth": 20,
+        "indigenous": null,
+        "products": [
+          "Café",
+          "Cacao",
+          "Hortalizas"
+        ],
+        "annual_tonnes": null,
+        "status": "as_reported_not_independently_verified"
       }
     },
     {
@@ -2222,8 +2255,8 @@
       "activity": "Miel, café",
       "location": "Agua Blanca, Cacaopera, Morazán",
       "country": "SV",
-      "reported_area_ha": null,
-      "area_status": "not_reported",
+      "reported_area_ha": 5,
+      "area_status": "reported_not_delimited",
       "reference": {
         "lat": 13.8167,
         "lon": -88.05,
@@ -2260,10 +2293,27 @@
       "coordinate_references": [],
       "research_evidence": [],
       "area_basis": {
-        "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
-        "scope": "No se encontró cifra en respaldos consultados",
-        "kind": "not_found",
-        "cooperative_total_confirmed": false
+        "source": "https://docs.google.com/spreadsheets/d/10IcTps_JITIGn0qN9FjovcNvzc6Jvwuo/edit",
+        "scope": "5 m²; unidad corregida a ha por el usuario 2026-12-10",
+        "kind": "user_corrected_unit",
+        "cooperative_total_confirmed": false,
+        "authorization_date": "2026-12-10"
+      },
+      "innovatech_2026": {
+        "source": "https://docs.google.com/spreadsheets/d/10IcTps_JITIGn0qN9FjovcNvzc6Jvwuo/edit",
+        "review_date": "2026-12-10",
+        "area_original": "5 m²; unidad corregida a ha por el usuario 2026-12-10",
+        "members": 10,
+        "women": 10,
+        "youth": 4,
+        "indigenous": 9,
+        "products": [
+          "Miel",
+          "Cera",
+          "Propóleo"
+        ],
+        "annual_tonnes": null,
+        "status": "as_reported_not_independently_verified"
       }
     },
     {
@@ -2482,6 +2532,20 @@
           "authority": "ASEA (sucesora de CENDEPESCA)",
           "source": "https://www.asamblea.gob.sv/node/13854"
         }
+      },
+      "innovatech_2026": {
+        "source": "https://docs.google.com/spreadsheets/d/1Ms15LUzmHnsLLbOEuu32A5PC1epqfgzG/edit",
+        "review_date": "2026-12-10",
+        "area_original": null,
+        "members": 61,
+        "women": 22,
+        "youth": 20,
+        "indigenous": null,
+        "products": [
+          "Pesca"
+        ],
+        "annual_tonnes": null,
+        "status": "as_reported_not_independently_verified"
       }
     },
     {
