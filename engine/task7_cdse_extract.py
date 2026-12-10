@@ -5,7 +5,7 @@ All scopes are loaded exclusively from task7_areas. The older generic
 COG acquisition paths must not be used.
 """
 import argparse, calendar, hashlib, io, json, math, re, sqlite3, tarfile
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import numpy as np
 from pyproj import Transformer
@@ -72,6 +72,13 @@ function updateOutputMetadata(scenes,inputMetadata,outputMetadata) {
         "data":[{"type":p["collection"],"dataFilter":{"timeRange":{"from":when[:10]+"T00:00:00Z","to":when[:10]+"T23:59:59Z"}},
         "processing":{"upsampling":"NEAREST","downsampling":"NEAREST","harmonizeValues":False}}]},
         "output":{"width":width,"height":height,"responses":[{"identifier":"default","format":{"type":"image/tiff"}},{"identifier":"userdata","format":{"type":"application/json"}}]},"evalscript":script}
+    # A narrow acquisition window avoids adjacent MGRS tiles acquired seconds
+    # apart on the same day. The exact product/path provenance gate below
+    # remains mandatory; never accept a substitute or an unverified raster.
+    instant=datetime.fromisoformat(when.replace("Z","+00:00"))
+    def iso(t): return t.isoformat(timespec="milliseconds").replace("+00:00","Z")
+    if item.get("properties",{}).get("datetime"):
+        payload["input"]["data"][0]["dataFilter"]["timeRange"]={"from":iso(instant-timedelta(seconds=2)),"to":iso(instant+timedelta(seconds=2))}
     raw=process_response(access,payload,p)
     with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
         meta=json.load(tar.extractfile("userdata.json"))
