@@ -2378,8 +2378,8 @@
       "activity": "Pesca",
       "location": "Puerto El Triunfo, Usulután",
       "country": "SV",
-      "reported_area_ha": null,
-      "area_status": "not_applicable",
+      "reported_area_ha": 1,
+      "area_status": "provisional_not_verified",
       "reference": {
         "lat": 13.20555,
         "lon": -88.53444,
@@ -2457,9 +2457,13 @@
       },
       "area_basis": {
         "source": "https://docs.google.com/spreadsheets/d/1NJq1oBwvOY-1XOicsrLFngV7HhCX6yjQaKqvC75uKYw/edit",
-        "scope": "Zona pesquera: superficie terrestre no aplica según Control Interno",
-        "kind": "not_applicable",
-        "cooperative_total_confirmed": false
+        "scope": "1 ha provisional de referencia operativa autorizada por Carlos Vargas el 2026-12-10. No es superficie agrícola, propiedad ni concesión pesquera acreditada. Superficie real de pesca por determinar.",
+        "kind": "provisional_user_assigned",
+        "cooperative_total_confirmed": false,
+        "original_area_status": "not_applicable",
+        "provisional_area_ha": 1,
+        "fishing_assigned_area_ha": null,
+        "authorization_date": "2026-12-10"
       }
     },
     {
