@@ -25,7 +25,9 @@ jobs:
           assert len(j['cooperatives'])==25
           ready=[c['id'] for c in j['cooperatives'] if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
           print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j['cooperatives'] if c['id'] not in ready]}))
-          ready.sort(key=lambda x:(x!='SV-05',x))
+          pending=['SV-02','SV-07','SV-20','SV-22','SV-08','SV-15']
+          assert all(x in ready for x in pending), 'Pending cooperative missing area or reference'
+          ready=pending
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('matrix='+json.dumps(ready)+'\n')
           PY
   extract:
@@ -33,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
-      fail-fast: true
+      fail-fast: false
       max-parallel: 2
       matrix:
         cooperative: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -51,6 +53,7 @@ jobs:
         run: |
           mkdir -p task7-output
           months=$(PYTHONPATH=engine python -c 'from task7_policy import policy; p=policy(); y,m=map(int,p["start_month"].split("-")); z,n=map(int,p["end_month"].split("-")); print(" ".join(f"{i//12:04d}-{i%12+1:02d}" for i in range(y*12+m-1,z*12+n)))')
+          if [ "$COOPERATIVE" = 'SV-15' ]; then months='2026-03'; fi
           for month in $months; do
             mkdir -p "task7-output/$month"
             python engine/task7_cdse_extract.py --cooperative "$COOPERATIVE" --month "$month" --db task7-output/task7.sqlite --out "task7-output/$month" || true
@@ -69,6 +72,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sql064-territory-${{ matrix.cooperative }}
+          name: sql068-pending-${{ matrix.cooperative }}
           path: task7-output/
           if-no-files-found: error
