@@ -1,0 +1,33 @@
+name: GEDI San Carlos 600 ha
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/gedi_san_carlos_600ha.py','.github/workflows/gedi-san-carlos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GEE_WIF_PROVIDER || vars.GEE_WIF_PROVIDER }}
+          service_account: ${{ secrets.GEE_SERVICE_ACCOUNT || vars.GEE_SERVICE_ACCOUNT }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install earthengine-api
+      - name: Extract GEDI numeric records
+        env:
+          GEE_PROJECT_ID: ${{ secrets.GEE_PROJECT_ID || vars.GEE_PROJECT_ID }}
+        run: python engine/gedi_san_carlos_600ha.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gedi-san-carlos-600ha-data
+          path: gedi-data/
+          if-no-files-found: warn
