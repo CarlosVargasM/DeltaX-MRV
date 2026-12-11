@@ -1,0 +1,24 @@
+name: Compare San Carlos 600 ha
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/compare_san_carlos_600ha.py','.github/workflows/compare-san-carlos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install geopandas numpy duckdb rasterio requests onnxruntime pystac-client planetary-computer
+      - run: python engine/compare_san_carlos_600ha.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-numeric-comparison
+          path: comparison-data/
