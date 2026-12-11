@@ -11,7 +11,7 @@ from scipy.ndimage import gaussian_filter
 ns=runpy.run_path("engine/learn_ftw_reference.py")
 windows=ns["windows"];groups=ns["groups"];y3=ns["y3"];train=ns["train"]
 out=pathlib.Path("three-methods");out.mkdir(exist_ok=True)
-result={"year":2025,"learning_references":10,"validation_references":10,"A_FTW_original":[],"B_FTW_plus_DeltaX":None,"C_DeltaX":ns["report"].get("object_reconstruction"),"GEDI":"not available until authentication is resolved","note":"Official CLI workflow, not a claim of exact reproduction of the separately published global 2E catalog. Same reference windows and year; scene dates may differ due to official selection."}
+result={"year":2025,"learning_references":10,"validation_references":10,"A_FTW_original":[],"B_FTW_plus_DeltaX":None,"C_DeltaX":ns["report"].get("object_reconstruction"),"GEDI":"excluded from independent DeltaX method","note":"Official CLI workflow, not a claim of exact reproduction of the separately published global 2E catalog. Same reference windows and year; scene dates may differ due to official selection."}
 def save():
  (out/"results.json").write_text(json.dumps(result,indent=2,allow_nan=False))
  print("THREE_METHODS "+json.dumps(result,allow_nan=False),flush=True)
@@ -21,10 +21,13 @@ for i,(arr,valid,tr,geom,truth) in enumerate(windows):
  try:
   h,w=valid.shape
   extent=box(tr.c,tr.f-h*10,tr.c+w*10,tr.f)
-  bounds=gpd.GeoSeries([extent],crs=32616).to_crs(4326).total_bounds.tolist()
+  cx,cy=extent.centroid.x,extent.centroid.y
+  inference_extent=box(cx-1500,cy-1500,cx+1500,cy+1500)
+  bounds=gpd.GeoSeries([inference_extent],crs=32616).to_crs(4326).total_bounds.tolist()
   dest=out/f"ftw-{i:02d}";dest.mkdir(exist_ok=True)
   subprocess.run(["ftw","inference","all","--bbox",",".join(map(str,bounds)),"--year","2025","--out",str(dest),"--model","FTW_PRUE_EFNET_B5_CCBY","--gpu","-1","--overwrite"],check=True)
   poly=gpd.read_parquet(dest/"polygons.parquet").to_crs(32616)
+  poly=poly.loc[poly.intersects(extent)].copy()
   target=geom.intersection(extent)
   best=0.0
   for p in poly.geometry.make_valid():
