@@ -1,0 +1,48 @@
+name: Verify official FTW Q engine
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['.github/workflows/verify-ftw-q.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: '2'
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download unmodified official engine and model
+        run: |
+          git clone --depth 1 https://github.com/fieldsoftheworld/ftw-global-data-catalog.git official
+          git -C official rev-parse HEAD
+          curl -fL --retry 3 https://huggingface.co/fieldsoftheworld/ftw-q/resolve/fc182b2/ftw-q-unet-efb3.onnx -o ftw-q.onnx
+          sha256sum ftw-q.onnx
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'pyarrow>=26.0.0' pandas boto3 'rasterio>=1.4' scipy 'onnxruntime>=1.24' pytest onnx
+      - name: Official inference unit tests
+        run: python -m pytest -rs official/pipeline/inference
+      - name: Download actual Sentinel quarterly reference crops
+        run: python official/pipeline/inference/selftest.py fetch --root golden --onnx ftw-q.onnx
+      - name: Run official model on CPU reference crops
+        run: python official/pipeline/inference/selftest.py make-ref --root golden --threads 2
+      - name: Report real model output
+        run: |
+          python - <<'PY'
+          import pathlib,numpy as np,json
+          root=pathlib.Path("golden")
+          for f in sorted(root.rglob("*.npy")):
+              a=np.load(f,mmap_mode="r")
+              print("FTW_OFFICIAL_ARRAY",str(f),a.shape,str(a.dtype),float(a.min()),float(a.max()),float(a.mean()))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ftw-official-verification
+          path: golden/**/*.json
+          if-no-files-found: warn
