@@ -28,6 +28,7 @@ jobs:
           pip install 'pyarrow>=26.0.0' pandas boto3 'rasterio>=1.4' scipy 'onnxruntime>=1.24' pytest onnx
           pip install -r official/pipeline/postprocessing/requirements.txt
           python -c "import duckdb; c=duckdb.connect(); c.execute('INSTALL spatial'); c.execute('LOAD spatial'); c.execute('INSTALL httpfs'); c.execute('LOAD httpfs'); print(c.execute('SELECT ST_AsText(ST_Point(0,0))').fetchone())"
+          python -c "import duckdb; c=duckdb.connect(); c.execute('INSTALL spatial'); c.execute('INSTALL httpfs'); c.execute('LOAD spatial'); c.execute('LOAD httpfs')"
       - name: Official polygon postprocessing tests
         run: python -m pytest -rs official/pipeline/postprocessing/tests
       - name: Process actual quarterly numeric data of San Carlos Dos
