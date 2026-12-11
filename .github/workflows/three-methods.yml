@@ -21,7 +21,7 @@ jobs:
           path: reference
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - run: |
           git clone --depth 1 https://github.com/fieldsoftheworld/ftw-baselines.git /tmp/ftw-official
           git -C /tmp/ftw-official rev-parse HEAD
