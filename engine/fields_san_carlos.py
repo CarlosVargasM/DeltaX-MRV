@@ -11,32 +11,14 @@ import planetary_computer as pc
 
 out=pathlib.Path("fields-output")
 out.mkdir(exist_ok=True)
-# Reference is used only for geographic extent and comparison, never as model input.
-matches=[]
-for p in pathlib.Path("fields-reference").rglob("*"):
-    if p.suffix.lower() not in (".geojson",".json",".gpkg",".parquet",".fgb"): continue
-    try:
-        g=gpd.read_parquet(p) if p.suffix==".parquet" else gpd.read_file(p)
-        if len(g)!=881 or g.crs is None: continue
-        g=g.to_crs(32616)
-        g.geometry=g.geometry.make_valid()
-        u=g.geometry.union_all()
-        if 680 < u.area/10000 < 710: matches.append((p,g,u))
-    except Exception as e: print(p, str(e)[:150])
-if not matches: raise RuntimeError("No exact candidate reference with 881 features and about 694 ha; no substitute geometry allowed.")
-p,g,ref=matches[0]
-g.to_crs(4326).to_file(out/"reference-ftw.geojson",driver="GeoJSON")
-# A verified territory polygon is distinct from a union of FTW candidates.
-territory_file=pathlib.Path("data/san-carlos-study-territory.geojson")
-territory=None
-if territory_file.exists():
-    t=gpd.read_file(territory_file).to_crs(32616)
-    territory=t.geometry.make_valid().union_all()
-    if not 680 <= territory.area/10000 <= 710:
-        raise RuntimeError("Study territory differs materially from the agreed approximately 694 ha.")
-if territory is None:
-    (out/"audit.json").write_text(json.dumps({"status":"blocked: actual territorial perimeter missing","target_ha":694.25,"reference_count":len(g),"reference_union_ha":ref.area/10000,"reference_selection":"FTW nearest candidate fields, searched up to 50 km; NOT a continuous San Carlos Dos territory","source_run":47357836452,"required":"actual territorial polygon or explicitly approved provisional polygon"},indent=2))
-    raise RuntimeError("Do not infer the territory from scattered FTW fields.")
+from shapely.geometry import Point
+from shapely.affinity import scale
+center=gpd.GeoSeries([Point(-88.198333,13.771750)],crs=4326).to_crs(32616).iloc[0]
+radius=math.sqrt(6000000/math.pi)
+territory=center.buffer(radius,quad_segs=256)
+factor=math.sqrt(6000000/territory.area)
+territory=scale(territory,xfact=factor,yfact=factor,origin=center)
+gpd.GeoSeries([territory],crs=32616).to_crs(4326).to_file(out/"study-circle-600ha.geojson",driver="GeoJSON")
 a,b,c,d=territory.bounds
 # Processing rectangle is not the territorial accounting boundary.
 a,b,c,d=[math.floor((a-100)/10)*10,math.floor((b-100)/10)*10,math.ceil((c+100)/10)*10,math.ceil((d+100)/10)*10]
@@ -45,10 +27,10 @@ transform=from_origin(a,d,10,10)
 extent=gpd.GeoSeries([box(a,b,c,d)],crs=32616).to_crs(4326)
 bbox=extent.total_bounds.tolist()
 extent.to_file(out/"study-envelope.geojson",driver="GeoJSON")
-audit={"reference_file":str(p),"reference_count":len(g),"reference_union_ha":ref.area/10000,"study_envelope_ha":(c-a)*(d-b)/10000,"bbox":bbox,"model":"FTW_PRUE_EFNET_B3_CCBY","scenes":[],"status":"selecting imagery"}
+audit={"center_lat":13.771750,"center_lon":-88.198333,"radius_m":radius,"study_envelope_ha":(c-a)*(d-b)/10000,"bbox":bbox,"model":"FTW_PRUE_EFNET_B3_CCBY","scenes":[],"status":"selecting imagery"}
 scope=territory if territory is not None else box(a,b,c,d)
 scope_mask=geometry_mask([scope.__geo_interface__],out_shape=(h,w),transform=transform,invert=True)
-audit.update(target_territory_ha=694.25, territory_boundary_status="provided" if territory is not None else "missing; exploratory envelope only",territory_ha=territory.area/10000 if territory is not None else None,reference_role="FTW candidate comparator; not territorial area or ownership proof",required_land_cover_classes=["cropland","shade coffee/agroforestry","natural forest","roads","buildings","water","bare ground","other","unclassified"])
+audit.update(target_territory_ha=600, territory_boundary_status="provided" if territory is not None else "missing; exploratory envelope only",territory_ha=territory.area/10000 if territory is not None else None,reference_role="No pre-existing FTW polygons used; independent inference",required_land_cover_classes=["cropland","shade coffee/agroforestry","natural forest","roads","buildings","water","bare ground","other","unclassified"])
 def save(): (out/"audit.json").write_text(json.dumps(audit,indent=2))
 save()
 catalog=Client.open("https://planetarycomputer.microsoft.com/api/stac/v1",modifier=pc.sign_inplace)
@@ -86,9 +68,10 @@ new.geometry=new.geometry.make_valid().intersection(scope)
 new=new.explode(index_parts=False,ignore_index=True)
 new=new.loc[new.geom_type.isin(["Polygon","MultiPolygon"]) & (new.area>0)].copy()
 new["area_ha"]=new.area/10000
+new["parcel_id"]=[f"SC-{i+1:04d}" for i in range(len(new))]
 u=new.geometry.union_all()
 new.to_crs(4326).to_file(out/"deltax-detected.geojson",driver="GeoJSON")
-audit.update(status="inference complete; validation pending",detected_count=len(new),detected_union_ha=u.area/10000,intersection_ha=u.intersection(ref).area/10000,reference_iou=u.intersection(ref).area/u.union(ref).area,limitations=["FTW reference is not ground truth or a legal boundary","Envelope exceeds reference union; compare overlap and report area separately","SCL bare soil is not proof of desert; OSM roads/buildings not yet removed","Coffee agroforestry may be misclassified"])
+audit.update(status="inference complete; validation pending",detected_count=len(new),detected_union_ha=u.area/10000,limitations=["Study circle is not a legal boundary","Only clipped circle areas are counted","SCL bare soil is not proof of desert; OSM roads/buildings not yet removed","Coffee agroforestry may be misclassified"])
 save()
 
 # No claim of net farmland: FTW detections are preliminary until non-farm classes are reconciled.
