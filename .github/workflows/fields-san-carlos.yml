@@ -28,8 +28,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install ftw-tools geopandas rasterio pyarrow pystac-client planetary-computer
-          ftw model show FTW_PRUE_EFNET_B3_CCBY
+          python -m pip install ftw-tools==1.4.3 geopandas rasterio pyarrow pystac-client planetary-computer
+          ftw model --help
+          ftw inference --help
           python -m pip freeze > fields-dependencies.txt
       - name: Detect new parcels from Sentinel-2
         run: python engine/fields_san_carlos.py
