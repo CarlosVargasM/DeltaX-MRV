@@ -30,8 +30,8 @@ cat=Client.open("https://planetarycomputer.microsoft.com/api/stac/v1",modifier=p
 names=["B02","B03","B04","B05","B06","B07","B08","B8A","B11","B12"]
 def features(geom,periods):
  a,b,c,d=geom.bounds
- a=math.floor((a-60)/10)*10;d=math.ceil((d+60)/10)*10
- w=math.ceil((c+60-a)/10);h=math.ceil((d-b+60)/10)
+ a=math.floor((a-140)/10)*10;d=math.ceil((d+140)/10)*10
+ w=math.ceil((c+140-a)/10);h=math.ceil((d-b+140)/10)
  tr=from_origin(a,d,10,10)
  bbox=gpd.GeoSeries([box(a,d-h*10,a+w*10,d)],crs=32616).to_crs(4326).total_bounds.tolist()
  def m(g):return geometry_mask([g.__geo_interface__],out_shape=(h,w),transform=tr,invert=True)
@@ -62,7 +62,7 @@ def features(geom,periods):
    for tag,v in [("value",x),("gradient",grad),("texture",variance)]:
     keys.append(f"s{j+1}_{k}_{tag}");layers.append(v)
  return np.stack(layers,axis=-1),valid,tr,dates,keys,m
-X=[];Y=[];G=[]
+X=[];Y=[];G=[];Y3=[];windows=[]
 periods=["2025-01-01/2025-05-31","2025-06-01/2025-12-10"]
 for candidate,(_,r) in enumerate(g.iterrows()):
  i=len(report['training'])+len(report['validation'])
@@ -76,6 +76,8 @@ for candidate,(_,r) in enumerate(g.iterrows()):
   y=np.r_[np.ones(edge.sum(),int),np.zeros(interior.sum()+outside.sum(),int)]
   a=np.concatenate([x[edge],x[interior],x[outside]])
   X.append(a);Y.append(y);G.append(np.full(len(y),i))
+  Y3.append(np.r_[np.ones(edge.sum(),int),np.full(interior.sum(),2,int),np.zeros(outside.sum(),int)])
+  windows.append((x,v,tr,r.geometry,m(r.geometry)))
   dif=np.abs(np.median(x[edge],axis=0)-np.median(x[interior],axis=0))
   top=np.argsort(dif)[-5:][::-1]
   row={"id":str(r.get("source_id",r.get("candidate_id",i))),"area_ha":r.geometry.area/10000,"distance_km":r.distance/1000,"dates":dates,"edge_pixels":int(edge.sum()),"interior_pixels":int(interior.sum()),"outside_pixels":int(outside.sum()),"top_contrasts":{keys[k]:float(dif[k]) for k in top}}
@@ -103,4 +105,62 @@ cols=np.argsort(auc)[-15:]
 model,metrics=evaluate(cols)
 _,allmetrics=evaluate(np.arange(len(keys)))
 report.update(status="reference learning complete; boundary classifier only",criteria=[{"feature":keys[j],"training_group_auc":float(auc[j])} for j in cols[::-1]],heldout_reduced=metrics,heldout_all=allmetrics,limitations="FTW pseudolabels only; outer ring may include other fields; boundary discrimination is not parcel identification. No 600-ha extrapolation before validation.")
+save()
+
+# Three-class segmentation: field interior, boundary, surrounding background proxy.
+# Local FTW-derived labels, not independently verified ground truth.
+from sklearn.ensemble import ExtraTreesClassifier
+from skimage.segmentation import watershed
+from skimage.morphology import remove_small_objects
+from scipy.ndimage import label as cc_label
+from collections import defaultdict
+y3=np.concatenate(Y3)
+def fit_model(kind,indices):
+ cls=RandomForestClassifier if kind=="RF" else ExtraTreesClassifier
+ model=cls(n_estimators=160,min_samples_leaf=5,class_weight="balanced",random_state=31,n_jobs=-1)
+ model.fit(x[indices],y3[indices])
+ return model
+def probabilities(model,window):
+ arr,valid,transform,geom,truth=window
+ p=model.predict_proba(arr.reshape(-1,arr.shape[-1])).reshape(*valid.shape,3)
+ return np.stack([gaussian_filter(p[:,:,k],.65) for k in range(3)],axis=-1),valid
+def objects(p,valid,seed,extent):
+ support=(p[:,:,2]+p[:,:,1]*.5>=extent)&valid
+ seeds=remove_small_objects((p[:,:,2]>=seed)&support,min_size=3)
+ markers,n=cc_label(seeds)
+ if not n:return np.zeros(valid.shape,dtype=np.int32)
+ return watershed(p[:,:,1]+p[:,:,0],markers,mask=support,watershed_line=True)
+def match(labels,truth,valid):
+ target=truth&valid
+ ids=np.unique(labels[target]);ids=ids[ids>0]
+ best={"iou":0.0,"area_ratio":None,"recall":0.0,"precision":0.0}
+ for i in ids:
+  z=labels==i; inter=int((z&target).sum());union=int((z|target).sum())
+  score=inter/union if union else 0
+  if score>best["iou"]:
+   best={"iou":score,"area_ratio":float(z.sum()/target.sum()),"recall":float(inter/target.sum()),"precision":float(inter/z.sum())}
+ return best
+scores=defaultdict(list)
+for tr,va in GroupKFold(5).split(x[train],y3[train],groups[train]):
+ idx=np.flatnonzero(train)[tr]
+ ids=np.unique(groups[train][va])
+ for kind in ["RF","ExtraTrees"]:
+  mdl=fit_model(kind,idx)
+  for i in ids:
+   p,v=probabilities(mdl,windows[i])
+   truth=windows[i][4]
+   for seed in [.4,.5,.6,.7]:
+    for extent in [.3,.4,.5]:
+     seg=objects(p,v,seed,extent)
+     scores[(kind,seed,extent)].append(match(seg,truth,v)["iou"])
+rank=sorted(scores,key=lambda k:np.mean(scores[k]),reverse=True)
+kind,seed,extent=rank[0]
+mdl=fit_model(kind,np.flatnonzero(train))
+tests=[]
+for i in range(10,20):
+ p,v=probabilities(mdl,windows[i])
+ seg=objects(p,v,seed,extent)
+ tests.append({"id":report["validation"][i-10]["id"],**match(seg,windows[i][4],v),"candidate_objects":int(len(np.unique(seg[seg>0])))})
+report["object_reconstruction"]={"selected_model":kind,"seed_threshold":seed,"extent_threshold":extent,"training_oof_mean_iou":float(np.mean(scores[rank[0]])),"training_trials":[{"model":k[0],"seed":k[1],"extent":k[2],"mean_iou":float(np.mean(scores[k]))} for k in rank],"heldout_mean_iou":float(np.mean([t["iou"] for t in tests])),"heldout_median_iou":float(np.median([t["iou"] for t in tests])),"heldout_matches_iou_ge_0_5":sum(t["iou"]>=.5 for t in tests),"heldout_objects":tests,"note":"Best matching object per reference; no truth provided to segmentation. Local reference-centered windows; other objects not verified. Same ten validation references, not new independent field truth. Outside ring can contain fields."}
+report["status"]="three-class polygon reconstruction evaluated"
 save()
