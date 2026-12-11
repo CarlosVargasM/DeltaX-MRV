@@ -73,6 +73,49 @@ try:
   spectral.append({"NDVI":nd(bands["B08"],bands["B04"]),"MNDWI":nd(bands["B03"],bands["B11"]),"NDBI":nd(bands["B11"],bands["B08"])})
  result["spectral"]=[{k:float(v[mask&~selected[i][2]].mean()) for k,v in spec.items()} for i,spec in enumerate(spectral)]
  save()
+ # Independent image-object segmentation: no cropland mask or FTW model.
+ from skimage.segmentation import felzenszwalb
+ from scipy.ndimage import gaussian_filter
+ from shapely.ops import unary_union
+ features=[]
+ for j,(it,scl,invalid) in enumerate(selected):
+  for key in ["B02","B03","B04","B05","B06","B07","B08","B8A","B11","B12"]:
+   x=read(it,key)
+   off=-1000 if float(it.properties.get("s2:processing_baseline","04.00"))>=4 else 0
+   x=np.maximum(x+off,0)
+   valid=mask&~invalid
+   lo,hi=np.percentile(x[valid],[2,98])
+   x=np.clip((x-lo)/max(hi-lo,1),0,1)
+   x[invalid]=np.median(x[valid])
+   features.append(x)
+  for x in spectral[j].values():
+   x=x.copy();x[invalid]=np.median(x[mask&~invalid]);features.append((x+1)/2)
+ image=np.stack(features,axis=-1)
+ valid=mask&~selected[0][2]&~selected[1][2]
+ # Multiple scales are sensitivity tests, not a fixed desired number of plots.
+ segs={}
+ for scale_value in [100,200,400]:
+  label=felzenszwalb(image,scale=scale_value,sigma=0.8,min_size=12,channel_axis=-1)
+  objects=[]
+  for g,val in shapes(label.astype("int32"),mask=valid,transform=transform,connectivity=4):
+   geom=shape(g).intersection(circle)
+   if geom.area>0: objects.append((int(val),geom))
+  groups={}
+  for k,g in objects:groups.setdefault(k,[]).append(g)
+  geoms=[unary_union(v) for v in groups.values()]
+  segs[scale_value]=(label,geoms)
+ # Stability: overlap of each medium-scale object with its best matching object
+ # at the finer and coarser scales. Does not establish ownership or crop identity.
+ label,geoms=segs[200]
+ rows=[]
+ for i,g in enumerate(geoms):
+  def best(other):
+   candidates=[p for p in other if g.intersects(p)]
+   return max((g.intersection(p).area/g.union(p).area for p in candidates),default=0)
+  stable=min(best(segs[100][1]),best(segs[400][1]))
+  rows.append({"unit":i+1,"area_ha":round(g.area/10000,6),"stability_iou":round(stable,4)})
+ result["independent_segmentation"]={"method":"multiband graph segmentation without agricultural prefilter; exploratory homogeneous units, NOT validated parcels","scales":{str(k):{"units":len(v[1]),"area_ha":sum(g.area for g in v[1])/10000} for k,v in segs.items()},"medium_scale_units":len(rows),"stable_units_iou_ge_0_5":sum(r["stability_iou"]>=.5 for r in rows),"stable_area_ha":sum(r["area_ha"] for r in rows if r["stability_iou"]>=.5),"units":rows}
+ save()
  url="https://huggingface.co/fieldsoftheworld/ftw-prue-ccby/resolve/ffe4452768e1054b1d7c2ab39b84b4170f90c7cf/prue_efnetb3_ccby-b35d59a6.onnx"
  with requests.get(url,stream=True,timeout=180) as r:
   r.raise_for_status()
