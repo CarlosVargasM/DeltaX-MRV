@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
       - name: Download unmodified official engine and model
         run: |
           git clone --depth 1 https://github.com/fieldsoftheworld/ftw-global-data-catalog.git official
