@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install geopandas numpy duckdb rasterio requests onnxruntime pystac-client planetary-computer
+      - run: pip install geopandas numpy duckdb rasterio requests onnxruntime pystac-client planetary-computer scikit-image scipy
       - run: python engine/compare_san_carlos_600ha.py
       - uses: actions/upload-artifact@v4
         if: always()
