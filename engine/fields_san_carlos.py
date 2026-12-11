@@ -34,7 +34,10 @@ if territory_file.exists():
     territory=t.geometry.make_valid().union_all()
     if not 680 <= territory.area/10000 <= 710:
         raise RuntimeError("Study territory differs materially from the agreed approximately 694 ha.")
-a,b,c,d=(territory if territory is not None else ref).bounds
+if territory is None:
+    (out/"audit.json").write_text(json.dumps({"status":"blocked: actual territorial perimeter missing","target_ha":694.25,"reference_count":len(g),"reference_union_ha":ref.area/10000,"reference_selection":"FTW nearest candidate fields, searched up to 50 km; NOT a continuous San Carlos Dos territory","source_run":47357836452,"required":"actual territorial polygon or explicitly approved provisional polygon"},indent=2))
+    raise RuntimeError("Do not infer the territory from scattered FTW fields.")
+a,b,c,d=territory.bounds
 # Processing rectangle is not the territorial accounting boundary.
 a,b,c,d=[math.floor((a-100)/10)*10,math.floor((b-100)/10)*10,math.ceil((c+100)/10)*10,math.ceil((d+100)/10)*10]
 w,h=int((c-a)/10),int((d-b)/10)
