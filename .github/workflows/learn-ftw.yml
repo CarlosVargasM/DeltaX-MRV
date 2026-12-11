@@ -1,0 +1,31 @@
+name: Learn ten FTW references
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/learn_ftw_reference.py','.github/workflows/learn-ftw.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: san-carlos-ftw-candidate-area
+          run-id: 47357836452
+          github-token: ${{ github.token }}
+          path: reference
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install geopandas numpy rasterio pystac-client planetary-computer scipy scikit-learn
+      - run: python engine/learn_ftw_reference.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ten-ftw-reference-learning
+          path: learning-data/
