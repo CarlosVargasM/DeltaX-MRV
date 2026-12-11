@@ -1,0 +1,41 @@
+name: San Carlos FTW Q local
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/ftw_q_local.py','.github/workflows/ftw-q-local.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      OMP_NUM_THREADS: '2'
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install verified official engine and extraction dependencies
+        run: |
+          git clone --depth 1 https://github.com/fieldsoftheworld/ftw-global-data-catalog.git official
+          git -C official rev-parse HEAD
+          curl -fL --retry 3 https://huggingface.co/fieldsoftheworld/ftw-q/resolve/fc182b2/ftw-q-unet-efb3.onnx -o ftw-q.onnx
+          echo 'd14285f91870a79833aac3529650f385afec605ed415acdf2227a02a0a88d036  ftw-q.onnx' | sha256sum -c -
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'pyarrow>=26.0.0' pandas boto3 'rasterio>=1.4' scipy 'onnxruntime>=1.24' pytest onnx
+          pip install -r official/pipeline/postprocessing/requirements.txt
+      - name: Official polygon postprocessing tests
+        run: python -m pytest -rs official/pipeline/postprocessing/tests
+      - name: Process actual quarterly numeric data of San Carlos Dos
+        run: python engine/ftw_q_local.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-ftw-q-local
+          path: |
+            ftw-local-results.json
+            local-scores.tif
+          if-no-files-found: warn
