@@ -24,7 +24,7 @@ center=gpd.GeoSeries([Point(-88.198333,13.77175)],crs=4326).to_crs(32616).iloc[0
 g["distance"]=g.distance(center)
 g=g.loc[(g.area>=3000)&(~g.geometry.buffer(-15).is_empty)].sort_values("distance")
 # Exactly ten learning parcels and ten separate validation parcels.
-g=g.head(20).copy()
+g=g.head(60).copy()
 if len(g)<20:raise RuntimeError("Not enough resolvable reference samples")
 cat=Client.open("https://planetarycomputer.microsoft.com/api/stac/v1",modifier=pc.sign_inplace)
 names=["B02","B03","B04","B05","B06","B07","B08","B8A","B11","B12"]
@@ -54,7 +54,7 @@ def features(geom,periods):
   off=-1000 if float(chosen.properties.get("s2:processing_baseline","04.00"))>=4 else 0
   bands={k:np.maximum(read(chosen,k)+off,0)/10000 for k in names}
   def nd(x,y):return (x-y)/np.maximum(x+y,.0001)
-  bands.update(NDVI=nd(bands["B08"],bands["B04"]),NDMI=nd(bands["B08"],bands["B11"]),MNDWI=nd(bands["B03"],bands["B11"]),NDBI=nd(bands["B11"],bands["B08"]))
+  bands.update(NDVI=nd(bands["B08"],bands["B04"]),NDMI=nd(bands["B08"],bands["B11"]),MNDWI=nd(bands["B03"],bands["B11"]))
   for k,x in bands.items():
    y=gaussian_filter(x,.7)
    grad=np.hypot(sobel(y,axis=0),sobel(y,axis=1))/8
@@ -64,7 +64,9 @@ def features(geom,periods):
  return np.stack(layers,axis=-1),valid,tr,dates,keys,m
 X=[];Y=[];G=[]
 periods=["2025-01-01/2025-05-31","2025-06-01/2025-12-10"]
-for i,(_,r) in enumerate(g.iterrows()):
+for candidate,(_,r) in enumerate(g.iterrows()):
+ i=len(report['training'])+len(report['validation'])
+ if i>=20:break
  try:
   x,v,tr,dates,keys,m=features(r.geometry,periods)
   edge=m(r.geometry.buffer(10).difference(r.geometry.buffer(-10)))&v
@@ -79,7 +81,7 @@ for i,(_,r) in enumerate(g.iterrows()):
   row={"id":str(r.get("source_id",r.get("candidate_id",i))),"area_ha":r.geometry.area/10000,"distance_km":r.distance/1000,"dates":dates,"edge_pixels":int(edge.sum()),"interior_pixels":int(interior.sum()),"outside_pixels":int(outside.sum()),"top_contrasts":{keys[k]:float(dif[k]) for k in top}}
   report["training" if i<10 else "validation"].append(row)
  except Exception as e:
-  report.setdefault("errors",[]).append({"sample":i,"error":str(e)})
+  report.setdefault("errors",[]).append({"candidate":candidate,"error":str(e)})
  save()
 if len(report["training"])!=10 or len(report["validation"])!=10:
  report["status"]="incomplete sample coverage";save();raise SystemExit(1)
@@ -94,10 +96,11 @@ for j,k in enumerate(keys):
  scores=[]
  for tr,va in GroupKFold(5).split(x[train],y[train],groups[train]):
   z=x[train][va,j];yy=y[train][va]
-  score=roc_auc_score(yy,z);scores.append(max(score,1-score))
+  train_z=x[train][tr,j];train_y=y[train][tr];direction=1 if roc_auc_score(train_y,train_z)>=.5 else -1
+  score=roc_auc_score(yy,direction*z);scores.append(score)
  auc.append(np.mean(scores))
 cols=np.argsort(auc)[-15:]
 model,metrics=evaluate(cols)
 _,allmetrics=evaluate(np.arange(len(keys)))
-report.update(status="reference learning complete; boundary classifier only",criteria=[{"feature":keys[j],"training_group_auc_direction_agnostic":float(auc[j])} for j in cols[::-1]],heldout_reduced=metrics,heldout_all=allmetrics,limitations="FTW pseudolabels only; outer ring may include other fields; boundary discrimination is not parcel identification. No 600-ha extrapolation before validation.")
+report.update(status="reference learning complete; boundary classifier only",criteria=[{"feature":keys[j],"training_group_auc":float(auc[j])} for j in cols[::-1]],heldout_reduced=metrics,heldout_all=allmetrics,limitations="FTW pseudolabels only; outer ring may include other fields; boundary discrimination is not parcel identification. No 600-ha extrapolation before validation.")
 save()
