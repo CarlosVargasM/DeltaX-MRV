@@ -1,0 +1,39 @@
+name: Three methods FTW comparison
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/three_methods_ftw.py','.github/workflows/three-methods.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: san-carlos-ftw-candidate-area
+          run-id: 47357836452
+          github-token: ${{ github.token }}
+          path: reference
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          git clone --depth 1 https://github.com/fieldsoftheworld/ftw-baselines.git /tmp/ftw-official
+          git -C /tmp/ftw-official rev-parse HEAD
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install /tmp/ftw-official geopandas numpy rasterio pystac-client planetary-computer scipy scikit-learn scikit-image pyarrow
+          ftw inference all --help
+      - run: python engine/three_methods_ftw.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: three-methods-numeric-results
+          path: |
+            three-methods/results.json
+            learning-data/report.json
+          if-no-files-found: warn
