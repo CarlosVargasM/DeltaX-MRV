@@ -1,0 +1,50 @@
+{
+  "stage": 4,
+  "status": "blocked_pending_three_verified_comparative_methods",
+  "study": {
+    "center": {
+      "lat": 13.77175,
+      "lon": -88.198333
+    },
+    "area_ha": 600,
+    "projection": "local Lambert azimuthal equal-area",
+    "years": [
+      1984,
+      2026
+    ]
+  },
+  "source": {
+    "landsat": "USGS Collection 2 Level 2 surface reflectance",
+    "collections": [
+      "LANDSAT/LT04/C02/T1_L2",
+      "LANDSAT/LT05/C02/T1_L2",
+      "LANDSAT/LE07/C02/T1_L2",
+      "LANDSAT/LC08/C02/T1_L2",
+      "LANDSAT/LC09/C02/T1_L2"
+    ],
+    "sentinel": "COPERNICUS/S2_SR_HARMONIZED",
+    "ftw": "FTW Global Data 2nd Edition, 2017–2025"
+  },
+  "processing": {
+    "annual": true,
+    "common_resolution_m": 30,
+    "modern_detail_resolution_m": 10,
+    "season": "compare identical seasonal windows; report 2026 partial coverage",
+    "qa": "mask fill, cloud, shadow, saturation and Landsat 7 SLC-off gaps; report coverage; no fabricated interpolation",
+    "reflectance": "apply product scaling and harmonize sensor differences",
+    "classification": "validate cropland/forest discrimination against reference samples and independent records; do not classify solely by NDVI",
+    "metrics": [
+      "cropland hectares",
+      "annual and cumulative change hectares and percent",
+      "forest hectares",
+      "forest-to-crop transitions hectares",
+      "NDVI",
+      "NDMI",
+      "parcel changes only at adequately validated resolution",
+      "biomass only with validated model"
+    ],
+    "exclude": "GEDI",
+    "report": "numeric results in chat, no maps or files"
+  },
+  "activation": "Only after all three current 600-ha methods have been verified; no automatic run configured."
+}
