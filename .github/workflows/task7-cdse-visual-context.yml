@@ -40,7 +40,8 @@ jobs:
           from task7_cdse_extract import product_tile
           root=Path('visual-output')
           db=sqlite3.connect(':memory:');initialize(db);prepare(db);p=policy(db)
-          roster=json.load(open('data/cooperatives-2026.json'))['cooperatives']
+          from cooperative_master import load_cooperatives
+          roster=load_cooperatives()
           manifest={}
           def render(a):
               blue,green,red,nir,sw1,sw2,scl,mask=a
