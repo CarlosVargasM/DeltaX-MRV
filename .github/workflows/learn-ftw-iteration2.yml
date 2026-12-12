@@ -1,0 +1,37 @@
+name: FTW ten parcel learning iteration 2
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/learn_ftw_iteration2.py','.github/workflows/learn-ftw-iteration2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  learning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '2'
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: san-carlos-ftw-candidate-area
+          path: reference
+          run-id: 47357836452
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install same numerical analysis stack
+        run: pip install geopandas numpy rasterio pystac-client planetary-computer scipy scikit-learn 'scikit-image<0.26'
+      - name: Learn from fixed references and validate without territorial expansion
+        run: python engine/learn_ftw_iteration2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ten-ftw-iteration2
+          path: learning-v2/report.json
+          if-no-files-found: warn
