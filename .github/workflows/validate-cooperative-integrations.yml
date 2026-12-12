@@ -19,7 +19,7 @@ jobs:
         run: |
           python - <<'PY'
           import concurrent.futures, functools, http.server, json, os, pathlib, subprocess, tempfile, threading, urllib.request
-          from playwright.sync_api import sync_playwright
+          from playwright.sync_api import sync_playwright, expect
           targets={"CO2":"index.html","GeoVerify":"docs/index.html","Forecast":"docs/index.html","Satellite":"index.html","AgroEconomy":"docs/local-economy.html","TerritorialImpact":"index.html","LiDAR":"index.html","Leaf":"index.html","Water":"index.html","Risk":"index.html","EarlyWarning":"index.html","WFP":"credit/index.html","Climate":"docs/index.html","Soil":"index.html","MarketAccess":"logistics.html","Insurance":"index.html","Field":"docs/parcels.html","Biodiversity":"index.html"}
           master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
           with urllib.request.urlopen(master_url,timeout=30) as response:
@@ -52,7 +52,7 @@ jobs:
                               page.on("pageerror",lambda e:errors.append(str(e)))
                               page.on("response",lambda r:seen.append(r.status) if r.url==master_url else None)
                               page.goto("http://127.0.0.1:"+str(server.server_port)+"/"+path,wait_until="domcontentloaded",timeout=45000)
-                              page.wait_for_function("document.querySelectorAll('#dx-master-select option').length===26",timeout=45000)
+                              expect(page.locator("#dx-master-select option")).to_have_count(26,timeout=45000)
                               actual=page.locator("#dx-master-select option").evaluate_all("(opts)=>Object.fromEntries(opts.filter(o=>o.value).map(o=>[o.value,o.textContent]))")
                               assert actual==expected,"Names or IDs differ from master"
                               assert 200 in seen,"Live master HTTP response not observed"
