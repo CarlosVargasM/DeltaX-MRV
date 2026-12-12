@@ -3,7 +3,9 @@ on:
   push:
     branches: [mrv-superficies-territoriales]
     paths:
-      - 'data/cooperatives-2026.json'
+      - 'engine/cooperative_master.py'
+      - 'engine/cooperative_reference_acquisition.py'
+      - 'engine/cooperative_reference_resume.py'
   workflow_dispatch:
 permissions:
   contents: read

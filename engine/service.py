@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 from nearby_fields import nearby
 from parameters import initialize
+from cooperative_master import load_cooperatives
 
 ROOT=Path(__file__).resolve().parent.parent
 DB=Path(os.environ.get("DELTAX_DB",str(ROOT/"var"/"monitor.sqlite")))
@@ -57,12 +58,12 @@ def cooperative_monthly():
     """Read the master registry and the existing monthly observations without recalculation."""
     with conn() as c:
         c.row_factory=sqlite3.Row
-        groups=[]
-        for row in c.execute("SELECT * FROM cooperative_registry ORDER BY id"):
-            group=dict(row)
-            group["location"]=group.pop("locality")
-            group["reference"]={"lat":group["reference_lat"],"lon":group["reference_lon"],"scope":group["reference_scope"],"status":"reference_only"} if group["reference_lat"] is not None else None
-            groups.append(group)
+        groups=load_cooperatives()
+        territories={r["id"]:dict(r) for r in c.execute("SELECT id,territory_id,territory_status FROM cooperative_registry")}
+        for group in groups:
+            if group["id"] in territories:
+                t=territories[group["id"]]
+                group.update(territory_id=t["territory_id"],territory_status=t["territory_status"])
         results=[dict(r) for r in c.execute("SELECT * FROM cooperative_monthly ORDER BY cooperative_id,month")]
     return {"schema_version":1,"year":2026,"cooperatives":groups,"results":results}
 

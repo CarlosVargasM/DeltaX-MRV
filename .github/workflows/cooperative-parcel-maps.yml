@@ -46,8 +46,9 @@ jobs:
           year = 2025
           resolution = 10
           groups = 6
-          register = json.loads(Path("data/cooperatives-2026.json").read_text())
-          cooperatives = [c for c in register["cooperatives"] if c["id"] != "SV-05"]
+          from cooperative_master import load_cooperatives
+          register = load_cooperatives()
+          cooperatives = [c for c in register if c["id"] != "SV-05"]
           assert len(cooperatives) == 24
           connection = db()
 

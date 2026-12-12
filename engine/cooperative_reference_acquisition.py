@@ -2,6 +2,7 @@
 Reference points are NOT productive polygons; no carbon result is inferred.
 """
 import calendar, concurrent.futures, datetime as dt, json, pathlib, time
+from cooperative_master import load_cooperatives
 import requests
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 CATALOG="https://stac.dataspace.copernicus.eu/v1/search"
@@ -33,7 +34,7 @@ def month_row(c,month,cutoff):
             time.sleep(2**attempt)
     return row
 def main():
-    groups=json.loads((ROOT/"data/cooperatives-2026.json").read_text())["cooperatives"]
+    groups=load_cooperatives()
     assert len(groups)==25 and len({c["id"] for c in groups})==25
     cutoff=dt.datetime.now(dt.timezone.utc).date()
     jobs=[(c,m,cutoff) for c in groups for m in range(1,13)]

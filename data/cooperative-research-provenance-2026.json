@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "source": "DeltaX — Registro de investigación de las 25 cooperativas de El Salvador, corte 2026-12-07",
+  "year": 2026,
+  "research_reconciliation": {
+    "date": "2026-12-08",
+    "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
+    "primary_roster": "https://docs.google.com/spreadsheets/d/1bDv-o3PTawfPD3a2BybxF0TPPrNrufLe/edit",
+    "historical_areas": "https://docs.google.com/spreadsheets/d/1NJq1oBwvOY-1XOicsrLFngV7HhCX6yjQaKqvC75uKYw/edit",
+    "cooperatives": 25,
+    "internal_area_matches": 25,
+    "registered_historical_or_provisional": 23,
+    "notes": "Preserve existing operational keys and all backup evidence. Historical and partial areas are not total or confirmed boundaries. No spectral results produced.",
+    "audit": [
+      {
+        "id": "SV-01",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 5,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-02",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-03",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-04",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-05",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 3,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-06",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 0,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-07",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-08",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-09",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-10",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-11",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-12",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 3,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-13",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 2,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-14",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-15",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 5,
+        "evidence": 3,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-16",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-17",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 4,
+        "evidence": 5,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-18",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-19",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-20",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 0,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-21",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-22",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 0,
+        "evidence": 0,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-23",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-24",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 2,
+        "discrepancies": 0
+      },
+      {
+        "id": "SV-25",
+        "area_matched": true,
+        "reference_present": true,
+        "registrations": 1,
+        "additional_area_observations": 1,
+        "evidence": 1,
+        "discrepancies": 0
+      }
+    ],
+    "operational_update": {
+      "date": "2026-12-08",
+      "control_internal_rows_matched": 21,
+      "backup_area_fields_filled": [
+        {
+          "id": "SV-12",
+          "ha": 16.76,
+          "scope": "Concesión histórica DGA9218-2006"
+        },
+        {
+          "id": "SV-13",
+          "ha": 15,
+          "scope": "Estanques ITCA-FEPADE; no equivale a la concesión histórica de 7,50 ha"
+        },
+        {
+          "id": "SV-25",
+          "ha": 0.05,
+          "scope": "Parcela experimental UES 2022; no representa la extensión total"
+        }
+      ],
+      "records_with_reported_area": 21,
+      "records_without_area": [
+        {
+          "id": "SV-02",
+          "name": "Delicias del Común",
+          "status": "not_reported"
+        },
+        {
+          "id": "SV-07",
+          "name": "Mujeres de Usulután",
+          "status": "not_reported"
+        },
+        {
+          "id": "SV-20",
+          "name": "Mujeres Guadalupanas",
+          "status": "not_reported"
+        },
+        {
+          "id": "SV-22",
+          "name": "El Varadero",
+          "status": "not_applicable"
+        }
+      ],
+      "note": "Se incorporan las superficies parciales de respaldo como referencias para el círculo de análisis solicitado, no como superficie total certificada. Se mantienen los datos originales, las discrepancias y los valores de Control Interno por separado. No se infieren valores faltantes."
+    }
+  },
+  "innovatech_2026": [
+    {
+      "id": "SV-02",
+      "source": "https://docs.google.com/spreadsheets/d/1zTP8N5aECvxDhqdzxU2emVn8-0UsbJDO/edit",
+      "review_date": "2026-12-10",
+      "area_original": "1,400,000 m² (200 manzanas)",
+      "members": 36,
+      "women": 6,
+      "youth": 7,
+      "indigenous": null,
+      "products": [
+        "Café"
+      ],
+      "annual_tonnes": 60,
+      "status": "as_reported_not_independently_verified"
+    },
+    {
+      "id": "SV-07",
+      "source": "https://docs.google.com/spreadsheets/d/1FnOmaNjpNSqKKP6JUtrYr7Zt4P_b08KS/edit",
+      "review_date": "2026-12-10",
+      "area_original": null,
+      "members": 100,
+      "women": 100,
+      "youth": 20,
+      "indigenous": null,
+      "products": [
+        "Café",
+        "Cacao",
+        "Hortalizas"
+      ],
+      "annual_tonnes": null,
+      "status": "as_reported_not_independently_verified"
+    },
+    {
+      "id": "SV-20",
+      "source": "https://docs.google.com/spreadsheets/d/10IcTps_JITIGn0qN9FjovcNvzc6Jvwuo/edit",
+      "review_date": "2026-12-10",
+      "area_original": "5 m²; unidad corregida a ha por el usuario 2026-12-10",
+      "members": 10,
+      "women": 10,
+      "youth": 4,
+      "indigenous": 9,
+      "products": [
+        "Miel",
+        "Cera",
+        "Propóleo"
+      ],
+      "annual_tonnes": null,
+      "status": "as_reported_not_independently_verified"
+    },
+    {
+      "id": "SV-22",
+      "source": "https://docs.google.com/spreadsheets/d/1Ms15LUzmHnsLLbOEuu32A5PC1epqfgzG/edit",
+      "review_date": "2026-12-10",
+      "area_original": null,
+      "members": 61,
+      "women": 22,
+      "youth": 20,
+      "indigenous": null,
+      "products": [
+        "Pesca"
+      ],
+      "annual_tonnes": null,
+      "status": "as_reported_not_independently_verified"
+    }
+  ]
+}

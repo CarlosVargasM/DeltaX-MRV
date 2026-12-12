@@ -21,10 +21,13 @@ jobs:
         run: |
           python - <<'PY'
           import json, os
-          j=json.load(open('data/cooperatives-2026.json'))
-          assert len(j['cooperatives'])==25
-          ready=[c['id'] for c in j['cooperatives'] if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
-          print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j['cooperatives'] if c['id'] not in ready]}))
+          import sys
+          sys.path.insert(0, 'engine')
+          from cooperative_master import load_cooperatives
+          j=load_cooperatives()
+          assert len(j)==25
+          ready=[c['id'] for c in j if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
+          print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j if c['id'] not in ready]}))
           pending=['SV-08','SV-15']
           assert all(x in ready for x in pending), 'Pending cooperative missing area or reference'
           ready=pending

@@ -1,11 +1,12 @@
 """Resume catalogue evidence without repeating successful queries; no carbon attribution."""
 import json, pathlib, datetime as dt, calendar, concurrent.futures, collections
+from cooperative_master import load_cooperatives
 from cooperative_reference_acquisition import month_row, ROOT, CATALOG
 def main():
     prev=pathlib.Path("prior/reference-catalogue-2026.json")
     prior=json.loads(prev.read_text())["rows"]
     old={(r["cooperative_id"],r["month"]):r for r in prior}
-    groups=json.loads((ROOT/"data/cooperatives-2026.json").read_text())["cooperatives"]
+    groups=load_cooperatives()
     assert len(groups)==25 and len({c["id"] for c in groups})==25
     cutoff=dt.datetime.now(dt.timezone.utc).date()
     reused=0
@@ -27,7 +28,7 @@ def main():
         row=month_row(c,m,date)
         if c.get("reference",{}).get("status")=="locality_context_only":
             row["scope"]="locality_context_only_not_cooperative_territory"
-            row["coordinate_source"]=c["reference"]["coordinate_source"]
+            row["coordinate_source"]=c["reference"].get("coordinate_source")
         return row
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         out.extend(pool.map(acquire,pending))
