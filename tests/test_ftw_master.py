@@ -12,7 +12,10 @@ class FTWMasterTests(unittest.TestCase):
         with sqlite3.connect(":memory:") as c:
             a=parameters(c);b=parameters(c)
             self.assertEqual(a,b)
-            self.assertEqual(a["radii_km"],"2,5,10,20,25,30,40,50")
+            self.assertEqual(a["radii_km"],"0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.25,3.5,3.75,4,4.25,4.5,4.75,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50")
+            self.assertEqual(len(a["radii_km"].split(",")),76)
+            c.execute("UPDATE ftw_selection_parameters SET value='2,5,10,20,25,30,40,50',version='1.0' WHERE code='radii_km'")
+            self.assertEqual(parameters(c)["radii_km"],a["radii_km"])
             self.assertEqual(a["relative_tolerance"],"0.01")
     def test_master_target_passed_to_existing_selector(self):
         with sqlite3.connect(":memory:") as c:p=parameters(c)

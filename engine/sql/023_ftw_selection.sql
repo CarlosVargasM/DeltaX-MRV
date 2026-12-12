@@ -13,6 +13,8 @@ INSERT OR IGNORE INTO ftw_selection_parameters VALUES
  ('reference','reference','master field','DeltaX-Master-Cooperatives.json','1.0'),
  ('selection','whole_fields_nearest_prefix_union','method','SQL058 San Carlos candidate scope','1.0'),
  ('area_method','local WGS84 LAEA union','method','select_parcels.py original','1.0');
+-- Approved graduated search, supersedes only the previous radius parameter.
+UPDATE ftw_selection_parameters SET value='0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3,3.25,3.5,3.75,4,4.25,4.5,4.75,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50',source_ref='Approved 76-stage radius schedule 2026-12-12',version='1.1' WHERE code='radii_km' AND version='1.0';
 CREATE TABLE IF NOT EXISTS ftw_geometry_runs (
  run_id TEXT PRIMARY KEY, master_sha256 TEXT NOT NULL, started_at TEXT NOT NULL,
  parameters_json TEXT NOT NULL, source_commit TEXT NOT NULL, evidence_url TEXT NOT NULL

@@ -6,7 +6,7 @@ from shapely.ops import transform
 from pyproj import CRS,Transformer
 from ftw_parcels import query
 
-def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query, *, relative_tolerance=0.01, query_limit=10000):
+def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query, *, relative_tolerance=0.01, query_limit=10000, continue_outside_tolerance=False):
     if not -89<lat<89 or not -180<lon<180 or not math.isfinite(target_ha) or target_ha<=0:
         raise ValueError("Invalid reference or target")
     if not 0<=relative_tolerance<=1 or not 1<=query_limit<=10000:raise ValueError("Invalid selection tolerance or query limit")
@@ -16,6 +16,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=que
     distance_project=Transformer.from_crs("EPSG:4326",aeqd,always_xy=True).transform
     origin=Point(0,0)
     history=[];selected=[];union=GeometryCollection();truncated=False
+    best=None;stop_reason='radii_exhausted'
     for radius in radii:
         if not 0<radius<=50:raise ValueError("Radius must be 0..50 km")
         dy=radius/110;dx=radius/(110*math.cos(math.radians(lat)))
@@ -49,16 +50,31 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=que
         area=union.area/10000
         history.append({"radius_km":radius,"retrieved":len(data["features"]),"within_radius":len(ranked),
                         "selected_count":len(selected),"union_area_ha":round(area,4),"truncated":truncated})
-        # Stop when the nearest prefix reaches target or the next full field would worsen it.
-        if not truncated and (area>=target_ha or crossed or abs(area-target_ha)<=target_ha*relative_tolerance):
-            break
+        if not truncated and selected and (best is None or abs(area-target_ha)<best[0]):
+            best=(abs(area-target_ha),selected,union,radius)
+        if not truncated and abs(area-target_ha)<=target_ha*relative_tolerance and selected:
+            stop_reason='within_tolerance';break
+        if not truncated and (area>=target_ha or crossed) and not continue_outside_tolerance:
+            stop_reason='nearest_prefix';break
+        # Once a complete query contains the crossing field, all later fields are farther
+        # away. The original nearest-prefix method cannot improve by extending the radius.
+        # The bbox encloses the circular search at these latitudes; no nearer field is omitted.
+        if continue_outside_tolerance and not truncated and (area>=target_ha or crossed):
+            stop_reason='complete_nearest_prefix_outside_tolerance';break
+        if continue_outside_tolerance and truncated and best is not None:
+            stop_reason='larger_query_truncated';break
+    if continue_outside_tolerance and best is not None:
+        _,selected,union,best_radius=best
+        truncated=False
+    else:
+        best_radius=history[-1]['radius_km'] if history else None
     area=union.area/10000
     return {"type":"FeatureCollection","features":selected,"metadata":{
         "source":"FTW 2e","attribution":"Fields of the World (FTW), CC-BY-4.0",
         "reference":{"latitude":lat,"longitude":lon},"year":year,"target_area_ha":target_ha,
         "selected_count":len(selected),"union_area_ha":round(area,4),"difference_ha":round(area-target_ha,4),
         "within_one_percent":abs(area-target_ha)<=target_ha*.01,"within_tolerance":abs(area-target_ha)<=target_ha*relative_tolerance,"search_history":history,
-        "search_truncated":truncated,"area_method":"local WGS84 Lambert azimuthal equal-area; union removes overlap",
+        "search_truncated":truncated,"selected_radius_km":best_radius,"stop_reason":stop_reason,"area_method":"local WGS84 Lambert azimuthal equal-area; union removes overlap",
         "selection_method":"whole fields ordered by distance from reference; nearest prefix approximates target",
         "warning":"Candidate agricultural fields only; ownership and project enrollment unverified. Zero candidates is not proof of absence."}}
 

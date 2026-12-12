@@ -42,7 +42,7 @@ def select_cooperative(row,p,lookup=query):
     point=row[p["reference"]]
     target=row[p["area_target"]]
     if not isinstance(target,(int,float)) or isinstance(target,bool) or not math.isfinite(target) or target<=0:raise ValueError("Invalid registered area")
-    fc=select(point["lat"],point["lon"],target,int(p["source_year"]),tuple(map(int,p["radii_km"].split(","))),lookup=lookup,relative_tolerance=float(p["relative_tolerance"]),query_limit=int(p["query_limit"]))
+    fc=select(point["lat"],point["lon"],target,int(p["source_year"]),tuple(map(float,p["radii_km"].split(","))),lookup=lookup,relative_tolerance=float(p["relative_tolerance"]),query_limit=int(p["query_limit"]),continue_outside_tolerance=True)
     fc["metadata"].update(scope=row["id"]+"-FTW-CANDIDATES",scope_type="candidate_fields_near_reference",ownership="unverified",scope_status="candidate_only")
     return fc
 
@@ -91,6 +91,8 @@ def extract(group,groups,out):
                 fc=select_cooperative(row,p,lookup)
             finally:conn.close()
             result["attempts"]=fc["metadata"]["search_history"]
+            result["selected_radius_km"]=fc["metadata"]["selected_radius_km"]
+            result["stop_reason"]=fc["metadata"]["stop_reason"]
             if fc["metadata"]["search_truncated"]:raise ValueError("FTW query truncated")
             if not fc["features"]:raise ValueError("No candidate fields recovered")
             area=area_and_validate(fc["features"],point,year)
