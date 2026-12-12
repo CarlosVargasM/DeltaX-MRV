@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'engine/shared_registry*'
+      - 'engine/DeltaX-Master-Cooperatives.json'
       - '.github/workflows/shared-registry.yml'
   workflow_dispatch:
 jobs:
