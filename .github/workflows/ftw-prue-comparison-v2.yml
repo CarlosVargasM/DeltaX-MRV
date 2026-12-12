@@ -1,0 +1,49 @@
+name: PRUE corrected scale and actual scenes
+on:
+  push:
+    branches: [deltax-fields-san-carlos]
+    paths: ['engine/ftw_prue_comparison_v2.py','.github/workflows/ftw-prue-comparison-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      OMP_NUM_THREADS: '2'
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+      GDAL_HTTP_MAX_RETRY: '5'
+      GDAL_HTTP_RETRY_DELAY: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: san-carlos-ftw-candidate-area
+          path: reference
+          run-id: 47357836452
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install verified common FTW engine
+        run: |
+          git clone --depth 1 https://github.com/fieldsoftheworld/ftw-global-data-catalog.git official
+          git -C official rev-parse HEAD
+          curl -fL --retry 3 https://huggingface.co/fieldsoftheworld/ftw-q/resolve/fc182b2/ftw-q-unet-efb3.onnx -o ftw-q.onnx
+          echo 'd14285f91870a79833aac3529650f385afec605ed415acdf2227a02a0a88d036  ftw-q.onnx' | sha256sum -c -
+          for model in prue_efnetb3_ccby-b35d59a6.onnx prue_efnetb5_ccby-4fd92b24.onnx prue_efnetb7_ccby-4bfbbbde.onnx; do
+            curl -fL --retry 3 "https://huggingface.co/fieldsoftheworld/ftw-prue-ccby/resolve/ffe4452768e1054b1d7c2ab39b84b4170f90c7cf/$model" -o "$model"
+          done
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'pyarrow>=26.0.0' pandas boto3 'rasterio>=1.4' scipy 'onnxruntime>=1.24' geopandas pystac-client planetary-computer
+          pip install -r official/pipeline/postprocessing/requirements.txt
+      - name: Compare independently calculated PRUE and FTW-Q geometries
+        run: python engine/ftw_prue_comparison_v2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ftw-prue-v2-results
+          path: prue-v2-results.json
+          if-no-files-found: warn
