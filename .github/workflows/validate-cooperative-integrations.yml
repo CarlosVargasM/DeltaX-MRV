@@ -1,0 +1,93 @@
+name: Validate live cooperative integrations
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/validate-cooperative-integrations.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Validate all 18 applications against the live master
+        shell: bash
+        run: |
+          python - <<'PY'
+          import concurrent.futures, functools, http.server, json, os, pathlib, subprocess, tempfile, threading, urllib.request
+          from playwright.sync_api import sync_playwright
+          targets={"CO2":"index.html","GeoVerify":"docs/index.html","Forecast":"docs/index.html","Satellite":"index.html","AgroEconomy":"docs/local-economy.html","TerritorialImpact":"index.html","LiDAR":"index.html","Leaf":"index.html","Water":"index.html","Risk":"index.html","EarlyWarning":"index.html","WFP":"credit/index.html","Climate":"docs/index.html","Soil":"index.html","MarketAccess":"logistics.html","Insurance":"index.html","Field":"docs/parcels.html","Biodiversity":"index.html"}
+          master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
+          with urllib.request.urlopen(master_url,timeout=30) as response:
+              master=json.load(response)
+          expected={r["id"]:r["name"] for r in master}
+          assert len(expected)==25
+          chosen=next(r for r in master if r["id"]=="SV-05")
+          other=next(r for r in master if r["id"]=="SV-06")
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          def run(target):
+              n,path=target
+              result={"repo":n,"page":path,"status":"failed"}
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      d=pathlib.Path(tmp)/"repo"
+                      subprocess.run(["git","clone","--depth","1","--quiet","https://github.com/CarlosVargasM/DeltaX-"+n+".git",str(d)],check=True,capture_output=True,timeout=80)
+                      result["commit"]=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+                      source=d/path
+                      module=source.parent/"cooperative-context.mjs"
+                      subprocess.run(["node","--check",str(module)],check=True,capture_output=True)
+                      server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(d)))
+                      threading.Thread(target=server.serve_forever,daemon=True).start()
+                      try:
+                          with sync_playwright() as p:
+                              browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
+                              page=browser.new_page(viewport={"width":1280,"height":800})
+                              page.set_default_timeout(25000)
+                              errors=[];seen=[]
+                              page.on("pageerror",lambda e:errors.append(str(e)))
+                              page.on("response",lambda r:seen.append(r.status) if r.url==master_url else None)
+                              page.goto("http://127.0.0.1:"+str(server.server_port)+"/"+path,wait_until="domcontentloaded",timeout=45000)
+                              page.wait_for_function("document.querySelectorAll('#dx-master-select option').length===26",timeout=45000)
+                              actual=page.locator("#dx-master-select option").evaluate_all("(opts)=>Object.fromEntries(opts.filter(o=>o.value).map(o=>[o.value,o.textContent]))")
+                              assert actual==expected,"Names or IDs differ from master"
+                              assert 200 in seen,"Live master HTTP response not observed"
+                              for row in (chosen,other):
+                                  page.locator("#dx-master-select").select_option(row["id"])
+                                  page.locator("#dx-master-apply").click()
+                                  c=page.evaluate("DeltaXCooperative.current()")
+                                  assert c and c["id"]==row["id"] and c["name"]==row["name"] and c["lat"]==row["reference"]["lat"] and c["lon"]==row["reference"]["lon"] and c["area"]==row["reported_area_ha"],"Context mismatch"
+                                  fields=page.locator("[data-dx-cooperative]").evaluate("(e)=>JSON.parse(e.dataset.dxCooperative)")
+                                  for selector,key in fields.items():
+                                      value=page.locator(selector).input_value()
+                                      target_value=c[key]
+                                      if target_value is not None:
+                                          if key=="country": assert value in ("SV","SLV","El Salvador"),(selector,value)
+                                          elif key in ("lat","lon"): assert float(value)==target_value,(selector,value,target_value)
+                                          else: assert value==str(target_value),(selector,value,target_value)
+                              result["fields"]=fields
+                              result["master_http"]=seen
+                              result["records"]=len(actual)
+                              result["page_errors"]=errors[:8]
+                              result["status"]="passed_context"
+                              browser.close()
+                      finally:
+                          server.shutdown();server.server_close()
+              except Exception as e: result["error"]=str(e)[:1000]
+              return result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(run,targets.items()))
+          pathlib.Path("cooperative-integrations-validation.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
+          for r in results: print("RESULT",json.dumps(r,ensure_ascii=False))
+          print("TOTAL",json.dumps({"passed":sum(r["status"]=="passed_context" for r in results),"total":len(results)}))
+          if any(r["status"]!="passed_context" for r in results):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-integrations-validation
+          path: cooperative-integrations-validation.json
