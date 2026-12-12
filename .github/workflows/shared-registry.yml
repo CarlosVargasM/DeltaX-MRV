@@ -18,6 +18,20 @@ jobs:
       - run: python engine/shared_registry.py shared-registry.sqlite
       - run: python engine/shared_registry_seed.py shared-registry.sqlite
       - run: python engine/shared_registry_seed.py shared-registry.sqlite
+      - name: Verify master synchronization and retired references
+        run: |
+          python - <<'PY'
+          import sqlite3,json
+          from pathlib import Path
+          rows=json.loads(Path('engine/DeltaX-Master-Cooperatives.json').read_text())
+          with sqlite3.connect('shared-registry.sqlite') as db:
+              actual=dict(db.execute("SELECT id,name FROM territories WHERE id LIKE 'SV-%'"))
+          assert actual=={r['id']:r['name'] for r in rows}
+          print(len(actual), 'cooperatives synchronized')
+          PY
+          if git grep -n -E 'cooperative_master_register\.json|shared_registry_cooperatives\.json|cooperatives-2026\.json' -- '*.py' '*.js' '*.mjs' '*.cjs' '*.yml' '*.yaml' '*.sql' '*.html' ':!.github/workflows/shared-registry.yml'; then
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: shared-registry
