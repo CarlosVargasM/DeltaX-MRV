@@ -1,0 +1,36 @@
+{
+  "selected": "temporal_mean_and_slope",
+  "status": "experimental_reference_only",
+  "coffee_ha": 8.47,
+  "temporal": {
+    "shade_ha": 0.9,
+    "no_shade_ha": 7.57,
+    "correct": 3,
+    "n": 4
+  },
+  "combined": {
+    "shade_ha": 2.25,
+    "no_shade_ha": 6.22,
+    "correct": 3,
+    "n": 4,
+    "radar_pairs": 2691
+  },
+  "cross_class_ha": {
+    "cafe_bajo_sombra->cafe_bajo_sombra": 0.78,
+    "cafe_sin_sombra->cafe_bajo_sombra": 1.47,
+    "cafe_sin_sombra->cafe_sin_sombra": 6.1,
+    "cafe_bajo_sombra->cafe_sin_sombra": 0.12
+  },
+  "changed_ha": 1.59,
+  "test_n": 0,
+  "source_summary_sha256": "52be81236fc1648e79de9e55b1a72fabfd746d41f4123d2efdf075c8d871a177",
+  "source_pixels_sha256": "3804a223fa05e6537dfdcde649475e1399ba0220b53632e772c3f97e1105df95",
+  "source_joined_sha256": "dac04de10b1bf60cecb8d7b0167c49fb2c49608de4fd88266e45e4bac7f47e21",
+  "full_backup_sha256": "425df1096ec1ef0f816cebdc640a674924f2a4e95d211dddeb6eaa5263678879",
+  "drive_backup": "https://drive.google.com/file/d/1cSYaU6XPJBxjaNPaZbqzcuV-_-pNcLjv/view",
+  "radar_artifacts": [
+    15641769384,
+    15643937303
+  ],
+  "reason": "Equal validation predictions; prefer simpler experimental model, no production approval; radar geometry quality still preliminary."
+}

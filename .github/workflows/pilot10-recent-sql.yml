@@ -1,0 +1,41 @@
+name: PILOT-10HA latest 2026 SQL execution
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['engine/pilot10_recent.py','.github/workflows/pilot10-recent-sql.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
+      - run: python engine/pilot10_recent.py
+      - run: python engine/pilot10_formula_execution.py --input recent --db pilot10-recent.sqlite
+      - name: Query stored results in SQLite
+        run: |
+          python - <<'PY'
+          import sqlite3,json
+          from pathlib import Path
+          db=sqlite3.connect("pilot10-recent.sqlite")
+          db.row_factory=sqlite3.Row
+          rows=[dict(r) for r in db.execute("SELECT * FROM biomass_scene_summary ORDER BY observation_datetime")]
+          Path("recent-sql-summary.json").write_text(json.dumps(rows,indent=2))
+          print(json.dumps(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-recent-sql-results
+          path: |
+            recent/
+            pilot10-recent.sqlite
+            pilot10-formula-execution.json
+            recent-sql-summary.json
+          if-no-files-found: warn

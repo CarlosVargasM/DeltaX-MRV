@@ -1,0 +1,45 @@
+name: MRV WorldCereal incremental calibration
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths:
+      - engine/worldcereal_experiment.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-worldcereal-public-evidence
+          run-id: 46899385110
+          github-token: ${{ github.token }}
+          path: worldcereal
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-experimental-calibration
+          run-id: 46891795492
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-step2-satellite-evidence
+          run-id: 46887251343
+          github-token: ${{ github.token }}
+          path: pilot
+      - run: python engine/worldcereal_experiment.py --worldcereal worldcereal --baseline baseline --pilot pilot --out worldcereal-experiment
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-worldcereal-incremental-evidence
+          path: worldcereal-experiment/
+          if-no-files-found: error

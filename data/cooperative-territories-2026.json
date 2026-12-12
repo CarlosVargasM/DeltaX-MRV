@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "year": 2026,
+  "scope_note": "No synthetic geometry, no attribution of exploratory area as cooperative property. San Carlos candidate scope remains separate.",
+  "candidate_scope": {
+    "cooperative_id": "SV-05",
+    "territory_id": "SAN-CARLOS-DOS-FTW-CANDIDATES",
+    "scope_type": "candidate_fields_not_cooperative_boundary",
+    "artifact_run": 47357836452,
+    "artifact_name": "san-carlos-ftw-candidate-area",
+    "path": "input/san-carlos-ftw-694ha.geojson",
+    "sha256": "b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4"
+  },
+  "productive_territories": []
+}

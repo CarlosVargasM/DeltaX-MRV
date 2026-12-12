@@ -1,0 +1,66 @@
+name: PILOT-10HA DeltaX Ridge 2026
+on:
+  workflow_dispatch:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-own-ridge.yml','engine/pilot10_own_ridge.py']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  own-ridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - name: Recover exact archived observations and calibration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p evidence/pilot10-ridge-input data/pilot10
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "${{ github.api_url }}/repos/${{ github.repository }}/actions/artifacts/15604596379/zip" -o /tmp/spectral.zip
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "${{ github.api_url }}/repos/${{ github.repository }}/actions/artifacts/15439586600/zip" -o /tmp/calibration.zip
+          (cd /tmp && zip -q -0 "$GITHUB_WORKSPACE/evidence/pilot10-ridge-input/observations-calibration.zip" spectral.zip calibration.zip)
+      - name: Calculate 2026 own-model results
+        run: |
+          python engine/pilot10_own_ridge.py --input evidence/pilot10-ridge-input/observations-calibration.zip --output data/pilot10/deltax-carbon-2026.json --pixels evidence/pilot10-ridge-pixels-2026.csv
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          result=json.loads(Path("data/pilot10/deltax-carbon-2026.json").read_text())
+          def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          m="engine/pilot10_own_ridge.py";i="evidence/pilot10-ridge-input/observations-calibration.zip"
+          sql="BEGIN;\n"
+          sql+="INSERT OR REPLACE INTO own_carbon_models VALUES ('DELTAX-RIDGE-SIX','2026-12-02-negative-filter','"+m+"','"+sha(m)+"','deltax_own_model');\n"
+          sql+="INSERT OR REPLACE INTO own_carbon_inputs VALUES ('PILOT-10HA-2026-OBS-GEDI-CAL','PILOT-10HA',2026,'"+i+"','"+sha(i)+"','deltax_processed_observations');\n"
+          sql+="CREATE TABLE IF NOT EXISTS own_ridge_parameters (code TEXT PRIMARY KEY,value REAL NOT NULL);\n"
+          p=result["model_parameters"]
+          for k,v in [("ridge_lambda",p["ridge_lambda"]),("carbon_fraction",p["carbon_fraction"]),("intercept",p["beta"][0])]+[(n+"_"+k,v) for k,vals in [("mean",p["mu"]),("scale",p["sd"]),("coefficient",p["beta"][1:])] for n,v in zip(p["indices"],vals)]:
+              sql+=f"INSERT OR REPLACE INTO own_ridge_parameters VALUES ('{k}',{v!r});\n"
+          Path("engine/sql/044_pilot10_ridge_parameters.sql").write_text(sql+"COMMIT;\n")
+          PY
+          python engine/own_carbon_provenance.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-own-ridge-2026-results
+          path: |
+            data/pilot10/deltax-carbon-2026.json
+            evidence/pilot10-ridge-pixels-2026.csv
+            evidence/pilot10-ridge-input/observations-calibration.zip
+            engine/pilot10_own_ridge.py
+            engine/sql/044_pilot10_ridge_parameters.sql
+            engine/parameters.py
+            pilot10.html
+            .github/workflows/pilot10-own-ridge.yml
+      - name: Publish replayed results on working branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/pilot10/deltax-carbon-2026.json evidence/pilot10-ridge-pixels-2026.csv evidence/pilot10-ridge-input/observations-calibration.zip engine/sql/044_pilot10_ridge_parameters.sql
+          git diff --cached --quiet && exit 0
+          git commit -m 'PILOT-10HA: own Ridge 2026 observations and reproducible model parameters'
+          git push origin HEAD:mrv-superficies-territoriales

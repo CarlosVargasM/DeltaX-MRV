@@ -1,0 +1,60 @@
+name: San Carlos Dos monthly FTW own-model
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/san-carlos-monthly.yml','engine/san_carlos_monthly.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        month: ['2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47357836452
+          name: san-carlos-ftw-candidate-area
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          python -m unittest discover -s tests -p 'test_formula_execution.py' -v
+          python -m unittest discover -s tests -p 'test_pilot10_monthly.py' -v
+          test "$(sha256sum input/san-carlos-ftw-694ha.geojson | cut -d' ' -f1)" = b5e52b3d453fdd0ae885403aa088dd7a97ba97be1de03dbe3461f97290f16ba4
+      - run: python engine/san_carlos_monthly.py --month ${{ matrix.month }} --source input/san-carlos-ftw-694ha.geojson --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-month-${{ matrix.month }}
+          path: evidence/
+          if-no-files-found: warn
+  aggregate:
+    if: always()
+    needs: monthly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: san-carlos-month-*
+          path: monthly-input
+      - run: python engine/san_carlos_monthly.py --root monthly-input --out summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: san-carlos-monthly-results
+          path: summary/

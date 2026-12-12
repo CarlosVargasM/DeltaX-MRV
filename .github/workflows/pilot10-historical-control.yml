@@ -1,0 +1,89 @@
+name: PILOT-10HA full historical native pixel control
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-historical-control.yml','engine/historical_pixel_control.py','engine/sql/059_historical_pixel_control.sql','tests/test_historical_pixel_control.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    outputs:
+      years: ${{ steps.years.outputs.years }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
+      - run: python -m unittest discover -s tests -p 'test_historical_pixel_control.py' -v
+      - id: years
+        run: |
+          python - <<'PY'
+          import sys, os, json
+          from datetime import datetime, timezone
+          sys.path.insert(0,"engine")
+          from historical_pixel_control import catalogue_extent
+          years=list(range(catalogue_extent().year,datetime.now(timezone.utc).year+1))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("years="+json.dumps(years)+"\n")
+          PY
+  historical:
+    needs: catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        year: ${{ fromJSON(needs.catalogue.outputs.years) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
+      - run: python engine/historical_pixel_control.py --year ${{ matrix.year }} --out history
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-native-${{ matrix.year }}
+          path: history/
+          if-no-files-found: warn
+  compare:
+    needs: historical
+    if: always() && needs.historical.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: historical-native-*
+          path: yearly
+      - run: |
+          python - <<'PY'
+          import sqlite3, pathlib, json
+          root=pathlib.Path("yearly")
+          files=sorted(root.glob("*/history.sqlite"))
+          if not files: raise SystemExit("No historical evidence")
+          db=sqlite3.connect("historical-comparison.sqlite")
+          db.executescript(pathlib.Path("engine/sql/059_historical_pixel_control.sql").read_text())
+          for f in files:
+              db.execute("ATTACH DATABASE ? AS src",(str(f),))
+              for table in ("history_scene","history_pixel"):
+                  db.execute("INSERT OR REPLACE INTO main."+table+" SELECT * FROM src."+table)
+              db.commit()
+              db.execute("DETACH DATABASE src")
+          report={"years":[f.parent.name for f in files],"first_valid":db.execute("SELECT min(day) FROM history_pixel WHERE status='observed'").fetchone()[0],"last_valid":db.execute("SELECT max(day) FROM history_pixel WHERE status='observed'").fetchone()[0],"observations":db.execute("SELECT count(*) FROM history_pixel").fetchone()[0],"comparisons_by_indicator":dict(db.execute("SELECT indicator,count(*) FROM history_seasonal_pairs GROUP BY indicator")),"note":"Signed differences of native observations; no inference of biomass losses."}
+          pathlib.Path("historical-comparison.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          db.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-native-comparison
+          path: |
+            historical-comparison.sqlite
+            historical-comparison.json
+          if-no-files-found: warn

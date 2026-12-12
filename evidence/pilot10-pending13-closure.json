@@ -1,0 +1,20 @@
+{
+  "pilot": "PILOT-10HA",
+  "pending_id": 13,
+  "date": "2026-12-02",
+  "status": "closed_cartographic_estimate",
+  "authorization": "Usuario: ok, cerrar",
+  "source": "OpenStreetMap (complementaria)",
+  "osm_way_id": 559215317,
+  "length_m": 183.5104400847691,
+  "width_tag_m": 2,
+  "area_ha": 0.03648775235399776,
+  "area_m2": 364.8775235399776,
+  "percent_pilot": 0.3650179807064413,
+  "pilot_area_ha": 9.996152048011666,
+  "independently_verified": false,
+  "method": "Buffer de semiancho registrado, extremos planos y recorte al polígono piloto",
+  "source_artifact_id": 15646137546,
+  "prior_step_surfaces_unchanged": true,
+  "scope": "Cierre exclusivo del pendiente 13; no cierra paso 5 ni modifica pendientes 14 y 15."
+}

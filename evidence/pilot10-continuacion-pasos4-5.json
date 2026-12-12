@@ -1,0 +1,54 @@
+{
+  "pilot": "PILOT-10HA",
+  "radar": {
+    "run_id": 46949913902,
+    "artifact_id": 15641769384,
+    "pilot_valid_pairs": 961,
+    "reference_pairs": 577,
+    "measured_ids": [
+      15,
+      16,
+      17,
+      18
+    ],
+    "missing_ids": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "missing_reason": "HTTP 429",
+    "reference_classes": [
+      "Cafe bajo sombra"
+    ],
+    "combined_classification": false
+  },
+  "atl08": {
+    "run_id": 46949236994,
+    "artifact_id": 15641464407,
+    "processed_granules": 54,
+    "excluded_segments": 24,
+    "eligible_segments": 0,
+    "truncated_queries": 7
+  },
+  "step5": {
+    "status": "preliminary_screen_completed",
+    "native_grid_m": 20,
+    "common_cells": 256,
+    "observations": 768,
+    "scl_counts": {
+      "4": 768
+    },
+    "examined_ha": 9.80829968015713,
+    "outside_center_support_ha": 0.18785236785465,
+    "total_ha": 9.996152048011666,
+    "roads_ha": null,
+    "roofs_ha": null,
+    "infrastructure_ha": null,
+    "step1_4_unchanged": true
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "status": "experimental_only",
+  "pilot": "PILOT-10HA",
+  "source": "CA-12 and MARN",
+  "areas_ha": {
+    "arroz": 0,
+    "bosque_coniferas": 0.04,
+    "bosque_latifoliado": 0.1,
+    "cafe": 8.47,
+    "cana_azucar": 0,
+    "coco": 0.28,
+    "frutales_no_especificados": 0,
+    "hortalizas_no_especificadas": 0,
+    "manglar": 0.72,
+    "no_data": 0.38615204801182973
+  },
+  "validation": {
+    "n": 8,
+    "agreement": 0.625,
+    "matrix": {
+      "bosque_coniferas->bosque_coniferas": 1,
+      "cafe->bosque_latifoliado": 1,
+      "cafe->cafe": 3,
+      "manglar->manglar": 1,
+      "coco->hortalizas_no_especificadas": 1,
+      "cana_azucar->hortalizas_no_especificadas": 1
+    }
+  },
+  "test": {
+    "n": 5,
+    "agreement": 0.6,
+    "matrix": {
+      "cana_azucar->hortalizas_no_especificadas": 1,
+      "bosque_coniferas->manglar": 1,
+      "coco->coco": 2,
+      "bosque_coniferas->bosque_coniferas": 1
+    }
+  },
+  "pixel_grid": [
+    "XXXXXXXXXXXXXXXXX",
+    "XBCCCCCCCCCCMMCCC",
+    "XPCMMMCCCOMMCCCCC",
+    "XCMCCCCCCCCMCCCCC",
+    "XCCOCMCCCCMCCCCCC",
+    "XCCCMCCCCCCCCCOOB",
+    "XCMCCCCCCCCCMCCCC",
+    "XCCCCCCCCCMCCCCCC",
+    "XCCCCCCCCCCCCCCCC",
+    "XCCCCCOCCCBCCCCCC",
+    "XCCCCCCCCCCCCCCCC",
+    "XCCMCCCCCCCCCCCCC",
+    "XCCCCCCCCCCCCCCCC",
+    "XCCCCCCCCCCCOCCCC",
+    "XCCCOCCCMCCCCCCCC",
+    "XCCCCCCCCCCCCCCCC",
+    "XMCMCCCCCCCCCCCCC"
+  ],
+  "legend": {
+    "X": "no_data",
+    "C": "cafe",
+    "O": "coco",
+    "P": "bosque_coniferas",
+    "B": "bosque_latifoliado",
+    "M": "manglar",
+    "A": "arroz",
+    "S": "cana_azucar",
+    "F": "frutales_no_especificados",
+    "H": "hortalizas_no_especificadas"
+  },
+  "grid_note": "Index by row and col, support areas from pinned pilot-features.json run 46905107506; step2 class is cultivated for C/O/A/S/F/H; noncultivated for P/B/M; X no_data; partial missing area retained in every cell.",
+  "backup": "https://drive.google.com/file/d/1AlXOwccgPCCRAmaNJ3Y9pNL3TLdMNot7/view",
+  "sha256": "ac78fcdbb0389842d9c906e1424c9252f422f8fa6f3e28e67e0e91a274f8a3fb"
+}

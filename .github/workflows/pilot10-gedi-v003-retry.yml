@@ -1,0 +1,35 @@
+name: Pilot 10ha GEDI V003 corrected reader
+on:
+  workflow_dispatch:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-gedi-v003-retry.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gedi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46905107506
+          name: pilot10-binary-correction-evidence
+          path: input
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'earthaccess>=0.16,<1'
+      - name: GEDI L2B V003 exact field names
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: python engine/pilot10_pending_sources.py --input input --out pending-gedi --task gedi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-gedi-v003-retry
+          path: pending-gedi/
+          if-no-files-found: warn

@@ -1,0 +1,49 @@
+name: Cooperative master migration validation
+on:
+  push:
+    branches: [terminal-bloomberg-territorial, mrv-superficies-territoriales]
+    paths:
+      - '.github/workflows/cooperative-master-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_cooperative_monthly.py' -v
+      - run: node --check cooperatives-2026.js
+      - run: python -m compileall -q engine/cooperative_master.py engine/cooperative_reference_acquisition.py engine/cooperative_reference_resume.py engine/parameters.py engine/service.py engine/task7_policy.py
+      - run: python -m pip install pyproj shapely
+      - name: Validate Task 7 preparation using canonical master
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import sqlite3
+          from parameters import initialize
+          from task7_policy import prepare, policy
+          from cooperative_master import MASTER_URL,load_cooperatives
+          with sqlite3.connect(':memory:') as db:
+              initialize(db)
+              assert policy(db)['registry']==MASTER_URL
+              rows=load_cooperatives()
+              result=prepare(db)
+              assert sum(result.values())==len(rows)
+              assert prepare(db)==result
+              print(result)
+          PY
+      - name: Check active roster references
+        run: |
+          if git grep -n -F 'cooperatives-2026.json' -- '*.py' '*.js' '*.mjs' '*.cjs' '*.yml' '*.yaml' '*.sql' '*.html' ':!.github/workflows/cooperative-master-validation.yml'; then
+            exit 1
+          fi
+          PYTHONPATH=engine python - <<'PY'
+          from cooperative_master import load_cooperatives
+          rows=load_cooperatives()
+          print("Cooperatives:", len(rows))
+          print("Total hectares:", sum(r["reported_area_ha"] for r in rows))
+          print("SV-06:", next(r["name"] for r in rows if r["id"]=="SV-06"))
+          PY

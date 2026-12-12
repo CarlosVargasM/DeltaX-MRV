@@ -1,0 +1,29 @@
+name: ARCHIVED - original 119.60 ha source recheck
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: mrv-spectral-territorial-pilot
+          run-id: 46791629284
+          github-token: ${{ github.token }}
+          path: pinned-evidence
+      - run: python engine/pilot_source_recheck.py pinned-evidence --out source-recheck.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-pilot-direct-source-recheck
+          path: source-recheck.json
+          if-no-files-found: error

@@ -32,7 +32,7 @@ def summary(classes,blocked,inside,resolution_m):
             "note":"SCL preliminary class for each grid pixel, not independent fine-resolution cover. No automatic biomass zero."}
 def require_research_opt_in(allowed):
     if P["allow_exploratory_by_default"]!="true" and allowed is not True:
-        raise RuntimeError("Verified biomass/CO2 blocked: independent coverage and approved model missing. Explicit --experimental required for research only.")
+        raise RuntimeError("Estimaciones experimentales desactivadas por configuración.")
 def verified_product_status():
-    return {"status":"blocked","reason":"No independently validated pixel coverage, vegetation type and applicable approved biomass model",
+    return {"status":"not_verified","reason":"El estado de certificación no impide calcular estimaciones no certificadas con insumos y modelos aplicables",
             "approved_model":P["approved_model_status"],"biomass_t":None,"co2_stock_t":None}

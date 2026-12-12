@@ -1,0 +1,44 @@
+name: PILOT-10HA monthly seasonal validation
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-seasonal-validation.yml','engine/monthly_seasonal_validation.py']
+  workflow_dispatch:
+    inputs:
+      history_run:
+        description: Historical evidence run
+        required: true
+        default: '47413678982'
+      monthly_run:
+        description: Monthly evidence run
+        required: true
+        default: '47413674582'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  seasonal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: historical-native-comparison
+          path: historical
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.history_run || '47413678982' }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-monthly-biomass-co2
+          path: monthly-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.monthly_run || '47413674582' }}
+      - name: Apply historical evidence to monthly results
+        run: python engine/monthly_seasonal_validation.py --historical historical/historical-comparison.sqlite --monthly monthly-source/monthly --out seasonal
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monthly-seasonal-validation
+          path: seasonal/
+          if-no-files-found: warn

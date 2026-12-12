@@ -1,0 +1,6 @@
+# Paso 4 — segunda prueba: comprobación de cobertura archivada
+2026-12-02. Se recuperaron tres artefactos y se cruzaron sus centros con el polígono PILOT-10HA y los 12 polígonos de café IDs 15–26 (exactos del artefacto 15618346597).
+- NASA ATL08, artefacto 15491169387: 2 muestras históricas, 0 dentro del piloto, 0 en las 12 referencias.
+- NASA GEDI L4A, artefacto 15492064751: 0 muestras archivadas.
+- GEDI regional, artefacto 15439157849: 41842 huellas archivadas, 1 centro dentro del piloto (2023-03-06, AGBD 108.6525726 t/ha; no mide sombra), 0 en las referencias. Solo evidencia histórica, no se incorpora como variable de sombra.
+No se ha ejecutado una nueva clasificación combinada: no hay variable estructural elegible en el respaldo. La consulta local a CMR falló por DNS; el intento web tampoco devolvió datos. Esto es una falla de acceso, no prueba de ausencia actual. Se agregó una ejecución específica ATL08 con la geometría vigente y las mismas referencias, reutilizando lector y controles SQL022; no amplía el piloto ni reinicia pasos anteriores. Debe comprobarse la existencia de la ejecución y el resultado antes de afirmar nueva cobertura. Mantener resultados experimentales SQL040 sin alteración. Sin umbrales nuevos, ni visita ni conteo manual.

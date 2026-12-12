@@ -1,0 +1,64 @@
+name: San Carlos Dos FTW candidate area
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/san-carlos-ftw-selection.yml','engine/sql/058_san_carlos_ftw_scope.sql']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46313220099
+          name: selected-parcels-200ha
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Recover and expand real FTW polygons
+        run: |
+          mkdir -p evidence
+          PYTHONPATH=engine python - <<'PY'
+          import json,sqlite3,hashlib
+          from pathlib import Path
+          from select_parcels import select
+          from shapely.geometry import shape,mapping
+          from shapely.ops import unary_union
+          db=sqlite3.connect('evidence/san-carlos-scope.sqlite')
+          db.executescript(Path('engine/sql/058_san_carlos_ftw_scope.sql').read_text())
+          p=dict(db.execute('SELECT parameter,value FROM san_carlos_candidate_scope'))
+          base=json.loads(Path('baseline/selected-parcels.geojson').read_text())
+          assert len(base['features'])==247 and abs(base['metadata']['union_area_ha']-199.2949)<0.0001
+          d=select(float(p['latitude']),float(p['longitude']),float(p['target_area_ha']),int(p['year']),tuple(map(int,p['radii_km'].split(','))))
+          ids={str(f['id']) for f in d['features']}
+          old={str(f['id']) for f in base['features']}
+          d['metadata']['baseline_retained']=len(ids&old)
+          d['metadata']['baseline_missing']=sorted(old-ids)
+          d['metadata']['scope']=p['scope']
+          d['metadata']['ownership']='unverified'
+          d['metadata']['scope_status']='candidate_only'
+          path=Path('evidence/san-carlos-ftw-694ha.geojson')
+          path.write_text(json.dumps(d,allow_nan=False))
+          if d['features']:
+              g=unary_union([shape(f['geometry']) for f in d['features']])
+              assert g.is_valid and not g.is_empty
+              Path('evidence/san-carlos-candidate-union.geojson').write_text(json.dumps(mapping(g)))
+          d['metadata']['source_sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
+          Path('evidence/selection-summary.json').write_text(json.dumps(d['metadata'],indent=2))
+          print('SAN_CARLOS_SELECTION '+json.dumps(d['metadata']),flush=True)
+          db.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: san-carlos-ftw-candidate-area
+          path: evidence/
+          if-no-files-found: warn

@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel,Field
 from nearby_fields import nearby
 from parameters import initialize
+from cooperative_master import load_cooperatives
 
 ROOT=Path(__file__).resolve().parent.parent
 DB=Path(os.environ.get("DELTAX_DB",str(ROOT/"var"/"monitor.sqlite")))
@@ -49,7 +50,22 @@ def parameters():
     with conn() as c:
         c.row_factory=sqlite3.Row
         return {table:[dict(row) for row in c.execute("SELECT * FROM "+table+" ORDER BY code")]
-                for table in ("indicator_parameters","exclusion_parameters","methodology_requirements","cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters")}
+                for table in ("indicator_parameters","exclusion_parameters","methodology_requirements","cloud_filter_parameters", "spatial_resolution_requirements", "indicator_resolution_status", "external_standard_parameters", "biomass_source_parameters", "biomass_quality_rules", "biomass_freshness_parameters", "biomass_fallback_sources", "negative_review_parameters", "negative_review_procedures", "negative_diagnostic_filters", "biomass_cover_rules", "biomass_cover_transitions", "development_governance_requirements", "coverage_screen_classes", "coverage_gate_parameters", "coverage_reference_sources", "radar_source_parameters", "infrastructure_source_parameters", "vegetation_type_rules", "vegetation_reference_classes", "vegetation_type_parameters", "vegetation_vector_classes", "source_access_register", "source_access_events", "lidar_quality_parameters", "regional_source_register", "canopy_reference_parameters", "source_eligibility_policy", "atl08_read_parameters", "territorial_surface_parameters", "territorial_surface_classes")}
+
+
+@app.get("/api/cooperatives/2026")
+def cooperative_monthly():
+    """Read the master registry and the existing monthly observations without recalculation."""
+    with conn() as c:
+        c.row_factory=sqlite3.Row
+        groups=load_cooperatives()
+        territories={r["id"]:dict(r) for r in c.execute("SELECT id,territory_id,territory_status FROM cooperative_registry")}
+        for group in groups:
+            if group["id"] in territories:
+                t=territories[group["id"]]
+                group.update(territory_id=t["territory_id"],territory_status=t["territory_status"])
+        results=[dict(r) for r in c.execute("SELECT * FROM cooperative_monthly ORDER BY cooperative_id,month")]
+    return {"schema_version":1,"year":2026,"cooperatives":groups,"results":results}
 
 app.mount("/viewer",StaticFiles(directory=ROOT/"viewer",html=True),name="viewer")
 app.mount("/data/demo",StaticFiles(directory=ROOT/"data"/"demo"),name="public_demo")

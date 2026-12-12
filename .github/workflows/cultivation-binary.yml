@@ -1,0 +1,41 @@
+name: MRV Step 2 binary correction
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  binary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: mrv-spectral-pilot-10ha
+          run-id: 46883745362
+          github-token: ${{ github.token }}
+          path: pilot
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-experimental-calibration
+          run-id: 46891795492
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-worldcereal-incremental-evidence
+          run-id: 46900460914
+          github-token: ${{ github.token }}
+          path: worldcereal
+      - run: python engine/cultivation_binary.py --pilot pilot --baseline baseline --worldcereal worldcereal --out binary-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pilot10-binary-correction-evidence
+          path: binary-evidence/
+          if-no-files-found: error

@@ -1,0 +1,37 @@
+name: PILOT-10HA corrected NDVI monthly
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-ndvi-correction.yml','engine/ndvi_corrected_monthly.py','engine/sql/061_ndvi_correction.sql']
+  workflow_dispatch:
+    inputs:
+      monthly_run:
+        description: Original MRV monthly evidence run
+        required: true
+        default: '47413674582'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  correction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'scipy>=1.11,<2'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot10-monthly-biomass-co2
+          path: monthly-source
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.monthly_run || '47413674582' }}
+      - run: python engine/ndvi_corrected_monthly.py --monthly monthly-source/monthly --out corrected
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ndvi-corrected-monthly
+          path: corrected/
+          if-no-files-found: warn

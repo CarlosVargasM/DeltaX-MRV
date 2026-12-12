@@ -1,0 +1,46 @@
+name: PILOT-10HA provenance policy check
+on:
+  workflow_dispatch:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/pilot10-dashboard.yml','engine/**','data/pilot10/**','pilot10.html','tests/test_own_carbon_provenance.py']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_coverage_gate.py -v
+      - run: python -m unittest discover -s tests -p test_own_carbon_provenance.py -v
+      - run: python engine/own_carbon_provenance.py
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("pilot10.html").read_text()
+          assert 'fetch("data/pilot10/carbon.json")' not in p
+          assert 'd.origin!=="deltax_own_model"' in p
+          assert 'd.period_year!==2026' in p
+          assert json.loads(Path("evidence/pilot10-esa-reference-2023-2024.json").read_text())["excluded_from_operational_results"]
+          assert not Path("data/pilot10/carbon.json").exists()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot10-triple-provenance-backup
+          path: |
+            AGENTS.md
+            engine/sql/042_own_model_provenance.sql
+            engine/sql/043_triple_provenance.sql
+            engine/own_carbon_provenance.py
+            engine/pilot10_historical_carbon.py
+            tests/test_own_carbon_provenance.py
+            engine/parameters.py
+            tests/test_coverage_gate.py
+            pilot10.html
+            evidence/pilot10-esa-reference-2023-2024.json
+            .github/workflows/pilot10-dashboard.yml

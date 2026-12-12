@@ -11,10 +11,11 @@ from parameters import load
 P={r["parameter"]:r["value"] for r in load()["radar_source_parameters"]}
 MPC=P["mpc_stac"]
 CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
-def main():
-    out=Path("radar-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
-    f=fs[0];geo=f["geometry"];target=date(2026,11,30);start=target-timedelta(days=int(P["pilot_max_age_days"]))
+def main(feature=None, start=None, target=None, out=None, sign_cache=None):
+    sign_cache={} if sign_cache is None else sign_cache
+    out=Path(out or "radar-pilot");out.mkdir(parents=True,exist_ok=True)
+    f=feature if feature is not None else json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"][0]
+    geo=f["geometry"];target=target or date(2026,11,30);start=start or target-timedelta(days=int(P["pilot_max_age_days"]))
     report={"parcel_id":f["id"],"target":str(target),"start":str(start),"status":"not_measured","catalogs":{},"warning":"Radar backscatter is a structural predictor, not direct biomass. No validated model or verified stock."}
     try:
         r=requests.get(CMR,params={"short_name":P["opera_collection"],"bounding_box":",".join(map(str,shape(geo).bounds)),"temporal":str(start)+"T00:00:00Z,"+str(target)+"T23:59:59Z","page_size":100},timeout=45);r.raise_for_status()
@@ -35,7 +36,9 @@ def main():
                         a=item["assets"][pol]
                         href=a["href"]
                         if "blob.core.windows.net" in href:
-                            resp=requests.get("https://planetarycomputer.microsoft.com/api/sas/v1/sign",params={"href":href},timeout=30);resp.raise_for_status();href=resp.json()["href"]
+                            if href not in sign_cache:
+                                resp=requests.get("https://planetarycomputer.microsoft.com/api/sas/v1/sign",params={"href":href},timeout=30);resp.raise_for_status();sign_cache[href]=resp.json()["href"]
+                            href=sign_cache[href]
                         with rasterio.open(href) as ds:
                             g=transform_geom("EPSG:4326",ds.crs,geo)
                             win=geometry_window(ds,[g],boundless=False)
@@ -58,7 +61,10 @@ def main():
                         wr.writerow([item["id"],item["properties"]["datetime"],str(crs),px,py,float(vv[y,x]) if good[y,x] else None,float(vh[y,x]) if good[y,x] else None,10*math.log10(vv[y,x]) if good[y,x] else None,10*math.log10(vh[y,x]) if good[y,x] else None,float(vh[y,x]/vv[y,x]) if good[y,x] else None,"preliminary" if good[y,x] else "unavailable"])
                 report.update(status="rtc_pixels_read_preliminary",scene=item["id"],datetime=item["properties"]["datetime"],metadata=metadata,native_pixel_spacing_m=[abs(tr.a),abs(tr.e)],inside_pixels=int(mask.sum()),valid_pairs=int(good.sum()),vv_mean_linear=float(vv[good].mean()),vh_mean_linear=float(vh[good].mean()),quality="geometric alignment and finite positive backscatter only; layover/shadow and local validation pending")
                 break
-            except Exception as e:report.setdefault("scene_errors",[]).append({"id":item["id"],"error_type":type(e).__name__,"reason":str(e).split("?")[0][:240]})
+            except Exception as e:
+                report.setdefault("scene_errors",[]).append({"id":item["id"],"error_type":type(e).__name__,"reason":str(e).split("?")[0][:240]})
+                if isinstance(e,requests.HTTPError) and e.response is not None and e.response.status_code==429:
+                    report["rate_limited"]=True;break
     except Exception as e:report["catalogs"]["MPC_RTC"]={"error":str(e)[:500]}
     (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False));print(json.dumps(report,allow_nan=False),flush=True)
 if __name__=="__main__":main()

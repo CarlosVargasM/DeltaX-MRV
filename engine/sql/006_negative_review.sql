@@ -9,7 +9,9 @@ INSERT OR IGNORE INTO negative_review_parameters VALUES
 ('NEG-02','normalized_range_min','>=',-1,'index','1.0'),
 ('NEG-03','normalized_range_max','<=',1,'index','1.0'),
 ('NEG-04','denominator_min','>',0.000001,'reflectance','1.0'),
-('NEG-05','recalculation_tolerance','<=',0.000001,'index','1.0');
+('NEG-05','recalculation_tolerance','<=',0.000001,'index','1.0'),
+('NEG-06','negative_alert_percent','>',1.0,'percent','1.1'),
+('NEG-07','calculation_minimum','>=',0,'index','1.2');
 CREATE TABLE IF NOT EXISTS negative_review_procedures (
  code TEXT PRIMARY KEY, step INTEGER NOT NULL UNIQUE, title TEXT NOT NULL,
  procedure TEXT NOT NULL, evidence TEXT NOT NULL, implementation TEXT NOT NULL

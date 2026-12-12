@@ -1,0 +1,2 @@
+# Alcance activo: 10 hectáreas
+Autorización 2026-12-02. Polígono central dentro del piloto original, calculado mediante proyección local equivalente LAEA; área geodésica 9.9999999985 ha. No se afirma que incluya todas las clases. SQL 026 es el registro activo. Las 119,60 ha quedan históricas y no se procesan ni reutilizan para validar este piloto. Ejecutar los cinco pasos consecutivamente. Mantener el umbral informativo y los respaldos. El flujo activo inicia el paso 1; los resultados de clasificación que pueda producir internamente el motor no acreditan pasos 2–5.

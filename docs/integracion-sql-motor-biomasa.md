@@ -1,0 +1,3 @@
+# Integración SQL–motor de biomasa y CO₂
+
+SQL 053 enlaza nueve ecuaciones existentes a un intérprete aritmético restringido. `pixel_carbon.py` utiliza SQL para las conversiones, conservando su comportamiento previo. Las tres ecuaciones de estimación institucional se ejecutan como referencias y no registran un modelo DeltaX nuevo. La ejecución de disponibilidad usa la evidencia real GEDI y ATL08 del PILOT-10HA 2026; no reutiliza el stock ESA ni Ridge. Falta una implementación propia de densidad registrada y sus insumos; no se publica un resultado numérico por este motivo. La prueba de disponibilidad no es cálculo de biomasa por píxel. Los ensayos sintéticos prueban las operaciones, no constituyen resultados del piloto. Se mantienen MOD-10 y PROV-01/02/03.

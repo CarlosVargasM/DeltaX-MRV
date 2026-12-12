@@ -1,0 +1,57 @@
+name: SQL064 CDSE results integration
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-cdse-results.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48192297917
+          github-token: ${{ github.token }}
+          pattern: sql064-territory-*
+          path: input
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48189263407
+          github-token: ${{ github.token }}
+          name: task7-cdse-numeric-evidence
+          path: initial
+      - name: Verify and publish existing numerical observations only
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import json, pathlib, sqlite3
+          observations={}
+          total=0
+          files=sorted(pathlib.Path('input').glob('*/*/extraction.json'))+[pathlib.Path('initial/extraction.json')]
+          assert len(files)==273, len(files)
+          for f in files:
+              r=json.loads(f.read_text())
+              assert r['source']=='CDSE' and r['status']=='numeric_pixels_stored'
+              dbpath=f.parent.parent/'task7.sqlite' if f.parts[0]=='input' else f.parent/'task7.sqlite'
+              with sqlite3.connect(dbpath) as db:
+                  counts=dict(db.execute('SELECT resolution_m,COUNT(*) FROM task7_pixels WHERE cooperative_id=? AND month=? GROUP BY resolution_m',(r['cooperative'],r['month'])))
+              assert sum(counts.values())==r['stored_pixels'],(f,counts)
+              a=r['acquisitions']
+              assert {x['resolution_m'] for x in a}=={10,20}
+              assert all(counts[x['resolution_m']]==x['pixel_count'] for x in a)
+              key=r['cooperative']+'/'+r['month']
+              assert key not in observations
+              observations[key]={'source':'CDSE','period':r['month'],'cooperative':r['cooperative'],'status':'observation_not_monthly_aggregate','stored_pixels':r['stored_pixels'],'acquisitions':a}
+              total+=r['stored_pixels']
+          assert len(observations)==273 and total==4625868
+          pathlib.Path('output/observations.json').write_text(json.dumps(observations,ensure_ascii=False,allow_nan=False))
+          print(json.dumps({'observations':len(observations),'pixels':total,'cooperatives':len({x['cooperative'] for x in observations.values()}),'monthly_aggregation':False}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sql064-verified-observations
+          path: output/

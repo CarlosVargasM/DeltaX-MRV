@@ -1,0 +1,53 @@
+name: CDSE targeted recovery - Marias 93
+on:
+  push:
+    branches: [mrv-superficies-territoriales]
+    paths: ['.github/workflows/task7-cdse-marias93-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdse-marias93-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Recover only SV-08, all 25 months, preserve provenance
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+        run: |
+          mkdir -p recovery
+          for month in 2024-12 2025-{01..12} 2026-{01..12}; do
+            mkdir -p "recovery/$month"
+            python engine/task7_cdse_extract.py --cooperative SV-08 --month "$month" --db recovery/task7.sqlite --out "recovery/$month" || true
+            if grep -Eq 'HTTP (402|403|429)' "recovery/$month/extraction.json"; then
+              echo "Provider access or quota limit; no retry or fallback"
+              break
+            fi
+          done
+          python - <<'PY'
+          import json,pathlib,sqlite3
+          p=pathlib.Path('recovery')
+          data=[json.loads(f.read_text()) for f in sorted(p.glob('*/extraction.json'))]
+          (p/'observations.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          ok=[d for d in data if d['status']=='numeric_pixels_stored']
+          with sqlite3.connect(p/'task7.sqlite') as db:
+              count=db.execute("SELECT count(*) FROM task7_pixels WHERE cooperative_id='SV-08'").fetchone()[0]
+          print(json.dumps({'reports':len(data),'successful_months':len(ok),'stored':count,'products':sum(d.get('stored_product_count',0) for d in ok),'errors':[d['month'] for d in data if d['status']!='numeric_pixels_stored']}))
+          assert count==sum(d.get('stored_pixels',0) for d in ok)
+          assert len(ok)==25, 'Recovery incomplete; see artifact and month reports'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sql067-recovery-SV-08
+          path: recovery/
+          if-no-files-found: error
