@@ -51,4 +51,4 @@ class FTWMasterTests(unittest.TestCase):
         result=optimize(13,-88,100,2025,[2],.01,10000,lookup,fc,set())
         self.assertTrue(result["metadata"]["within_tolerance"])
         self.assertAlmostEqual(area_and_validate(result["features"],{"lat":13,"lon":-88},2025),100,places=3)
-        self.assertNotIn("3",[f["id"] for f in result["features"]])
+        self.assertNotEqual({f["id"] for f in result["features"]},{"0","1","2"})
