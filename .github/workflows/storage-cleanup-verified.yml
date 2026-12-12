@@ -1,0 +1,96 @@
+name: Verify and remove authorized duplicate San Carlos artifacts
+on:
+  push:
+    branches: ['maintenance/verify-storage-20261212']
+    paths: ['.github/workflows/storage-cleanup-verified.yml']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: deltax-storage-cleanup-20261212
+  cancel-in-progress: false
+jobs:
+  verify-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        month: ["2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch branch tips to check explicit dependencies
+        run: git fetch --no-tags --depth=1 origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Compare internal files and delete only identical authorized copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ matrix.month }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, tempfile, zipfile
+          repo=os.environ["GITHUB_REPOSITORY"]
+          month=os.environ["MONTH"]
+          rows=[["2025-12",16208243846,16207498887,16182591592,16179591949],["2026-01",16204566121,16204642631,16178472990,16178936993],["2026-02",16207300727,16204990673,16177511461,16178621375],["2026-03",16207104757,16205910497,16179123261,16178683362],["2026-04",16207373795,16206323089,16180730339,16178188995],["2026-05",16209025317,16208641823,16181648169,16179398634],["2026-06",16203630289,16203670712,16176878910,16177886799],["2026-07",16208060877,16202148631,16176514493,16177999504],["2026-08",16206292039,16206246767,16178194213,16179578788],["2026-09",16206645092,16201119887,16179951236,16177667085],["2026-10",16202851221,16201845407,16177173016,16175791717],["2026-11",16202474010,16201718465,16178790461,16177235670],["2026-12",16203991308,16201117606,16179155007,16175861793]]
+          row=next(r for r in rows if r[0]==month)
+          runs=[48135311764,48133208170,48078171761,48078050198]
+          endpoint=f"repos/{repo}/actions/artifacts/"
+          def api(*args):
+              return subprocess.check_output(["gh","api",*map(str,args)])
+          def metadata(aid,run):
+              m=json.loads(api(endpoint+str(aid)))
+              assert m["id"]==aid and m["name"]=="san-carlos-month-"+month
+              assert m["workflow_run"]["id"]==run and not m["expired"]
+              return m
+          def manifest(aid,meta):
+              with tempfile.TemporaryDirectory() as d:
+                  p=pathlib.Path(d)/"data.zip"
+                  with p.open("wb") as out:
+                      subprocess.run(["gh","api",endpoint+str(aid)+"/zip"],stdout=out,check=True)
+                  assert p.stat().st_size>0
+                  result={}
+                  with zipfile.ZipFile(p) as z:
+                      for f in z.infolist():
+                          if f.is_dir(): continue
+                          assert f.filename not in result, "duplicate entry"
+                          h=hashlib.sha256()
+                          with z.open(f) as stream:
+                              while block:=stream.read(1024*1024): h.update(block)
+                          result[f.filename]=(f.file_size,h.hexdigest())
+                  assert result and any(n.endswith("pixels.sqlite") for n in result) and any(n.endswith("summary.json") for n in result)
+                  return result
+          def has_ref(aid,run):
+              refs=subprocess.check_output(["git","for-each-ref","--format=%(refname)","refs/remotes/origin"],text=True).splitlines()
+              assert refs
+              for ref in refs:
+                  if ref.endswith("/maintenance/verify-storage-20261212") or ref.endswith("/HEAD"): continue
+                  p=subprocess.run(["git","grep","-l","-F","-e",str(aid),"-e",str(run),ref,"--","."],capture_output=True,text=True)
+                  if p.returncode==0:
+                      print("PRESERVE explicit reference:",aid,ref,p.stdout[:1000],flush=True)
+                      return True
+                  if p.returncode!=1: raise RuntimeError(p.stderr)
+              return False
+          keep=row[1]
+          km=metadata(keep,runs[0])
+          base=manifest(keep,km)
+          print("RETAIN",keep,"files",len(base),"manifest SHA256",hashlib.sha256(json.dumps(base,sort_keys=True).encode()).hexdigest(),flush=True)
+          for aid,run in zip(row[2:],runs[1:]):
+              try:
+                  m=metadata(aid,run)
+                  if has_ref(aid,run): continue
+                  if manifest(aid,m)!=base:
+                      print("PRESERVE different internal content",aid,flush=True)
+                      continue
+                  # Recheck the retained artifact and candidate immediately before deleting.
+                  current=metadata(keep,runs[0])
+                  now=metadata(aid,run)
+                  assert current.get("digest")==km.get("digest") and now.get("digest")==m.get("digest")
+                  print("VERIFIED identical internal files; deleting authorized artifact",aid,flush=True)
+                  api("--method","DELETE",endpoint+str(aid))
+                  response=subprocess.run(["gh","api",endpoint+str(aid)],capture_output=True,text=True)
+                  assert response.returncode!=0 and "404" in response.stderr, "deletion not verified"
+                  print("DELETED_VERIFIED",aid,m["size_in_bytes"],flush=True)
+              except Exception as e:
+                  print("NOT_CONFIRMED",aid,repr(e),flush=True)
+                  raise
+          PY
