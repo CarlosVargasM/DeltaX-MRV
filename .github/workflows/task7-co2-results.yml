@@ -42,7 +42,8 @@ jobs:
           cfg=config(model)
           assert cfg['approved'] and cfg['version']=='2' and cfg['selected']==['NDVI']
           assert cfg['intercept']==-16 and cfg['predictors']['NDVI']['coefficient']==80
-          roster=json.load(open('data/cooperatives-2026.json'))['cooperatives']
+          from cooperative_master import load_cooperatives
+          roster=load_cooperatives()
           months=['2025-12']+[f'2026-{i:02}' for i in range(1,13)]
           results={}
           sources=list(pathlib.Path('input').glob('*/task7.sqlite'))+[pathlib.Path('initial/task7.sqlite')]

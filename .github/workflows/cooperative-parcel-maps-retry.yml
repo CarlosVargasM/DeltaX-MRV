@@ -46,9 +46,10 @@ jobs:
           year = 2025
           resolution = 10
           groups = 7
-          register = json.loads(Path("data/cooperatives-2026.json").read_text())
+          from cooperative_master import load_cooperatives
+          register = load_cooperatives()
           pending = {"SV-02", "SV-04", "SV-06", "SV-07", "SV-17", "SV-20", "SV-25"}
-          cooperatives = [c for c in register["cooperatives"] if c["id"] in pending]
+          cooperatives = [c for c in register if c["id"] in pending]
           assert len(cooperatives) == len(pending)
           connection = db()
 

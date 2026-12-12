@@ -19,7 +19,10 @@ jobs:
         run: |
           python - <<'PY'
           import json,os,pathlib
-          registry=json.loads(pathlib.Path('data/cooperatives-2026.json').read_text())['cooperatives']
+          import sys
+          sys.path.insert(0, 'engine')
+          from cooperative_master import load_cooperatives
+          registry=load_cooperatives()
           manifest=json.loads(pathlib.Path('data/cooperative-territories-2026.json').read_text())
           ids={c['id'] for c in registry}
           assert len(ids)==25
