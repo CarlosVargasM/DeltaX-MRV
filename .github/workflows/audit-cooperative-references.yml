@@ -1,0 +1,103 @@
+name: Audit cooperative references in all DeltaX repositories
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-cooperative-references.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read-only audit of every branch and unique text blob
+        shell: bash
+        run: |
+          python - <<'PY'
+          import collections, concurrent.futures, json, pathlib, re, subprocess, tempfile, unicodedata
+          repos="CO2 EarthEngine GeoVerify Forecast Satellite AgroEconomy TerritorialImpact LiDAR Leaf Water Risk FoodSecurity EarlyWarning WFP Climate Soil MarketAccess Insurance Field Biodiversity".split()
+          master=json.loads(pathlib.Path("engine/DeltaX-Master-Cooperatives.json").read_text())
+          def norm(s):
+              return "".join(c for c in unicodedata.normalize("NFKD",s.casefold()) if not unicodedata.combining(c))
+          names={}
+          for c in master:
+              for k in ("name","short_name","legal_name"):
+                  v=norm(c.get(k) or "").strip()
+                  if len(v)>=5: names[v]=c["id"]
+          names["apaosiete"]="SV-06"
+          names["san carlos dos"]="SV-05"
+          # Also match spelling without spaces or punctuation for name and id references.
+          terms=re.compile(r"(?<![a-z0-9])(?:"+"|".join(re.escape(n) for n in sorted(names,key=len,reverse=True))+r")(?![a-z0-9])")
+          ids=re.compile(r"(?<![A-Za-z0-9])SV[-_ ]?(?:0[1-9]|1[0-9]|2[0-5])(?![0-9])",re.I)
+          legacy=re.compile(r"DeltaX-Master-Cooperatives|cooperatives-2026\.json|cooperative_master_register\.json|shared_registry_cooperatives\.json|DeltaX[-_]MRV[-_](?:V6|V15|V16|Revision)|DeltaX_Padron_25",re.I)
+          coordinates={}
+          for c in master:
+              r=c.get("reference") or {}
+              if isinstance(r.get("lat"),(int,float)) and isinstance(r.get("lon"),(int,float)):
+                  coordinates[c["id"]]=(round(r["lat"],5),round(r["lon"],5))
+          number=re.compile(r"(?<![\d.])-?\d+\.\d{4,}(?![\d.])")
+          def git(d,*args):
+              return subprocess.check_output(["git","-C",str(d),*args],stderr=subprocess.PIPE)
+          def inspect(repo):
+              result={"repo":repo,"branches":[],"files":0,"text_blobs":0,"binary_blobs":0,"errors":[],"hits":[]}
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      d=pathlib.Path(tmp)/"repo"
+                      subprocess.run(["git","clone","--quiet","--bare","https://github.com/CarlosVargasM/DeltaX-"+repo+".git",str(d)],check=True,capture_output=True,timeout=90)
+                      refs=git(d,"for-each-ref","--format=%(refname)","refs/heads").decode().splitlines()
+                      result["branches"]=[r.removeprefix("refs/heads/") for r in refs]
+                      blobs=collections.defaultdict(set)
+                      for ref in refs:
+                          for line in git(d,"ls-tree","-r","-z",ref).split(b"\0"):
+                              if not line: continue
+                              head,p=line.split(b"\t",1)
+                              mode,typ,sha=head.decode().split()
+                              if typ=="blob": blobs[sha].add((ref.removeprefix("refs/heads/"),p.decode("utf-8","replace")))
+                      result["files"]=sum(len(v) for v in blobs.values())
+                      for sha,locations in blobs.items():
+                          try: raw=git(d,"cat-file","blob",sha)
+                          except Exception as e:
+                              result["errors"].append({"sha":sha,"error":str(e)});continue
+                          if b"\0" in raw:
+                              result["binary_blobs"]+=1;continue
+                          try: s=raw.decode("utf-8-sig")
+                          except UnicodeDecodeError:
+                              result["binary_blobs"]+=1;continue
+                          result["text_blobs"]+=1
+                          ss=norm(s)
+                          found_ids={m.group(0).upper().replace("_","-").replace(" ","-") for m in ids.finditer(s)}
+                          found_names={m.group(0) for m in terms.finditer(ss)}
+                          found_legacy=sorted(set(legacy.findall(s)))
+                          nums={round(float(m.group(0)),5) for m in number.finditer(s)}
+                          gps=[i for i,(a,b) in coordinates.items() if a in nums and b in nums]
+                          if not(found_ids or found_names or found_legacy or gps): continue
+                          bypath=collections.defaultdict(list)
+                          for branch,p in locations: bypath[p].append(branch)
+                          samples=[]
+                          for n,line in enumerate(s.splitlines(),1):
+                              if ids.search(line) or terms.search(norm(line)) or legacy.search(line):
+                                  samples.append({"line":n,"text":line.strip()[:220]})
+                                  if len(samples)>=3:break
+                          for p,branches in sorted(bypath.items()):
+                              result["hits"].append({"path":p,"branches":sorted(branches),"blob":sha,"ids":sorted(found_ids),"names":sorted(found_names),"legacy":found_legacy,"gps":gps,"samples":samples})
+              except Exception as e: result["errors"].append(str(e))
+              return result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              reports=list(pool.map(inspect,repos))
+          pathlib.Path("cooperative-reference-audit.json").write_text(json.dumps(reports,ensure_ascii=False,indent=2))
+          for r in reports:
+              print("SUMMARY",json.dumps({k:v for k,v in r.items() if k!="hits"}|{"hit_count":len(r["hits"])},ensure_ascii=False))
+              for h in r["hits"]:
+                  print("HIT",json.dumps({"repo":r["repo"],**h},ensure_ascii=False))
+          print("TOTAL",json.dumps({"repos":len(reports),"branches":sum(len(r["branches"]) for r in reports),"files":sum(r["files"] for r in reports),"text_blobs":sum(r["text_blobs"] for r in reports),"binary_blobs":sum(r["binary_blobs"] for r in reports),"hits":sum(len(r["hits"]) for r in reports),"errors":sum(len(r["errors"]) for r in reports)}))
+          if any(r["errors"] for r in reports):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-reference-audit
+          path: cooperative-reference-audit.json
