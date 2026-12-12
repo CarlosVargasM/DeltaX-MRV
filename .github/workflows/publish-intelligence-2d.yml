@@ -188,6 +188,26 @@ jobs:
            }finally{await browser.close()}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Checkout complementary historical terminal
+        uses: actions/checkout@v4
+        with:
+          path: archive-source
+          persist-credentials: false
+      - name: Validate and add historical terminal without replacing existing viewer
+        run: |
+          node --check archive-source/intelligence/terminal.mjs
+          node --test archive-source/intelligence/archive.test.mjs
+          mkdir -p site/intelligence site/data/demo
+          cp archive-source/intelligence/{index.html,terminal.css,terminal.mjs,archive.mjs,methodology.md} site/intelligence/
+          cp archive-source/data/demo/{monthly-history-summary.json,h3-selection.geojson,carbon-summary.json} site/data/demo/
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('site/viewer/buffer.html')
+          s=p.read_text()
+          link='<a href="../intelligence/" style="position:fixed;right:8px;bottom:4px;z-index:1000;background:#18222b;color:#91d6f5;padding:4px;font:11px monospace">ARCHIVO HISTÓRICO</a>'
+          assert '</body>' in s
+          p.write_text(s.replace('</body>',link+'</body>',1))
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
