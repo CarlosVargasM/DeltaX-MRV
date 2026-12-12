@@ -15,6 +15,8 @@ jobs:
           python-version: '3.12'
       - run: python engine/shared_registry.py shared-registry.sqlite
       - run: python engine/shared_registry.py shared-registry.sqlite
+      - run: python engine/shared_registry_seed.py shared-registry.sqlite
+      - run: python engine/shared_registry_seed.py shared-registry.sqlite
       - uses: actions/upload-artifact@v4
         with:
           name: shared-registry
