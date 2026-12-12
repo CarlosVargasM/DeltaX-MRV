@@ -1,0 +1,44 @@
+name: Remove authorized obsolete 247 parcel historical pilot results
+on:
+  push:
+    branches: ['maintenance/verify-storage-20261212']
+    paths: ['.github/workflows/pilot-cleanup-authorized.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Delete only the 80 inventoried pilot result artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, subprocess, os, time
+          repo=os.environ["GITHUB_REPOSITORY"]
+          items=[{"id":15339651783,"name":"monthly-2026-07","b":755469,"run":46331098566},{"id":15339561506,"name":"monthly-2026-10","b":783299,"run":46331098566},{"id":15339525683,"name":"monthly-2026-01","b":1144910,"run":46331098566},{"id":15339441228,"name":"monthly-2026-05","b":836316,"run":46331098566},{"id":15339432110,"name":"monthly-2026-09","b":824915,"run":46331098566},{"id":15339376769,"name":"monthly-2026-06","b":876746,"run":46331098566},{"id":15339320912,"name":"monthly-2025-11","b":1055816,"run":46331098566},{"id":15339218051,"name":"monthly-2026-08","b":1113201,"run":46331098566},{"id":15339160701,"name":"monthly-2025-04","b":1104689,"run":46331098566},{"id":15339147749,"name":"monthly-2025-12","b":1553355,"run":46331098566},{"id":15339071584,"name":"monthly-2025-10","b":962204,"run":46331098566},{"id":15339062003,"name":"monthly-2026-03","b":1374633,"run":46331098566},{"id":15338983349,"name":"five-year-monthly-history","b":11474674,"run":46331098566},{"id":15338901829,"name":"monthly-2025-08","b":1181476,"run":46331098566},{"id":15338811252,"name":"monthly-2024-05","b":745310,"run":46331098566},{"id":15338755706,"name":"monthly-2023-08","b":715441,"run":46331098566},{"id":15338656960,"name":"monthly-2024-02","b":1009639,"run":46331098566},{"id":15338624751,"name":"monthly-2026-02","b":1008814,"run":46331098566},{"id":15338601239,"name":"monthly-2023-04","b":895883,"run":46331098566},{"id":15338561210,"name":"monthly-2023-12","b":1047137,"run":46331098566},{"id":15338544363,"name":"monthly-2025-06","b":832090,"run":46331098566},{"id":15338514001,"name":"monthly-2025-01","b":1039387,"run":46331098566},{"id":15338510267,"name":"monthly-2022-05","b":37057,"run":46331098566},{"id":15338502400,"name":"monthly-2024-06","b":242231,"run":46331098566},{"id":15338502069,"name":"monthly-2024-10","b":678818,"run":46331098566},{"id":15338436484,"name":"monthly-2021-11","b":1055733,"run":46331098566},{"id":15338429571,"name":"monthly-2025-09","b":839306,"run":46331098566},{"id":15338414002,"name":"monthly-2024-12","b":1184473,"run":46331098566},{"id":15338383202,"name":"monthly-2024-01","b":1179334,"run":46331098566},{"id":15338379958,"name":"monthly-2026-04","b":1275670,"run":46331098566},{"id":15338373839,"name":"monthly-2024-09","b":876745,"run":46331098566},{"id":15338319583,"name":"monthly-2025-05","b":735661,"run":46331098566},{"id":15338289170,"name":"monthly-2025-07","b":936881,"run":46331098566},{"id":15338277182,"name":"monthly-2023-10","b":972327,"run":46331098566},{"id":15338271522,"name":"monthly-2023-05","b":421980,"run":46331098566},{"id":15338264914,"name":"monthly-2025-03","b":1317285,"run":46331098566},{"id":15338242135,"name":"monthly-2023-09","b":1130085,"run":46331098566},{"id":15338199106,"name":"monthly-2025-02","b":969941,"run":46331098566},{"id":15338146339,"name":"monthly-2022-11","b":37057,"run":46331098566},{"id":15338126343,"name":"monthly-2022-07","b":37057,"run":46331098566},{"id":15338093680,"name":"monthly-2024-07","b":899206,"run":46331098566},{"id":15338074496,"name":"monthly-2024-03","b":1173756,"run":46331098566},{"id":15338054408,"name":"monthly-2024-08","b":1021184,"run":46331098566},{"id":15338022964,"name":"monthly-2023-01","b":1304778,"run":46331098566},{"id":15338012956,"name":"monthly-2023-02","b":997708,"run":46331098566},{"id":15337948887,"name":"monthly-2024-04","b":973658,"run":46331098566},{"id":15337904627,"name":"monthly-2024-11","b":634704,"run":46331098566},{"id":15337858735,"name":"monthly-2022-08","b":37057,"run":46331098566},{"id":15337824506,"name":"monthly-2022-12","b":994045,"run":46331098566},{"id":15337788565,"name":"monthly-2023-07","b":1040796,"run":46331098566},{"id":15337769538,"name":"monthly-2023-11","b":1031560,"run":46331098566},{"id":15337634063,"name":"monthly-2022-10","b":37057,"run":46331098566},{"id":15337623179,"name":"monthly-2022-02","b":37057,"run":46331098566},{"id":15337603137,"name":"monthly-2022-03","b":37057,"run":46331098566},{"id":15337534306,"name":"monthly-2022-01","b":37057,"run":46331098566},{"id":15337359753,"name":"monthly-2023-03","b":881277,"run":46331098566},{"id":15337319784,"name":"monthly-2022-09","b":37057,"run":46331098566},{"id":15337293721,"name":"monthly-2022-06","b":37057,"run":46331098566},{"id":15337213771,"name":"monthly-2022-04","b":37057,"run":46331098566},{"id":15337204953,"name":"monthly-2021-12","b":1064716,"run":46331098566},{"id":15337189889,"name":"monthly-2023-06","b":809556,"run":46331098566},{"id":15412205180,"name":"monthly-series-results","b":4458,"run":46488966755},{"id":15336085018,"name":"year-2025-shard-0","b":292797,"run":46325058879},{"id":15335875954,"name":"year-2025-shard-3","b":165777,"run":46325058879},{"id":15335750636,"name":"historical-comparison-2025-2026","b":140892,"run":46325058879},{"id":15335595888,"name":"year-2026-shard-2","b":501131,"run":46325058879},{"id":15335328574,"name":"year-2026-shard-0","b":297917,"run":46325058879},{"id":15335288861,"name":"year-2026-shard-1","b":475635,"run":46325058879},{"id":15335229082,"name":"year-2025-shard-1","b":458792,"run":46325058879},{"id":15335184484,"name":"year-2026-shard-3","b":176127,"run":46325058879},{"id":15334739300,"name":"year-2025-shard-2","b":501392,"run":46325058879},{"id":15335315530,"name":"year-2025-shard-2","b":501613,"run":46323361165},{"id":15335295687,"name":"year-2026-shard-2","b":501152,"run":46323361165},{"id":15335042097,"name":"year-2025-shard-3","b":177913,"run":46323361165},{"id":15334788111,"name":"year-2025-shard-0","b":298086,"run":46323361165},{"id":15334781921,"name":"year-2025-shard-1","b":475987,"run":46323361165},{"id":15334747022,"name":"year-2026-shard-1","b":475591,"run":46323361165},{"id":15334577641,"name":"year-2026-shard-0","b":297839,"run":46323361165},{"id":15334439522,"name":"historical-comparison-2025-2026","b":25824,"run":46323361165},{"id":15334133975,"name":"year-2026-shard-3","b":177683,"run":46323361165}]
+          def api(*args):
+              return subprocess.run(["gh","api",*args],capture_output=True,text=True)
+          for a in items:
+              url=f"repos/{repo}/actions/artifacts/{a['id']}"
+              r=api(url)
+              if r.returncode:
+                  if "404" in r.stderr:
+                      print("ALREADY_ABSENT",a["id"],flush=True)
+                      continue
+                  raise RuntimeError(r.stderr)
+              m=json.loads(r.stdout)
+              assert m["id"]==a["id"] and m["name"]==a["name"] and m["workflow_run"]["id"]==a["run"] and m["size_in_bytes"]==a["b"]
+              d=api("--method","DELETE",url)
+              if d.returncode: raise RuntimeError(d.stderr)
+              for attempt in range(5):
+                  v=api(url)
+                  if v.returncode and "404" in v.stderr:
+                      print("DELETED_VERIFIED",a["id"],a["b"],flush=True)
+                      break
+                  time.sleep(2)
+              else:
+                  print("CHECK_INVENTORY",a["id"],flush=True)
+          PY
