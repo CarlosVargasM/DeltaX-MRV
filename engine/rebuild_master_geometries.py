@@ -11,6 +11,7 @@ from shapely.geometry import shape
 from shapely.ops import transform, unary_union
 from ftw_parcels import db, query
 from select_parcels import select
+from optimize_ftw import optimize
 
 ROOT=Path(__file__).resolve().parents[1]
 MASTER=ROOT/"engine/DeltaX-Master-Cooperatives.json"
@@ -79,18 +80,46 @@ def compare(current,old_record):
 def extract(group,groups,out):
     master,sha=read_master();p=config();year=int(p["source_year"]);tolerance=float(p["relative_tolerance"])
     old=json.loads(PREVIOUS.read_text())["cooperatives"] if PREVIOUS.exists() else {}
+    old_fc={}
+    for k,v in old.items():
+        if v.get("geometry_gzip"):
+            raw=gzip.decompress(base64.b64decode(v["geometry_gzip"],validate=True))
+            assert digest(raw)==v["sha256"]
+            old_fc[k]=json.loads(raw)
+    old_ids={k:{str(f["id"]) for f in fc["features"]} for k,fc in old_fc.items()}
     for ident in sorted(master)[group::groups]:
         row=master[ident];point=row.get(p["reference"]) or {};target=row.get(p["area_target"])
         result={"cooperative_id":ident,"master_sha256":sha,"status":"error","source":"FTW 2e","source_year":year,
             "target_ha":target,"reference":point,"geometry_gzip":None,"sha256":None,"parcel_count":0,"union_area_ha":None,
             "difference_ha":None,"within_tolerance":False,"attempts":[]}
         try:
+            previous=old.get(ident,{})
+            compatible=(ident in old_fc and previous.get("status")=="validated" and previous.get("target_ha")==target
+                        and previous.get("reference",{}).get("lat")==point.get("lat") and previous.get("reference",{}).get("lon")==point.get("lon")
+                        and previous.get("source_year")==year)
+            if compatible and abs(previous["union_area_ha"]-target)<=target*tolerance:
+                # Preserve exact previous GeoJSON bytes for the 11 compliant records.
+                result=dict(previous)
+                result.update(master_sha256=sha,optimization_status="preserved_within_tolerance")
+                (out/"geojson").mkdir(parents=True,exist_ok=True)
+                (out/"geojson"/(ident+".geojson")).write_bytes(gzip.decompress(base64.b64decode(result["geometry_gzip"])))
+                dump(out/"records"/(ident+".json"),result)
+                print("FTW",ident,"preserved",target,result["union_area_ha"],flush=True)
+                continue
             conn=db()
             try:
                 def lookup(bounds,year,limit):return query(bounds,year=year,limit=limit,connection=conn)
-                fc=select_cooperative(row,p,lookup)
+                fc=old_fc[ident] if compatible else select_cooperative(row,p,lookup)
+                if fc["features"] and abs(area_and_validate(fc["features"],point,year)-target)>target*tolerance:
+                    reserved=set().union(*(ids for k,ids in old_ids.items() if k!=ident))
+                    fc=optimize(point["lat"],point["lon"],target,year,tuple(map(float,p["radii_km"].split(","))),
+                        tolerance,int(p["query_limit"]),lookup,fc,reserved,
+                        units=int(p["optimizer_area_units"]),passes=int(p["optimizer_overlap_passes"]))
+                result["optimization_status"]="evaluated" if "optimization_history" in fc["metadata"] else "initial_selection"
             finally:conn.close()
-            result["attempts"]=fc["metadata"]["search_history"]
+            result["attempts"]=fc["metadata"]["search_history"]+fc["metadata"].get("optimization_history",[])
+            result["optimization_stop_reason"]=fc["metadata"].get("optimization_stop_reason")
+            result["optimization_improved"]=fc["metadata"].get("optimization_improved",False)
             result["selected_radius_km"]=fc["metadata"]["selected_radius_km"]
             result["stop_reason"]=fc["metadata"]["stop_reason"]
             if fc["metadata"]["search_truncated"]:raise ValueError("FTW query truncated")
@@ -141,7 +170,7 @@ def consolidate(indir,out):
       "run_url":url,"validated":n,"within_tolerance":matched,"total":len(master),"parameters":p,
       "shared_parcel_pairs":overlaps,"cooperatives":records}
     dump(out/"DeltaX-Master-Geometries.json",result)
-    report=[{"id":k,**{f:r.get(f) for f in ("status","target_ha","parcel_count","union_area_ha","difference_ha","relative_difference_pct","within_tolerance","sha256","error","comparison","attempts")}} for k,r in records.items()]
+    report=[{"id":k,**{f:r.get(f) for f in ("status","target_ha","parcel_count","union_area_ha","difference_ha","relative_difference_pct","within_tolerance","sha256","error","comparison","attempts","optimization_status","optimization_stop_reason","optimization_improved")}} for k,r in records.items()]
     dump(out/"validation.json",{"run":run,"master_sha256":sha,"parameters":p,"validated":n,"within_tolerance":matched,"total":len(master),"shared_parcel_pairs":overlaps,"rows":report})
     (out/"DeltaX-Master-Cooperatives-Backup.json").write_bytes(MASTER.read_bytes())
     with sqlite3.connect(out/"ftw-geometry-run.sqlite") as c:

@@ -6,6 +6,7 @@ on:
       - 'engine/DeltaX-Master-Cooperatives.json'
       - 'engine/sql/023_ftw_selection.sql'
       - 'engine/select_parcels.py'
+      - 'engine/optimize_ftw.py'
       - 'engine/rebuild_master_geometries.py'
       - '.github/workflows/rebuild-master-geometries.yml'
   workflow_dispatch:

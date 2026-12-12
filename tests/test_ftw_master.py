@@ -34,3 +34,21 @@ class FTWMasterTests(unittest.TestCase):
         self.assertEqual(calls[0],(2025,10000))
         self.assertTrue(result["features"])
         self.assertAlmostEqual(area_and_validate(result["features"],row["reference"],2025),result["metadata"]["union_area_ha"],places=3)
+
+    def test_combination_can_skip_large_field(self):
+        from optimize_ftw import optimize
+        from pyproj import CRS,Transformer
+        from shapely.ops import transform
+        local=CRS.from_proj4("+proj=laea +lat_0=13 +lon_0=-88 +datum=WGS84 +units=m")
+        inverse=Transformer.from_crs(local,"EPSG:4326",always_xy=True).transform
+        areas=[40,35,18,20,5,2]
+        fields=[]
+        for i,a in enumerate(areas):
+            g=transform(inverse,box(i*300,0,i*300+200,a*50))
+            fields.append({"type":"Feature","id":str(i),"geometry":mapping(g),"properties":{"source":"FTW","year":2025}})
+        def lookup(bounds,year,limit):return {"features":fields,"metadata":{"truncated":False}}
+        fc={"features":fields[:3],"metadata":{"selected_radius_km":2,"search_history":[]}}
+        result=optimize(13,-88,100,2025,[2],.01,10000,lookup,fc,set())
+        self.assertTrue(result["metadata"]["within_tolerance"])
+        self.assertAlmostEqual(area_and_validate(result["features"],{"lat":13,"lon":-88},2025),100,places=3)
+        self.assertNotIn("3",[f["id"] for f in result["features"]])

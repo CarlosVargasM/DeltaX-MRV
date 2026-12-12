@@ -5,3 +5,8 @@
 - Salida: engine/DeltaX-Master-Geometries.json. Geometría candidata y control separado de tolerancia; no se acredita propiedad por similitud de área. Los duplicados entre cooperativas se reportan, no se reasignan.
 - GitHub Actions: rebuild-master-geometries.yml, manual o al cambiar el maestro / parámetros / motor. Los GeoJSON, copia fechada del maestro de entrada y base SQLite de ejecución quedan en artefactos; en Git se conserva la versión geométrica anterior y la evidencia SQL/JSON en backups/ftw/fecha-vRUN-ATTEMPT.
 - Si falta una geometría válida, el maestro previo se conserva y se entregan las evidencias de error. Una geometría válida fuera del 1 % queda explícitamente marcada. No se ajusta ni recorta para forzar la superficie. No se calculan biomasa, carbono o CO2.
+
+## Optimización de combinaciones (v1.2)
+- Conserva byte a byte las geometrías previas dentro del 1 % si coinciden año, coordenadas y superficie registrada. Para las restantes, evalúa combinaciones de campos completos en los 76 radios. Se conserva el mejor resultado previo si no mejora.
+- Subset sum discreto determinista (4000 unidades por superficie objetivo, hasta 3 correcciones por solapamiento por conjunto); no constituye una búsqueda exhaustiva ni una prueba de óptimo global. Cada combinación se verifica con unión LAEA real, sin recortes. Se prioriza tolerancia, luego menos IDs compartidos con otras geometrías previas y proximidad; fuera de tolerancia se prioriza menor diferencia absoluta.
+- Primero considera campos sin IDs de las demás cooperativas previas, luego todos los campos. La evaluación paralela no garantiza exclusividad entre nuevas propuestas; los solapamientos resultantes se reportan sin reasignar parcelas. No acredita pertenencia.
