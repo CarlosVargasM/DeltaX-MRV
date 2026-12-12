@@ -1,0 +1,27 @@
+"""Seed country roots and documented source catalog; no fabricated observations."""
+import sqlite3
+import sys
+from datetime import datetime, timezone
+from shared_registry import initialize
+
+COUNTRIES = [('SV','El Salvador'),('PE','Perú'),('DO','República Dominicana'),('PA','Panamá')]
+SOURCES = [
+('copernicus','Copernicus Data Space','ESA / EU','https://dataspace.copernicus.eu/','weekly'),
+('nasa-power','NASA POWER','NASA','https://power.larc.nasa.gov/','source publication'),
+('soilgrids','SoilGrids','ISRIC','https://soilgrids.org/','source publication'),
+('gaez','GAEZ V5','FAO','https://gaez.fao.org/','source publication'),
+('gbif','GBIF occurrences','GBIF','https://www.gbif.org/','source publication'),
+('hdx','Humanitarian Data Exchange','OCHA','https://data.humdata.org/','source publication'),
+]
+def seed(path):
+    initialize(path)
+    now=datetime.now(timezone.utc).isoformat()
+    with sqlite3.connect(path) as db:
+        db.execute('PRAGMA foreign_keys=ON')
+        db.executemany('INSERT OR IGNORE INTO territories(id,country,name,updated_at) VALUES(?,?,?,?)',[(c,c,n,now) for c,n in COUNTRIES])
+        db.executemany('INSERT OR IGNORE INTO sources(id,name,institution,url,update_policy,updated_at) VALUES(?,?,?,?,?,?)',[(*s,now) for s in SOURCES])
+        assert db.execute('SELECT COUNT(*) FROM territories WHERE id IN (?,?,?,?)',tuple(c for c,n in COUNTRIES)).fetchone()[0]==4
+        assert db.execute('SELECT COUNT(*) FROM sources WHERE id IN (?,?,?,?,?,?)',tuple(s[0] for s in SOURCES)).fetchone()[0]==6
+    return initialize(path)
+if __name__=='__main__':
+    print(seed(sys.argv[1]))
