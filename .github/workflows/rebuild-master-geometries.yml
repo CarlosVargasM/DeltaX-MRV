@@ -1,0 +1,111 @@
+name: Rebuild canonical FTW geometries
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rebuild-master-geometries.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-MRV
+          ref: 5e50a04562ec908e47e19d972ada1a877d244d55
+          path: original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-EarthEngine
+          ref: 299a82cef6dd9afc9d4b423a3ee1a72366ae7167
+          path: earthengine
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46313220099
+          name: selected-parcels-200ha
+          path: baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.4,<2' 'shapely>=2,<3' 'h3>=4.2,<5' 'pyproj>=3.6,<4'
+      - name: Run original FTW geometry extraction only
+        env:
+          PYTHONPATH: original/engine
+        run: python engine/rebuild_master_geometries.py extract --group ${{ matrix.group }} --output extracted
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ftw-geometry-group-${{ matrix.group }}
+          path: extracted/
+          if-no-files-found: error
+  consolidate:
+    if: always()
+    needs: extract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-MRV
+          ref: 5e50a04562ec908e47e19d972ada1a877d244d55
+          path: original
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'duckdb>=1.4,<2' 'shapely>=2,<3' 'h3>=4.2,<5' 'pyproj>=3.6,<4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ftw-geometry-group-*
+          merge-multiple: true
+          path: extracted
+      - name: Validate all records and consolidate
+        env:
+          PYTHONPATH: original/engine
+        run: python engine/rebuild_master_geometries.py consolidate --input extracted --output results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DeltaX-Master-Geometries-evidence
+          path: |
+            results/
+            extracted/geojson/
+          if-no-files-found: error
+      - name: Publish canonical master without overwriting existing files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin main
+          git switch --detach origin/main
+          test ! -e engine/DeltaX-Master-Geometries.json
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          result=json.loads(Path('results/DeltaX-Master-Geometries.json').read_text())
+          assert result['master_sha256']==hashlib.sha256(Path('engine/DeltaX-Master-Cooperatives.json').read_bytes()).hexdigest(), 'Master changed during extraction'
+          assert len(result['cooperatives'])==25
+          assert result['validated']==25, 'Not all geometries validated; evidence retained, canonical master not published'
+          PY
+          cp results/DeltaX-Master-Geometries.json engine/DeltaX-Master-Geometries.json
+          git add engine/DeltaX-Master-Geometries.json
+          git commit -m "Publish validated FTW geometry master for 25 cooperatives"
+          git push origin HEAD:main
