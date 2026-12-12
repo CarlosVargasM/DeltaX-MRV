@@ -22,7 +22,8 @@ def seed(path):
         db.execute('PRAGMA foreign_keys=ON')
         db.executemany('INSERT OR IGNORE INTO territories(id,country,name,updated_at) VALUES(?,?,?,?)',[(c,c,n,now) for c,n in COUNTRIES])
         db.executemany('INSERT OR IGNORE INTO sources(id,name,institution,url,update_policy,updated_at) VALUES(?,?,?,?,?,?)',[(*s,now) for s in SOURCES])
-        rows=json.loads(Path(__file__).with_name('shared_registry_cooperatives.json').read_text(encoding='utf-8'))
+        master=json.loads(Path(__file__).with_name('DeltaX-Master-Cooperatives.json').read_text(encoding='utf-8'))
+        rows=[(item['id'],item['name']) for item in master if item['country']=='SV']
         assert len(rows)==25 and len({r[0] for r in rows})==25
         db.executemany('INSERT OR IGNORE INTO territories(id,country,name,parent_id,updated_at) VALUES(?,?,?,?,?)',[(i,'SV',n,'SV',now) for i,n in rows])
         assert db.execute("SELECT COUNT(*) FROM territories WHERE parent_id='SV' AND id LIKE 'SV-%'").fetchone()[0]==25
