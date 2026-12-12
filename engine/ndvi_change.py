@@ -93,7 +93,7 @@ def compare(first, second, aoi, tolerance, out):
                            dtype="uint8",crs=crs,transform=transform,nodata=255,compress="deflate") as dst:
             dst.write(codes,1)
             dst.write_colormap(1,{0:(110,110,110,255),1:(220,55,55,255),2:(230,190,70,255),3:(40,170,85,255),255:(0,0,0,0)})
-        report.update({"source":STAC,"collection":COLLECTION,"dates":[d1.isoformat(),d2.isoformat()],
+        report.update({"aoi":aoi,"source":STAC,"collection":COLLECTION,"dates":[d1.isoformat(),d2.isoformat()],
            "scenes":[x["id"] for x in (first,second)],"assets":[{k:x["assets"][k]["href"] for k in ("red","nir","scl")} for x in (first,second)],
            "crs":str(crs),"pixel_size_m":[transform.a,-transform.e],"scl_allowed":[4,5],
            "area_method":"native UTM pixel centre approximation; not cadastral area",
