@@ -1,5 +1,7 @@
 """Seed country roots and documented source catalog; no fabricated observations."""
 import sqlite3
+import json
+from pathlib import Path
 import sys
 from datetime import datetime, timezone
 from shared_registry import initialize
@@ -20,6 +22,10 @@ def seed(path):
         db.execute('PRAGMA foreign_keys=ON')
         db.executemany('INSERT OR IGNORE INTO territories(id,country,name,updated_at) VALUES(?,?,?,?)',[(c,c,n,now) for c,n in COUNTRIES])
         db.executemany('INSERT OR IGNORE INTO sources(id,name,institution,url,update_policy,updated_at) VALUES(?,?,?,?,?,?)',[(*s,now) for s in SOURCES])
+        rows=json.loads(Path(__file__).with_name('shared_registry_cooperatives.json').read_text(encoding='utf-8'))
+        assert len(rows)==25 and len({r[0] for r in rows})==25
+        db.executemany('INSERT OR IGNORE INTO territories(id,country,name,parent_id,updated_at) VALUES(?,?,?,?,?)',[(i,'SV',n,'SV',now) for i,n in rows])
+        assert db.execute("SELECT COUNT(*) FROM territories WHERE parent_id='SV' AND id LIKE 'SV-%'").fetchone()[0]==25
         assert db.execute('SELECT COUNT(*) FROM territories WHERE id IN (?,?,?,?)',tuple(c for c,n in COUNTRIES)).fetchone()[0]==4
         assert db.execute('SELECT COUNT(*) FROM sources WHERE id IN (?,?,?,?,?,?)',tuple(s[0] for s in SOURCES)).fetchone()[0]==6
     return initialize(path)
