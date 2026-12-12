@@ -7,7 +7,7 @@ INSERT OR IGNORE INTO task7_policy VALUES
 ('catalog_url','https://sh.dataspace.copernicus.eu/catalog/v1/search'),
 ('process_url','https://sh.dataspace.copernicus.eu/process/v1'),
 ('client_id_env','COPERNICUS_CLIENT_ID'),('client_secret_env','COPERNICUS_CLIENT_SECRET'),
-('registry','data/cooperatives-2026.json'),('count','25'),
+('registry','https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json'),('count','25'),
 ('geometry','circle_center_registered_gps_area_reported_ha'),('m2_per_ha','10000'),
 ('circle_vertices','720'),('area_tolerance_percent','0.01'),
 ('start_month','2025-12'),('end_month','2026-12'),('eligible_scl','4'),

@@ -6,19 +6,22 @@ from urllib.request import urlopen
 
 MASTER_URL = "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
 
-def load_cooperatives():
+def read_master_bytes():
     # An explicit path permits use of the canonical master in local/offline tests.
     path = os.environ.get("DELTAX_MASTER_COOPERATIVES_PATH")
     if path:
-        payload = Path(path).read_text(encoding="utf-8")
+        payload = Path(path).read_bytes()
     else:
         local = Path(__file__).with_name("DeltaX-Master-Cooperatives.json")
         if local.is_file():
-            payload = local.read_text(encoding="utf-8")
+            payload = local.read_bytes()
         else:
             with urlopen(MASTER_URL, timeout=30) as response:
-                payload = response.read().decode("utf-8")
-    rows = json.loads(payload)
+                payload = response.read()
+    return payload
+
+def load_cooperatives():
+    rows = json.loads(read_master_bytes())
     if not isinstance(rows, list) or len(rows) != 25 or len({r["id"] for r in rows}) != 25:
         raise ValueError("Invalid DeltaX cooperative master")
     return rows

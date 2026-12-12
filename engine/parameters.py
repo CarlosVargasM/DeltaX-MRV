@@ -79,6 +79,9 @@ def initialize(connection):
     connection.executescript((MIGRATION.parent / "066_co2_presentation_absolute.sql").read_text(encoding="utf-8"))
     if connection.execute("SELECT value FROM task7_policy WHERE parameter='version'").fetchone()[0] == "2026-12-08-v1":
         connection.executescript((MIGRATION.parent / "067_task7_start_dec2024.sql").read_text(encoding="utf-8"))
+    from cooperative_master import MASTER_URL
+    if connection.execute("SELECT value FROM task7_policy WHERE parameter='registry'").fetchone()[0] != MASTER_URL:
+        connection.executescript((MIGRATION.parent / "068_cooperative_master_reference.sql").read_text(encoding="utf-8"))
 
 def ndvi_filter_configuration():
     path=os.environ.get("DELTAX_DB")
