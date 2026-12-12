@@ -6,9 +6,10 @@ from shapely.ops import transform
 from pyproj import CRS,Transformer
 from ftw_parcels import query
 
-def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query):
+def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query, *, relative_tolerance=0.01, query_limit=10000):
     if not -89<lat<89 or not -180<lon<180 or not math.isfinite(target_ha) or target_ha<=0:
         raise ValueError("Invalid reference or target")
+    if not 0<=relative_tolerance<=1 or not 1<=query_limit<=10000:raise ValueError("Invalid selection tolerance or query limit")
     laea=CRS.from_proj4(f"+proj=laea +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
     aeqd=CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
     project=Transformer.from_crs("EPSG:4326",laea,always_xy=True).transform
@@ -18,7 +19,7 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=que
     for radius in radii:
         if not 0<radius<=50:raise ValueError("Radius must be 0..50 km")
         dy=radius/110;dx=radius/(110*math.cos(math.radians(lat)))
-        data=lookup([lon-dx,lat-dy,lon+dx,lat+dy],year=year,limit=10000)
+        data=lookup([lon-dx,lat-dy,lon+dx,lat+dy],year=year,limit=query_limit)
         ranked=[]
         for f in data["features"]:
             g=shape(f["geometry"])
@@ -49,14 +50,14 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=que
         history.append({"radius_km":radius,"retrieved":len(data["features"]),"within_radius":len(ranked),
                         "selected_count":len(selected),"union_area_ha":round(area,4),"truncated":truncated})
         # Stop when the nearest prefix reaches target or the next full field would worsen it.
-        if not truncated and (area>=target_ha or crossed or abs(area-target_ha)<=target_ha*.01):
+        if not truncated and (area>=target_ha or crossed or abs(area-target_ha)<=target_ha*relative_tolerance):
             break
     area=union.area/10000
     return {"type":"FeatureCollection","features":selected,"metadata":{
         "source":"FTW 2e","attribution":"Fields of the World (FTW), CC-BY-4.0",
         "reference":{"latitude":lat,"longitude":lon},"year":year,"target_area_ha":target_ha,
         "selected_count":len(selected),"union_area_ha":round(area,4),"difference_ha":round(area-target_ha,4),
-        "within_one_percent":abs(area-target_ha)<=target_ha*.01,"search_history":history,
+        "within_one_percent":abs(area-target_ha)<=target_ha*.01,"within_tolerance":abs(area-target_ha)<=target_ha*relative_tolerance,"search_history":history,
         "search_truncated":truncated,"area_method":"local WGS84 Lambert azimuthal equal-area; union removes overlap",
         "selection_method":"whole fields ordered by distance from reference; nearest prefix approximates target",
         "warning":"Candidate agricultural fields only; ownership and project enrollment unverified. Zero candidates is not proof of absence."}}

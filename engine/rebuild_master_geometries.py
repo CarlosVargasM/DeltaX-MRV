@@ -1,70 +1,52 @@
-"""Re-run original FTW scope extraction only; no carbon or satellite calculations."""
-import argparse
-import base64
-import gzip
-import hashlib
-import json
-import os
-import sqlite3
+"""Canonical geometry motor using the original San Carlos nearest-prefix algorithm.
+All cooperative identities, reference points and target areas come from the master.
+No biomass, carbon, CO2, or satellite calculation is run.
+"""
+import argparse, base64, gzip, hashlib, json, math, os, re, sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
-
+from itertools import combinations
 from pyproj import CRS, Transformer
-from shapely.geometry import Point, Polygon, mapping, shape
+from shapely.geometry import shape
 from shapely.ops import transform, unary_union
-from shapely.validation import make_valid
-import h3
 from ftw_parcels import db, query
 from select_parcels import select
 
-YEAR=2025
-RESOLUTION=10
 ROOT=Path(__file__).resolve().parents[1]
 MASTER=ROOT/"engine/DeltaX-Master-Cooperatives.json"
+PREVIOUS=ROOT/"engine/DeltaX-Master-Geometries.json"
+SQL=ROOT/"engine/sql/023_ftw_selection.sql"
 MASTER_URL="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
-IDS=[f"SV-{i:02d}" for i in range(1,26)]
 def digest(raw): return hashlib.sha256(raw).hexdigest()
-def read_master():
-    raw=MASTER.read_bytes()
-    rows=json.loads(raw)
-    assert len(rows)==25 and {r["id"] for r in rows}==set(IDS)
-    return {r["id"]:r for r in rows},digest(raw)
 def dump(path,value):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
-def retrieve(cooperative,radius_m,connection):
-    # Original cooperative-parcel-maps and retry procedures; same parameters and H3 acceptance.
-    point=cooperative["reference"]
-    lat,lon=point["lat"],point["lon"]
-    local=CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
-    to_local=Transformer.from_crs("EPSG:4326",local,always_xy=True)
-    to_geo=Transformer.from_crs(local,"EPSG:4326",always_xy=True)
-    bounds=to_geo.transform_bounds(-radius_m,-radius_m,radius_m,radius_m)
-    catalogue=query(bounds,year=YEAR,limit=10000,connection=connection)
-    if catalogue["metadata"]["truncated"]: raise ValueError("FTW query truncated")
-    parcels,cells=[],[]
-    search=Point(0,0).buffer(radius_m)
-    for feature in catalogue["features"]:
-        field=shape(feature["geometry"])
-        if not transform(to_local.transform,field).intersects(search):continue
-        parcels.append(feature)
-        components=[field] if field.geom_type=="Polygon" else list(field.geoms)
-        indexes=set()
-        for component in components:
-            geometry=h3.geo_to_h3shape(mapping(component))
-            indexes.update(h3.h3shape_to_cells_experimental(geometry,RESOLUTION,contain="overlap"))
-        for index in sorted(indexes):
-            hexagon=Polygon([(x,y) for y,x in h3.cell_to_boundary(index)])
-            clipped=make_valid(field.intersection(hexagon))
-            polygons=list(clipped.geoms) if hasattr(clipped,"geoms") else [clipped]
-            for polygon in polygons:
-                if polygon.geom_type!="Polygon" or polygon.is_empty or polygon.area<=0:continue
-                assert polygon.difference(field).area<1e-15
-                cells.append({"type":"Feature","geometry":mapping(polygon),"properties":{"parcel_id":feature["id"],"h3":index}})
-    return {"cooperative_id":cooperative["id"],"reference":point,"scope":"candidate_fields_near_reference",
-            "radius_m":radius_m,"year":YEAR,"resolution":RESOLUTION,"source":catalogue["metadata"],
-            "status":"ok" if parcels and cells else "no_candidates" if not parcels else "error","parcels":parcels,"hex":cells}
+def validate_master(rows):
+    if not isinstance(rows,list) or not rows: raise ValueError("Invalid master")
+    ids=[r["id"] for r in rows]
+    if len(ids)!=len(set(ids)) or not all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*",i) for i in ids):
+        raise ValueError("Invalid or duplicate cooperative ID")
+    return {r["id"]:r for r in rows}
+def read_master():
+    raw=MASTER.read_bytes()
+    return validate_master(json.loads(raw)),digest(raw)
+def parameters(connection):
+    connection.executescript(SQL.read_text())
+    p=dict(connection.execute("SELECT code,value FROM ftw_selection_parameters"))
+    if p["selection"]!="whole_fields_nearest_prefix_union" or p["area_target"]!="reported_area_ha" or p["reference"]!="reference" or p["area_method"]!="local WGS84 LAEA union":
+        raise ValueError("Unexpected selection policy")
+    return p
+def config():
+    with sqlite3.connect(":memory:") as c:return parameters(c)
+def select_cooperative(row,p,lookup=query):
+    point=row[p["reference"]]
+    target=row[p["area_target"]]
+    if not isinstance(target,(int,float)) or isinstance(target,bool) or not math.isfinite(target) or target<=0:raise ValueError("Invalid registered area")
+    fc=select(point["lat"],point["lon"],target,int(p["source_year"]),tuple(map(int,p["radii_km"].split(","))),lookup=lookup,relative_tolerance=float(p["relative_tolerance"]),query_limit=int(p["query_limit"]))
+    fc["metadata"].update(scope=row["id"]+"-FTW-CANDIDATES",scope_type="candidate_fields_near_reference",ownership="unverified",scope_status="candidate_only")
+    return fc
 
-def area_and_validate(features,point):
+def area_and_validate(features,point,year):
     assert features and len({f["id"] for f in features})==len(features)
     projection=CRS.from_proj4(f"+proj=laea +lat_0={point['lat']} +lon_0={point['lon']} +datum=WGS84 +units=m")
     project=Transformer.from_crs("EPSG:4326",projection,always_xy=True).transform
@@ -74,7 +56,7 @@ def area_and_validate(features,point):
         assert g.geom_type in ("Polygon","MultiPolygon") and g.is_valid and not g.is_empty
         w,s,e,n=g.bounds
         assert -180<=w<=e<=180 and -90<=s<=n<=90
-        assert f["properties"]["source"]=="FTW" and f["properties"]["year"]==YEAR
+        assert f["properties"]["source"]=="FTW" and f["properties"]["year"]==year
         polygons.append(transform(project,g))
     union=unary_union(polygons)
     assert union.is_valid and union.area>0
@@ -93,91 +75,86 @@ def compare(current,old_record):
       "added_ids":sorted(set(b)-set(a)),"identical_geometries":len(a)==len(b)==same,
       "previous_scope":old["metadata"]["scope"]}
 
-def extract(group,groups,original_dir,old_scopes,baseline,out):
-    master,master_sha=read_master()
-    old=json.loads(Path(old_scopes).read_text())
-    for ident in IDS[group::groups]:
-        r=master[ident];point=r["reference"];result={"cooperative_id":ident,"master_sha256":master_sha,"status":"error",
-            "source":"FTW 2e","source_year":YEAR,"geometry_gzip":None,"sha256":None,"parcel_count":0,"union_area_ha":None}
-        attempts=[]
+
+def extract(group,groups,out):
+    master,sha=read_master();p=config();year=int(p["source_year"]);tolerance=float(p["relative_tolerance"])
+    old=json.loads(PREVIOUS.read_text())["cooperatives"] if PREVIOUS.exists() else {}
+    for ident in sorted(master)[group::groups]:
+        row=master[ident];point=row.get(p["reference"]) or {};target=row.get(p["area_target"])
+        result={"cooperative_id":ident,"master_sha256":sha,"status":"error","source":"FTW 2e","source_year":year,
+            "target_ha":target,"reference":point,"geometry_gzip":None,"sha256":None,"parcel_count":0,"union_area_ha":None,
+            "difference_ha":None,"within_tolerance":False,"attempts":[]}
         try:
-            if ident=="SV-05":
-                conn=sqlite3.connect(":memory:")
-                conn.executescript((Path(original_dir)/"engine/sql/058_san_carlos_ftw_scope.sql").read_text())
-                p=dict(conn.execute("SELECT parameter,value FROM san_carlos_candidate_scope"));conn.close()
-                assert float(p["latitude"])==point["lat"] and float(p["longitude"])==point["lon"]
-                prior=json.loads(Path(baseline).read_text())
-                assert len(prior["features"])==247 and abs(prior["metadata"]["union_area_ha"]-199.2949)<0.0001
-                fc=select(point["lat"],point["lon"],float(p["target_area_ha"]),int(p["year"]),tuple(map(int,p["radii_km"].split(","))))
-                ids={str(f["id"]) for f in fc["features"]};previous={str(f["id"]) for f in prior["features"]}
-                fc["metadata"].update(baseline_retained=len(ids&previous),baseline_missing=sorted(previous-ids),
-                  scope=p["scope"],ownership="unverified",scope_status="candidate_only")
-                attempts=fc["metadata"]["search_history"]
-                result["san_carlos_original_target_ha"]=float(p["target_area_ha"])
-                result["san_carlos_target_reached_within_one_percent"]=fc["metadata"]["within_one_percent"]
-                if fc["metadata"]["search_truncated"]:raise ValueError("FTW query truncated")
-                if not fc["features"]:raise ValueError("No candidate fields recovered")
-            else:
-                connection=db()
-                try:
-                    for radius in (2000,5000,10000,20000):
-                        layer=retrieve(r,radius,connection)
-                        attempts.append({"radius_m":radius,"status":layer["status"],"parcels":len(layer["parcels"]),"h3_cells":len(layer["hex"])})
-                        if layer["status"]!="no_candidates":break
-                finally:connection.close()
-                if layer["status"]!="ok":raise ValueError("Original scope result: "+layer["status"])
-                fc={"type":"FeatureCollection","features":layer["parcels"],"metadata":{"source":"FTW 2e",
-                    "scope":ident+"-FTW-CANDIDATES","scope_type":"candidate_fields_near_reference",
-                    "ownership":"unverified","reference":layer["reference"],"radius_m":layer["radius_m"],"source_year":layer["year"]}}
-                result["radius_m"]=layer["radius_m"]
-                result["source_partitions"]=layer["source"]["partitions"]
-            area=area_and_validate(fc["features"],point)
+            conn=db()
+            try:
+                def lookup(bounds,year,limit):return query(bounds,year=year,limit=limit,connection=conn)
+                fc=select_cooperative(row,p,lookup)
+            finally:conn.close()
+            result["attempts"]=fc["metadata"]["search_history"]
+            if fc["metadata"]["search_truncated"]:raise ValueError("FTW query truncated")
+            if not fc["features"]:raise ValueError("No candidate fields recovered")
+            area=area_and_validate(fc["features"],point,year)
+            diff=area-target
+            within=abs(diff)<=target*tolerance
             raw=json.dumps(fc,allow_nan=False).encode()
             zipped=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
             assert gzip.decompress(base64.b64decode(zipped,validate=True))==raw
-            if ident in old:
+            if ident in old and old[ident].get("geometry_gzip"):
                 result["comparison"]=compare(fc,old[ident])
-                result["comparison"]["identical_bytes"]=digest(raw)==old[ident]["sha256"]
-            result.update(status="validated",geometry_gzip=zipped,sha256=digest(raw),parcel_count=len(fc["features"]),union_area_ha=area)
+            result.update(status="validated",geometry_gzip=zipped,sha256=digest(raw),parcel_count=len(fc["features"]),
+                          union_area_ha=area,difference_ha=round(diff,6),within_tolerance=within,
+                          relative_difference_pct=round(100*diff/target,6))
             (out/"geojson").mkdir(parents=True,exist_ok=True)
             (out/"geojson"/(ident+".geojson")).write_bytes(raw)
         except Exception as e:
             result["error"]=type(e).__name__+": "+str(e)
-            if ident in old:result["previous_geometry_preserved_in_earthengine"]=True
-        result["attempts"]=attempts
         dump(out/"records"/(ident+".json"),result)
-        print("FTW",ident,result["status"],result["parcel_count"],result["union_area_ha"],result.get("error",""),flush=True)
+        print("FTW",ident,result["status"],"target",target,"area",result["union_area_ha"],"within",result["within_tolerance"],result.get("error",""),flush=True)
 
 def consolidate(indir,out):
-    master,sha=read_master()
-    records={}
-    for ident in IDS:
+    master,sha=read_master();p=config();year=int(p["source_year"]);tolerance=float(p["relative_tolerance"])
+    records={};parcels={};out.mkdir(parents=True,exist_ok=True)
+    run=os.environ.get("GITHUB_RUN_ID","local")+"-"+os.environ.get("GITHUB_RUN_ATTEMPT","1")
+    url=f"https://github.com/{os.environ.get('GITHUB_REPOSITORY','CarlosVargasM/DeltaX-MRV')}/actions/runs/{os.environ.get('GITHUB_RUN_ID','local')}"
+    started=datetime.now(timezone.utc).isoformat()
+    for ident,row in sorted(master.items()):
         path=indir/"records"/(ident+".json")
         if not path.exists():
-            records[ident]={"cooperative_id":ident,"status":"error","error":"Extraction job did not produce record","geometry_gzip":None,"sha256":None,"parcel_count":0,"union_area_ha":None}
+            records[ident]={"cooperative_id":ident,"target_ha":row.get(p["area_target"]),"reference":row.get(p["reference"],{}),"status":"error","error":"Extraction job did not produce record","geometry_gzip":None,"sha256":None,"parcel_count":0,"union_area_ha":None,"within_tolerance":False,"attempts":[]}
             continue
         r=json.loads(path.read_text());assert r["cooperative_id"]==ident and r["master_sha256"]==sha
         if r["status"]=="validated":
             raw=gzip.decompress(base64.b64decode(r["geometry_gzip"],validate=True))
             assert digest(raw)==r["sha256"] and raw==(indir/"geojson"/(ident+".geojson")).read_bytes()
-            fc=json.loads(raw)
-            assert len(fc["features"])==r["parcel_count"]
-            assert area_and_validate(fc["features"],master[ident]["reference"])==r["union_area_ha"]
+            fc=json.loads(raw);assert len(fc["features"])==r["parcel_count"]
+            assert area_and_validate(fc["features"],row[p["reference"]],year)==r["union_area_ha"]
+            assert r["target_ha"]==row[p["area_target"]]
+            assert r["within_tolerance"]==(abs(r["union_area_ha"]-r["target_ha"])<=r["target_ha"]*tolerance)
+            parcels[ident]={f["id"] for f in fc["features"]}
         records[ident]=r
-    n=sum(r["status"]=="validated" for r in records.values())
-    result={"master_url":MASTER_URL,"master_sha256":sha,"source":"FTW 2e","source_year":YEAR,
+    overlaps=[{"cooperatives":[a,b],"shared_parcels":len(parcels[a]&parcels[b])} for a,b in combinations(parcels,2) if parcels[a]&parcels[b]]
+    n=sum(r["status"]=="validated" for r in records.values());matched=sum(r["within_tolerance"] for r in records.values())
+    result={"master_url":MASTER_URL,"master_sha256":sha,"source":"FTW 2e","source_year":year,
       "scope":"candidate agricultural fields, not cooperative ownership or boundary",
-      "run_url":f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-      "validated":n,"total":25,"cooperatives":records}
+      "run_url":url,"validated":n,"within_tolerance":matched,"total":len(master),"parameters":p,
+      "shared_parcel_pairs":overlaps,"cooperatives":records}
     dump(out/"DeltaX-Master-Geometries.json",result)
-    report=[{"id":k,**{f:r.get(f) for f in ("status","parcel_count","union_area_ha","radius_m","sha256","error","comparison","attempts")}} for k,r in records.items()]
-    dump(out/"validation.json",report)
-    print("FTW_TOTAL",n,25,flush=True)
-    for r in report:print("FTW_RESULT",json.dumps(r,ensure_ascii=False),flush=True)
+    report=[{"id":k,**{f:r.get(f) for f in ("status","target_ha","parcel_count","union_area_ha","difference_ha","relative_difference_pct","within_tolerance","sha256","error","comparison","attempts")}} for k,r in records.items()]
+    dump(out/"validation.json",{"run":run,"master_sha256":sha,"parameters":p,"validated":n,"within_tolerance":matched,"total":len(master),"shared_parcel_pairs":overlaps,"rows":report})
+    (out/"DeltaX-Master-Cooperatives-Backup.json").write_bytes(MASTER.read_bytes())
+    with sqlite3.connect(out/"ftw-geometry-run.sqlite") as c:
+        c.execute("PRAGMA foreign_keys=ON");parameters(c)
+        c.execute("INSERT INTO ftw_geometry_runs VALUES (?,?,?,?,?,?)",(run,sha,started,json.dumps(p),os.environ.get("GITHUB_SHA","local"),url))
+        for k,r in records.items():
+            point=r.get("reference") or {}
+            c.execute("INSERT INTO ftw_geometry_results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",(run,k,r.get("target_ha"),point.get("lat"),point.get("lon"),r.get("union_area_ha"),r.get("difference_ha"),int(r["within_tolerance"]),r["parcel_count"],r.get("sha256"),r["status"],json.dumps(r.get("attempts",[])),r.get("error")))
+        assert c.execute("SELECT count(*) FROM ftw_geometry_results").fetchone()[0]==len(master)
+    print("FTW_TOTAL",n,len(master),"WITHIN_TOLERANCE",matched,flush=True)
+    for r in report: print("FTW_RESULT",json.dumps({k:v for k,v in r.items() if k not in ("comparison","attempts")},ensure_ascii=False),flush=True)
+    print("FTW_SHARED",json.dumps(overlaps),flush=True)
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("mode",choices=["extract","consolidate"]);p.add_argument("--group",type=int,default=0);p.add_argument("--groups",type=int,default=6)
-    p.add_argument("--original-dir",default="original");p.add_argument("--old-scopes",default="earthengine/pilots/gee-cooperative-scopes.json");p.add_argument("--baseline",default="baseline/selected-parcels.geojson");p.add_argument("--input",default="extracted");p.add_argument("--output",default="results")
-    a=p.parse_args()
-    if a.mode=="extract":extract(a.group,a.groups,a.original_dir,a.old_scopes,a.baseline,Path(a.output))
+    parser=argparse.ArgumentParser();parser.add_argument("mode",choices=["extract","consolidate"]);parser.add_argument("--group",type=int,default=0);parser.add_argument("--groups",type=int,default=6);parser.add_argument("--input",default="extracted");parser.add_argument("--output",default="results")
+    a=parser.parse_args()
+    if a.mode=="extract":extract(a.group,a.groups,Path(a.output))
     else:consolidate(Path(a.input),Path(a.output))

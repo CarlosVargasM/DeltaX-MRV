@@ -1,0 +1,7 @@
+# FTW: selección geométrica común por superficie registrada
+- Fuente: FTW segunda edición, año 2025; mismo método original de San Carlos Dos (SQL058 y select_parcels.py).
+- SQL: engine/sql/023_ftw_selection.sql. Radios 2, 5, 10, 20, 25, 30, 40 y 50 km; 10.000 candidatos por consulta; tolerancia relativa 1 %. Parcelas completas por distancia, unión LAEA para área sin solapamientos internos. No se agrega un filtro de puntuación.
+- Entrada exclusiva: engine/DeltaX-Master-Cooperatives.json. El objetivo individual es reported_area_ha; el origen es reference.lat/lon. Sin lista fija ni límite de 25. Las altas en el maestro disparan la ejecución.
+- Salida: engine/DeltaX-Master-Geometries.json. Geometría candidata y control separado de tolerancia; no se acredita propiedad por similitud de área. Los duplicados entre cooperativas se reportan, no se reasignan.
+- GitHub Actions: rebuild-master-geometries.yml, manual o al cambiar el maestro / parámetros / motor. Los GeoJSON, copia fechada del maestro de entrada y base SQLite de ejecución quedan en artefactos; en Git se conserva la versión geométrica anterior y la evidencia SQL/JSON en backups/ftw/fecha-vRUN-ATTEMPT.
+- Si falta una geometría válida, el maestro previo se conserva y se entregan las evidencias de error. Una geometría válida fuera del 1 % queda explícitamente marcada. No se ajusta ni recorta para forzar la superficie. No se calculan biomasa, carbono o CO2.
