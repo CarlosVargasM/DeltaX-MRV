@@ -25,7 +25,7 @@ def seed(path):
         master=json.loads(Path(__file__).with_name('DeltaX-Master-Cooperatives.json').read_text(encoding='utf-8'))
         rows=[(item['id'],item['name']) for item in master if item['country']=='SV']
         assert len(rows)==25 and len({r[0] for r in rows})==25
-        db.executemany('INSERT OR IGNORE INTO territories(id,country,name,parent_id,updated_at) VALUES(?,?,?,?,?)',[(i,'SV',n,'SV',now) for i,n in rows])
+        db.executemany('INSERT INTO territories(id,country,name,parent_id,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,updated_at=excluded.updated_at',[(i,'SV',n,'SV',now) for i,n in rows])
         assert db.execute("SELECT COUNT(*) FROM territories WHERE parent_id='SV' AND id LIKE 'SV-%'").fetchone()[0]==25
         assert db.execute('SELECT COUNT(*) FROM territories WHERE id IN (?,?,?,?)',tuple(c for c,n in COUNTRIES)).fetchone()[0]==4
         assert db.execute('SELECT COUNT(*) FROM sources WHERE id IN (?,?,?,?,?,?)',tuple(s[0] for s in SOURCES)).fetchone()[0]==6
