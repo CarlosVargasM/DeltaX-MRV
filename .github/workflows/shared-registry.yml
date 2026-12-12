@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'engine/shared_registry*'
+      - 'engine/ftw_coordinate_registry.py'
+      - 'engine/DeltaX-Master-Geometries.json'
       - 'engine/DeltaX-Master-Cooperatives.json'
       - '.github/workflows/shared-registry.yml'
   workflow_dispatch:
@@ -28,6 +30,8 @@ jobs:
               actual=dict(db.execute("SELECT id,name FROM territories WHERE id LIKE 'SV-%'"))
           assert actual=={r['id']:r['name'] for r in rows}
           print(len(actual), 'cooperatives synchronized')
+          with sqlite3.connect('shared-registry.sqlite') as db:
+              assert db.execute('SELECT COUNT(*) FROM ftw_coordinate_registry').fetchone()[0]==len(rows)
           PY
           if git grep -n -E 'cooperative_master_register\.json|shared_registry_cooperatives\.json|cooperatives-2026\.json' -- '*.py' '*.js' '*.mjs' '*.cjs' '*.yml' '*.yaml' '*.sql' '*.html' ':!.github/workflows/shared-registry.yml'; then
             exit 1

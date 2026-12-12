@@ -31,4 +31,10 @@ CREATE TABLE IF NOT EXISTS ftw_geometry_results (
  parcel_count INTEGER NOT NULL, geometry_sha256 TEXT, status TEXT NOT NULL,
  attempts_json TEXT NOT NULL, error TEXT, PRIMARY KEY(run_id,cooperative_id)
 );
+CREATE TABLE IF NOT EXISTS ftw_coordinate_registry (
+ cooperative_id TEXT PRIMARY KEY, reference_lat REAL NOT NULL, reference_lon REAL NOT NULL,
+ candidate_lat REAL, candidate_lon REAL, target_ha REAL, candidate_area_ha REAL,
+ within_tolerance INTEGER, geometry_sha256 TEXT, source_url TEXT, status TEXT NOT NULL,
+ master_sha256 TEXT NOT NULL
+);
 COMMIT;
