@@ -43,7 +43,14 @@ def features(geom,periods):
    reproject(rasterio.band(src,1),dst,src_transform=src.transform,src_crs=src.crs,dst_transform=tr,dst_crs="EPSG:32616",resampling=Resampling.nearest if nearest else Resampling.bilinear,dst_nodata=0)
   return dst
  for j,period in enumerate(periods):
-  items=list(cat.search(collections=["sentinel-2-l2a"],bbox=bbox,datetime=period,query={"eo:cloud_cover":{"lt":40}},max_items=50).items())
+  import time
+  for attempt in range(5):
+   try:
+    items=list(cat.search(collections=["sentinel-2-l2a"],bbox=bbox,datetime=period,query={"eo:cloud_cover":{"lt":40}},max_items=50).items())
+    break
+   except Exception:
+    if attempt==4:raise
+    time.sleep(2**(attempt+1))
   chosen=None
   for it in sorted(items,key=lambda x:x.properties.get("eo:cloud_cover",100)):
    try:
@@ -179,7 +186,12 @@ def evaluate(k):
  mode,kind,seed,extent,method=k;mdl=fit(range(10),mode,kind);out={}
  for group in ["prior_holdout","fresh_holdout"]:
   tests=[match(segment(predict(mdl,s,mode),s["v"],seed,extent,method),s) for s in samples if s["group"]==group]
-  out[group]={"mean_iou":float(np.mean([t["iou"] for t in tests])),"matches_ge_0_5":sum(t["iou"]>=.5 for t in tests),"omitted":sum(t["iou"]==0 for t in tests),"objects":tests}
+  # Cumulative counts at each authorized coincidence level, not a pass/fail threshold.
+  levels=range(10,101,10)
+  counts=[sum(t["iou"]>=level/100 for t in tests) for level in levels]
+  for t in tests:
+   t["coincidence_percent"]=100*t["iou"]
+  out[group]={"mean_iou":float(np.mean([t["iou"] for t in tests])),"coincidence_thresholds":[{"percent":level,"count":count,"sample_percent":100*count/len(tests)} for level,count in zip(levels,counts)],"omitted":sum(t["iou"]==0 for t in tests),"objects":tests}
  return {"parameters":list(k),"results":out}
 report["control"]=evaluate(baseline);report["improved"]=evaluate(best)
 report["status"]="iteration 2 evaluated; no territorial extrapolation"
