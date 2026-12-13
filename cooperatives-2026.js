@@ -7,7 +7,8 @@ const fields=["biomass_t","carbon_t","co2_stock_t","co2_change_t"];
 const number=x=>typeof x==="number"&&Number.isFinite(x);
 const fmt=x=>number(x)?x.toLocaleString("es-SV",{maximumFractionDigits:3}):"—";
 const states={pending_boundary:"Delimitación pendiente",pending_processing:"Procesamiento pendiente",no_data:"Sin datos comprobados",error:"Error de procesamiento",partial:"Estimación parcial",estimated:"Estimación DeltaX"};
-let data, records, map, marker;
+let data, records, map, parcelLayer, mapRevision=0, geometryPromise;
+const geometryURL='https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Geometries.json';
 const svgNS="http://www.w3.org/2000/svg";
 function svg(tag,attrs,text){const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;return n}
 function valid(row,c){return row&&row.cooperative_id===c.id&&c.territory_id&&row.territory_id===c.territory_id&&row.territory_version&&row.model_version&&row.evidence_ref&&row.observation_dates&&number(row.measured_area_ha)&&row.measured_area_ha>0&&["estimated","partial"].includes(row.status)}
@@ -17,7 +18,32 @@ const min=Math.min(...values),max=Math.max(...values),span=max-min||1;const x=i=
 chart.append(svg("line",{x1:48,y1:140,x2:585,y2:140,stroke:"#a8b9af"}));
 monthNames.forEach((m,i)=>chart.append(svg("text",{x:x(i),y:158,"font-size":9,"text-anchor":"middle",fill:"#52685d"},m.slice(0,3))));
 series.forEach((s,j)=>{let prev=null;const color=j?"#b07c23":"#278450";s.forEach((r,i)=>{if(!number(r.co2_stock_t)){prev=null;return}const p=[x(i),y(r.co2_stock_t)];if(prev)chart.append(svg("line",{x1:prev[0],y1:prev[1],x2:p[0],y2:p[1],stroke:color,"stroke-width":2}));chart.append(svg("circle",{cx:p[0],cy:p[1],r:4,fill:color}));prev=p})});$("coopChartNote").textContent="CO₂ almacenado: verde = seleccionada; dorado = comparación. Los períodos faltantes no se interpolan."}
-function renderMap(c){if(!window.L)return;const host=$("coopGeoMap");if(!map){map=L.map(host).setView([13.7,-88.9],8);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map)}if(marker){marker.remove();marker=null}if(c.reference){const r=c.reference;map.setView([r.lat,r.lon],13);marker=L.marker([r.lat,r.lon]).addTo(map);const p=document.createElement("span");p.textContent=c.name+" — referencia, no límite productivo: "+r.scope;marker.bindPopup(p)}else map.setView([13.7,-88.9],8)}
+async function geometryFor(c){
+  geometryPromise ||= fetch(geometryURL,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("FTW HTTP "+r.status);return r.json()}).catch(e=>{geometryPromise=null;throw e});
+  const master=await geometryPromise, rec=master.cooperatives[c.id];
+  if(!rec||rec.status!=="validated"||rec.cooperative_id!==c.id||rec.target_ha!==c.reported_area_ha||rec.reference.lat!==c.reference.lat||rec.reference.lon!==c.reference.lon)throw Error("Geometría no vinculada al registro");
+  const bytes=Uint8Array.from(atob(rec.geometry_gzip),x=>x.charCodeAt(0));
+  const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),x=>x.toString(16).padStart(2,"0")).join("");
+  if(sha!==rec.sha256)throw Error("Integridad FTW incorrecta");
+  const fc=JSON.parse(new TextDecoder().decode(raw));
+  if(fc.type!=="FeatureCollection"||fc.features.length!==rec.parcel_count||fc.features.some(f=>!["Polygon","MultiPolygon"].includes(f.geometry?.type)))throw Error("Geometría FTW inválida");
+  return {fc,rec};
+}
+async function renderMap(c){
+  if(!window.L)return;
+  const host=$("coopGeoMap"),rev=++mapRevision;
+  if(!map){map=L.map(host).setView([13.7,-88.9],8);L.control.scale({imperial:false}).addTo(map)}
+  if(parcelLayer){parcelLayer.remove();parcelLayer=null}
+  host.dataset.geometryStatus="loading";host.dataset.cooperativeId=c.id;delete host.dataset.parcelCount;delete host.dataset.areaHa;
+  try{
+    const {fc,rec}=await geometryFor(c);if(rev!==mapRevision)return;
+    parcelLayer=L.geoJSON(fc,{style:{color:"#278450",weight:1.5,fillOpacity:.28}}).addTo(map);
+    map.fitBounds(parcelLayer.getBounds(),{padding:[12,12]});
+    host.dataset.parcelCount=String(parcelLayer.getLayers().length);host.dataset.areaHa=String(rec.union_area_ha);
+    host.dataset.geometryStatus="ready";host.setAttribute("aria-label",c.name+" — "+rec.parcel_count+" parcelas FTW; "+rec.union_area_ha+" hectáreas candidatas");
+  }catch(e){if(rev!==mapRevision)return;host.dataset.geometryStatus="error";host.setAttribute("aria-label","Geometría FTW no disponible: "+e.message);map.setView([c.reference.lat,c.reference.lon],13)}
+}
 function selected(){const a=data.cooperatives.find(c=>c.id===$("coopSelect").value);const b=data.cooperatives.find(c=>c.id===$("coopCompare").value&&c.id!==a.id);return [a,b]}
 function render(){const [a,b]=selected();if(!a)return;const series=months.map(m=>lookup(a,m));const comparison=b?months.map(m=>lookup(b,m)):null;
 $("coopInfo").textContent=a.name+" · "+a.location+" · "+a.activity;
