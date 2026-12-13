@@ -87,7 +87,6 @@ from rasterio.warp import transform_geom
 from migrate_satellite_storage_v2 import migrate_copy
 
 BANDS=("B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12")
-QUALITY=("ANC_LOST","ANC_DEG","MSI_LOST","MSI_DEG","QT_DEFECTIVE","QT_NODATA","QT_PARTIALLY_CORRECTED","QT_SATURATED")
 CLASSI=("OPAQUE","CIRRUS","SNOW_ICE")
 CDSE="https://eodata.dataspace.copernicus.eu"
 CATALOG="https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
@@ -119,7 +118,7 @@ def historical_geometries():
 
 def approved_variables(db,level):
     if level not in ("L1C","L2A"):raise ValueError(level)
-    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE "+level.lower()+"=1").fetchall()
+    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group <> 'instrument_quality' AND "+level.lower()+"=1").fetchall()
     return {r[0]:r[1:] for r in rows}
 
 def native_asset_plan(keys,level,approved):
@@ -132,9 +131,6 @@ def native_asset_plan(keys,level,approved):
                 code=m.group(1); res=approved[code][1]
                 if (level=="L1C" and m.group(2) is None) or (level=="L2A" and m.group(2)==str(res)):
                     yield key,[(code,"",1)]
-            m=re.search(r"MSK_QUALIT_(B0[1-9]|B1[012]|B8A)\.jp2$",name)
-            if m and all(x in approved for x in QUALITY):
-                yield key,[(x,m.group(1),i) for i,x in enumerate(QUALITY,1)]
             if name=="MSK_CLASSI_B00.jp2" and all(x in approved for x in CLASSI):
                 yield key,[(x,"",i) for i,x in enumerate(CLASSI,1)]
             m=re.fullmatch(r"MSK_(CLDPRB|SNWPRB)_20m\.jp2",name)
@@ -143,7 +139,7 @@ def native_asset_plan(keys,level,approved):
             yield key,"xml"
         elif re.match(r"AUX_(ECMWFT|CAMS(?:FO|AN|RE))",name):
             yield key,"grib"
-        elif name.endswith(".gml") and re.search(r"MSK_(TECQUA|DEFECT|NODATA|SATURA|CLOUDS)",name):
+        elif name.endswith(".gml") and re.search(r"MSK_(CLOUDS)",name):
             yield key,"historical_gml"
 
 class NativeRangeReader:
