@@ -1,0 +1,20 @@
+name: Step 13 satellite storage migration tests
+on:
+  push:
+    paths:
+      - 'engine/sql/step13_satellite_storage_v2.sql'
+      - 'engine/migrate_satellite_storage_v2.py'
+      - 'tests/test_step13_satellite_storage_v2.py'
+      - '.github/workflows/step13-storage-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
