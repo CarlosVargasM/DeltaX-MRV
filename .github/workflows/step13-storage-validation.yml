@@ -23,7 +23,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
 
   verify-historical:
-    if: github.event_name == 'push' && github.event.head_commit.message == 'Validate step 13 against verified shared registry artifact and existing Copernicus access'
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Execute step 13 priority numeric recovery with existing Copernicus access'
     needs: validate-copy
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -49,12 +49,12 @@ jobs:
               print("VERIFIED_SQL_ALLOWLIST",db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone())
               print("EXISTING_OBSERVATIONS",db.execute("SELECT count(*) FROM satellite_observations").fetchone()[0])
           PY
-      - name: Verify existing access and native acquisition without new credentials or full images
+      - name: Recover priority numeric values from existing Copernicus access
         env:
-          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
-          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
         run: |
-          python engine/pixel_measurements.py historical --source-db existing-registry/shared-registry.sqlite --db step13-historical.sqlite --start 2024-06-01 --end 2024-06-03
+          python engine/pixel_measurements.py priority --source-db existing-registry/shared-registry.sqlite --db step13-historical.sqlite --start 2024-06-01 --end 2024-06-03
       - name: Check and retain only actual new measurements
         id: measurements
         if: always()
@@ -67,12 +67,12 @@ jobs:
               with sqlite3.connect("step13-historical.sqlite") as db:
                   assert db.execute("PRAGMA integrity_check").fetchone()==("ok",)
                   assert not db.execute("PRAGMA foreign_key_check").fetchall()
-                  n=db.execute("SELECT coalesce(sum(element_count),0) FROM satellite_observations WHERE ingestion_run_id IN (SELECT id FROM ingestion_runs WHERE software_version='pixel_measurements-historical-v1')").fetchone()[0]
+                  n=db.execute("SELECT coalesce(sum(element_count),0) FROM satellite_observations WHERE ingestion_run_id IN (SELECT id FROM ingestion_runs WHERE software_version='pixel_measurements-priority-v1')").fetchone()[0]
           print("VERIFIED_NEW_NATIVE_ELEMENTS",n)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("has_data="+str(n>0).lower()+"\n")
           PY
       - uses: actions/upload-artifact@v4
         if: always() && steps.measurements.outputs.has_data == 'true'
         with:
-          name: authorized-sentinel2-native-validation
+          name: step13-sentinel2-priority-2024-06-01-to-03
           path: step13-historical.sqlite
