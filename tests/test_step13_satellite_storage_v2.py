@@ -60,5 +60,57 @@ class Step13Migration(unittest.TestCase):
             with self.assertRaises(ValueError):
                 migrate_copy(original,migrated)
 
+
+class AuthorizedSentinel2(unittest.TestCase):
+    def test_motor_sql_allowlist_and_native_roundtrip(self):
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"engine"))
+        import pixel_measurements as pm
+        import numpy as np
+        from rasterio.io import MemoryFile
+        from rasterio.transform import from_origin
+        from shapely.geometry import box
+        with tempfile.TemporaryDirectory() as folder:
+            original=Path(folder)/"original.sqlite"; target=Path(folder)/"v2.sqlite"
+            with sqlite3.connect(original) as db:db.executescript(CORE.read_text())
+            migrate_copy(original,target)
+            with sqlite3.connect(target) as db:
+                db.execute("PRAGMA foreign_keys=ON")
+                self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(73,503))
+                a=pm.approved_variables(db,"L1C");b=pm.approved_variables(db,"L2A")
+                self.assertIn("B10",a);self.assertNotIn("B10",b)
+                self.assertEqual(set(pm.BANDS)&set(a),set(pm.BANDS))
+                keys=["X/IMG_DATA/R10m/T_B02_10m.jp2","X/IMG_DATA/R20m/T_B02_20m.jp2","X/QI_DATA/MSK_QUALIT_B02.jp2","X/QI_DATA/MSK_CLASSI_B00.jp2","X/QI_DATA/MSK_DETFOO_B02.jp2","X/MTD_TL.xml","X/AUX_DATA/AUX_ECMWFT"]
+                plan=dict(pm.native_asset_plan(keys,"L2A",b))
+                self.assertEqual(len(plan),5)
+                self.assertEqual(len(plan[keys[2]]),8)
+                self.assertEqual(len(plan[keys[3]]),3)
+                self.assertNotIn(keys[1],plan);self.assertNotIn(keys[4],plan)
+                geoms={"SV-01":box(.1,1.1,1.9,2.9),"SV-02":box(1.1,.1,2.9,1.9)}
+                with MemoryFile() as mem:
+                    with mem.open(driver="GTiff",width=3,height=3,count=1,dtype="int16",crs="EPSG:4326",transform=from_origin(0,3,1,1),nodata=-999) as ds:
+                        ds.write(np.array([[-999,-1,5],[0,7,8],[9,10,11]],dtype="int16"),1)
+                        values,sel,positions=pm.native_selection(ds,1,geoms)
+                        self.assertEqual(len(values),7);self.assertIn(-999,values);self.assertIn(-1,values);self.assertIn(0,values)
+                now="2026-12-13T00:00:00Z"
+                db.execute("INSERT INTO sources VALUES ('CDSE','CDSE','ESA','https://dataspace.copernicus.eu','test','1',?)",(now,))
+                for ident in geoms:db.execute("INSERT INTO territories VALUES (?,'SV',?,NULL,NULL,?)",(ident,ident,now))
+                db.execute("INSERT INTO ingestion_runs(id,started_at,software_version,configuration_hash,status) VALUES ('r',?,'test','hash','test')",(now,))
+                p={"Name":"S2A_MSIL2A_20200101T000000_N0510_R001_T15ABC_20200101T000000.SAFE","Id":"test","S3Path":"/eodata/Sentinel-2/test","ContentDate":{"Start":"2020-01-01T00:00:00Z","End":"2020-01-01T00:00:01Z"},"GeoFootprint":{"type":"Polygon","coordinates":[[[0,0],[3,0],[3,3],[0,3],[0,0]]]}}
+                aid,version=pm.register_product(db,p,"L2A",now)
+                info={"uri":"s3://eodata/Sentinel-2/test/B02","format":"JP2","support":"pixel","grid":[3,3],"crs":"EPSG:4326","nominal_resolution":10}
+                args=(db,p,aid,version,"B02","B02","","spectral",values,sel,positions,info,"r","hash",now)
+                self.assertEqual(pm.store_native(*args),7)
+                self.assertEqual(pm.store_native(*args),0)
+                row=db.execute("SELECT payload_blob,native_dtype FROM satellite_observations").fetchone()
+                self.assertTrue(np.array_equal(np.frombuffer(row[0],dtype=row[1]),values))
+                self.assertEqual(db.execute("SELECT count(*) FROM satellite_observation_territories").fetchone(),(2,))
+                self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+                xml=b'<root><Sun_Angles_Grid><Zenith><ROW_STEP>5000</ROW_STEP><COL_STEP>5000</COL_STEP><Values_List><VALUES>1 2</VALUES><VALUES>3 NaN</VALUES></Values_List></Zenith></Sun_Angles_Grid><OZONE_SOURCE>CAMS</OZONE_SOURCE></root>'
+                fields=list(pm.xml_fields(xml,b))
+                self.assertEqual([x[0] for x in fields],["SUN_ZENITH","OZONE_SOURCE"])
+                self.assertTrue(np.isnan(fields[0][2][1,1]))
+                self.assertEqual(fields[1][2].tobytes(),b"CAMS")
+
 if __name__=="__main__":
     unittest.main()
