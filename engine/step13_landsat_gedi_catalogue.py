@@ -48,9 +48,15 @@ def landsat(out,geoms,start,end):
                         dt=properties.get("datetime") or properties.get("start_datetime")
                         if not dt:raise RuntimeError("missing acquisition date")
                         if not start<=dt[:10]<end:continue
-                        platform=MISSION.get(str(properties.get("platform","")).lower())
+                        platform=MISSION.get(str(properties.get("platform","")).strip().lower().replace("_","-"))
+                        if platform is None:
+                            # USGS product IDs carry official mission prefixes; retain source property unchanged.
+                            prefix=item["id"][:4].upper()
+                            platform={"LE07":"L7","LC08":"L8","LC09":"L9","LO08":"L8","LO09":"L9","LT08":"L8","LT09":"L9"}.get(prefix)
                         if not platform:
-                            counts["other_platform"]+=1;continue
+                            counts["other_platform"]+=1
+                            counts["unmapped:"+str(properties.get("platform",""))+":"+item["id"][:4]]+=1
+                            continue
                         if not item.get("geometry"):
                             counts["missing_footprint"]+=1;continue
                         footprint=shape(item["geometry"])
