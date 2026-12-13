@@ -235,7 +235,7 @@ def store_native(db,p,aid,version,key,code,component,group,values,selection,terr
     sel=canonical({"component":component,**selection});oid=digest([aid,assetid,varid,support,sel])
     existing=db.execute("SELECT payload_sha256,native_dtype FROM satellite_observations WHERE id=?",(oid,)).fetchone()
     if existing and existing!=(digest(payload),arr.dtype.str):raise RuntimeError("Immutable payload conflict")
-    insert_exact(db,"satellite_observations",dict(id=oid,source_id="CDSE",indicator=code,observed_at=p["ContentDate"]["Start"],retrieved_at=now,unit=info.get("unit") or "original",spatial_support=info["support"],quality="original source; no exclusions",provenance_json=canonical({"product_id":p["Id"],"source_component":component,"master_hash":master_hash}),variable_id=varid,acquisition_id=aid,asset_id=assetid,support_id=support,storage_kind="block",native_dtype=arr.dtype.str,shape_json=canonical(list(arr.shape)),source_selection_json=sel,payload_blob=payload,payload_sha256=digest(payload),element_count=int(arr.size),byte_count=len(payload),encoding_json=canonical(info),ingestion_run_id=runid))
+    insert_exact(db,"satellite_observations",dict(id=oid,source_id="CDSE",indicator=code,observed_at=p["ContentDate"]["Start"],retrieved_at=now,unit=info.get("unit") or "original",spatial_support=info["support"],quality="provider numeric response; original grid not independently verified" if info.get("dtype_semantics")=="process_numeric_float32" else "original source; no exclusions",provenance_json=canonical({"product_id":p["Id"],"source_component":component,"master_hash":master_hash}),variable_id=varid,acquisition_id=aid,asset_id=assetid,support_id=support,storage_kind="block",native_dtype=arr.dtype.str,shape_json=canonical(list(arr.shape)),source_selection_json=sel,payload_blob=payload,payload_sha256=digest(payload),element_count=int(arr.size),byte_count=len(payload),encoding_json=canonical(info),ingestion_run_id=runid))
     for ident,pos in territories.items():
         insert_exact(db,"satellite_observation_territories",dict(observation_id=oid,territory_id=ident,geometry_hash=master_hash,selection_json=canonical(pos),intersection_method="all_touched" if info["support"]=="pixel" else "source_tile_context"))
     return int(arr.size) if not existing else 0
@@ -375,7 +375,155 @@ def run_historical(args):
     print(canonical({"run":runid,"new_values":counts,"errors":errors,"full_images_downloaded":0}),flush=True)
     if errors or not counts:raise SystemExit(1)
 
+
+# Step 13 priority: numeric DN through the existing authorized CDSE OAuth access.
+# Process responses are transient numeric arrays, never persisted as imagery.
+def priority_token():
+    import requests
+    client=os.getenv("COPERNICUS_CLIENT_ID");secret=os.getenv("COPERNICUS_CLIENT_SECRET")
+    if not client or not secret:raise RuntimeError("Existing Copernicus OAuth credentials unavailable")
+    r=requests.post("https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",data={"grant_type":"client_credentials","client_id":client,"client_secret":secret},timeout=60,allow_redirects=False)
+    if r.status_code!=200:raise RuntimeError("CDSE OAuth HTTP "+str(r.status_code))
+    return r.json()["access_token"]
+
+PRIORITY_API="https://sh.dataspace.copernicus.eu/api/v1/process"
+def priority_groups(db,level):
+    approved=approved_variables(db,level)
+    aliases={"CLDPRB":("CLD","PERCENT"),"SNWPRB":("SNW","PERCENT")}
+    groups={}
+    for code,(kind,res,n) in approved.items():
+        # The published Process API does not expose the original WVP layer.
+        if kind not in ("spectral","derived") or code=="WVP":continue
+        band,unit=aliases.get(code,(code,"DN"))
+        groups.setdefault(res,[]).append((code,band,unit,kind))
+    return groups
+
+def priority_window(access,p,level,epsg,res,groups,bounds):
+    import requests,tarfile
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+    w,s,e,n=bounds;width=round((e-w)/res);height=round((n-s)/res)
+    expected=re.sub(r"\.SAFE$","",p["Name"],flags=re.I)
+    day=p["ContentDate"]["Start"][:10]
+    names=[g[1] for g in groups]+["dataMask"]
+    units=[g[2] for g in groups]+["DN"]
+    script="//VERSION=3\n"+"""
+function setup(){return {input:[{bands:BANDS,units:UNITS}],output:{id:"default",bands:COUNT,sampleType:"FLOAT32"},mosaicking:"TILE"};}
+function preProcessScenes(c){c.scenes.tiles=c.scenes.tiles.filter(t=>String(t.dataPath||"").split("/").map(s=>s.replace(/\.SAFE$/i,"")).includes(PRODUCT)&&String(t.date||"").slice(0,10)===DAY);return c;}
+function evaluatePixel(samples){if(samples.length!==1)return EMPTY;let s=samples[0];return VALUES;}
+function updateOutputMetadata(scenes,inputMetadata,outputMetadata){outputMetadata.userData={tiles:scenes.tiles};}
+""".replace("BANDS",canonical(names)).replace("UNITS",canonical(units)).replace("COUNT",str(len(names))).replace("PRODUCT",canonical(expected)).replace("DAY",canonical(day)).replace("EMPTY","["+ ",".join(["NaN"]*len(groups)+["0"])+"]").replace("VALUES","["+ ",".join("s."+k for k in names)+"]")
+    request={"input":{"bounds":{"bbox":[w,s,e,n],"properties":{"crs":f"http://www.opengis.net/def/crs/EPSG/0/{epsg}"}},"data":[{"type":"sentinel-2-"+level.lower(),"dataFilter":{"timeRange":{"from":day+"T00:00:00Z","to":day+"T23:59:59Z"}},"processing":{"upsampling":"NEAREST","downsampling":"NEAREST","harmonizeValues":False}}]},"output":{"width":width,"height":height,"responses":[{"identifier":"default","format":{"type":"image/tiff"}},{"identifier":"userdata","format":{"type":"application/json"}}]},"evalscript":script}
+    r=requests.post(PRIORITY_API,headers={"Authorization":"Bearer "+access,"Accept":"application/x-tar"},json=request,timeout=180,allow_redirects=False)
+    if r.status_code!=200:raise RuntimeError("CDSE Process HTTP "+str(r.status_code))
+    response_hash=digest(r.content)
+    with tarfile.open(fileobj=io.BytesIO(r.content)) as tar:
+        meta=json.load(tar.extractfile("userdata.json"))
+        tiles=meta.get("tiles",[])
+        if len(tiles)!=1 or expected not in [re.sub(r"\.SAFE$","",part,flags=re.I) for part in str(tiles[0].get("dataPath","")).split("/")] or str(tiles[0].get("date",""))[:10]!=day:
+            raise RuntimeError("Source acquisition identity mismatch")
+        numeric=tar.extractfile("default.tif").read()
+    with MemoryFile(numeric) as mem,mem.open() as ds:
+        if ds.crs.to_epsg()!=epsg or ds.width!=width or ds.height!=height or ds.count!=len(names) or not ds.transform.almost_equals(from_origin(w,n,res,res)):
+            raise RuntimeError("Unexpected source response grid")
+        arr=ds.read()
+    if not np.isin(arr[-1],[0,1]).all():raise RuntimeError("Invalid dataMask")
+    return arr,response_hash,tiles[0]
+
+def run_priority(args):
+    from shapely.ops import transform
+    from shapely.geometry import box
+    from rasterio.transform import from_origin
+    import math
+    ap=argparse.ArgumentParser(description="Step 13 priority numeric data")
+    ap.add_argument("--source-db",type=Path,required=True);ap.add_argument("--db",type=Path,required=True)
+    ap.add_argument("--start",required=True);ap.add_argument("--end",required=True)
+    a=ap.parse_args(args)
+    for d in (a.start,a.end):datetime.strptime(d,"%Y-%m-%d")
+    if not "2015-06-01"<=a.start<a.end<="2025-06-01":raise ValueError("Outside authorized period")
+    if a.source_db.resolve()==a.db.resolve():raise ValueError("Protected original")
+    access=priority_token();master_hash,geoms=historical_geometries()
+    if not a.db.exists():migrate_copy(a.source_db,a.db)
+    now=utcnow();runid=digest([master_hash,a.start,a.end,now,"priority"]);counts={};errors=[];attempted=0
+    with sqlite3.connect(a.db) as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        insert_exact(db,"sources",dict(id="CDSE",name="Copernicus Data Space",institution="ESA/European Commission",url=PRIORITY_API,update_policy="native acquisitions",version="OAuth Process API",updated_at=now))
+        for ident,g in geoms.items():
+            insert_exact(db,"territories",dict(id=ident,country="SV",name=ident,geometry_geojson=canonical(mapping(g)),updated_at=now))
+        insert_exact(db,"ingestion_runs",dict(id=runid,started_at=now,software_version="pixel_measurements-priority-v1",configuration_hash=master_hash,status="running"))
+        db.commit()
+        try:
+            for p in native_products(geoms,a.start,a.end):
+                attempted+=1
+                level="L1C" if "_MSIL1C_" in p["Name"] else "L2A"
+                tile=re.search(r"_T(\d{2}[A-Z]{3})_",p["Name"])
+                if not tile:
+                    errors.append({"product":p["Id"],"reason":"Unknown tile grid"});continue
+                tile=tile.group(1);epsg=(32600 if tile[2]>="N" else 32700)+int(tile[:2])
+                project=Transformer.from_crs(4326,epsg,always_xy=True).transform
+                footprint=shape(p["GeoFootprint"])
+                relevant={i:transform(project,g.intersection(footprint)) for i,g in geoms.items() if g.intersects(footprint)}
+                relevant={i:g for i,g in relevant.items() if not g.is_empty and g.area>0}
+                if not relevant:continue
+                # Disjoint fixed native-resolution blocks; shared pixels stored once.
+                for res,groups in priority_groups(db,level).items():
+                    blocks={};step=512*res
+                    for ident,g in relevant.items():
+                        w,s,e,n=g.bounds
+                        for bx in range(math.floor(w/step),math.ceil(e/step)):
+                            for by in range(math.floor(s/step),math.ceil(n/step)):
+                                block=box(bx*step,by*step,(bx+1)*step,(by+1)*step)
+                                cut=g.intersection(block)
+                                if not cut.is_empty and cut.area>0:blocks.setdefault((bx,by),{})[ident]=cut
+                    for (bx,by),parts in sorted(blocks.items()):
+                        try:
+                            # Crop the request to actual intersecting cells, aligned to the grid.
+                            w,s,e,n=unary_union(list(parts.values())).bounds
+                            w=max(bx*step,math.floor(w/res)*res);s=max(by*step,math.floor(s/res)*res)
+                            e=min((bx+1)*step,math.ceil(e/res)*res);n=min((by+1)*step,math.ceil(n/res)*res)
+                            if e<=w or n<=s:continue
+                            bounds=(w,s,e,n);width=round((e-w)/res);height=round((n-s)/res)
+                            tr=from_origin(w,n,res,res)
+                            selected={i:np.flatnonzero(geometry_mask([mapping(g)],out_shape=(height,width),transform=tr,invert=True,all_touched=True)) for i,g in parts.items()}
+                            selected={i:v for i,v in selected.items() if v.size}
+                            if not selected:continue
+                            union=np.unique(np.concatenate(list(selected.values())))
+                            positions={i:np.searchsorted(union,v).tolist() for i,v in selected.items()}
+                            arr,response_hash,tile_meta=priority_window(access,p,level,epsg,res,groups,bounds)
+                            # Keep every returned selected value, including zero and source-reported no-data.
+                            mask=arr[-1].ravel()[union].astype("uint8")
+                            if not np.any(mask==1):raise RuntimeError("No source data confirmed in requested block")
+                            # Register only after a real numeric response.
+                            aid,version=register_product(db,p,level,now)
+                            for b,(code,api_name,unit,group) in enumerate(groups):
+                                values=arr[b].ravel()[union]
+                                if not np.isfinite(values[mask==1]).all():raise RuntimeError("Nonfinite value where source reports data")
+                                info={"uri":PRIORITY_API+"#"+p["Id"]+"/"+code+"/"+str(res)+"/"+str(bx)+"/"+str(by),"format":"numeric Process API response","support":"pixel","grid":[height,width],"crs":f"EPSG:{epsg}","transform":list(tr),"res_x":res,"res_y":res,"nominal_resolution":res,"unit":unit,"dtype_semantics":"process_numeric_float32","response_sha256":response_hash,"source_tile":tile_meta,"harmonizeValues":False,"resampling":"NEAREST at nominal resolution","source_grid_verification":"nominal UTM grid; original SAFE grid not independently checked","dataMask_packed_hex":np.packbits(mask,bitorder="little").tobytes().hex(),"dataMask_length":len(mask),"dataMask_note":"zero denotes provider-reported missing coverage; raw source fill not independently verified"}
+                                count=store_native(db,p,aid,version,api_name,code,"",group,values,{"linear_indices":union.tolist(),"order":"C"},positions,info,runid,master_hash,now)
+                                counts[code]=counts.get(code,0)+count
+                            db.commit()
+                            print(canonical({"product":p["Name"],"resolution":res,"territories":len(positions),"stored":sum(counts.values())}),flush=True)
+                        except Exception as ex:
+                            db.rollback()
+                            errors.append({"product":p["Id"],"resolution":res,"block":[bx,by],"error":str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__})
+                            if "HTTP 401" in str(ex):
+                                access=priority_token()
+                            if "HTTP 429" in str(ex) or "HTTP 403" in str(ex):raise
+        except Exception as ex:
+            errors.append({"fatal":str(ex) if isinstance(ex,RuntimeError) else type(ex).__name__})
+        # Verify stored bytes, not catalogue records.
+        verified=0;verified_by={}
+        for code,payload,sha,n in db.execute("SELECT indicator,payload_blob,payload_sha256,element_count FROM satellite_observations WHERE ingestion_run_id=?",(runid,)):
+            if digest(payload)!=sha:raise RuntimeError("Payload checksum mismatch")
+            verified+=n;verified_by[code]=verified_by.get(code,0)+n
+        report={"attempted_products":attempted,"verified_values":verified,"verified_by_variable":verified_by,"errors":errors,"WVP":"not exposed by documented Process API","full_images_saved":0,"catalogues_saved":0}
+        db.execute("UPDATE ingestion_runs SET finished_at=?,status=?,metrics_json=? WHERE id=?",(utcnow(),"priority_partial" if errors or not verified else "priority_numeric_complete",canonical(report),runid));db.commit()
+        if db.execute("PRAGMA integrity_check").fetchone()!=("ok",) or db.execute("PRAGMA foreign_key_check").fetchone():raise RuntimeError("SQL integrity failure")
+        print("STEP13_VERIFIED "+canonical(report),flush=True)
+        if not verified or errors:raise SystemExit(1)
+
 if __name__=="__main__":
     if len(sys.argv)>1 and sys.argv[1]=="historical":run_historical(sys.argv[2:])
+    elif len(sys.argv)>1 and sys.argv[1]=="priority":run_priority(sys.argv[2:])
     else:main()
 
