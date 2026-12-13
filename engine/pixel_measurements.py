@@ -5,7 +5,7 @@ Scene overlap is retained with scene ID. Missing values stay null.
 import argparse,calendar,csv,gzip,json
 from pathlib import Path
 import numpy as np
-import rasterio,h3
+import rasterio
 from shapely.geometry import shape,mapping
 from shapely.ops import unary_union
 from pyproj import Transformer
@@ -13,6 +13,7 @@ from pyproj import Transformer
 N10=("NDVI","EVI","SAVI");N20=("NDRE","NDMI","NBR")
 HEADER=["date","datetime","parcel_id","h3_id","scene","crs","x10","y10","x20","y20",*N10,*N20,"radiometry_10m","radiometry_20m"]
 def rows_for_scene(item,features):
+    import h3
     from parcel_indices import analyse_scene
     from sentinel_indices import SPECS
     bands={}
