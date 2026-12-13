@@ -273,7 +273,7 @@ def native_products(geoms,start,end):
     from shapely.geometry import box
     wkt=box(*unary_union(list(geoms.values())).bounds).wkt
     filt=("Collection/Name eq 'SENTINEL-2' and ContentDate/Start ge "+start+"T00:00:00Z and ContentDate/Start lt "+end+"T00:00:00Z and OData.CSC.Intersects(area=geography'SRID=4326;"+wkt+"')")
-    url=CATALOG;params={"$filter":filt,"$select":"Id,Name,S3Path,ContentDate,GeoFootprint","$orderby":"ContentDate/Start asc","$top":100};seen=set()
+    url=CATALOG;params={"$filter":filt,"$select":"Id,Name,S3Path,ContentDate,GeoFootprint","$orderby":"ContentDate/Start desc","$top":100};seen=set()
     with requests.Session() as session:
         while url:
             if urlparse(url).hostname!="catalogue.dataspace.copernicus.eu" or url in seen:raise ValueError("Untrusted or repeated page")
@@ -291,7 +291,7 @@ def run_historical(args):
     ap.add_argument("--start",required=True);ap.add_argument("--end",required=True)
     a=ap.parse_args(args)
     for d in (a.start,a.end):datetime.strptime(d,"%Y-%m-%d")
-    if not "2015-06-01"<=a.start<a.end<="2025-06-01":raise ValueError("Outside authorized period")
+    if not "2025-06-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
     if a.source_db.resolve()==a.db.resolve():raise ValueError("Do not migrate live source in place")
     # Use only configured Copernicus credentials; no other provider or access requested.
     access=os.getenv("CDSE_S3_ACCESS_KEY");secret=os.getenv("CDSE_S3_SECRET_KEY")
@@ -434,7 +434,7 @@ def run_priority(args):
     ap.add_argument("--start",required=True);ap.add_argument("--end",required=True)
     a=ap.parse_args(args)
     for d in (a.start,a.end):datetime.strptime(d,"%Y-%m-%d")
-    if not "2015-06-01"<=a.start<a.end<="2025-06-01":raise ValueError("Outside authorized period")
+    if not "2025-06-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
     if a.source_db.resolve()==a.db.resolve():raise ValueError("Protected original")
     access=priority_token();master_hash,geoms=historical_geometries()
     if not a.db.exists():migrate_copy(a.source_db,a.db)
@@ -511,7 +511,7 @@ def run_priority(args):
         for code,payload,sha,n in db.execute("SELECT indicator,payload_blob,payload_sha256,element_count FROM satellite_observations WHERE ingestion_run_id=?",(runid,)):
             if digest(payload)!=sha:raise RuntimeError("Payload checksum mismatch")
             verified+=n;verified_by[code]=verified_by.get(code,0)+n
-        report={"attempted_products":attempted,"verified_values":verified,"verified_by_variable":verified_by,"errors":errors,"WVP":"not exposed by documented Process API","full_images_saved":0,"catalogues_saved":0}
+        report={"attempted_products":attempted,"verified_values":verified,"verified_by_variable":verified_by,"errors":errors,"authorized_count":57,"unavailable_via_current_process_api":sorted({r[0] for r in db.execute("SELECT code FROM sentinel2_authorized_variables")}-{"B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12","AOT","SCL","CLDPRB","SNWPRB"}),"WVP":"not exposed by documented Process API","full_images_saved":0,"catalogues_saved":0}
         db.execute("UPDATE ingestion_runs SET finished_at=?,status=?,metrics_json=? WHERE id=?",(utcnow(),"priority_partial" if errors or not verified else "priority_numeric_complete",canonical(report),runid));db.commit()
         if db.execute("PRAGMA integrity_check").fetchone()!=("ok",) or db.execute("PRAGMA foreign_key_check").fetchone():raise RuntimeError("SQL integrity failure")
         print("STEP13_VERIFIED "+canonical(report),flush=True)
