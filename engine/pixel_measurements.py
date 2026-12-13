@@ -120,7 +120,7 @@ def sync_step13_allowlist(db):
     """Refresh only the authorized view on a working SQL copy, never observation rows."""
     schema=(Path(__file__).resolve().parent/"sql"/"step13_satellite_storage_v2.sql").read_text(encoding="utf-8")
     marker="CREATE VIEW sentinel2_authorized_variables AS"
-    definition=marker+schema.split(marker,1)[1].strip()
+    definition=marker+" "+schema.split(marker,1)[1].strip()
     if not definition.endswith(";"):
         raise RuntimeError("Invalid authorized view definition")
     expected={"spectral":13,"derived":5,"classification":3,"tile_metadata":19,"ecmwf":6,"cams":11}
