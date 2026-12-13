@@ -58,7 +58,16 @@ def execute(out):
             dlat=float(abs(np.diff(lat)[0]));dlon=float(abs(np.diff(lon)[0]))
             if not np.allclose(abs(np.diff(lat)),dlat) or not np.allclose(abs(np.diff(lon)),dlon):
                 raise RuntimeError("Nonuniform grid needs native bounds")
-            dates=num2date(t,ds["time"].units,calendar=getattr(ds["time"],"calendar","standard"))
+            # CSR uses capitalized Units, unlike CF convention. Preserve original attributes.
+            time_attrs={k.lower():ds["time"].getncattr(k) for k in ds["time"].ncattrs()}
+            global_attrs={k.lower():ds.getncattr(k) for k in ds.ncattrs()}
+            units=str(time_attrs.get("units",""))
+            if " since " not in units.lower():
+                epoch=str(time_attrs.get("time_epoch",global_attrs.get("time_epoch","")))
+                if units.strip().lower() not in ("day","days","d") or not re.search(r"2002[-/]01[-/]01",epoch):
+                    raise RuntimeError("Unresolved native time convention: "+repr({"units":units,"time_epoch":epoch}))
+                units="days since 2002-01-01 00:00:00"
+            dates=num2date(t,units,calendar=str(time_attrs.get("calendar","standard")))
             date_strings=[x.strftime("%Y-%m-%d") for x in dates]
             ti=[i for i,x in enumerate(date_strings) if "2018-06-01"<=x<"2025-06-01"]
             if not ti:raise RuntimeError("No GRACE-FO epochs found")
@@ -122,7 +131,7 @@ def execute(out):
                     if not payload:raise RuntimeError("Unexpected empty selection: "+name)
                     enc={"dtype":a.dtype.str,"shape":list(a.shape),"source_attributes":va,"selection":selection}
                     varid="v:"+name
-                    unit=str(getattr(v,"units","1"))
+                    unit=str(next((v.getncattr(k) for k in v.ncattrs() if k.lower()=="units"),"1"))
                     c.execute("INSERT INTO product_variables(id,product_version_id,native_code,native_path,official_name,variable_role,native_dtype,dimensions_json,unit,attributes_json,documentation_url) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                               (varid,pv,name,"/"+name,str(getattr(v,"long_name",name)),"measurement" if name=="lwe_thickness" else "provider_variable",np.dtype(v.dtype).str,canonical(dims),unit,canonical(va),PAGE))
                     cols="id,source_id,indicator,observed_at,retrieved_at,unit,spatial_support,quality,provenance_json,variable_id,acquisition_id,asset_id,support_id,storage_kind,native_dtype,shape_json,source_selection_json,payload_blob,payload_sha256,element_count,byte_count,encoding_json,ingestion_run_id"
