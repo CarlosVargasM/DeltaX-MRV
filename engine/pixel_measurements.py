@@ -116,6 +116,29 @@ def historical_geometries():
         geoms[ident]=g
     return digest(raw),geoms
 
+def sync_step13_allowlist(db):
+    """Refresh only the authorized view on a working SQL copy, never observation rows."""
+    schema=(Path(__file__).resolve().parent/"sql"/"step13_satellite_storage_v2.sql").read_text(encoding="utf-8")
+    marker="CREATE VIEW sentinel2_authorized_variables AS"
+    definition=marker+schema.split(marker,1)[1].strip()
+    if not definition.endswith(";"):
+        raise RuntimeError("Invalid authorized view definition")
+    expected={"spectral":13,"derived":5,"classification":3,"tile_metadata":19,"ecmwf":6,"cams":11}
+    with db:
+        db.execute("SAVEPOINT step13_allowlist")
+        try:
+            db.execute("DROP VIEW IF EXISTS sentinel2_authorized_variables")
+            db.execute(definition)
+            actual=dict(db.execute("SELECT variable_group,sum(max_components) FROM sentinel2_authorized_variables GROUP BY variable_group"))
+            if actual!=expected or db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone()!=(57,57):
+                raise RuntimeError("Unexpected Sentinel-2 authorization: "+repr(actual))
+            db.execute("RELEASE SAVEPOINT step13_allowlist")
+        except Exception:
+            db.execute("ROLLBACK TO SAVEPOINT step13_allowlist")
+            db.execute("RELEASE SAVEPOINT step13_allowlist")
+            raise
+    return actual
+
 def approved_variables(db,level):
     if level not in ("L1C","L2A"):raise ValueError(level)
     rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group NOT IN ('instrument_quality','angle_grid','angle_mean') AND "+level.lower()+"=1").fetchall()
@@ -280,6 +303,7 @@ def run_historical(args):
     now=utcnow();runid=digest([master_hash,a.start,a.end,now]);counts={};errors=[]
     with sqlite3.connect(a.db) as db:
         db.execute("PRAGMA foreign_keys=ON")
+        sync_step13_allowlist(db)
         insert_exact(db,"sources",dict(id="CDSE",name="Copernicus Data Space",institution="ESA/European Commission",url=CDSE,update_policy="native acquisitions",version="S3 ranges",updated_at=now))
         for ident,g in geoms.items():
             insert_exact(db,"territories",dict(id=ident,country="SV",name=ident,geometry_geojson=canonical(mapping(g)),updated_at=now))
@@ -417,6 +441,7 @@ def run_priority(args):
     now=utcnow();runid=digest([master_hash,a.start,a.end,now,"priority"]);counts={};errors=[];attempted=0
     with sqlite3.connect(a.db) as db:
         db.execute("PRAGMA foreign_keys=ON")
+        sync_step13_allowlist(db)
         insert_exact(db,"sources",dict(id="CDSE",name="Copernicus Data Space",institution="ESA/European Commission",url=PRIORITY_API,update_policy="native acquisitions",version="OAuth Process API",updated_at=now))
         for ident,g in geoms.items():
             insert_exact(db,"territories",dict(id=ident,country="SV",name=ident,geometry_geojson=canonical(mapping(g)),updated_at=now))
