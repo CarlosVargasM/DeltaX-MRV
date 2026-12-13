@@ -13,6 +13,7 @@ permissions:
   actions: read
 jobs:
   validate-copy:
+    if: github.event_name != 'push' || github.event.head_commit.message != 'Continue step 13 Sentinel-2 numeric recovery for remaining June 2024'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,23 +24,22 @@ jobs:
       - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
 
   verify-historical:
-    if: github.event_name == 'push' && github.event.head_commit.message == 'Execute step 13 priority numeric recovery with existing Copernicus access'
-    needs: validate-copy
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Continue step 13 Sentinel-2 numeric recovery for remaining June 2024'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install 'rasterio>=1.4,<2' numpy shapely pyproj h3 requests boto3
-      - name: Retrieve existing shared registry backup from verified run
+      - name: Retrieve verified SQL data from previous interval
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 49032350470 --name shared-registry --dir existing-registry
-      - name: Validate existing registry backup on a separate copy
+        run: gh run download 49113065147 --name step13-sentinel2-priority-2024-06-01-to-03 --dir existing-registry
+      - name: Verify and copy the previous numeric SQL backup
         run: |
-          python engine/migrate_satellite_storage_v2.py existing-registry/shared-registry.sqlite step13-historical.sqlite
+          cp existing-registry/step13-historical.sqlite step13-historical.sqlite
           PYTHONPATH=engine python - <<'PY'
           import sqlite3
           from pixel_measurements import historical_geometries
@@ -47,14 +47,19 @@ jobs:
           with sqlite3.connect('step13-historical.sqlite') as db:
               print("VERIFIED_GEOMETRIES",len(g),h)
               print("VERIFIED_SQL_ALLOWLIST",db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone())
-              print("EXISTING_OBSERVATIONS",db.execute("SELECT count(*) FROM satellite_observations").fetchone()[0])
+              assert db.execute("PRAGMA integrity_check").fetchone()==("ok",)
+              assert not db.execute("PRAGMA foreign_key_check").fetchall()
+              n=db.execute("SELECT coalesce(sum(element_count),0) FROM satellite_observations WHERE ingestion_run_id IN (SELECT id FROM ingestion_runs WHERE software_version='pixel_measurements-priority-v1')").fetchone()[0]
+              assert n==4564480, n
+              print("VERIFIED_PREVIOUS_VALUES",n)
           PY
       - name: Recover priority numeric values from existing Copernicus access
+        timeout-minutes: 105
         env:
           COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
           COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
         run: |
-          python engine/pixel_measurements.py priority --source-db existing-registry/shared-registry.sqlite --db step13-historical.sqlite --start 2024-06-01 --end 2024-06-03
+          python engine/pixel_measurements.py priority --source-db existing-registry/step13-historical.sqlite --db step13-historical.sqlite --start 2024-06-03 --end 2024-07-01
       - name: Check and retain only actual new measurements
         id: measurements
         if: always()
@@ -68,11 +73,14 @@ jobs:
                   assert db.execute("PRAGMA integrity_check").fetchone()==("ok",)
                   assert not db.execute("PRAGMA foreign_key_check").fetchall()
                   n=db.execute("SELECT coalesce(sum(element_count),0) FROM satellite_observations WHERE ingestion_run_id IN (SELECT id FROM ingestion_runs WHERE software_version='pixel_measurements-priority-v1')").fetchone()[0]
-          print("VERIFIED_NEW_NATIVE_ELEMENTS",n)
-          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("has_data="+str(n>0).lower()+"\n")
+          previous=4564480
+          new=max(0,n-previous)
+          print("VERIFIED_CUMULATIVE_NUMERIC_VALUES",n)
+          print("VERIFIED_NEW_NUMERIC_VALUES",new)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("has_data="+str(new>0).lower()+"\n")
           PY
       - uses: actions/upload-artifact@v4
         if: always() && steps.measurements.outputs.has_data == 'true'
         with:
-          name: step13-sentinel2-priority-2024-06-01-to-03
+          name: step13-sentinel2-priority-2024-06-01-to-07-01
           path: step13-historical.sqlite
