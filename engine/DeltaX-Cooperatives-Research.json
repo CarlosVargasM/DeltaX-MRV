@@ -48,7 +48,14 @@
       "- **Siglo XXI:** punto candidato Finca San Luis, El Mojón, La Libertad, 13.667188, -89.485563, Plus Code 765GMG87+VQ, https://www.google.com/maps?q=13.667188,-89.485563 . La vinculación del establecimiento cartográfico concreto con la finca de Jayaque del estudio Zamorano no está acreditada; conservar como candidato, no como coordenada definitiva de la cooperativa. Una segunda fuente comercial confirma Finca San Luis de Jayaque y reporta 75 ha de café (https://cafesmoreno.com/wp-content/uploads/2023/12/El-Salvador-Finca-San-Luis.pdf); no sustituir las 56 ha históricas ni extrapolar a toda la cooperativa.",
       "- Siglo XXI: dirección km 39½ carretera a Santa Ana, cantón La Reforma, Ciudad Arce, La Libertad; beneficiado de café. NIT histórico 0614-170300-104-6. Fuente oficial CNR, p. 210: https://www.cnr.gob.sv/documentos/rc/septiembre_octubre_2008/Carteles%20de%20matr%C3%ADcula%20Primera%20Vez.pdf#page=210 . Texto consultado; captura visual de página no disponible."
     ],
-    "discrepancies": []
+    "discrepancies": [],
+    "additional_references": [
+      {
+        "lat": 13.667188,
+        "lon": -89.485563,
+        "scope": "Finca San Luis, candidata; vínculo no acreditado"
+      }
+    ]
   },
   "SV-02": {
     "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
@@ -579,7 +586,14 @@
       "- **El Sunza:** Google Maps identifica la Cooperativa El Sunza y su salón de usos múltiples con el mismo Plus Code QC2X+388, cantón El Sunza, Izalco, Sonsonate. Coordenadas del centro de la celda del Plus Code completo 765GQC2X+388: 13.750163, -89.551703. https://www.google.com/maps/search/?api=1&query=13.750163%2C-89.551703 . CESPPO confirma dirección de la organización: km 46½ carretera a Sonsonate, https://www.cesppo.org.sv/el-sunza-2/ . Punto de sede/salón, no centroide de parcelas de cultivo. No es un nuevo polígono agrícola.",
       "- El Sunza: Hacienda El Sunza, punto cartográfico 13.752830, -89.553660 (https://el-salvador.worldplaces.me/es/view-place/27616795-hacienda-el-sunza.html); CESPPO documenta origen histórico de la cooperativa en la Hacienda El Sunza (https://www.cesppo.org.sv/el-sunza-2/). Referencia de hacienda; no acredita límites ni centroide de cultivo actual. Denominaciones alternativas: El Zunza, Hacienda Finca el Zunza (GeoNames, referencia de localidad, no parcela). Sigla histórica ACOOPAES (Diario Oficial 2004)."
     ],
-    "discrepancies": []
+    "discrepancies": [],
+    "additional_references": [
+      {
+        "lat": 13.75283,
+        "lon": -89.55366,
+        "scope": "Hacienda El Sunza, referencia histórica"
+      }
+    ]
   },
   "SV-16": {
     "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
@@ -670,7 +684,14 @@
       "- Ubicación estimada del punto rojo «Cooperativas Vainillas» del mapa de PRISMA, página impresa 11, Recuadro 1: 14.169, -88.922 (WGS84, estimación comunicada en el chat; georreferenciación no auditada y sin precisión GPS certificada). https://www.google.com/maps?q=14.169,-88.922 . No representa centroide de parcela ni límite forestal. Fuente: https://prismaregional.org/wp-content/uploads/2020/03/capital_social_estrategias_de_vida_y_gestion_ambiental_ESV_la-montanona.pdf . El mapa indica 366 ha históricas redistribuidas; conservar separadas de 336 ha reportadas en otras referencias y 25 ha internas.",
       "- Registro de Asociaciones Agropecuarias atribuido al MAG: 513-21; cantón Vainillas, El Carrizal, Chalatenango; copia del padrón al 6 de julio de 2020: 29 socios (20 hombres, 9 mujeres), activa en la fecha del padrón. https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp . Ficha original MAG no recuperada; no confundir con registro forestal de CORBELAM."
     ],
-    "discrepancies": []
+    "discrepancies": [],
+    "additional_references": [
+      {
+        "lat": 14.169,
+        "lon": -88.922,
+        "scope": "Mapa histórico PRISMA, georreferenciación aproximada"
+      }
+    ]
   },
   "SV-18": {
     "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
@@ -734,7 +755,19 @@
       "### 19 — El Jocotal\nMAG / Rural Adelante, 16-03-2024: 25 familias pescadoras beneficiadas, producción escalonada de chile verde; casa malla de 300 m², nebulización, bombas, celdas fotovoltaicas. Inversión superior a USD 43.000, de los cuales USD 9.000 para mitigación. [Fuente oficial MAG](https://www.mag.gob.sv/2024/03/16/mag-y-rural-adelante-tecnifican-a-los-pescadores-de-el-jocotal-para-que-produzcan-hortalizas-y-dinamicen-sus-economias/).",
       "- El Jocotal: 17 socios (6 mujeres, 11 hombres) según FACOPADES, ventas semanales de USD 200–400 informadas en 2024; fechas y fuentes específicas por recuperar. No sumar 17 socios con 25 familias."
     ],
-    "discrepancies": []
+    "discrepancies": [],
+    "additional_references": [
+      {
+        "lat": 13.345988,
+        "lon": -88.259734,
+        "scope": "Plus Code 8PWR+94R"
+      },
+      {
+        "lat": 13.342162,
+        "lon": -88.241984,
+        "scope": "Plus Code 8QR5+V66"
+      }
+    ]
   },
   "SV-20": {
     "document": "docs/cooperativas-respaldo-investigacion-20261208.md",
