@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   validate-copy:
     runs-on: ubuntu-latest
@@ -22,7 +23,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
 
   verify-historical:
-    if: github.event_name == 'push' && github.event.head_commit.message == 'Validate step 13 against existing SQL backup and configured Copernicus access'
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Validate step 13 against verified shared registry artifact and existing Copernicus access'
     needs: validate-copy
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -32,9 +33,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'rasterio>=1.4,<2' numpy shapely pyproj h3 requests boto3
+      - name: Retrieve existing shared registry backup from verified run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49032350470 --name shared-registry --dir existing-registry
       - name: Validate existing registry backup on a separate copy
         run: |
-          python engine/migrate_satellite_storage_v2.py backups/ftw/2026-12-12-coordinates-v49040838017-1/ftw-coordinate-registry.sqlite step13-historical.sqlite
+          python engine/migrate_satellite_storage_v2.py existing-registry/shared-registry.sqlite step13-historical.sqlite
           PYTHONPATH=engine python - <<'PY'
           import sqlite3
           from pixel_measurements import historical_geometries
@@ -49,7 +54,7 @@ jobs:
           CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
           CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
         run: |
-          python engine/pixel_measurements.py historical --source-db backups/ftw/2026-12-12-coordinates-v49040838017-1/ftw-coordinate-registry.sqlite --db step13-historical.sqlite --start 2024-06-01 --end 2024-06-03
+          python engine/pixel_measurements.py historical --source-db existing-registry/shared-registry.sqlite --db step13-historical.sqlite --start 2024-06-01 --end 2024-06-03
       - name: Check and retain only actual new measurements
         id: measurements
         if: always()
