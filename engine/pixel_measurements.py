@@ -118,7 +118,7 @@ def historical_geometries():
 
 def approved_variables(db,level):
     if level not in ("L1C","L2A"):raise ValueError(level)
-    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group NOT IN ('instrument_quality','angle_grid') AND "+level.lower()+"=1").fetchall()
+    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group NOT IN ('instrument_quality','angle_grid','angle_mean') AND "+level.lower()+"=1").fetchall()
     return {r[0]:r[1:] for r in rows}
 
 def native_asset_plan(keys,level,approved):
@@ -239,15 +239,9 @@ def store_native(db,p,aid,version,key,code,component,group,values,selection,terr
 def xml_fields(data,approved):
     root=ET.fromstring(data)
     for e in root.iter():e.tag=e.tag.rsplit("}",1)[-1]
-    # Observation angle grids excluded at user request; retain authorized means.
+    # Angular grids and means excluded by user.
     for e in root.iter():
-        if e.tag in ("Mean_Sun_Angle","Mean_Viewing_Incidence_Angle"):
-            prefix="MEAN_SUN_" if e.tag=="Mean_Sun_Angle" else "MEAN_VIEW_"
-            for angle in ("ZENITH_ANGLE","AZIMUTH_ANGLE"):
-                a=e.find(angle)
-                if a is not None and a.text is not None:
-                    yield prefix+angle.replace("_ANGLE",""),canonical(dict(e.attrib)),np.array([float(a.text)]),{"unit":a.get("unit","deg")}
-        elif e.tag in approved and approved[e.tag][0]=="tile_metadata" and e.text is not None:
+        if e.tag in approved and approved[e.tag][0]=="tile_metadata" and e.text is not None:
             # UTF-8 lexical value also preserves nonnumeric method/source strings.
             yield e.tag,"",np.array([e.text.strip().encode()],dtype="S"+str(max(1,len(e.text.strip().encode())))),{"dtype_semantics":"utf8","unit":e.get("unit")}
 
