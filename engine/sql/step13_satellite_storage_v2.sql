@@ -88,8 +88,9 @@ CREATE TABLE satellite_observations_v2 (
   (storage_kind IN ('scalar','vector','matrix','block') AND variable_id IS NOT NULL AND acquisition_id IS NOT NULL
    AND asset_id IS NOT NULL AND support_id IS NOT NULL AND ingestion_run_id IS NOT NULL
    AND native_dtype IS NOT NULL AND shape_json IS NOT NULL AND source_selection_json IS NOT NULL
-   AND encoding_json IS NOT NULL AND element_count>0 AND byte_count>0
-   AND length(payload_sha256)=64 AND payload_sha256 NOT GLOB '*[^0-9a-f]*'
+   AND encoding_json IS NOT NULL AND element_count IS NOT NULL AND byte_count IS NOT NULL
+   AND element_count>0 AND byte_count>0
+   AND payload_sha256 IS NOT NULL AND length(payload_sha256)=64 AND payload_sha256 NOT GLOB '*[^0-9a-f]*'
    AND ((payload_blob IS NOT NULL AND data_uri IS NULL AND data_path IS NULL AND length(payload_blob)=byte_count)
      OR (payload_blob IS NULL AND data_uri IS NOT NULL AND data_path IS NOT NULL)))
  )
