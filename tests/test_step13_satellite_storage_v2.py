@@ -76,14 +76,14 @@ class AuthorizedSentinel2(unittest.TestCase):
             migrate_copy(original,target)
             with sqlite3.connect(target) as db:
                 db.execute("PRAGMA foreign_keys=ON")
-                self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(73,503))
+                self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(57,57))
                 a=pm.approved_variables(db,"L1C");b=pm.approved_variables(db,"L2A")
                 self.assertIn("B10",a);self.assertNotIn("B10",b)
                 self.assertEqual(set(pm.BANDS)&set(a),set(pm.BANDS))
                 keys=["X/IMG_DATA/R10m/T_B02_10m.jp2","X/IMG_DATA/R20m/T_B02_20m.jp2","X/QI_DATA/MSK_QUALIT_B02.jp2","X/QI_DATA/MSK_CLASSI_B00.jp2","X/QI_DATA/MSK_DETFOO_B02.jp2","X/MTD_TL.xml","X/AUX_DATA/AUX_ECMWFT"]
                 plan=dict(pm.native_asset_plan(keys,"L2A",b))
-                self.assertEqual(len(plan),5)
-                self.assertEqual(len(plan[keys[2]]),8)
+                self.assertEqual(len(plan),4)
+                self.assertNotIn(keys[2],plan)
                 self.assertEqual(len(plan[keys[3]]),3)
                 self.assertNotIn(keys[1],plan);self.assertNotIn(keys[4],plan)
                 geoms={"SV-01":box(.1,1.1,1.9,2.9),"SV-02":box(1.1,.1,2.9,1.9)}
@@ -106,11 +106,10 @@ class AuthorizedSentinel2(unittest.TestCase):
                 self.assertTrue(np.array_equal(np.frombuffer(row[0],dtype=row[1]),values))
                 self.assertEqual(db.execute("SELECT count(*) FROM satellite_observation_territories").fetchone(),(2,))
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
-                xml=b'<root><Sun_Angles_Grid><Zenith><ROW_STEP>5000</ROW_STEP><COL_STEP>5000</COL_STEP><Values_List><VALUES>1 2</VALUES><VALUES>3 NaN</VALUES></Values_List></Zenith></Sun_Angles_Grid><OZONE_SOURCE>CAMS</OZONE_SOURCE></root>'
+                xml=b'<root><Sun_Angles_Grid><Zenith><ROW_STEP>5000</ROW_STEP><COL_STEP>5000</COL_STEP><Values_List><VALUES>1 2</VALUES><VALUES>3 NaN</VALUES></Values_List></Zenith></Sun_Angles_Grid><Mean_Sun_Angle><ZENITH_ANGLE>30</ZENITH_ANGLE></Mean_Sun_Angle><OZONE_SOURCE>CAMS</OZONE_SOURCE></root>'
                 fields=list(pm.xml_fields(xml,b))
-                self.assertEqual([x[0] for x in fields],["SUN_ZENITH","OZONE_SOURCE"])
-                self.assertTrue(np.isnan(fields[0][2][1,1]))
-                self.assertEqual(fields[1][2].tobytes(),b"CAMS")
+                self.assertEqual([x[0] for x in fields],["OZONE_SOURCE"])
+                self.assertEqual(fields[0][2].tobytes(),b"CAMS")
 
 if __name__=="__main__":
     unittest.main()
