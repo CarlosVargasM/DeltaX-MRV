@@ -21,12 +21,48 @@ def select_product(geoms):
                 return p
     raise RuntimeError("No candidate L2A product for SV-01 in selected sample period")
 
+def download_odata(p,temp):
+    # Official alternative to S3. Use only existing repository secrets.
+    token=os.getenv("CDSE_ACCESS_TOKEN")
+    if not token:
+        login,password=os.getenv("CDSE_USERNAME"),os.getenv("CDSE_PASSWORD")
+        if not login or not password:
+            raise RuntimeError("No authorized CDSE S3 or OData credentials configured")
+        response=requests.post("https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
+            data={"client_id":"cdse-public","grant_type":"password","username":login,"password":password},timeout=60)
+        if response.status_code!=200:raise RuntimeError("CDSE identity HTTP "+str(response.status_code))
+        token=response.json()["access_token"]
+    url="https://download.dataspace.copernicus.eu/odata/v1/Products("+p["Id"]+")/$value"
+    archive=temp/"original.zip"
+    with requests.get(url,headers={"Authorization":"Bearer "+token},stream=True,timeout=180) as response:
+        if response.status_code!=200:raise RuntimeError("CDSE OData download HTTP "+str(response.status_code))
+        with archive.open("wb") as f:
+            for chunk in response.iter_content(1024*1024):f.write(chunk)
+    import zipfile
+    with zipfile.ZipFile(archive) as z:
+        names=z.namelist()
+        bands=[k for k in names if k.endswith("_B02_10m.jp2")]
+        metadata=[k for k in names if k.endswith("/MTD_MSIL2A.xml") or k.endswith("/MTD_TL.xml")]
+        if len(bands)!=1 or not any(k.endswith("/MTD_MSIL2A.xml") for k in metadata) or not any(k.endswith("/MTD_TL.xml") for k in metadata):
+            raise RuntimeError("Unexpected native SAFE archive layout")
+        local=temp/"B02.jp2"
+        with z.open(bands[0]) as src,local.open("wb") as dst:
+            import shutil
+            shutil.copyfileobj(src,dst)
+        # Preserve canonical original S3 path as provenance even when downloaded over OData.
+        prefix=p["S3Path"].lstrip("/").split("/",1)[1].rstrip("/")
+        def key(name):
+            parts=name.split("/")
+            if parts[0].endswith(".SAFE"):parts=parts[1:]
+            return prefix+"/"+"/".join(parts)
+        return local,key(bands[0]),{key(k):z.read(k) for k in metadata},[key(k) for k in names]
+
 def download_native(p,temp):
     # Only existing, authorized repository secrets are used. Never log secret material.
     access=os.getenv("CDSE_S3_ACCESS_KEY")
     secret=os.getenv("CDSE_S3_SECRET_KEY")
     if not access or not secret:
-        raise RuntimeError("CDSE S3 credentials not available in this workflow (CDSE_S3_ACCESS_KEY/CDSE_S3_SECRET_KEY)")
+        return download_odata(p,temp)
     import boto3
     s3=boto3.client("s3",endpoint_url="https://eodata.dataspace.copernicus.eu",
                     aws_access_key_id=access,aws_secret_access_key=secret,region_name="default")
