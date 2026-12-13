@@ -3,14 +3,14 @@ import argparse,base64,copy,gzip,hashlib,json,sqlite3
 from pathlib import Path
 from shapely.geometry import shape
 from shapely.ops import unary_union
-from ftw_coordinate_registry import populate,STATUS
+from ftw_coordinate_registry import populate,STATUS,linked_master_hash
 from rebuild_master_geometries import area_and_validate
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def sync(master,geometry,out):
     raw=master.read_bytes(); original=json.loads(raw); rows=copy.deepcopy(original)
     g=json.loads(geometry.read_text()); records=g["cooperatives"];oldsha=digest(raw)
-    assert g["master_sha256"]==oldsha
+    assert linked_master_hash(master,g["master_sha256"])
     assert set(records)=={r["id"] for r in rows} and g["validated"]==len(rows)
     for row in rows:
         rec=records[row["id"]]; ref=row["reference"]

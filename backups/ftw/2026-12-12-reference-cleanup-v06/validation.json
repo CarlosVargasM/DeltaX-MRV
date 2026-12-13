@@ -1,0 +1,25 @@
+{
+  "lines_before": 1574,
+  "lines_after": 886,
+  "bytes_before": 75445,
+  "bytes_after": 39324,
+  "records": 25,
+  "removed_fields": [
+    "area_basis",
+    "area_references",
+    "locality_reference",
+    "registration_references",
+    "research_evidence"
+  ],
+  "removed_field_occurrences": 107,
+  "protected_master_sha256": {
+    "DeltaX-Master-Geometries.json": "45c5605009b0a286199723e602081cde354e600d2058408a2b46a97bd934db0c",
+    "DeltaX-Cooperatives-Research.json": "a8f88d7e8b6ff5c51f3de98507c13d0b35c4b11fd817135fcab3e3df7aafc6bc",
+    "DeltaX-Cooperatives-Internal-Control.json": "30b0d2bb0cb08eb3229ce77c3db0666fb36c3b334b4a9c3362162709b057029e",
+    "DeltaX-Master-Localities.json": "0dad88282a29ccafa79347812b85c1e83a261bb4b30d8867531e7eedc058779f",
+    "DeltaX-Master-Area-Basis.json": "6405fb7947b240f0aae736b409d0d7935dbc22e4a08e1634c7273fc14c607df9"
+  },
+  "audit_run": 49046493496,
+  "sql_coordinates": 25,
+  "all_geometry_bytes_unchanged": true
+}
