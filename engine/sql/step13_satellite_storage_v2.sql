@@ -146,8 +146,8 @@ INSERT INTO sensors(id,platform_id,official_code,official_name,technology) VALUE
  ('ISS-OCO3','ISS','OCO-3','Orbiting Carbon Observatory 3','atmospheric');
 
 -- Approved Sentinel-2 acquisition allowlist, 2026-12-13. Not an assertion of historical availability.
--- 399 is the maximum logical count across approved groups, not the number of independent measurements or columns.
--- Excluded: MSK_QUALIT (104 components, user exclusion), MSK_DETFOO, independent radiometric calibration acquisition, external auxiliary sources.
+-- 85 is the maximum logical count across approved groups, not the number of independent measurements or columns.
+-- Excluded: MSK_QUALIT (104 components, user exclusion), observation angle grids (314 components, user exclusion), MSK_DETFOO, independent radiometric calibration acquisition, external auxiliary sources.
 CREATE VIEW sentinel2_authorized_variables AS
 WITH approved(code,variable_group,l1c,l2a,nominal_resolution_m,max_components,source_file) AS (VALUES
  ('B01','spectral',1,1,60,1,'IMG_DATA'),
@@ -171,10 +171,6 @@ WITH approved(code,variable_group,l1c,l2a,nominal_resolution_m,max_components,so
  ('OPAQUE','classification',1,1,NULL,1,'MSK_CLASSI'),
  ('CIRRUS','classification',1,1,NULL,1,'MSK_CLASSI'),
  ('SNOW_ICE','classification',1,1,NULL,1,'MSK_CLASSI'),
- ('SUN_ZENITH','angle_grid',1,1,5000,1,'MTD_TL.xml'),
- ('SUN_AZIMUTH','angle_grid',1,1,5000,1,'MTD_TL.xml'),
- ('VIEW_ZENITH','angle_grid',1,1,5000,156,'MTD_TL.xml'),
- ('VIEW_AZIMUTH','angle_grid',1,1,5000,156,'MTD_TL.xml'),
  ('MEAN_SUN_ZENITH','angle_mean',1,1,NULL,1,'MTD_TL.xml'),
  ('MEAN_SUN_AZIMUTH','angle_mean',1,1,NULL,1,'MTD_TL.xml'),
  ('MEAN_VIEW_ZENITH','angle_mean',1,1,NULL,13,'MTD_TL.xml'),
