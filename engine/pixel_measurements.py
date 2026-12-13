@@ -9,13 +9,12 @@ import rasterio,h3
 from shapely.geometry import shape,mapping
 from shapely.ops import unary_union
 from pyproj import Transformer
-from parcel_indices import analyse_scene,clusters
-from monthly_h3 import discover_all
-from sentinel_indices import SPECS
 
 N10=("NDVI","EVI","SAVI");N20=("NDRE","NDMI","NBR")
 HEADER=["date","datetime","parcel_id","h3_id","scene","crs","x10","y10","x20","y20",*N10,*N20,"radiometry_10m","radiometry_20m"]
 def rows_for_scene(item,features):
+    from parcel_indices import analyse_scene
+    from sentinel_indices import SPECS
     bands={}
     def capture(f,name,r,pixels,inside,tr,crs,it):
         bands.setdefault(str(f["id"]),{})[name]=(pixels,inside,tr,crs,r["radiometry_status"])
@@ -51,6 +50,9 @@ def rows_for_scene(item,features):
         for k in np.flatnonzero(present):
             yield [ts[:10],ts,pid,ids[k],item["id"],crs.to_string(),float(x[k]),float(y[k]),float(xx20[k]),float(yy20[k]),*[float(vals[n][k]) if np.isfinite(vals[n][k]) else "" for n in (*N10,*N20)],flag,flag20]
 def main():
+    from parcel_indices import clusters
+    from monthly_h3 import discover_all
+    from sentinel_indices import SPECS
     p=argparse.ArgumentParser();p.add_argument("--parcels",required=True);p.add_argument("--month",required=True);p.add_argument("--day");p.add_argument("--out",required=True);a=p.parse_args()
     fs=json.loads(Path(a.parcels).read_text())["features"];year,month=map(int,a.month.split("-"));start=a.day or a.month+"-01";end=a.day or a.month+"-"+str(calendar.monthrange(year,month)[1]);out=Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
     n=0;errors=[];counts={k:0 for k in SPECS};example=None;dates=set()
@@ -270,7 +272,7 @@ def xml_fields(data,approved):
                     yield prefix+angle.replace("_ANGLE",""),canonical(dict(e.attrib)),np.array([float(a.text)]),{"unit":a.get("unit","deg")}
         elif e.tag in approved and approved[e.tag][0]=="tile_metadata" and e.text is not None:
             # UTF-8 lexical value also preserves nonnumeric method/source strings.
-            yield e.tag,"",np.frombuffer(e.text.strip().encode(),dtype="uint8").copy(),{"dtype_semantics":"utf8","unit":e.get("unit")}
+            yield e.tag,"",np.array([e.text.strip().encode()],dtype="S"+str(max(1,len(e.text.strip().encode())))),{"dtype_semantics":"utf8","unit":e.get("unit")}
 
 def native_products(geoms,start,end):
     import requests
