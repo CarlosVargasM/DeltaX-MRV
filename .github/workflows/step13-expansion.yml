@@ -4,12 +4,12 @@ on:
     paths:
       - '.github/workflows/step13-expansion.yml'
       - 'engine/step13_catalogue_expansion.py'
-      - 'engine/step13_native_b02_sample.py'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   catalogues:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, 'OData native sample only')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -53,6 +53,9 @@ jobs:
         env:
           CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
           CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+          CDSE_ACCESS_TOKEN: ${{ secrets.CDSE_ACCESS_TOKEN }}
+          CDSE_USERNAME: ${{ secrets.CDSE_USERNAME }}
+          CDSE_PASSWORD: ${{ secrets.CDSE_PASSWORD }}
         run: python engine/step13_native_b02_sample.py --output result
       - name: Verify masters unchanged
         if: always()
