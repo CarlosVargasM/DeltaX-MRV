@@ -1,14 +1,11 @@
 name: Synchronize FTW candidate coordinate registry
 on:
-  push:
-    branches: [main]
-    paths: ['engine/sync_ftw_coordinates.py']
   workflow_dispatch:
 concurrency:
   group: canonical-ftw-geometries
   cancel-in-progress: false
 permissions:
-  contents: write
+  contents: read
 jobs:
   synchronize:
     runs-on: ubuntu-24.04
@@ -20,35 +17,11 @@ jobs:
       - run: pip install 'duckdb>=1.4,<2' 'shapely>=2,<3' 'pyproj>=3.6,<4'
       - name: Validate and synchronize both masters
         run: python engine/sync_ftw_coordinates.py --output synchronized
-      - name: Validate registry seed and preserve original coordinates
+      - name: Confirm canonical files remain unchanged
         run: |
-          mkdir -p backup-input
-          cp engine/DeltaX-Master-Cooperatives.json engine/DeltaX-Master-Geometries.json backup-input/
-          cp synchronized/DeltaX-Master-Cooperatives.json synchronized/DeltaX-Master-Geometries.json engine/
-          python engine/shared_registry_seed.py synchronized/shared-registry.sqlite
-          python engine/shared_registry_seed.py synchronized/shared-registry.sqlite
-          python - <<'PY'
-          import sqlite3,json
-          from pathlib import Path
-          master=json.loads(Path('engine/DeltaX-Master-Cooperatives.json').read_text())
-          with sqlite3.connect('synchronized/shared-registry.sqlite') as c:
-              assert c.execute("SELECT COUNT(*) FROM ftw_coordinate_registry WHERE status='ftw_candidate_geometry_reference_only'").fetchone()[0]==len(master)
-              assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-          PY
+          cmp engine/DeltaX-Master-Cooperatives.json synchronized/DeltaX-Master-Cooperatives.json
+          cmp engine/DeltaX-Master-Geometries.json synchronized/DeltaX-Master-Geometries.json
       - uses: actions/upload-artifact@v4
         with:
           name: ftw-coordinate-registry
           path: synchronized/
-      - name: Publish synchronized masters and dated backups
-        run: |
-          backup="backups/ftw/$(date -u +%F)-coordinates-v${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          test ! -e "$backup"
-          mkdir -p "$backup"
-          cp backup-input/DeltaX-Master-Cooperatives.json "$backup/DeltaX-Master-Cooperatives-Backup.json"
-          cp backup-input/DeltaX-Master-Geometries.json "$backup/DeltaX-Master-Geometries-Backup.json"
-          cp synchronized/coordinate-validation.json synchronized/ftw-coordinate-registry.sqlite "$backup/"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add engine/DeltaX-Master-Cooperatives.json engine/DeltaX-Master-Geometries.json "$backup"
-          git commit -m "Synchronize FTW candidate coordinate references and SQL registry"
-          git push origin HEAD:main

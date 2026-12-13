@@ -15,7 +15,9 @@ def linked_master_hash(master_path, geometry_hash):
     if hashlib.sha256(previous).hexdigest()!=geometry_hash:
         return False
     removed={"area_references","registration_references","research_evidence","locality_reference","area_basis"}
-    return json.loads(raw)==[{k:v for k,v in row.items() if k not in removed} for row in json.loads(previous)]
+    current=json.loads(raw);old=json.loads(previous)
+    return any(current==[{k:v for k,v in row.items() if k not in fields} for row in old]
+               for fields in (removed,removed|{"reference","coordinate_references","additional_references"}))
 
 def populate(connection,master_path,geometry_path):
     raw=Path(master_path).read_bytes()
@@ -24,15 +26,16 @@ def populate(connection,master_path,geometry_path):
     records=geometries.get("cooperatives",{})
     connection.executescript((ROOT/"sql/023_ftw_selection.sql").read_text())
     for row in rows:
-        ident=row["id"];ref=row["reference"];target=row.get("reported_area_ha")
-        rec=records.get(ident,{})
+        ident=row["id"];target=row.get("reported_area_ha")
+        rec=records.get(ident,{});ref=rec.get("reference") or row.get("reference") or {}
         candidates=[x for x in row.get("coordinate_references",[]) if x.get("status")==STATUS]
         candidate=rec.get("candidate_reference")
-        linked=(len(candidates)==1 and candidate==candidates[0] and rec.get("status")=="validated"
-                and rec.get("target_ha")==target and rec.get("reference",{}).get("lat")==ref["lat"]
-                and rec.get("reference",{}).get("lon")==ref["lon"]
+        linked=(bool(candidate) and candidate.get("status")==STATUS
+                and ("coordinate_references" not in row or (len(candidates)==1 and candidate==candidates[0]))
+                and ("reference" not in row or row["reference"]==ref) and rec.get("status")=="validated"
+                and rec.get("target_ha")==target and ref.get("lat") is not None and ref.get("lon") is not None
                 and linked_master_hash(master_path,geometries.get("master_sha256")))
-        values=(ident,ref["lat"],ref["lon"],candidate["lat"] if linked else None,candidate["lon"] if linked else None,
+        values=(ident,ref.get("lat"),ref.get("lon"),candidate["lat"] if linked else None,candidate["lon"] if linked else None,
                 target,rec.get("union_area_ha") if linked else None,int(rec["within_tolerance"]) if linked else None,
                 rec.get("sha256") if linked else None,geometries.get("run_url") if linked else None,
                 STATUS if linked else "geometry_reference_pending",sha)

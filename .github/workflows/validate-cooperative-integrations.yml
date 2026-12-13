@@ -24,6 +24,9 @@ jobs:
           master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
           with urllib.request.urlopen(master_url,timeout=30) as response:
               master=json.load(response)
+          with urllib.request.urlopen(master_url.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"),timeout=30) as response:
+              geometry=json.load(response)["cooperatives"]
+          master=[{**r,"reference":geometry[r["id"]]["reference"]} for r in master]
           expected={r["id"]:r["name"] for r in master}
           assert len(expected)==25
           chosen=next(r for r in master if r["id"]=="SV-05")

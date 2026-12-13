@@ -13,7 +13,7 @@ def sync(master,geometry,out):
     assert linked_master_hash(master,g["master_sha256"])
     assert set(records)=={r["id"] for r in rows} and g["validated"]==len(rows)
     for row in rows:
-        rec=records[row["id"]]; ref=row["reference"]
+        rec=records[row["id"]]; ref=rec["reference"]
         assert rec["status"]=="validated" and rec["target_ha"]==row["reported_area_ha"]
         assert rec["reference"]["lat"]==ref["lat"] and rec["reference"]["lon"]==ref["lon"]
         data=gzip.decompress(base64.b64decode(rec["geometry_gzip"],validate=True))
@@ -24,18 +24,19 @@ def sync(master,geometry,out):
         p=union.representative_point()
         assert union.covers(p)
         candidate={"lat":p.y,"lon":p.x,"scope":f"FTW 2e {rec['source_year']}; punto interior de geometría candidata {row['id']}; no sede ni límite de propiedad","status":STATUS}
-        row["coordinate_references"]=[x for x in row.get("coordinate_references",[]) if x.get("status")!=STATUS]+[candidate]
-        rec["candidate_reference"]=candidate
-    for before,after in zip(original,rows):
-        assert {k:v for k,v in before.items() if k!="coordinate_references"}=={k:v for k,v in after.items() if k!="coordinate_references"}
-        assert [x for x in after["coordinate_references"] if x.get("status")!=STATUS]==[x for x in before.get("coordinate_references",[]) if x.get("status")!=STATUS]
+        if g["master_sha256"]!=oldsha:
+            assert rec.get("candidate_reference")==candidate, "Existing candidate differs; do not rewrite geometry"
+        else:
+            rec["candidate_reference"]=candidate
     out.mkdir(parents=True,exist_ok=True)
-    m=out/"DeltaX-Master-Cooperatives.json";m.write_text(json.dumps(rows,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
-    newsha=digest(m.read_bytes())
-    g.setdefault("extraction_master_sha256",oldsha);g["master_sha256"]=newsha
-    for rec in records.values():
-        rec.setdefault("extraction_master_sha256",rec.get("master_sha256",oldsha));rec["master_sha256"]=newsha
-    path=out/"DeltaX-Master-Geometries.json";path.write_text(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
+    m=out/"DeltaX-Master-Cooperatives.json";m.write_bytes(raw)
+    path=out/"DeltaX-Master-Geometries.json"
+    if g["master_sha256"]!=oldsha:
+        path.write_bytes(geometry.read_bytes())
+    else:
+        g.setdefault("extraction_master_sha256",oldsha)
+        for rec in records.values():rec.setdefault("extraction_master_sha256",oldsha)
+        path.write_text(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
     with sqlite3.connect(out/"ftw-coordinate-registry.sqlite") as conn:
         assert populate(conn,m,path)==len(rows)
         actual=conn.execute("SELECT cooperative_id,reference_lat,reference_lon,candidate_lat,candidate_lon,target_ha,candidate_area_ha,within_tolerance FROM ftw_coordinate_registry WHERE status=? ORDER BY cooperative_id",(STATUS,)).fetchall()

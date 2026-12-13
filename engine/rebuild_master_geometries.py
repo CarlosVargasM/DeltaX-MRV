@@ -30,7 +30,14 @@ def validate_master(rows):
     return {r["id"]:r for r in rows}
 def read_master():
     raw=MASTER.read_bytes()
-    return validate_master(json.loads(raw)),digest(raw)
+    rows=json.loads(raw)
+    geometry=json.loads(PREVIOUS.read_text())["cooperatives"]
+    for row in rows:
+        record=geometry.get(row["id"])
+        if not record or not record.get("reference"):
+            raise ValueError("Register authorized coordinates in geometry master first: "+row["id"])
+        row["reference"]=record["reference"]
+    return validate_master(rows),digest(raw)
 def parameters(connection):
     connection.executescript(SQL.read_text())
     p=dict(connection.execute("SELECT code,value FROM ftw_selection_parameters"))

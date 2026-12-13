@@ -27,7 +27,10 @@ jobs:
           master=json.loads(raw)
           geom=(root/'engine/DeltaX-Master-Geometries.json').read_bytes()
           g=json.loads(geom)
-          assert g['master_sha256']==hashlib.sha256(raw).hexdigest()
+          import sys
+          sys.path.insert(0,str(root/'engine'))
+          from ftw_coordinate_registry import linked_master_hash
+          assert linked_master_hash(root/'engine/DeltaX-Master-Cooperatives.json',g['master_sha256'])
           assert set(g['cooperatives'])=={r['id'] for r in master}
           # Test the actual applications against a master with only map removed.
           cleaned=[{k:v for k,v in row.items() if k!='map'} for row in master]
@@ -37,7 +40,7 @@ jobs:
               assert hashlib.sha256(data).hexdigest()==rec['sha256']
               fc=json.loads(data)
               assert len(fc['features'])==rec['parcel_count']
-              ref=row['reference']
+              ref=rec['reference']
               crs=CRS.from_proj4(f"+proj=laea +lat_0={ref['lat']} +lon_0={ref['lon']} +datum=WGS84 +units=m")
               project=Transformer.from_crs('EPSG:4326',crs,always_xy=True).transform
               polys=[shape(f['geometry']) for f in fc['features']]

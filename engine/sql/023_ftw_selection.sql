@@ -10,7 +10,7 @@ INSERT OR IGNORE INTO ftw_selection_parameters VALUES
  ('query_limit','10000','parcels','select_parcels.py original','1.0'),
  ('relative_tolerance','0.01','fraction','select_parcels.py original','1.0'),
  ('area_target','reported_area_ha','master field','DeltaX-Master-Cooperatives.json','1.0'),
- ('reference','reference','master field','DeltaX-Master-Cooperatives.json','1.0'),
+ ('reference','reference','master field','DeltaX-Master-Geometries.json','1.0'),
  ('selection','whole_fields_nearest_prefix_union','method','SQL058 San Carlos candidate scope','1.0'),
  ('area_method','local WGS84 LAEA union','method','select_parcels.py original','1.0');
 -- Approved graduated search, supersedes only the previous radius parameter.

@@ -1,14 +1,5 @@
 name: Rebuild canonical FTW geometries
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'engine/DeltaX-Master-Cooperatives.json'
-      - 'engine/sql/023_ftw_selection.sql'
-      - 'engine/select_parcels.py'
-      - 'engine/optimize_ftw.py'
-      - 'tests/test_ftw_master.py'
-      - 'engine/rebuild_master_geometries.py'
   workflow_dispatch:
 concurrency:
   group: canonical-ftw-geometries
@@ -95,9 +86,8 @@ jobs:
           cp results/ftw-geometry-run.sqlite "$backup/ftw-geometry-run.sqlite"
           cp engine/DeltaX-Master-Cooperatives.json "$backup/DeltaX-Master-Cooperatives-Backup.json"
           python engine/sync_ftw_coordinates.py --geometry results/DeltaX-Master-Geometries.json --output synchronized
-          cp synchronized/DeltaX-Master-Cooperatives.json engine/DeltaX-Master-Cooperatives.json
           cp synchronized/DeltaX-Master-Geometries.json engine/DeltaX-Master-Geometries.json
           cp synchronized/ftw-coordinate-registry.sqlite synchronized/coordinate-validation.json "$backup/"
-          git add engine/DeltaX-Master-Cooperatives.json engine/DeltaX-Master-Geometries.json "$backup"
+          git add engine/DeltaX-Master-Geometries.json "$backup"
           git commit -m "Publish FTW geometry master and versioned SQL evidence for run ${GITHUB_RUN_ID}"
           git push origin HEAD:main
