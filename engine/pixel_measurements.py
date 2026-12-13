@@ -118,7 +118,7 @@ def historical_geometries():
 
 def approved_variables(db,level):
     if level not in ("L1C","L2A"):raise ValueError(level)
-    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group <> 'instrument_quality' AND "+level.lower()+"=1").fetchall()
+    rows=db.execute("SELECT code,variable_group,nominal_resolution_m,max_components FROM sentinel2_authorized_variables WHERE variable_group NOT IN ('instrument_quality','angle_grid') AND "+level.lower()+"=1").fetchall()
     return {r[0]:r[1:] for r in rows}
 
 def native_asset_plan(keys,level,approved):
@@ -239,29 +239,9 @@ def store_native(db,p,aid,version,key,code,component,group,values,selection,terr
 def xml_fields(data,approved):
     root=ET.fromstring(data)
     for e in root.iter():e.tag=e.tag.rsplit("}",1)[-1]
-    def grid(node,code,component):
-        if code not in approved:return
-        for angle,axis in (("Zenith","ZENITH"),("Azimuth","AZIMUTH")):
-            g=node.find(angle)
-            if g is None:continue
-            rows=[r.text.split() for r in g.findall(".//VALUES")]
-            if rows:
-                yield code+"_"+axis,component,np.array(rows,dtype="float64"),{"row_step":g.findtext("ROW_STEP"),"col_step":g.findtext("COL_STEP")}
-    # Separate explicit XML field names; do not infer missing metadata or detector values.
+    # Observation angle grids excluded at user request; retain authorized means.
     for e in root.iter():
-        if e.tag=="Sun_Angles_Grid":
-            for angle in ("Zenith","Azimuth"):
-                g=e.find(angle)
-                if g is not None:
-                    rows=[r.text.split() for r in g.findall(".//VALUES")]
-                    if rows:yield "SUN_"+angle.upper(),"",np.array(rows,dtype="float64"),{"row_step":g.findtext("ROW_STEP"),"col_step":g.findtext("COL_STEP")}
-        elif e.tag=="Viewing_Incidence_Angles_Grids":
-            for angle in ("Zenith","Azimuth"):
-                g=e.find(angle)
-                if g is not None:
-                    rows=[r.text.split() for r in g.findall(".//VALUES")]
-                    if rows:yield "VIEW_"+angle.upper(),canonical(dict(e.attrib)),np.array(rows,dtype="float64"),{"row_step":g.findtext("ROW_STEP"),"col_step":g.findtext("COL_STEP")}
-        elif e.tag in ("Mean_Sun_Angle","Mean_Viewing_Incidence_Angle"):
+        if e.tag in ("Mean_Sun_Angle","Mean_Viewing_Incidence_Angle"):
             prefix="MEAN_SUN_" if e.tag=="Mean_Sun_Angle" else "MEAN_VIEW_"
             for angle in ("ZENITH_ANGLE","AZIMUTH_ANGLE"):
                 a=e.find(angle)
