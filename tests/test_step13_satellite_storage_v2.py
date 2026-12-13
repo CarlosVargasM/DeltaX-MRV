@@ -77,6 +77,12 @@ class AuthorizedSentinel2(unittest.TestCase):
             with sqlite3.connect(target) as db:
                 db.execute("PRAGMA foreign_keys=ON")
                 self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(57,57))
+                # Reopen an existing working copy with an obsolete authorization view.
+                db.execute("DROP VIEW sentinel2_authorized_variables")
+                db.execute("CREATE VIEW sentinel2_authorized_variables AS SELECT 'obsolete' AS code,'instrument_quality' AS variable_group,1 AS l1c,1 AS l2a,NULL AS nominal_resolution_m,104 AS max_components,'test' AS source_file")
+                self.assertEqual(pm.sync_step13_allowlist(db),{"spectral":13,"derived":5,"classification":3,"tile_metadata":19,"ecmwf":6,"cams":11})
+                self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(57,57))
+                self.assertEqual(db.execute("SELECT count(*) FROM satellite_observations").fetchone(),(0,))
                 a=pm.approved_variables(db,"L1C");b=pm.approved_variables(db,"L2A")
                 self.assertIn("B10",a);self.assertNotIn("B10",b)
                 self.assertEqual(set(pm.BANDS)&set(a),set(pm.BANDS))
