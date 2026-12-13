@@ -23,6 +23,42 @@ jobs:
       - run: pip install 'rasterio>=1.4,<2' numpy shapely pyproj h3 requests
       - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
 
+  verify-authorized-sql:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Validate updated 57-variable SQL against saved measurements without downloads'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'rasterio>=1.4,<2' numpy shapely pyproj h3 requests
+      - name: Read existing verified SQL backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49118950493 --name step13-sentinel2-priority-2024-06-01-to-07-01 --dir existing-registry
+      - name: Apply and verify authorization only on temporary working copy
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import sqlite3
+          from pixel_measurements import sync_step13_allowlist
+          from migrate_satellite_storage_v2 import integrity
+          with sqlite3.connect('existing-registry/step13-historical.sqlite') as original, sqlite3.connect('verified-working-copy.sqlite') as db:
+              original.backup(db)
+              db.execute("PRAGMA foreign_keys=ON")
+              query="SELECT count(*),coalesce(sum(element_count),0) FROM satellite_observations"
+              before=db.execute(query).fetchone()
+              integrity(db)
+              print("VERIFIED_AUTHORIZED_GROUPS",sync_step13_allowlist(db))
+              after=db.execute(query).fetchone()
+              assert before==after
+              assert after[1]==39065592,after
+              assert db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone()==(57,57)
+              assert not db.execute("SELECT variable_group FROM sentinel2_authorized_variables WHERE variable_group IN ('instrument_quality','angle_grid','angle_mean')").fetchall()
+              integrity(db)
+              print("VERIFIED_AUTHORIZED_SQL",57)
+              print("VERIFIED_UNCHANGED_OBSERVATIONS",after)
+          PY
+
   verify-historical:
     if: github.event_name == 'push' && github.event.head_commit.message == 'Continue step 13 Sentinel-2 numeric recovery for remaining June 2024'
     runs-on: ubuntu-latest
