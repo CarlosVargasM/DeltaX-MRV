@@ -1,0 +1,81 @@
+name: Audit final cooperative master split dependencies in all DeltaX repositories
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-cooperative-final-split.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read-only audit of every branch and unique text blob
+        shell: bash
+        run: |
+          python - <<'PY'
+          import collections, concurrent.futures, json, pathlib, re, subprocess, tempfile, unicodedata
+          repos="CO2 EarthEngine GeoVerify Forecast Satellite AgroEconomy TerritorialImpact LiDAR Leaf Water Risk FoodSecurity EarlyWarning WFP Climate Soil MarketAccess Insurance Field Biodiversity".split()
+          repos=["MRV"]+repos
+          pattern=re.compile(r"""DeltaX-Master-Cooperatives|coordinate_references|area_references|registration_references|locality_reference|research_evidence|area_basis|additional_references|\.reference\b|[\x22\x27]reference[\x22\x27]""")
+          def git(d,*args):
+              return subprocess.check_output(["git","-C",str(d),*args],stderr=subprocess.PIPE)
+          def inspect(repo):
+              result={"repo":repo,"branches":[],"files":0,"text_blobs":0,"binary_blobs":0,"errors":[],"hits":[]}
+              try:
+                  with tempfile.TemporaryDirectory() as tmp:
+                      d=pathlib.Path(tmp)/"repo"
+                      subprocess.run(["git","clone","--quiet","--bare","https://github.com/CarlosVargasM/DeltaX-"+repo+".git",str(d)],check=True,capture_output=True,timeout=90)
+                      refs=git(d,"for-each-ref","--format=%(refname)","refs/heads").decode().splitlines()
+                      result["branches"]=[r.removeprefix("refs/heads/") for r in refs]
+                      blobs=collections.defaultdict(set)
+                      for ref in refs:
+                          for line in git(d,"ls-tree","-r","-z",ref).split(b"\0"):
+                              if not line: continue
+                              head,p=line.split(b"\t",1)
+                              mode,typ,sha=head.decode().split()
+                              if typ=="blob": blobs[sha].add((ref.removeprefix("refs/heads/"),p.decode("utf-8","replace")))
+                      result["files"]=sum(len(v) for v in blobs.values())
+                      for sha,locations in blobs.items():
+                          try: raw=git(d,"cat-file","blob",sha)
+                          except Exception as e:
+                              result["errors"].append({"sha":sha,"error":str(e)});continue
+                          if b"\0" in raw:
+                              result["binary_blobs"]+=1;continue
+                          try: s=raw.decode("utf-8-sig")
+                          except UnicodeDecodeError:
+                              result["binary_blobs"]+=1;continue
+                          result["text_blobs"]+=1
+                          bypath=collections.defaultdict(list)
+                          for branch,p in locations:
+                              if p.startswith("backups/") or p.endswith((".json",".geojson",".csv",".md")):continue
+                              bypath[p].append(branch)
+                          if not bypath:continue
+                          matches=[]
+                          for n,line in enumerate(s.splitlines(),1):
+                              if pattern.search(line):
+                                  matches.append({"line":n,"text":line.strip()[:1200]})
+                          if not matches:continue
+                          for p,branches in sorted(bypath.items()):
+                              result["hits"].append({"path":p,"branches":sorted(branches),"blob":sha,"samples":matches[:60],"match_count":len(matches)})
+              except Exception as e: result["errors"].append(str(e))
+              return result
+          with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+              reports=list(pool.map(inspect,repos))
+          pathlib.Path("cooperative-final-split-audit.json").write_text(json.dumps(reports,ensure_ascii=False,indent=2))
+          for r in reports:
+              print("SUMMARY",json.dumps({k:v for k,v in r.items() if k!="hits"}|{"hit_count":len(r["hits"])},ensure_ascii=False))
+              for h in r["hits"]:
+                  print("HIT",json.dumps({"repo":r["repo"],**h},ensure_ascii=False))
+          print("TOTAL",json.dumps({"repos":len(reports),"branches":sum(len(r["branches"]) for r in reports),"files":sum(r["files"] for r in reports),"text_blobs":sum(r["text_blobs"] for r in reports),"binary_blobs":sum(r["binary_blobs"] for r in reports),"hits":sum(len(r["hits"]) for r in reports),"errors":sum(len(r["errors"]) for r in reports)}))
+          if any(r["errors"] for r in reports):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cooperative-final-split-audit
+          path: cooperative-final-split-audit.json
