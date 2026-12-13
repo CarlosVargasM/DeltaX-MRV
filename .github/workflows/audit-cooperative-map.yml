@@ -21,7 +21,7 @@ jobs:
           import collections, concurrent.futures, json, pathlib, re, subprocess, tempfile, unicodedata
           repos="CO2 EarthEngine GeoVerify Forecast Satellite AgroEconomy TerritorialImpact LiDAR Leaf Water Risk FoodSecurity EarlyWarning WFP Climate Soil MarketAccess Insurance Field Biodiversity".split()
           repos=["MRV"]+repos
-          pattern=re.compile(r"DeltaX-Master-Cooperatives|coordinate_references|\\.map\\s*(?:\\?\\.|\\.)\\s*(?:paths|radius|inside|available)|\\[\\s*['\"]map['\"]\\s*\\]|\\.get\\(\\s*['\"]map['\"]|map\\s*:\\s*\\{",re.I)
+          pattern=re.compile(r"""DeltaX-Master-Cooperatives|coordinate_references|\.map\b(?!\s*\()|[\x22\x27]map[\x22\x27]|map\s*:\s*\{|map\s*:\s*[^,]*\.map""",re.I)
           def git(d,*args):
               return subprocess.check_output(["git","-C",str(d),*args],stderr=subprocess.PIPE)
           def inspect(repo):
