@@ -4,6 +4,7 @@ on:
     paths:
       - 'engine/sql/step13_satellite_storage_v2.sql'
       - 'engine/migrate_satellite_storage_v2.py'
+      - 'engine/pixel_measurements.py'
       - 'tests/test_step13_satellite_storage_v2.py'
       - '.github/workflows/step13-storage-validation.yml'
   workflow_dispatch:
@@ -17,4 +18,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install 'rasterio>=1.4,<2' numpy shapely pyproj h3 requests
       - run: python -m unittest discover -s tests -p test_step13_satellite_storage_v2.py -v
