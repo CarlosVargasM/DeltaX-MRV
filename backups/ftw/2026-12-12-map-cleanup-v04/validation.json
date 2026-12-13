@@ -1,0 +1,21 @@
+{
+  "cooperatives_before": 25,
+  "cooperatives_after": 25,
+  "lines_before": 9711,
+  "lines_after": 3050,
+  "bytes_before": 756555,
+  "bytes_after": 146870,
+  "fields_before": 562,
+  "fields_after": 537,
+  "removed_fields": [
+    "map"
+  ],
+  "map_records_removed": 25,
+  "geometry_payloads_unchanged": 25,
+  "parcels_unchanged": 2337,
+  "master_sha256_before": "3ea071c959ace8a39bf6393e1d8033cfec04ebe8a2ccb127fb25129abec710c9",
+  "master_sha256_after": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+  "audit_run": 49043711321,
+  "map_validation_run": 49043824728,
+  "sql_coordinates": 25
+}
