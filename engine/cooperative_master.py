@@ -24,6 +24,18 @@ def load_cooperatives():
     rows = json.loads(read_master_bytes())
     if not isinstance(rows, list) or len(rows) != 25 or len({r["id"] for r in rows}) != 25:
         raise ValueError("Invalid DeltaX cooperative master")
+    geom_path = os.environ.get("DELTAX_MASTER_GEOMETRIES_PATH")
+    local = Path(__file__).with_name("DeltaX-Master-Geometries.json")
+    if geom_path or local.is_file():
+        geometry = json.loads(Path(geom_path or local).read_bytes())
+    else:
+        with urlopen(MASTER_URL.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"), timeout=30) as response:
+            geometry = json.load(response)
+    for row in rows:
+        rec = geometry["cooperatives"][row["id"]]
+        if rec["cooperative_id"] != row["id"] or rec["target_ha"] != row["reported_area_ha"]:
+            raise ValueError("Geometry reference mismatch")
+        row["reference"] = rec["reference"]
     return rows
 
 def seed_cooperatives(connection, rows=None):
