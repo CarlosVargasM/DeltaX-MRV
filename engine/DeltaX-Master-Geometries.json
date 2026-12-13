@@ -1,6 +1,6 @@
 {
   "master_url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json",
-  "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+  "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
   "source": "FTW 2e",
   "source_year": 2025,
   "scope": "candidate agricultural fields, not cooperative ownership or boundary",
@@ -139,7 +139,7 @@
   "cooperatives": {
     "SV-01": {
       "cooperative_id": "SV-01",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -303,7 +303,7 @@
     },
     "SV-02": {
       "cooperative_id": "SV-02",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -693,7 +693,7 @@
     },
     "SV-03": {
       "cooperative_id": "SV-03",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -1207,7 +1207,7 @@
     },
     "SV-04": {
       "cooperative_id": "SV-04",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -1475,7 +1475,7 @@
     },
     "SV-05": {
       "cooperative_id": "SV-05",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -2023,7 +2023,7 @@
     },
     "SV-06": {
       "cooperative_id": "SV-06",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -2365,7 +2365,7 @@
     },
     "SV-07": {
       "cooperative_id": "SV-07",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -2752,7 +2752,7 @@
     },
     "SV-08": {
       "cooperative_id": "SV-08",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -3557,7 +3557,7 @@
     },
     "SV-09": {
       "cooperative_id": "SV-09",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -3745,7 +3745,7 @@
     },
     "SV-10": {
       "cooperative_id": "SV-10",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -3919,7 +3919,7 @@
     },
     "SV-11": {
       "cooperative_id": "SV-11",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -4157,7 +4157,7 @@
     },
     "SV-12": {
       "cooperative_id": "SV-12",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -4322,7 +4322,7 @@
     },
     "SV-13": {
       "cooperative_id": "SV-13",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -4561,7 +4561,7 @@
     },
     "SV-14": {
       "cooperative_id": "SV-14",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -4867,7 +4867,7 @@
     },
     "SV-15": {
       "cooperative_id": "SV-15",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -5023,7 +5023,7 @@
     },
     "SV-16": {
       "cooperative_id": "SV-16",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -5314,7 +5314,7 @@
     },
     "SV-17": {
       "cooperative_id": "SV-17",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -5670,7 +5670,7 @@
     },
     "SV-18": {
       "cooperative_id": "SV-18",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -6504,7 +6504,7 @@
     },
     "SV-19": {
       "cooperative_id": "SV-19",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -6864,7 +6864,7 @@
     },
     "SV-20": {
       "cooperative_id": "SV-20",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -7548,7 +7548,7 @@
     },
     "SV-21": {
       "cooperative_id": "SV-21",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -7704,7 +7704,7 @@
     },
     "SV-22": {
       "cooperative_id": "SV-22",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -7914,7 +7914,7 @@
     },
     "SV-23": {
       "cooperative_id": "SV-23",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -8613,7 +8613,7 @@
     },
     "SV-24": {
       "cooperative_id": "SV-24",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
@@ -8848,7 +8848,7 @@
     },
     "SV-25": {
       "cooperative_id": "SV-25",
-      "master_sha256": "3334d8a2039595d059158f77c66c052d9fb7cdb3ccc9d7678bf61d6b04821e69",
+      "master_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
       "status": "validated",
       "source": "FTW 2e",
       "source_year": 2025,
