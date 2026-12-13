@@ -1,0 +1,31 @@
+name: Step 13 — GRACE-FO original CSR data
+on:
+  push:
+    paths:
+      - '.github/workflows/step13-gracefo-native.yml'
+      - 'engine/step13_csr_gracefo_native.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'requests>=2.32,<3' 'shapely>=2,<3' numpy netCDF4
+      - name: Extract original published values and verify SQL round-trip
+        run: python engine/step13_csr_gracefo_native.py --output result
+      - name: Verify protected masters unchanged
+        if: always()
+        run: git diff --exit-code -- engine/DeltaX-Master-Geometries.json engine/DeltaX-Master-Cooperatives.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: step13-gracefo-csr-native
+          path: result/
+          if-no-files-found: error
+          retention-days: 90
