@@ -22,11 +22,15 @@ jobs:
           from playwright.sync_api import sync_playwright, expect
           targets={"CO2":"index.html","GeoVerify":"docs/index.html","Forecast":"docs/index.html","Satellite":"index.html","AgroEconomy":"docs/local-economy.html","TerritorialImpact":"index.html","LiDAR":"index.html","Leaf":"index.html","Water":"index.html","Risk":"index.html","EarlyWarning":"index.html","WFP":"credit/index.html","Climate":"docs/index.html","Soil":"index.html","MarketAccess":"logistics.html","Insurance":"index.html","Field":"docs/parcels.html","Biodiversity":"index.html"}
           master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
-          with urllib.request.urlopen(master_url,timeout=30) as response:
-              master=json.load(response)
-          with urllib.request.urlopen(master_url.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"),timeout=30) as response:
-              geometry=json.load(response)["cooperatives"]
-          master=[{**r,"reference":geometry[r["id"]]["reference"]} for r in master]
+          local=os.environ.get("DELTAX_VALIDATION_LOCAL_MASTER")=="1"
+          if local:
+              raw_master=pathlib.Path("engine/DeltaX-Master-Cooperatives.json").read_bytes()
+              raw_geometry=pathlib.Path("engine/DeltaX-Master-Geometries.json").read_bytes()
+          else:
+              with urllib.request.urlopen(master_url,timeout=30) as response:raw_master=response.read()
+              with urllib.request.urlopen(master_url.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"),timeout=30) as response:raw_geometry=response.read()
+          geometry=json.loads(raw_geometry)["cooperatives"]
+          master=[{**r,"reference":geometry[r["id"]]["reference"]} for r in json.loads(raw_master)]
           expected={r["id"]:r["name"] for r in master}
           assert len(expected)==25
           chosen=next(r for r in master if r["id"]=="SV-05")
@@ -50,6 +54,9 @@ jobs:
                           with sync_playwright() as p:
                               browser=p.chromium.launch(channel='chrome',headless=True,args=["--no-sandbox"])
                               page=browser.new_page(viewport={"width":1280,"height":800})
+                              if local:
+                                  page.route(master_url,lambda route:route.fulfill(body=raw_master,content_type="application/json"))
+                                  page.route(master_url.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"),lambda route:route.fulfill(body=raw_geometry,content_type="application/json"))
                               page.set_default_timeout(25000)
                               errors=[];seen=[]
                               page.on("pageerror",lambda e:errors.append(str(e)))
