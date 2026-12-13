@@ -1,0 +1,58 @@
+{
+  "SV-02": {
+    "source": "https://docs.google.com/spreadsheets/d/1zTP8N5aECvxDhqdzxU2emVn8-0UsbJDO/edit",
+    "scope": "1,400,000 m² (200 manzanas)",
+    "kind": "innovatech_declared",
+    "cooperative_total_confirmed": false,
+    "authorization_date": "2026-12-10"
+  },
+  "SV-07": {
+    "source": "https://docs.google.com/spreadsheets/d/1FnOmaNjpNSqKKP6JUtrYr7Zt4P_b08KS/edit",
+    "scope": "1 ha provisional autorizada para procesamiento de referencia; no superficie productiva acreditada",
+    "kind": "provisional_user_assigned",
+    "cooperative_total_confirmed": false,
+    "authorization_date": "2026-12-10",
+    "provisional_area_ha": 1
+  },
+  "SV-12": {
+    "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
+    "scope": "Concesión histórica DGA9218-2006",
+    "kind": "limited_historical_reference",
+    "cooperative_total_confirmed": false
+  },
+  "SV-13": {
+    "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
+    "scope": "Estanques ITCA-FEPADE; no equivale a la concesión histórica de 7,50 ha",
+    "kind": "limited_historical_reference",
+    "cooperative_total_confirmed": false
+  },
+  "SV-20": {
+    "source": "https://docs.google.com/spreadsheets/d/10IcTps_JITIGn0qN9FjovcNvzc6Jvwuo/edit",
+    "scope": "5 m²; unidad corregida a ha por el usuario 2026-12-10",
+    "kind": "user_corrected_unit",
+    "cooperative_total_confirmed": false,
+    "authorization_date": "2026-12-10"
+  },
+  "SV-22": {
+    "source": "https://docs.google.com/spreadsheets/d/1NJq1oBwvOY-1XOicsrLFngV7HhCX6yjQaKqvC75uKYw/edit",
+    "scope": "1 ha provisional de referencia operativa autorizada por Carlos Vargas el 2026-12-10. No es superficie agrícola, propiedad ni concesión pesquera acreditada. Superficie real de pesca por determinar.",
+    "kind": "provisional_user_assigned",
+    "cooperative_total_confirmed": false,
+    "original_area_status": "not_applicable",
+    "provisional_area_ha": 1,
+    "fishing_assigned_area_ha": null,
+    "authorization_date": "2026-12-10",
+    "fishing_area_search": {
+      "date": "2026-12-10",
+      "status": "not_found_in_public_sources",
+      "authority": "ASEA (sucesora de CENDEPESCA)",
+      "source": "https://www.asamblea.gob.sv/node/13854"
+    }
+  },
+  "SV-25": {
+    "source": "docs/cooperativas-respaldo-investigacion-20261208.md",
+    "scope": "Parcela experimental UES 2022; no representa la extensión total",
+    "kind": "limited_historical_reference",
+    "cooperative_total_confirmed": false
+  }
+}
