@@ -123,5 +123,10 @@
     "name": "Sesori, San Miguel, El Salvador",
     "scope": "localidad registrada, no polígono productivo",
     "source": "Padrón DeltaX 2026-12-07"
+  },
+  "PA-BIOMUSEO-01": {
+    "name": "Calzada de Amador 136, Ancón, distrito de Panamá, provincia de Panamá, Panamá",
+    "scope": "Localidad del territorio de monitoreo",
+    "source": "docs/territories/additional-sites.json"
   }
 }

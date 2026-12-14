@@ -961,5 +961,172 @@
       "### 25 — Mazatepeque\nPublicación de 2024: 46 integrantes, producción de hortalizas y granos básicos; pérdidas anteriores al apoyo de hasta 70%, producción de tomate reportada de 17 cajas por semana después del apoyo. [Diario El Salvador](https://www.diarioelsalvador.com/depais/programa-rural-adelante-mejoro-la-calidad-de-vida-de-las-familias-en-la-zona-oriental/601433)."
     ],
     "discrepancies": []
+  },
+  "PA-BIOMUSEO-01": {
+    "name": "BioMuseo y Parque",
+    "country": "PA",
+    "site_type": "museum_botanical_garden",
+    "document": "docs/territories/additional-sites.json",
+    "cutoff": "2026-12-13",
+    "identity": {
+      "short_name": "BioMuseo y Parque",
+      "legal_name": "Fundación Amador",
+      "activity": "Conservación, educación ambiental y divulgación científica",
+      "location": "Calzada de Amador 136, Ancón, distrito de Panamá, provincia de Panamá"
+    },
+    "registrations": [],
+    "area_observations": [
+      {
+        "value": 10.881672422415908,
+        "unit": "ha",
+        "scope": "Área de monitoreo autorizada",
+        "source": "docs/territories/additional-sites.json"
+      }
+    ],
+    "coordinate_references": [
+      {
+        "lat": 8.932083,
+        "lon": -79.544917,
+        "scope": "Punto de referencia",
+        "status": "published_study_site_reference_point_not_boundary"
+      }
+    ],
+    "evidence": [
+      {
+        "url": "https://biomuseo.org/en/",
+        "supports": [
+          "name",
+          "address",
+          "activity"
+        ]
+      },
+      {
+        "url": "https://biomuseo.org/el-biomuseo/",
+        "supports": [
+          "name",
+          "activity"
+        ]
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5345114/",
+        "supports": [
+          "latitude",
+          "longitude",
+          "reported_area_ha"
+        ],
+        "original_coordinates": "8°55'55.5\" N, 79°32'41.7\" W"
+      },
+      {
+        "url": "https://sertv.gob.pa/el-impacto-de-la-biodiversidad-en-un-solo-lugar/",
+        "supports": [
+          "built_area_m2_reported"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas/2026/07/30568/104012.pdf",
+        "supports": [
+          "location"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas_historicos/gacetas/24652_2002.pdf#page=131",
+        "supports": [
+          "area_references.original_parcel_ha",
+          "historical_boundary_candidate"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/",
+        "supports": [
+          "area_references.expanded_forest_inventory_ha",
+          "vegetation_inventory"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas_historicos/gacetas/24652_2002.pdf#page=144",
+        "supports": [
+          "cadastral_references"
+        ]
+      },
+      {
+        "url": "https://www.prensa.com/economia/parque-publico-hotel-y-anfiteatro-forman-parte-de-los-planes-de-desarrollo-de-amador/",
+        "supports": [
+          "2026 planned intervention in parcels 10 and 11"
+        ]
+      },
+      {
+        "url": "https://www.caf.com/es/actualidad/noticias/amador-y-el-biomuseo-se-preparan-para-una-transformacion-integral/",
+        "supports": [
+          "2026 master plan and surveys pending"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas/2025/09/30376_C/GacetaNo_30376c_20250930.pdf#page=20",
+        "supports": [
+          "Amador context map; no parcel vertices"
+        ]
+      },
+      {
+        "url": "https://mupa.gob.pa/la-alcaldia-de-panama-lanza-geomupa-el-nuevo-portal-de-datos-abiertos-con-informacion-geoespacial-del-distrito/",
+        "supports": [
+          "municipal geospatial data portal"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/687411132",
+        "supports": [
+          "osm_geometry.garden"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/74450873",
+        "supports": [
+          "osm_geometry.museum"
+        ]
+      },
+      {
+        "url": "https://www.caf.com/es/actualidad/noticias/amador-y-el-biomuseo-se-preparan-para-una-transformacion-integral/",
+        "supports": [
+          "2026 technical cooperation for planning new public park"
+        ]
+      },
+      {
+        "url": "https://www.thevisitorpanama.info/edicionthevisitor/revista_actual/thevisitor.pdf#page=3",
+        "supports": [
+          "reported public park project area 7.5 ha, not perimeter"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/?print=print",
+        "supports": [
+          "addition of seven hectares to the precinct"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/548767574",
+        "supports": [
+          "osm_expansion_candidate"
+        ]
+      }
+    ],
+    "discrepancies": [
+      "2026 forest inventory covers 10.7 ha; public park project separately reported as 7.5 ha. Historical fiduciary parcels 10 and 11 are not proven to coincide with public park. Do not select geometry by area alone."
+    ],
+    "vegetation_inventory": {
+      "date": "2026-04-22",
+      "source": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/",
+      "species": [
+        "Ficus insipida",
+        "Tabebuia rosea",
+        "Enterolobium cyclocarpum",
+        "Sterculia apetala",
+        "Swietenia macrophylla",
+        "Tabebuia guayacan",
+        "Cocos nucifera",
+        "Livistona chinensis",
+        "Roystonea regia"
+      ],
+      "individual_tree_counts": null
+    }
   }
 }

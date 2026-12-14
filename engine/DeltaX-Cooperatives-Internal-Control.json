@@ -544,5 +544,19 @@
       "visits": 2
     },
     "status": "as_reported_not_independently_verified"
+  },
+  "PA-BIOMUSEO-01": {
+    "name": "BioMuseo y Parque",
+    "country": "PA",
+    "site_type": "museum_botanical_garden",
+    "source": "docs/territories/additional-sites.json",
+    "description": "Conservación, educación ambiental y divulgación científica",
+    "department": "Panamá",
+    "production": null,
+    "area_ha": 10.881672422415908,
+    "members": null,
+    "families": null,
+    "status": "user_approved_monitoring_scope",
+    "legal_boundary_verified": false
   }
 }

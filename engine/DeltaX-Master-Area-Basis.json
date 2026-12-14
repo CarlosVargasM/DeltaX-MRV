@@ -54,5 +54,16 @@
     "scope": "Parcela experimental UES 2022; no representa la extensión total",
     "kind": "limited_historical_reference",
     "cooperative_total_confirmed": false
+  },
+  "PA-BIOMUSEO-01": {
+    "name": "BioMuseo y Parque",
+    "country": "PA",
+    "site_type": "museum_botanical_garden",
+    "source": "docs/territories/additional-sites.json",
+    "scope": "Área de monitoreo autorizada, no límite legal",
+    "kind": "user_approved_monitoring_scope",
+    "cooperative_total_confirmed": false,
+    "monitoring_area_ha": 10.881672422415908,
+    "authorization_date": "2026-12-13"
   }
 }
