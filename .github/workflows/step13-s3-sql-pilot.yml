@@ -1,0 +1,102 @@
+name: Step 13 native S3 SQL pilot
+on:
+  push:
+    paths:
+      - '.github/workflows/step13-s3-sql-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 requests 'rasterio>=1.4,<2' numpy shapely pyproj h3
+      - name: Download validated current registry including BioMuseo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49188181933 --name shared-registry --dir baseline
+      - name: Persist original native data from first missing month, one product per country
+        continue-on-error: true
+        env:
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        run: |
+          PYTHONPATH=engine python -u - <<'PY'
+          import json, sqlite3, pathlib, itertools
+          import pixel_measurements as m
+          from migrate_satellite_storage_v2 import migrate_copy, integrity
+          from shapely.geometry import shape
+          base="baseline/shared-registry.sqlite"
+          out="step13-native-pilot-2026-08.sqlite"
+          migrate_copy(base,out)
+          h,gs=m.historical_geometries()
+          sites=json.loads(pathlib.Path("engine/DeltaX-Master-Geometries.json").read_text())["additional_sites"]
+          assert set(sites)=={"PA-BIOMUSEO-01"}
+          s=sites["PA-BIOMUSEO-01"]
+          assert s["status"]=="user_approved_monitoring_scope" and s["country"]=="PA"
+          g=shape(s["geometry"])
+          assert g.is_valid and not g.is_empty
+          gs["PA-BIOMUSEO-01"]=g
+          with sqlite3.connect(out) as db:
+              assert db.execute("SELECT country FROM territories WHERE id='PA-BIOMUSEO-01'").fetchone()==("PA",)
+              assert db.execute("SELECT count(*) FROM satellite_observations").fetchone()==(0,)
+              integrity(db)
+          catalogue=m.native_products
+          def limited(geoms,start,end):
+              # Separate country search prevents a large empty inter-country bounding box.
+              products={}
+              for country in ("SV","PA"):
+                  subset={i:g for i,g in geoms.items() if i.startswith(country+"-")}
+                  p=next(catalogue(subset,start,end),None)
+                  if p is not None: products[p["Id"]]=p
+              for p in sorted(products.values(),key=lambda p:p["ContentDate"]["Start"],reverse=True):
+                  print("S3_PILOT_PRODUCT",p["Name"],p["Id"],flush=True)
+                  yield p
+          m.historical_geometries=lambda:(h,gs)
+          m.native_products=limited
+          m.run_historical(["--source-db",base,"--db",out,"--start","2026-08-01","--end","2026-09-01"])
+          PY
+      - name: Verify source identity, native dtype, hashes and SQL integrity
+        id: verify
+        if: always() && !cancelled()
+        run: |
+          PYTHONPATH=engine python -u - <<'PY'
+          import hashlib,json,os,sqlite3
+          import numpy as np
+          from pathlib import Path
+          from migrate_satellite_storage_v2 import integrity
+          f=Path("step13-native-pilot-2026-08.sqlite")
+          assert f.is_file()
+          with sqlite3.connect(f) as db:
+              integrity(db)
+              allow={r[0] for r in db.execute("SELECT code FROM sentinel2_authorized_variables")}
+              assert len(allow)==57
+              counts={}; texts={}; sites={}
+              for ident,code,payload,h,n,dtype,date,enc,aid in db.execute("SELECT id,indicator,payload_blob,payload_sha256,element_count,native_dtype,observed_at,encoding_json,acquisition_id FROM satellite_observations"):
+                  assert code in allow and "2026-08-01"<=date[:10]<"2026-09-01"
+                  assert hashlib.sha256(payload).hexdigest()==h
+                  assert len(payload)==n*np.dtype(dtype).itemsize
+                  info=json.loads(enc)
+                  assert info["uri"].startswith("s3://eodata/Sentinel-2/")
+                  bucket=texts if np.dtype(dtype).kind in "SU" else counts
+                  bucket[code]=bucket.get(code,0)+n
+                  for territory, in db.execute("SELECT territory_id FROM satellite_observation_territories WHERE observation_id=?",(ident,)):
+                      sites[territory]=sites.get(territory,0)+1
+              stats={"verified_values":sum(counts.values()),"verified_by_variable":counts,"text_metadata":texts,"territory_observation_blocks":sites,"not_recovered":sorted(allow-set(counts)-set(texts)),"sql_bytes":f.stat().st_size}
+              print("STEP13_S3_PILOT_SQL_VERIFIED "+json.dumps(stats),flush=True)
+              with open(os.environ["GITHUB_OUTPUT"],"a") as out:out.write("has_data="+str(bool(counts or texts)).lower()+"\n")
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:out.write(json.dumps(stats)+"\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled() && steps.verify.outputs.has_data == 'true'
+        with:
+          name: step13-native-pilot-2026-08
+          path: step13-native-pilot-2026-08.sqlite
+          compression-level: 9
+          if-no-files-found: error
