@@ -1,4 +1,4 @@
-name: Step 13 descending recovery December 2026 to June 2025
+name: Step 13 descending recovery December 2026 to December 2025
 on:
   push:
     paths:
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   p2026_12:
     name: Recover 2026-12 descending
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-12-01'
@@ -22,7 +22,7 @@ jobs:
   p2026_11:
     name: Recover 2026-11 descending
     needs: p2026_12
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-11-01'
@@ -32,7 +32,7 @@ jobs:
   p2026_10:
     name: Recover 2026-10 descending
     needs: p2026_11
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-10-01'
@@ -42,7 +42,7 @@ jobs:
   p2026_09:
     name: Recover 2026-09 descending
     needs: p2026_10
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-09-01'
@@ -52,7 +52,7 @@ jobs:
   p2026_08:
     name: Recover 2026-08 descending
     needs: p2026_09
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-08-01'
@@ -62,7 +62,7 @@ jobs:
   p2026_07:
     name: Recover 2026-07 descending
     needs: p2026_08
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-07-01'
@@ -72,7 +72,7 @@ jobs:
   p2026_06:
     name: Recover 2026-06 descending
     needs: p2026_07
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-06-01'
@@ -82,7 +82,7 @@ jobs:
   p2026_05:
     name: Recover 2026-05 descending
     needs: p2026_06
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-05-01'
@@ -92,7 +92,7 @@ jobs:
   p2026_04:
     name: Recover 2026-04 descending
     needs: p2026_05
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-04-01'
@@ -102,7 +102,7 @@ jobs:
   p2026_03:
     name: Recover 2026-03 descending
     needs: p2026_04
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-03-01'
@@ -112,7 +112,7 @@ jobs:
   p2026_02:
     name: Recover 2026-02 descending
     needs: p2026_03
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-02-01'
@@ -122,7 +122,7 @@ jobs:
   p2026_01:
     name: Recover 2026-01 descending
     needs: p2026_02
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2026-01-01'
@@ -132,70 +132,10 @@ jobs:
   p2025_12:
     name: Recover 2025-12 descending
     needs: p2026_01
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
+    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-12-01'
     uses: ./.github/workflows/step13-descending-period.yml
     with:
       start: '2025-12-01'
       end: '2026-01-01'
       period: '2025-12'
-    secrets: inherit
-  p2025_11:
-    name: Recover 2025-11 descending
-    needs: p2025_12
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-11-01'
-      end: '2025-12-01'
-      period: '2025-11'
-    secrets: inherit
-  p2025_10:
-    name: Recover 2025-10 descending
-    needs: p2025_11
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-10-01'
-      end: '2025-11-01'
-      period: '2025-10'
-    secrets: inherit
-  p2025_09:
-    name: Recover 2025-09 descending
-    needs: p2025_10
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-09-01'
-      end: '2025-10-01'
-      period: '2025-09'
-    secrets: inherit
-  p2025_08:
-    name: Recover 2025-08 descending
-    needs: p2025_09
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-08-01'
-      end: '2025-09-01'
-      period: '2025-08'
-    secrets: inherit
-  p2025_07:
-    name: Recover 2025-07 descending
-    needs: p2025_08
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-07-01'
-      end: '2025-08-01'
-      period: '2025-07'
-    secrets: inherit
-  p2025_06:
-    name: Recover 2025-06 descending
-    needs: p2025_07
-    if: github.event.head_commit.message == 'Start authorized step 13 descending recovery 2026-12-13 to 2025-06-01'
-    uses: ./.github/workflows/step13-descending-period.yml
-    with:
-      start: '2025-06-01'
-      end: '2025-07-01'
-      period: '2025-06'
     secrets: inherit
