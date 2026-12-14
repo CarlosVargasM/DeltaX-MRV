@@ -1,0 +1,63 @@
+name: Step 13 S3 authenticated validation
+on:
+  push:
+    paths:
+      - '.github/workflows/step13-s3-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install boto3 requests 'rasterio>=1.4,<2' numpy shapely pyproj h3
+      - name: Verify original Copernicus access, no permanent imagery
+        env:
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        run: |
+          PYTHONPATH=engine python -u - <<'PY'
+          import os,json,re,boto3,rasterio
+          from botocore.config import Config
+          from botocore.exceptions import ClientError
+          from pixel_measurements import CDSE,historical_geometries,native_products,NativeRangeReader,native_selection
+          from shapely.geometry import shape
+          a=os.environ.get("CDSE_S3_ACCESS_KEY")
+          b=os.environ.get("CDSE_S3_SECRET_KEY")
+          assert a and b,"S3 credentials not configured"
+          print("S3_CREDENTIALS_PRESENT")
+          client=boto3.client("s3",endpoint_url=CDSE,aws_access_key_id=a,aws_secret_access_key=b,region_name="default",config=Config(connect_timeout=15,read_timeout=40,retries={"max_attempts":1}))
+          h,gs=historical_geometries()
+          g={"SV-05":gs["SV-05"]}
+          try:
+              p=next(p for p in native_products(g,"2026-12-01","2026-12-14") if "_MSIL2A_" in p["Name"])
+              bucket,prefix=p["S3Path"].lstrip("/").split("/",1)
+              assert bucket=="eodata" and prefix.startswith("Sentinel-2/")
+              keys=[x["Key"] for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket,Prefix=prefix.rstrip("/")+"/") for x in page.get("Contents",[])]
+              print("S3_LIST_OK",json.dumps({"product":p["Name"],"id":p["Id"],"assets":len(keys),"geometry_sha256":h}))
+              key=next(k for k in keys if re.search(r"_B02_10m\.jp2$",k) and "/IMG_DATA/" in k)
+              reader=NativeRangeReader(client,bucket,key)
+              with reader(key) as stream:
+                  signature=stream.read(12)
+              assert signature==bytes.fromhex("0000000c6a5020200d0a870a"),"Unexpected JP2 signature"
+              print("S3_RANGE_OK",json.dumps({"asset":key.rsplit("/",1)[-1],"size_bytes":reader.size,"bytes_read":reader.transferred}))
+              try:
+                  with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",GDAL_PAM_ENABLED="NO"):
+                      with rasterio.open(key,opener=reader,driver="JP2OpenJPEG") as ds:
+                          selected=native_selection(ds,1,g)
+                          assert selected is not None
+                          values,selection,positions=selected
+                          assert len(values)>0
+                          print("S3_NATIVE_VALUES_OK",json.dumps({"variable":"B02","count":len(values),"dtype":str(values.dtype),"resolution":list(ds.res),"bytes_read":reader.transferred,"persisted_values":0}))
+              except Exception as exc:
+                  print("S3_NATIVE_READ_BLOCKED",type(exc).__name__,str(exc)[:500], "bytes_read",reader.transferred)
+                  raise
+          except ClientError as exc:
+              print("S3_PROVIDER_ERROR",json.dumps({"code":exc.response.get("Error",{}).get("Code"),"message":exc.response.get("Error",{}).get("Message"),"http":exc.response.get("ResponseMetadata",{}).get("HTTPStatusCode")}))
+              raise SystemExit(1)
+          PY
