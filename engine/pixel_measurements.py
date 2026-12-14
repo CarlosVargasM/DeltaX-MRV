@@ -287,7 +287,17 @@ def store_native(db,p,aid,version,key,code,component,group,values,selection,terr
     insert_exact(db,"spatial_supports",dict(id=support,acquisition_id=aid,support_type=info["support"],native_grid_id=assetid,crs=info.get("crs"),transform_json=canonical(info.get("transform")),dimensions_json=canonical(info.get("grid",[])),resolution_x=info.get("res_x"),resolution_y=info.get("res_y"),coordinate_reference_json=canonical(info.get("reference",{}))))
     sel=canonical({"component":component,**selection});oid=digest([aid,assetid,varid,support,sel])
     existing=db.execute("SELECT payload_sha256,native_dtype FROM satellite_observations WHERE id=?",(oid,)).fetchone()
-    if existing and existing!=(digest(payload),arr.dtype.str):raise RuntimeError("Immutable payload conflict")
+    if existing and existing!=(digest(payload),arr.dtype.str):
+        prior=db.execute("SELECT payload_blob,native_dtype,shape_json FROM satellite_observations WHERE id=?",(oid,)).fetchone()
+        detail={"observation":oid,"previous_sha256":existing[0],"candidate_sha256":digest(payload),"previous_dtype":prior[1],"candidate_dtype":arr.dtype.str}
+        if prior[1]==arr.dtype.str and len(prior[0])==len(payload) and arr.dtype.kind in "iuf":
+            before=np.frombuffer(prior[0],dtype=arr.dtype)
+            after=arr.ravel()
+            same=(before==after)
+            if arr.dtype.kind=="f":same|=np.isnan(before)&np.isnan(after)
+            detail["different_values"]=int(np.count_nonzero(~same))
+            detail["total_values"]=int(after.size)
+        raise RuntimeError("Immutable payload conflict "+canonical(detail))
     insert_exact(db,"satellite_observations",dict(id=oid,source_id="CDSE",indicator=code,observed_at=p["ContentDate"]["Start"],retrieved_at=now,unit=info.get("unit") or "original",spatial_support=info["support"],quality="provider numeric response; original grid not independently verified" if info.get("dtype_semantics")=="process_numeric_float32" else "original source; no exclusions",provenance_json=canonical({"product_id":p["Id"],"source_component":component,"master_hash":master_hash}),variable_id=varid,acquisition_id=aid,asset_id=assetid,support_id=support,storage_kind="block",native_dtype=arr.dtype.str,shape_json=canonical(list(arr.shape)),source_selection_json=sel,payload_blob=payload,payload_sha256=digest(payload),element_count=int(arr.size),byte_count=len(payload),encoding_json=canonical(info),ingestion_run_id=runid))
     for ident,pos in territories.items():
         insert_exact(db,"satellite_observation_territories",dict(observation_id=oid,territory_id=ident,geometry_hash=master_hash,selection_json=canonical(pos),intersection_method="all_touched" if info["support"]=="pixel" else "source_tile_context"))
