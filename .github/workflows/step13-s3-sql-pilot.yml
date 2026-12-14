@@ -17,6 +17,29 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install boto3 requests 'rasterio>=1.4,<2' numpy shapely pyproj h3
+      - name: Verify shared native pixels across fixed block boundaries
+        run: |
+          PYTHONPATH=engine python - <<'PY'
+          import numpy as np
+          import rasterio
+          from rasterio.io import MemoryFile
+          from rasterio.transform import from_origin
+          from shapely.geometry import box
+          from pixel_measurements import native_selection
+          tr=from_origin(0,1,0.001,0.001)
+          data=np.arange(600*600,dtype=np.uint32).reshape(600,600)
+          geoms={"A":box(.49,.45,.53,.55),"B":box(.50,.43,.55,.56)}
+          with MemoryFile() as mem:
+              with mem.open(driver="GTiff",width=600,height=600,count=1,dtype="uint32",crs="EPSG:4326",transform=tr) as ds:
+                  ds.write(data,1)
+                  values,sel,links=native_selection(ds,1,geoms)
+                  idx=np.array(sel["linear_indices"])
+                  assert np.array_equal(values,data.ravel()[idx])
+                  assert len(idx)==len(set(idx))
+                  assert set(links["A"]) & set(links["B"])
+                  v2,s2,l2=native_selection(ds,1,dict(reversed(list(geoms.items()))))
+                  assert np.array_equal(values,v2) and sel==s2 and links==l2
+          PY
       - name: Download validated current registry including BioMuseo
         env:
           GH_TOKEN: ${{ github.token }}
@@ -24,7 +47,7 @@ jobs:
       - name: Retrieve verified pilot SQL without modifying original artifact
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 49189922689 --name step13-native-pilot-2026-08 --dir previous
+        run: gh run download 49261736801 --name step13-native-retry-2026-08 --dir previous
       - name: Retry two original acquisitions with corrected reader
         continue-on-error: true
         env:
@@ -41,7 +64,7 @@ jobs:
           original=pathlib.Path('previous')/out
           shutil.copyfile(original,out)
           with sqlite3.connect(original) as db:
-              assert db.execute("SELECT sum(element_count) FROM satellite_observations WHERE native_dtype NOT LIKE '|S%'").fetchone()==(8977,)
+              assert db.execute("SELECT sum(element_count) FROM satellite_observations WHERE native_dtype NOT LIKE '|S%'").fetchone()==(9052,)
               integrity(db)
           h,gs=m.historical_geometries()
           sites=json.loads(pathlib.Path("engine/DeltaX-Master-Geometries.json").read_text())["additional_sites"]
@@ -102,7 +125,7 @@ jobs:
               for oid,sha,n in old.execute("SELECT id,payload_sha256,element_count FROM satellite_observations"):
                   assert db.execute("SELECT payload_sha256,element_count FROM satellite_observations WHERE id=?",(oid,)).fetchone()==(sha,n),"Previously verified observation changed"
               old.close()
-              stats={"verified_values":sum(counts.values()),"new_numeric_values":sum(counts.values())-8977,"verified_by_variable":counts,"text_metadata":texts,"territory_observation_blocks":sites,"not_recovered":sorted(allow-set(counts)-set(texts)),"sql_bytes":f.stat().st_size}
+              stats={"verified_values":sum(counts.values()),"new_numeric_values":sum(counts.values())-9052,"verified_by_variable":counts,"text_metadata":texts,"territory_observation_blocks":sites,"not_recovered":sorted(allow-set(counts)-set(texts)),"sql_bytes":f.stat().st_size}
               print("STEP13_S3_PILOT_SQL_VERIFIED "+json.dumps(stats),flush=True)
               with open(os.environ["GITHUB_OUTPUT"],"a") as out:out.write("has_data="+str(bool(counts or texts)).lower()+"\n")
               with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:out.write(json.dumps(stats)+"\n")
