@@ -6,6 +6,7 @@ on:
       - 'engine/ftw_coordinate_registry.py'
       - 'engine/DeltaX-Master-Geometries.json'
       - 'engine/DeltaX-Master-Cooperatives.json'
+      - 'docs/territories/additional-sites.json'
       - '.github/workflows/shared-registry.yml'
   workflow_dispatch:
 jobs:
@@ -27,11 +28,23 @@ jobs:
           from pathlib import Path
           rows=json.loads(Path('engine/DeltaX-Master-Cooperatives.json').read_text())
           with sqlite3.connect('shared-registry.sqlite') as db:
-              actual=dict(db.execute("SELECT id,name FROM territories WHERE id LIKE 'SV-%'"))
-          assert actual=={r['id']:r['name'] for r in rows}
-          print(len(actual), 'cooperatives synchronized')
-          with sqlite3.connect('shared-registry.sqlite') as db:
+              actual=dict(db.execute("SELECT id,name FROM territories WHERE parent_id IS NOT NULL"))
+              assert actual=={r['id']:r['name'] for r in rows}
+              assert sum(r['country']=='SV' for r in rows)==25
+              assert len(actual)==26
               assert db.execute('SELECT COUNT(*) FROM ftw_coordinate_registry').fetchone()[0]==len(rows)
+              assert db.execute("SELECT COUNT(*) FROM ftw_coordinate_registry WHERE status='ftw_candidate_geometry_reference_only'").fetchone()[0]==25
+              site='PA-BIOMUSEO-01'
+              geo=json.loads(Path('engine/DeltaX-Master-Geometries.json').read_text())['additional_sites'][site]
+              territory=db.execute('SELECT country,parent_id,geometry_geojson FROM territories WHERE id=?',(site,)).fetchone()
+              assert territory[:2]==('PA','PA') and json.loads(territory[2])==geo['geometry']
+              ref=db.execute('SELECT reference_lat,reference_lon,target_ha,status FROM ftw_coordinate_registry WHERE cooperative_id=?',(site,)).fetchone()
+              assert ref==(8.932083,-79.544917,geo['area_ha'],'user_approved_monitoring_scope_not_legal_boundary')
+              assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+              assert not db.execute('PRAGMA foreign_key_check').fetchall()
+              for table in ('satellite_observations','meteorological_observations','institutional_observations','deltax_results'):
+                  assert db.execute(f'SELECT count(*) FROM {table}').fetchone()==(0,)
+              print('25 cooperatives + BioMuseo y Parque synchronized; no observations downloaded')
           PY
           if git grep -n -E 'cooperative_master_register\.json|shared_registry_cooperatives\.json|cooperatives-2026\.json' -- '*.py' '*.js' '*.mjs' '*.cjs' '*.yml' '*.yaml' '*.sql' '*.html' ':!.github/workflows/shared-registry.yml'; then
             exit 1
