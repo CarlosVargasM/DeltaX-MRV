@@ -1128,5 +1128,130 @@
       ],
       "individual_tree_counts": null
     }
+  },
+  "PA-PNM-01": {
+    "name": "Parque Natural Metropolitano",
+    "country": "PA",
+    "site_type": "natural_park",
+    "document": "docs/territories/additional-sites.json",
+    "cutoff": "2026-12-14",
+    "identity": {
+      "short_name": "Parque Natural Metropolitano",
+      "legal_name": null,
+      "activity": "Conservación y biodiversidad",
+      "location": "Ancón, distrito de Panamá, provincia de Panamá, Panamá"
+    },
+    "registrations": [],
+    "area_observations": [
+      {
+        "value": 207.9778956869671,
+        "unit": "ha",
+        "scope": "Área geodésica WGS84 de cobertura OSM; no límite legal",
+        "source": "docs/territories/panama-parks-osm-validated.geojson"
+      },
+      {
+        "value": 232.115943,
+        "unit": "ha",
+        "scope": "Superficie oficial de referencia",
+        "source": "https://www.gacetaoficial.gob.pa/storage/gacetas/2023/08/29857_C/GacetaNo_29857c_20230830.pdf#page=20"
+      }
+    ],
+    "coordinate_references": [
+      {
+        "lat": 8.98537,
+        "lon": -79.54675,
+        "scope": "Punto cartográfico de referencia, no perímetro",
+        "status": "reference_only"
+      }
+    ],
+    "evidence": [
+      {
+        "url": "https://www.openstreetmap.org/relation/11719090",
+        "supports": [
+          "geometry"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/relation/11719089",
+        "supports": [
+          "geometry"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas/2023/08/29857_C/GacetaNo_29857c_20230830.pdf#page=20",
+        "supports": [
+          "official_area_reference"
+        ]
+      }
+    ],
+    "discrepancies": [
+      "Área OSM 207.98 ha frente a superficie oficial de referencia 232.115943 ha. No equivale al perímetro legal."
+    ]
+  },
+  "PA-ANCON-01": {
+    "name": "Reserva Natural Cerro Ancón",
+    "country": "PA",
+    "site_type": "natural_reserve",
+    "document": "docs/territories/additional-sites.json",
+    "cutoff": "2026-12-14",
+    "identity": {
+      "short_name": "Reserva Natural Cerro Ancón",
+      "legal_name": null,
+      "activity": "Conservación y biodiversidad",
+      "location": "Ancón, distrito de Panamá, provincia de Panamá, Panamá"
+    },
+    "registrations": [],
+    "area_observations": [
+      {
+        "value": 60.63805919130814,
+        "unit": "ha",
+        "scope": "Área geodésica WGS84 de cobertura OSM; no límite legal",
+        "source": "docs/territories/panama-parks-osm-validated.geojson"
+      },
+      {
+        "value": 48.26,
+        "unit": "ha",
+        "scope": "Superficie oficial de referencia",
+        "source": "https://miambiente.gob.pa/miambiente-impulsa-plan-de-manejo-para-proteger-el-cerro-ancon/"
+      },
+      {
+        "value": 40.4,
+        "unit": "ha",
+        "scope": "Referencia oficial alternativa",
+        "source": "https://miambiente.gob.pa/cerro-ancon-simbolo-de-soberania-y-refugio-de-biodiversidad-en-el-corazon-de-la-capital/"
+      }
+    ],
+    "coordinate_references": [
+      {
+        "lat": 8.95765,
+        "lon": -79.5492,
+        "scope": "Punto cartográfico de referencia, no perímetro",
+        "status": "reference_only"
+      }
+    ],
+    "evidence": [
+      {
+        "url": "https://www.openstreetmap.org/way/225901767",
+        "supports": [
+          "geometry"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/miambiente-impulsa-plan-de-manejo-para-proteger-el-cerro-ancon/",
+        "supports": [
+          "official_area_reference"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/cerro-ancon-simbolo-de-soberania-y-refugio-de-biodiversidad-en-el-corazon-de-la-capital/",
+        "supports": [
+          "alternate_area_reference"
+        ]
+      }
+    ],
+    "discrepancies": [
+      "Área OSM 60.64 ha frente a superficie oficial de referencia 48.26 ha. No equivale al perímetro legal.",
+      "Referencia alternativa: 40.4 ha."
+    ]
   }
 }

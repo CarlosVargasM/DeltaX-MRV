@@ -128,5 +128,15 @@
     "name": "Calzada de Amador 136, Ancón, distrito de Panamá, provincia de Panamá, Panamá",
     "scope": "Localidad del territorio de monitoreo",
     "source": "docs/territories/additional-sites.json"
+  },
+  "PA-PNM-01": {
+    "name": "Ancón, distrito de Panamá, provincia de Panamá, Panamá",
+    "scope": "Localidad del territorio de monitoreo",
+    "source": "docs/territories/additional-sites.json"
+  },
+  "PA-ANCON-01": {
+    "name": "Ancón, distrito de Panamá, provincia de Panamá, Panamá",
+    "scope": "Localidad del territorio de monitoreo",
+    "source": "docs/territories/additional-sites.json"
   }
 }

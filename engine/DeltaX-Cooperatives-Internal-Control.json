@@ -558,5 +558,41 @@
     "families": null,
     "status": "user_approved_monitoring_scope",
     "legal_boundary_verified": false
+  },
+  "PA-PNM-01": {
+    "name": "Parque Natural Metropolitano",
+    "country": "PA",
+    "site_type": "natural_park",
+    "source": "docs/territories/additional-sites.json",
+    "description": "Conservación y biodiversidad",
+    "department": "Panamá",
+    "production": null,
+    "area_ha": 207.9778956869671,
+    "members": null,
+    "families": null,
+    "status": "user_approved_monitoring_scope",
+    "legal_boundary_verified": false,
+    "geometry_valid": true,
+    "download_started": false,
+    "download_status": "hold_until_existing_batch_finished",
+    "authorization_date": "2026-12-14"
+  },
+  "PA-ANCON-01": {
+    "name": "Reserva Natural Cerro Ancón",
+    "country": "PA",
+    "site_type": "natural_reserve",
+    "source": "docs/territories/additional-sites.json",
+    "description": "Conservación y biodiversidad",
+    "department": "Panamá",
+    "production": null,
+    "area_ha": 60.63805919130814,
+    "members": null,
+    "families": null,
+    "status": "user_approved_monitoring_scope",
+    "legal_boundary_verified": false,
+    "geometry_valid": true,
+    "download_started": false,
+    "download_status": "hold_until_existing_batch_finished",
+    "authorization_date": "2026-12-14"
   }
 }

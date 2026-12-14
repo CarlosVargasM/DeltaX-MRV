@@ -65,5 +65,33 @@
     "cooperative_total_confirmed": false,
     "monitoring_area_ha": 10.881672422415908,
     "authorization_date": "2026-12-13"
+  },
+  "PA-PNM-01": {
+    "name": "Parque Natural Metropolitano",
+    "country": "PA",
+    "site_type": "natural_park",
+    "source": "docs/territories/panama-parks-osm-validated.geojson",
+    "scope": "Geometría OSM para demostración autorizada; no equivale al límite legal; descarga no autorizada en este cambio",
+    "kind": "user_approved_monitoring_scope",
+    "cooperative_total_confirmed": false,
+    "monitoring_area_ha": 207.9778956869671,
+    "official_area_reference_ha": 232.115943,
+    "official_area_source": "https://www.gacetaoficial.gob.pa/storage/gacetas/2023/08/29857_C/GacetaNo_29857c_20230830.pdf#page=20",
+    "area_difference_ha": -24.1380473130329,
+    "authorization_date": "2026-12-14"
+  },
+  "PA-ANCON-01": {
+    "name": "Reserva Natural Cerro Ancón",
+    "country": "PA",
+    "site_type": "natural_reserve",
+    "source": "docs/territories/panama-parks-osm-validated.geojson",
+    "scope": "Geometría OSM para demostración autorizada; no equivale al límite legal; descarga no autorizada en este cambio",
+    "kind": "user_approved_monitoring_scope",
+    "cooperative_total_confirmed": false,
+    "monitoring_area_ha": 60.63805919130814,
+    "official_area_reference_ha": 48.26,
+    "official_area_source": "https://miambiente.gob.pa/miambiente-impulsa-plan-de-manejo-para-proteger-el-cerro-ancon/",
+    "area_difference_ha": 12.37805919130814,
+    "authorization_date": "2026-12-14"
   }
 }
