@@ -315,7 +315,7 @@ def run_historical(args):
     ap.add_argument("--start",required=True);ap.add_argument("--end",required=True)
     a=ap.parse_args(args)
     for d in (a.start,a.end):datetime.strptime(d,"%Y-%m-%d")
-    if not "2025-06-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
+    if not "2025-12-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
     if a.source_db.resolve()==a.db.resolve():raise ValueError("Do not migrate live source in place")
     # Use only configured Copernicus credentials; no other provider or access requested.
     access=os.getenv("CDSE_S3_ACCESS_KEY");secret=os.getenv("CDSE_S3_SECRET_KEY")
@@ -457,7 +457,7 @@ def run_priority(args):
     ap.add_argument("--start",required=True);ap.add_argument("--end",required=True)
     a=ap.parse_args(args)
     for d in (a.start,a.end):datetime.strptime(d,"%Y-%m-%d")
-    if not "2025-06-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
+    if not "2025-12-01"<=a.start<a.end<="2026-12-14":raise ValueError("Outside authorized period")
     if a.source_db.resolve()==a.db.resolve():raise ValueError("Protected original")
     access=priority_token();master_hash,geoms=historical_geometries()
     if not a.db.exists():migrate_copy(a.source_db,a.db)
