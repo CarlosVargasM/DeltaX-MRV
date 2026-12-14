@@ -1,0 +1,518 @@
+[
+  {
+    "id": "PA-BIOMUSEO-01",
+    "name": "Biomuseo – Museo de la Biodiversidad",
+    "short_name": "Biomuseo",
+    "legal_name": "Fundación Amador",
+    "activity": "Conservación, educación ambiental y divulgación científica",
+    "country": "PA",
+    "location": "Calzada de Amador 136, Ancón, distrito de Panamá, provincia de Panamá",
+    "latitude": 8.932083,
+    "longitude": -79.544917,
+    "coordinate_crs": "EPSG:4326",
+    "coordinate_status": "published_study_site_reference_point_not_boundary",
+    "reported_area_ha": 3,
+    "area_scope": "Jardín botánico según estudio científico; no equivale a superficie predial delimitada",
+    "area_status": "reported_not_delimited",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
+    "territory_id": "PA-BIOMUSEO-01",
+    "memberCount": null,
+    "site_type": "museum_botanical_garden",
+    "built_area_m2_reported": 4000,
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        -79.544917,
+        8.932083
+      ]
+    },
+    "boundary": {
+      "type": "MultiPolygon",
+      "coordinates": [
+        [
+          [
+            [
+              -79.544404,
+              8.9321938
+            ],
+            [
+              -79.5443871,
+              8.9321702
+            ],
+            [
+              -79.5443559,
+              8.9320629
+            ],
+            [
+              -79.544202,
+              8.931513
+            ],
+            [
+              -79.5441122,
+              8.9311818
+            ],
+            [
+              -79.5440599,
+              8.9310016
+            ],
+            [
+              -79.5440384,
+              8.9308916
+            ],
+            [
+              -79.5440196,
+              8.9307697
+            ],
+            [
+              -79.5441604,
+              8.930787
+            ],
+            [
+              -79.5441457,
+              8.9307075
+            ],
+            [
+              -79.5443106,
+              8.9308704
+            ],
+            [
+              -79.5444205,
+              8.9307581
+            ],
+            [
+              -79.5446595,
+              8.9310186
+            ],
+            [
+              -79.5448986,
+              8.9313034
+            ],
+            [
+              -79.5454224,
+              8.9319387
+            ],
+            [
+              -79.5459208,
+              8.9325418
+            ],
+            [
+              -79.5450081,
+              8.9331508
+            ],
+            [
+              -79.5449474,
+              8.9330742
+            ],
+            [
+              -79.5448565,
+              8.9329577
+            ],
+            [
+              -79.5447857,
+              8.9328646
+            ],
+            [
+              -79.5447588,
+              8.9327581
+            ],
+            [
+              -79.5447756,
+              8.9326183
+            ],
+            [
+              -79.5447487,
+              8.9324952
+            ],
+            [
+              -79.5446774,
+              8.9323708
+            ],
+            [
+              -79.5446984,
+              8.9323556
+            ],
+            [
+              -79.544684,
+              8.9323331
+            ],
+            [
+              -79.5445642,
+              8.9322982
+            ],
+            [
+              -79.5444489,
+              8.9322303
+            ],
+            [
+              -79.544404,
+              8.9321938
+            ]
+          ]
+        ],
+        [
+          [
+            [
+              -79.5453206,
+              8.9341203
+            ],
+            [
+              -79.5453182,
+              8.9338608
+            ],
+            [
+              -79.5453747,
+              8.9336796
+            ],
+            [
+              -79.5456499,
+              8.9334441
+            ],
+            [
+              -79.5458122,
+              8.9335866
+            ],
+            [
+              -79.5459796,
+              8.9336097
+            ],
+            [
+              -79.5460946,
+              8.9336016
+            ],
+            [
+              -79.5465335,
+              8.9333126
+            ],
+            [
+              -79.5467455,
+              8.9335819
+            ],
+            [
+              -79.547387,
+              8.9341597
+            ],
+            [
+              -79.5493113,
+              8.9356421
+            ],
+            [
+              -79.5491724,
+              8.9358196
+            ],
+            [
+              -79.5492495,
+              8.9358785
+            ],
+            [
+              -79.5483292,
+              8.9370549
+            ],
+            [
+              -79.5482789,
+              8.9370711
+            ],
+            [
+              -79.5467893,
+              8.9359711
+            ],
+            [
+              -79.5465264,
+              8.9357539
+            ],
+            [
+              -79.546218,
+              8.9353975
+            ],
+            [
+              -79.5456478,
+              8.9345946
+            ],
+            [
+              -79.5453206,
+              8.9341203
+            ]
+          ]
+        ]
+      ]
+    },
+    "source_references": [
+      {
+        "url": "https://biomuseo.org/en/",
+        "supports": [
+          "name",
+          "address",
+          "activity"
+        ]
+      },
+      {
+        "url": "https://biomuseo.org/el-biomuseo/",
+        "supports": [
+          "name",
+          "activity"
+        ]
+      },
+      {
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5345114/",
+        "supports": [
+          "latitude",
+          "longitude",
+          "reported_area_ha"
+        ],
+        "original_coordinates": "8°55'55.5\" N, 79°32'41.7\" W"
+      },
+      {
+        "url": "https://sertv.gob.pa/el-impacto-de-la-biodiversidad-en-un-solo-lugar/",
+        "supports": [
+          "built_area_m2_reported"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas/2026/07/30568/104012.pdf",
+        "supports": [
+          "location"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas_historicos/gacetas/24652_2002.pdf#page=131",
+        "supports": [
+          "area_references.original_parcel_ha",
+          "historical_boundary_candidate"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/",
+        "supports": [
+          "area_references.expanded_forest_inventory_ha",
+          "vegetation_inventory"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas_historicos/gacetas/24652_2002.pdf#page=144",
+        "supports": [
+          "cadastral_references"
+        ]
+      },
+      {
+        "url": "https://www.prensa.com/economia/parque-publico-hotel-y-anfiteatro-forman-parte-de-los-planes-de-desarrollo-de-amador/",
+        "supports": [
+          "2026 planned intervention in parcels 10 and 11"
+        ]
+      },
+      {
+        "url": "https://www.caf.com/es/actualidad/noticias/amador-y-el-biomuseo-se-preparan-para-una-transformacion-integral/",
+        "supports": [
+          "2026 master plan and surveys pending"
+        ]
+      },
+      {
+        "url": "https://www.gacetaoficial.gob.pa/storage/gacetas/2025/09/30376_C/GacetaNo_30376c_20250930.pdf#page=20",
+        "supports": [
+          "Amador context map; no parcel vertices"
+        ]
+      },
+      {
+        "url": "https://mupa.gob.pa/la-alcaldia-de-panama-lanza-geomupa-el-nuevo-portal-de-datos-abiertos-con-informacion-geoespacial-del-distrito/",
+        "supports": [
+          "municipal geospatial data portal"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/687411132",
+        "supports": [
+          "osm_geometry.garden"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/74450873",
+        "supports": [
+          "osm_geometry.museum"
+        ]
+      },
+      {
+        "url": "https://www.caf.com/es/actualidad/noticias/amador-y-el-biomuseo-se-preparan-para-una-transformacion-integral/",
+        "supports": [
+          "2026 technical cooperation for planning new public park"
+        ]
+      },
+      {
+        "url": "https://www.thevisitorpanama.info/edicionthevisitor/revista_actual/thevisitor.pdf#page=3",
+        "supports": [
+          "reported public park project area 7.5 ha, not perimeter"
+        ]
+      },
+      {
+        "url": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/?print=print",
+        "supports": [
+          "addition of seven hectares to the precinct"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/548767574",
+        "supports": [
+          "osm_expansion_candidate"
+        ]
+      }
+    ],
+    "registered_at": "2026-12-13",
+    "area_references": {
+      "original_parcel_ha": 2.941167,
+      "original_garden_reported_ha": 3,
+      "expanded_forest_inventory_ha": 10.7,
+      "expansion_reported_ha": 7,
+      "expanded_public_park_reported_ha": 7.5,
+      "scope_warning": "2026 forest inventory covers 10.7 ha; public park project separately reported as 7.5 ha. Historical fiduciary parcels 10 and 11 are not proven to coincide with public park. Do not select geometry by area alone."
+    },
+    "ready_for_mrv": true,
+    "historical_boundary_candidate": "biomuseo-historical-candidate.geojson",
+    "ftw_query": {
+      "edition": 2,
+      "year": 2025,
+      "bbox": [
+        -79.55,
+        8.927,
+        -79.54,
+        8.937
+      ],
+      "count": 0,
+      "truncated": false,
+      "run_id": 49179244283
+    },
+    "vegetation_inventory": {
+      "date": "2026-04-22",
+      "source": "https://miambiente.gob.pa/proyecto-conjunto-fortalece-conservacion-de-arboles-del-parque-del-biomuseo-en-amador/",
+      "species": [
+        "Ficus insipida",
+        "Tabebuia rosea",
+        "Enterolobium cyclocarpum",
+        "Sterculia apetala",
+        "Swietenia macrophylla",
+        "Tabebuia guayacan",
+        "Cocos nucifera",
+        "Livistona chinensis",
+        "Roystonea regia"
+      ],
+      "individual_tree_counts": null
+    },
+    "cadastral_references": {
+      "status": "historical_ids_confirmed_current_geometries_unverified",
+      "parcels": [
+        {
+          "parcel": 9,
+          "finca": 208998,
+          "area_ha": 2.941167
+        },
+        {
+          "parcel": 10,
+          "finca": 209003,
+          "area_ha": 3.071106
+        },
+        {
+          "parcel": 11,
+          "finca": 209008,
+          "area_ha": 4.607764
+        }
+      ],
+      "sum_ha": 10.620037,
+      "inventory_2026_ha": 10.7,
+      "difference_ha": 0.079963,
+      "difference_pct_of_inventory": 0.747318,
+      "source": "https://www.gacetaoficial.gob.pa/storage/gacetas_historicos/gacetas/24652_2002.pdf#page=144",
+      "warning": "Historic parcels; current boundaries, tenure, overlap, and inclusion in park require validation. No area-matching substitution."
+    },
+    "anati_query": {
+      "run_id": 49179699943,
+      "status": "completed_no_matches",
+      "target_fincas": [
+        208998,
+        209003,
+        209008
+      ],
+      "public_layers": [
+        {
+          "name": "FINCAS_MADRES",
+          "count": 0
+        },
+        {
+          "name": "PREDIOS_TITULADOS_MIGRADOS",
+          "count": 0
+        }
+      ],
+      "restricted_layer": "Fincas_tituladas_v1: HTTP/API 499 Token Required",
+      "verified_current_boundary": false
+    },
+    "osm_geometry": {
+      "status": "mapped_museum_and_garden_verified_topology_not_expanded_park",
+      "run_id": 49180002937,
+      "source_ways": [
+        {
+          "id": 687411132,
+          "version": 4,
+          "timestamp": "2024-09-05T18:05:42Z",
+          "kind": "garden",
+          "area_ha": 2.408071536933139
+        },
+        {
+          "id": 74450873,
+          "version": 18,
+          "timestamp": "2024-09-05T18:05:42Z",
+          "kind": "museum",
+          "area_ha": 0.40733729363917726
+        }
+      ],
+      "union_area_ha": 2.4080715369331394,
+      "geometry_type": "Polygon",
+      "covers_reference_point": true,
+      "geometry_valid": true,
+      "union_file": "biomuseo-osm-union.geojson",
+      "source_file": "biomuseo-osm-features.geojson",
+      "license": "ODbL",
+      "attribution": "© OpenStreetMap contributors",
+      "expanded_park_coverage_verified": false,
+      "coverage_fraction_of_inventory": 0.225053
+    },
+    "geomupa_query": {
+      "run_id": 49179946147,
+      "features_found": 0,
+      "status": "no_public_geometry_returned; municipal services require token"
+    },
+    "osm_expansion_candidate": {
+      "osm_way_id": 548767574,
+      "osm_version": 4,
+      "osm_timestamp": "2026-03-15T18:00:55Z",
+      "name": null,
+      "tag": "leisure=park",
+      "area_ha": 8.473601,
+      "distance_to_reference_point_m": 170.75,
+      "source": "https://www.openstreetmap.org/way/548767574",
+      "context_run_id": 49180519591,
+      "geometry_validation_run_id": 49180634096,
+      "status": "included_by_user_in_monitoring_scope",
+      "ready_for_mrv": true,
+      "preliminary_sum_ha": 10.881673,
+      "official_inventory_ha": 10.7,
+      "warning": "Area agreement and proximity alone do not establish the association. Await union topology and comparison with current official boundaries.",
+      "association_verified": false,
+      "union_area_ha": 10.881672422415908,
+      "gap_m": 66.26097955131289
+    },
+    "boundary_file": "biomuseo-mrv-perimeter.geojson",
+    "monitoring_area_ha": 10.881672422415908,
+    "monitoring_area_status": "validated_geometry_user_approved_scope",
+    "monitoring_geometry": {
+      "file": "biomuseo-mrv-perimeter.geojson",
+      "type": "MultiPolygon",
+      "parts": 2,
+      "valid": true,
+      "crs": "EPSG:4326",
+      "area_ha": 10.881672422415908,
+      "gap_m": 66.26097955131289,
+      "source": "OpenStreetMap",
+      "license": "ODbL",
+      "attribution": "© OpenStreetMap contributors",
+      "official_inventory_area_ha": 10.7,
+      "area_difference_pct": 1.6978731066907402,
+      "official_boundary_verified": false,
+      "download_started": false
+    }
+  }
+]
