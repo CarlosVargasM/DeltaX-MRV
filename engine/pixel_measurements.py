@@ -84,6 +84,7 @@ from urllib.parse import urlparse
 from xml.etree import ElementTree as ET
 from rasterio.features import geometry_mask, geometry_window
 from rasterio.warp import transform_geom
+from contextlib import contextmanager
 from migrate_satellite_storage_v2 import migrate_copy
 
 BANDS=("B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12")
@@ -172,6 +173,8 @@ class NativeRangeReader:
         head=client.head_object(Bucket=bucket,Key=key)
         self.size=int(head["ContentLength"]);self.etag=head["ETag"]
         self.transferred=0
+        self.cache={}
+        self.cached_bytes=0
     def __call__(self,path,mode="rb"):
         asset=self
         if str(path)!=asset.key or mode not in ("r","rb"):raise FileNotFoundError(str(path))
@@ -187,6 +190,8 @@ class NativeRangeReader:
             def read(self,n=-1):
                 n=asset.size-self.pos if n<0 else min(n,asset.size-self.pos)
                 if n<=0:return b""
+                if (self.pos,n) in asset.cache:
+                    data=asset.cache[(self.pos,n)];self.pos+=n;return data
                 if asset.transferred+n>=asset.size:raise RuntimeError("Full asset transfer blocked")
                 end=self.pos+n-1
                 r=asset.client.get_object(Bucket=asset.bucket,Key=asset.key,Range=f"bytes={self.pos}-{end}",IfMatch=asset.etag)
@@ -197,14 +202,33 @@ class NativeRangeReader:
                     data=body.read(n+1)
                 finally:body.close()
                 if len(data)!=n:raise RuntimeError("Incomplete range")
+                if asset.cached_bytes+n<=32*1024*1024:
+                    asset.cache[(self.pos,n)]=data;asset.cached_bytes+=n
                 asset.transferred+=n;self.pos+=n
                 return data
             def readinto(self,b):
                 data=self.read(len(b));b[:len(data)]=data;return len(data)
         return Handle()
 
+@contextmanager
+def open_native_asset(client,bucket,key,plan):
+    reader=NativeRangeReader(client,bucket,key)
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",GDAL_PAM_ENABLED="NO",GRIB_NORMALIZE_UNITS="NO"):
+        if plan=="grib":
+            # Auxiliary GRIB is not a satellite image. Bounded memory, never persisted.
+            if reader.size>32*1024*1024:raise ValueError("Auxiliary GRIB exceeds bounded in-memory size")
+            obj=client.get_object(Bucket=bucket,Key=key,IfMatch=reader.etag)
+            with obj["Body"] as body:data=body.read(reader.size+1)
+            if len(data)!=reader.size or not data.startswith(b"GRIB"):raise ValueError("Invalid auxiliary GRIB")
+            reader.transferred=len(data)
+            with rasterio.io.MemoryFile(data) as mem,mem.open(driver="GRIB") as ds:
+                yield reader,ds
+        else:
+            with rasterio.open(key,opener=reader,driver="JP2OpenJPEG") as ds:
+                yield reader,ds
+
 def native_selection(ds,band,geoms):
-    if not ds.crs or ds.count<band:raise ValueError("Unknown raster support or component")
+    if not ds.crs or ds.count<band:raise ValueError("Unknown raster support or component: "+str(ds.crs)+" bands="+str(ds.count))
     selections={}; parts={}
     for ident,g in geoms.items():
         gg=transform_geom("EPSG:4326",ds.crs,mapping(g))
@@ -220,7 +244,7 @@ def native_selection(ds,band,geoms):
     values=np.empty(index.size,dtype=ds.dtypes[band-1]);assigned=np.zeros(index.size,dtype=bool)
     for ident,indices in selections.items():
         pos=np.searchsorted(index,indices);overlap=assigned[pos]
-        if not np.array_equal(values[pos[overlap]],parts[ident][overlap],equal_nan=True):raise ValueError("Conflicting overlap")
+        if not np.array_equal(values[pos[overlap]],parts[ident][overlap],equal_nan=True):raise ValueError("Conflicting overlap in "+ident+" for "+str(int(overlap.sum()))+" shared pixels")
         values[pos]=parts[ident];assigned[pos]=True
     return values,{"linear_indices":index.tolist(),"order":"C"}, {i:np.searchsorted(index,v).tolist() for i,v in selections.items()}
 
@@ -337,29 +361,28 @@ def run_historical(args):
                             n=store_native(db,p,aid,version,key,code,component,approved[code][0],arr,{"xml_component":component},{i:{"context":"tile; not parcel statistic"} for i in relevant},info1,runid,master_hash,now)
                             counts[code]=counts.get(code,0)+n
                         continue
-                    reader=NativeRangeReader(client,bucket,key)
-                    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",GDAL_PAM_ENABLED="NO",GRIB_NORMALIZE_UNITS="NO"):
-                        with rasterio.open(key,opener=reader,driver="GRIB" if plan=="grib" else "JP2OpenJPEG") as ds:
-                            if plan=="grib":
-                                # Match exact original GRIB element/short name only. Do not guess aliases.
-                                kind="ecmwf" if Path(key).name.startswith("AUX_ECMWFT") else "cams"
-                                plan=[]
-                                for b in range(1,ds.count+1):
-                                    tags=ds.tags(b)
-                                    matches=[c for c,r in approved.items() if r[0]==kind and c.upper() in {str(tags.get("GRIB_ELEMENT","")).upper(),str(tags.get("GRIB_SHORT_NAME","")).upper()}]
-                                    if len(matches)==1:plan.append((matches[0],canonical(tags),b))
-                                if not plan:raise RuntimeError("Unverified GRIB variable names")
-                            for code,component,band in plan:
-                                if code not in approved:raise ValueError("Nonapproved code")
-                                selected=native_selection(ds,band,relevant)
-                                if selected is None:continue
-                                values,selection,positions=selected
-                                seen.add(code)
-                                info1={**info,"format":ds.driver,"support":"pixel","grid":[ds.height,ds.width],"crs":ds.crs.to_wkt(),"transform":list(ds.transform),"res_x":abs(ds.res[0]),"res_y":abs(ds.res[1]),"nominal_resolution":approved[code][1],"size":reader.size,"etag":reader.etag,"band":band,"tags":ds.tags(band),"nodata":str(ds.nodatavals[band-1]),"partial_bytes":reader.transferred}
-                                n=store_native(db,p,aid,version,key,code,component,approved[code][0],values,selection,positions,info1,runid,master_hash,now)
-                                counts[code]=counts.get(code,0)+n
+                    with open_native_asset(client,bucket,key,plan) as (reader,ds):
+                        if plan=="grib":
+                            # Match exact original GRIB element/short name only. Do not guess aliases.
+                            kind="ecmwf" if Path(key).name.startswith("AUX_ECMWFT") else "cams"
+                            plan=[]
+                            for b in range(1,ds.count+1):
+                                tags=ds.tags(b)
+                                matches=[c for c,r in approved.items() if r[0]==kind and c.upper() in {str(tags.get("GRIB_ELEMENT","")).upper(),str(tags.get("GRIB_SHORT_NAME","")).upper()}]
+                                if len(matches)==1:plan.append((matches[0],canonical(tags),b))
+                            if not plan:raise RuntimeError("Unverified GRIB variable names: "+canonical([ds.tags(b) for b in range(1,min(ds.count,20)+1)])[:2500])
+                        for code,component,band in plan:
+                            if code not in approved:raise ValueError("Nonapproved code")
+                            selected=native_selection(ds,band,relevant)
+                            if selected is None:continue
+                            values,selection,positions=selected
+                            seen.add(code)
+                            info1={**info,"format":ds.driver,"support":"pixel","grid":[ds.height,ds.width],"crs":ds.crs.to_wkt(),"transform":list(ds.transform),"res_x":abs(ds.res[0]),"res_y":abs(ds.res[1]),"nominal_resolution":approved[code][1],"size":reader.size,"etag":reader.etag,"band":band,"tags":ds.tags(band),"nodata":str(ds.nodatavals[band-1]),"partial_bytes":reader.transferred}
+                            n=store_native(db,p,aid,version,key,code,component,approved[code][0],values,selection,positions,info1,runid,master_hash,now)
+                            counts[code]=counts.get(code,0)+n
                 except Exception as exc:
-                    errors.append({"product":p["Id"],"asset":Path(key).name,"error_type":type(exc).__name__})
+                    errors.append({"product":p["Id"],"asset":Path(key).name,"error_type":type(exc).__name__,"detail":str(exc)[:350]})
+                    print("S3_ASSET_ERROR",canonical(errors[-1]),flush=True)
             missing=sorted(set(approved)-seen)
             if missing:errors.append({"product":p["Id"],"unverified_or_unavailable":missing})
             db.commit()
