@@ -229,7 +229,7 @@ def open_native_asset(client,bucket,key,plan):
 
 def native_selection(ds,band,geoms):
     if not ds.crs or ds.count<band:raise ValueError("Unknown raster support or component: "+str(ds.crs)+" bands="+str(ds.count))
-    selections={}; parts={}
+    selections={}
     for ident,g in geoms.items():
         gg=transform_geom("EPSG:4326",ds.crs,mapping(g))
         try:w=geometry_window(ds,[gg])
@@ -238,14 +238,24 @@ def native_selection(ds,band,geoms):
         rr,cc=np.nonzero(mask)
         if rr.size:
             selections[ident]=(rr.astype("int64")+int(w.row_off))*ds.width+cc.astype("int64")+int(w.col_off)
-            parts[ident]=ds.read(band,window=w,masked=False)[rr,cc]
     if not selections:return None
+    # Read each source pixel once from a fixed native block, independently
+    # of territory windows. Shared pixels retain all territory memberships.
+    from rasterio.windows import Window
     index=np.unique(np.concatenate(list(selections.values())))
-    values=np.empty(index.size,dtype=ds.dtypes[band-1]);assigned=np.zeros(index.size,dtype=bool)
-    for ident,indices in selections.items():
-        pos=np.searchsorted(index,indices);overlap=assigned[pos]
-        if not np.array_equal(values[pos[overlap]],parts[ident][overlap],equal_nan=True):raise ValueError("Conflicting overlap in "+ident+" for "+str(int(overlap.sum()))+" shared pixels")
-        values[pos]=parts[ident];assigned[pos]=True
+    values=np.empty(index.size,dtype=ds.dtypes[band-1])
+    rows,cols=np.divmod(index,ds.width)
+    block=512
+    blocks_per_row=(ds.width+block-1)//block
+    keys=(rows//block)*blocks_per_row+cols//block
+    order=np.argsort(keys,kind="stable")
+    cuts=np.flatnonzero(np.diff(keys[order]))+1
+    for pos in np.split(order,cuts):
+        br,bc=divmod(int(keys[pos[0]]),blocks_per_row)
+        ro,co=br*block,bc*block
+        w=Window(co,ro,min(block,ds.width-co),min(block,ds.height-ro))
+        tile=ds.read(band,window=w,masked=False)
+        values[pos]=tile[rows[pos]-ro,cols[pos]-co]
     return values,{"linear_indices":index.tolist(),"order":"C"}, {i:np.searchsorted(index,v).tolist() for i,v in selections.items()}
 
 def insert_exact(db,table,data):
