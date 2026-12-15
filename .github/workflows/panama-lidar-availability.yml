@@ -1,0 +1,89 @@
+name: Panama LiDAR historical availability
+on:
+  push:
+    branches: [panama-lidar-nov2026]
+    paths: ['.github/workflows/panama-lidar-availability.yml']
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-EarthEngine
+          ref: 44f587763805a30a88b7dc174ccdcb8539703817
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests shapely
+      - name: Query NASA CMR historical metadata only
+        run: |
+          python -u - <<'PY'
+          import json, requests, calendar
+          from datetime import date
+          from collections import defaultdict
+          from pathlib import Path
+          from shapely.geometry import shape
+          from shapely.ops import unary_union
+          from requests.adapters import HTTPAdapter
+          from urllib3.util.retry import Retry
+          groups=defaultdict(list)
+          for f in json.loads(Path('pilots/panama_nov2026.geojson').read_text())['features']:
+              groups[f['properties']['territory_id_proposed']].append(shape(f['geometry']))
+          assert set(groups)=={'PA-BIOMUSEO-01','PA-PNM-01','PA-ANCON-01'}
+          areas={k:unary_union(v) for k,v in groups.items()}
+          products={'GEDI_L2A':{'short_name':'GEDI02_A'},'GEDI_L2B':{'short_name':'GEDI02_B'},'GEDI_L4A_V3':{'short_name':'GEDI_L4A_AGB_Density_V3_2508'},'ATL08_V7':{'short_name':'ATL08','version':'007'}}
+          months=[f'{y:04d}-{m:02d}' for y in range(2024,2027) for m in range(1,13) if (y,m)<=(2026,11)]
+          counts={m:{k:{p:0 for p in products} for k in areas} for m in months}
+          details=[]; errors=[]
+          session=requests.Session()
+          session.mount('https://',HTTPAdapter(max_retries=Retry(total=3,backoff_factor=1,status_forcelist=[429,500,502,503,504],allowed_methods=['GET'])))
+          for area,g in sorted(areas.items()):
+              assert g.is_valid and not g.is_empty
+              for product,params in products.items():
+                  try:
+                      entries=[]; token=None; seen=set()
+                      while True:
+                          h={'CMR-Search-After':token} if token else {}
+                          r=session.get('https://cmr.earthdata.nasa.gov/search/granules.json',params={**params,'bounding_box':','.join(map(str,g.bounds)),'temporal':'2024-01-01T00:00:00Z,2026-11-30T23:59:59Z','page_size':2000},headers=h,timeout=90)
+                          r.raise_for_status()
+                          batch=r.json()['feed']['entry']
+                          if not batch:break
+                          new=[e for e in batch if e['id'] not in seen]
+                          if not new:raise RuntimeError('Repeated CMR page')
+                          seen.update(e['id'] for e in new);entries.extend(new)
+                          token=r.headers.get('CMR-Search-After')
+                          if len(entries)>=int(r.headers.get('CMR-Hits',len(entries))) and len(batch)<2000:break
+                          if not token:
+                              if len(batch)>=2000:raise RuntimeError('Missing pagination token')
+                              break
+                      permonth=defaultdict(set)
+                      for e in entries:
+                          m=e.get('time_start','')[:7]
+                          if m in counts:permonth[m].add(e['id'])
+                          details.append({'area':area,'product':product,'granule_id':e['id'],'start':e.get('time_start'),'end':e.get('time_end'),'collection':e.get('collection_concept_id')})
+                      for m,ids in permonth.items():counts[m][area][product]=len(ids)
+                      print('CMR_RESULT',area,product,len(entries),json.dumps({m:len(v) for m,v in sorted(permonth.items())}),flush=True)
+                  except Exception as ex:
+                      errors.append({'area':area,'product':product,'error':str(ex)})
+                      for m in months:counts[m][area][product]=None
+                      print('CMR_ERROR',area,product,str(ex),flush=True)
+          ranked=[]
+          for m,byarea in counts.items():
+              hits={a:sum(v or 0 for v in ps.values()) for a,ps in byarea.items()}
+              ranked.append({'month':m,'areas_with_candidates':sum(v>0 for v in hits.values()),'candidate_counts':hits,'products':byarea})
+          ranked.sort(key=lambda r:(r['areas_with_candidates'],min(r['candidate_counts'].values()),r['month']),reverse=True)
+          report={'source':'NASA CMR','period':['2024-01-01','2026-11-30'],'query':'Per-area bounding boxes; candidate granules are not validated LiDAR footprints; product counts may overlap','errors':errors,'ranked_months':ranked,'granules':details}
+          Path('panama-lidar-availability.json').write_text(json.dumps(report,indent=2))
+          print('PANAMA_LIDAR_RANKING',json.dumps(ranked[:8]),flush=True)
+          if errors:raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panama-lidar-historical-availability
+          path: panama-lidar-availability.json
+          if-no-files-found: error
