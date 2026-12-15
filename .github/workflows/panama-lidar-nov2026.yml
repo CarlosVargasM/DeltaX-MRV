@@ -1,0 +1,76 @@
+name: Panama LiDAR November 2026
+on:
+  push:
+    branches: [panama-lidar-nov2026]
+    paths: ['.github/workflows/panama-lidar-nov2026.yml']
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-EarthEngine
+          ref: 44f587763805a30a88b7dc174ccdcb8539703817
+          path: earthengine-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'earthaccess>=0.16,<1'
+      - name: Prepare existing Panama polygons
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import defaultdict
+          from shapely.geometry import shape,mapping
+          from shapely.ops import unary_union
+          groups=defaultdict(list)
+          for f in json.loads(Path('earthengine-source/pilots/panama_nov2026.geojson').read_text())['features']:
+              groups[f['properties']['territory_id_proposed']].append(shape(f['geometry']))
+          assert set(groups)=={'PA-BIOMUSEO-01','PA-PNM-01','PA-ANCON-01'}
+          features=[]
+          for key,parts in sorted(groups.items()):
+              g=unary_union(parts)
+              assert g.is_valid and not g.is_empty
+              features.append({'type':'Feature','id':key,'properties':{'territory_id':key},'geometry':mapping(g)})
+          Path('panama-lidar-input.geojson').write_text(json.dumps({'type':'FeatureCollection','features':features}))
+          PY
+      - name: Extract NASA Earthdata GEDI and ICESat-2
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
+          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+        run: |
+          rc=0
+          for product in GEDI_L4A_V3 ATL08_V7; do
+            python -u engine/earthdata_lidar.py --parcels panama-lidar-input.geojson --start 2026-11-01 --end 2026-11-30 --product "$product" --max-granules 30 --out "panama-${product}.json" || rc=1
+          done
+          exit "$rc"
+      - name: Report coverage
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,glob
+          from pathlib import Path
+          summary={}
+          for p in glob.glob('panama-*.json'):
+              d=json.loads(Path(p).read_text())
+              summary[d['product']]={'authentication':d.get('authentication'),'downloaded_granules':d.get('downloaded_granules',0),'truncated':d.get('truncated'),'counts':{x['parcel_id']:x['count'] for x in d['results']}}
+          Path('coverage.json').write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panama-lidar-nov2026
+          path: |
+            panama-*.json
+            coverage.json
+          if-no-files-found: error
