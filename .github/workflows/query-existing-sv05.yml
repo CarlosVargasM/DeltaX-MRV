@@ -21,6 +21,11 @@ jobs:
         period: ['2026-09','2026-10','2026-11','2026-12']
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: cb7767aaa231cd8d23abbd0b14781ac9bcb6acbe
+          path: coffee
       - name: Read existing MRV archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,3 +51,4 @@ jobs:
               print('TERRITORY_RESULT',json.dumps([{'indicator':k[0],'geometry_hash':k[1],**v} for k,v in counts.items()]))
               assert counts,'No records for requested territory'
           PY
+          python coffee/central_archive.py --territory "$TERRITORY" --mrv-sql "$(find existing -name '*.sqlite' -print -quit)" --output private-inputs
