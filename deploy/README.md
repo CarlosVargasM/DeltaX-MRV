@@ -1,11 +1,7 @@
-# Private shared archive gateway
+# Direct central archive access
 
-The two central authorities run under the same private origin, with MRV at /mrv and EarthEngine at /earthengine. This is not a new data-acquisition engine. The verified existing artifacts are mounted read-only, and consumer HTML receives the central API URLs via /config.js. No satellite provider is contacted by the gateway. Do not publish SQL archives or expose the unauthenticated local gateway.
+MRV and EarthEngine are the central satellite data authorities. Consumers use their existing read-only APIs directly through DELTAX_MRV_API and DELTAX_EARTHENGINE_API. The shared gateway has been removed. Configure these variables with the actual authorized service origins; do not assume a localhost service is reachable from GitHub Actions.
 
-1. Check out DeltaX-MRV and DeltaX-EarthEngine side by side.
-2. Run `bash deploy/restore_existing_archives.sh` with authenticated GitHub CLI access; this restores three already recovered, SHA-256-verified artifacts.
-3. Install `python -m pip install -r deploy/requirements-archive.txt`.
-4. Set optional DELTAX_SATELLITE_UI, DELTAX_TERRITORY3D_UI, DELTAX_NATURALRESOURCES_UI, DELTAX_CLIMATE_UI and DELTAX_FORECAST_UI to their actual existing web directories. Run `python deploy/private_archive_gateway.py`.
-5. Test http://127.0.0.1:8765/health and the relevant /apps/ route. A production deployment requires an authorized private server with authentication and HTTPS. GitHub Pages cannot execute this service.
+MRV: engine/satellite_archive_api.py. EarthEngine: archive_api.py in DeltaX-EarthEngine. Use the existing centrally mounted SQL archives and filter by territory, product and available observation metadata. Do not create per-territory databases or contact satellite providers.
 
-Existing local HTTP verification: MRV one real L2A scene, 32 original records for SV-01 with verified payload hashes; EarthEngine two real L2A scenes, elevation for all three Panama areas, 4878 native DEM records for one territory. Outside-area point returned null. Exact CHIRPS3 RNL and NASA POWER solar archives remain unmounted; return 503, never substitute or acquire directly. Only the three checked partitions are configured by default, not the full four-country historical archive.
+The historical restore script is retained for provenance, not as a current production deployment instruction. Do not restore purged datasets. Keep SQL private and use authorized authenticated access. Verify the current archive scope and actual API response before declaring a consumer operational.
