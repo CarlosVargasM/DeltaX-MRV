@@ -39,10 +39,17 @@ jobs:
           EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
-          python engine/earthdata_lidar.py --parcels input/selected-parcels.geojson --product ${{ matrix.product }} --max-granules 5 --out lidar-${{ matrix.product }}.json
+          python engine/earthdata_lidar.py --parcels input/selected-parcels.geojson --product ${{ matrix.product }} --out lidar-${{ matrix.product }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: measured-${{ matrix.product }}
           path: lidar-${{ matrix.product }}.json
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lidar-originals-${{ matrix.product }}
+          path: lidar-originals/
+          if-no-files-found: warn
+          compression-level: 0

@@ -13,16 +13,36 @@ CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
 PRODUCTS={"GEDI_L4A_V3":{"short_name":"GEDI_L4A_AGB_Density_V3_2508"},
           "GEDI_L4A_V2_1":{"short_name":"GEDI_L4A_AGB_Density_V2_1_2056"},
           "ATL08_V7":{"short_name":"ATL08","version":"007"}}
-def discover(aoi,start,end,product,limit=100,session=requests):
-    if product not in PRODUCTS or not 1<=limit<=2000:raise ValueError("Invalid product or limit")
+def discover(aoi,start,end,product,limit=None,session=requests):
+    if product not in PRODUCTS or (limit is not None and limit<1):raise ValueError("Invalid product or limit")
     if datetime.strptime(start,"%Y-%m-%d")>datetime.strptime(end,"%Y-%m-%d"):raise ValueError("Dates reversed")
     bbox=shape(geometry(aoi)).bounds
-    r=session.get(CMR,params={**PRODUCTS[product],"bounding_box":",".join(map(str,bbox)),
-        "temporal":start+"T00:00:00Z,"+end+"T23:59:59Z","page_size":limit},timeout=60)
-    r.raise_for_status()
-    entries=r.json()["feed"]["entry"]
+    params={**PRODUCTS[product],"bounding_box":",".join(map(str,bbox)),
+        "temporal":start+"T00:00:00Z,"+end+"T23:59:59Z","page_size":min(2000,limit) if limit is not None else 2000}
+    entries=[];seen=set();token=None;truncated=False
+    while True:
+        headers={"CMR-Search-After":token} if token else {}
+        r=session.get(CMR,params=params,headers=headers)
+        r.raise_for_status()
+        batch=r.json()["feed"]["entry"]
+        if not batch:break
+        if any(x["id"] in seen for x in batch):raise RuntimeError("Repeated CMR page")
+        seen.update(x["id"] for x in batch);entries.extend(batch)
+        response_headers=getattr(r,"headers",{})
+        hits=response_headers.get("CMR-Hits")
+        next_token=response_headers.get("CMR-Search-After")
+        if limit is not None and len(entries)>=limit:
+            truncated=len(entries)>limit or (int(hits)>limit if hits is not None else bool(next_token))
+            entries=entries[:limit];break
+        if hits is not None and len(entries)>=int(hits):break
+        if not next_token:
+            if (hits is not None and len(entries)<int(hits)) or len(batch)>=params["page_size"]:
+                raise RuntimeError("Missing CMR pagination token")
+            break
+        if next_token==token:raise RuntimeError("Repeated CMR pagination token")
+        token=next_token
     return {"product":product,"source":CMR,"query_url":r.url,"retrieved_at":datetime.now(timezone.utc).isoformat(),
-       "aoi":aoi,"count":len(entries),"first_page_only":True,
+       "aoi":aoi,"count":len(entries),"first_page_only":False,"truncated":truncated,
        "granules":[{"id":x["id"],"title":x.get("title"),"start":x.get("time_start"),"end":x.get("time_end"),
           "links":[l.get("href") for l in x.get("links",[]) if l.get("href","").startswith("https://") and not l.get("inherited")]} for x in entries],
        "warning":"Bounding-box granule candidates; not evidence of in-parcel LiDAR coverage."}
@@ -35,7 +55,10 @@ def atl08(path,aoi):
             keys=["latitude","longitude","canopy/h_canopy"]
             if not all(k in s for k in keys):raise ValueError("Missing ATL08 variables")
             lat,lon,height=(s[k][:] for k in keys)
-            good=np.isfinite(lat)&np.isfinite(lon)&np.isfinite(height)&(height>=0)&(height<150)
+            good=np.isfinite(lat)&np.isfinite(lon)&np.isfinite(height)&(height>=0)&(np.abs(height)<1e20)
+            for attr in ("_FillValue","missing_value"):
+                if attr in s["canopy/h_canopy"].attrs:
+                    good &= height!=float(np.asarray(s["canopy/h_canopy"].attrs[attr]).reshape(-1)[0])
             # Conservative numerical screen only; preserve flags for further version-specific QA.
             ids=np.flatnonzero(good);ids=ids[intersects_xy(g,lon[ids],lat[ids])]
             for i in ids:

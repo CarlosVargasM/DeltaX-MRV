@@ -12,8 +12,7 @@ INSERT OR IGNORE INTO atl08_read_parameters VALUES
 ('AT-09','layer_clear','0','https://nsidc.org/data/documentation/atl08-data-dictionary-v07','Parent likely clear; conservative internal requirement'),
 ('AT-10','msw_clear','0','https://nsidc.org/data/documentation/atl08-data-dictionary-v07','Parent no detected layers; conservative internal requirement'),
 ('AT-11','height_min_m','0','https://nsidc.org/data/atl08/versions/7','Internal numerical filter; zero height is not proof of absent biomass'),
-('AT-12','height_max_exclusive_m','150','https://nsidc.org/data/atl08/versions/7','Conservative existing DeltaX numerical screen, not NASA acceptance threshold'),
-('AT-13','candidate_limit','8','https://cmr.earthdata.nasa.gov/search/granules.json','Bounded pilot only; report truncation'),
 ('AT-14','parent_fields','delta_time,layer_flag,msw_flag,canopy/can_quality_score,terrain/te_quality_score,canopy/h_canopy_uncertainty,canopy/canopy_rh_conf,night_flag,canopy/n_ca_photons,terrain/n_te_photons','https://nsidc.org/data/documentation/atl08-data-dictionary-v07','Preserve native parent quality; no approved biomass inference'),
 ('AT-15','status','preliminary_only','https://nsidc.org/data/atl08/versions/7','No verification or area extrapolation; no approved height model.');
+DELETE FROM atl08_read_parameters WHERE parameter IN ('height_max_exclusive_m','candidate_limit');
 COMMIT;

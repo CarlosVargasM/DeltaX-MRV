@@ -25,4 +25,17 @@ class TestIndices(unittest.TestCase):
                 assert kwargs["params"]["short_name"]=="ATL08"
                 return Response()
         self.assertEqual(discover(a,"2025-01-01","2025-04-30","ATL08_V7",session=Session())["count"],1)
+    def test_lidar_catalog_pagination(self):
+        a={"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,1],[0,0]]]}
+        class Response:
+            url="https://example.invalid"
+            def __init__(self,n):self.n=n;self.headers={"CMR-Hits":"2","CMR-Search-After":"next"} if n==1 else {"CMR-Hits":"2"}
+            def raise_for_status(self):pass
+            def json(self):return {"feed":{"entry":[{"id":str(self.n)}]}}
+        class Session:
+            def get(self,url,**kw):
+                return Response(2 if kw.get("headers",{}).get("CMR-Search-After")=="next" else 1)
+        report=discover(a,"2025-01-01","2025-04-30","ATL08_V7",session=Session())
+        self.assertEqual(report["count"],2)
+        self.assertFalse(report["truncated"])
 if __name__=="__main__":unittest.main()

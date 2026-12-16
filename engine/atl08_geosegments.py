@@ -1,5 +1,5 @@
 """NASA ATL08 V7 native geosegments. Preliminary reference only; no extrapolation."""
-import argparse,json,os,re,tempfile
+import argparse,json,os,re
 from pathlib import Path
 from datetime import datetime,timezone
 from collections import Counter
@@ -11,6 +11,7 @@ from shapely.strtree import STRtree
 from shapely import intersects_xy
 from parameters import load
 from lidar import discover
+from lidar_storage import download_originals
 P={r["parameter"]:r["value"] for r in load()["atl08_read_parameters"]}
 CITATION="Neuenschwander et al. (2025), ATLAS/ICESat-2 L3A Land and Vegetation Height, Version 7, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL08.007"
 def value(ds,index):
@@ -43,7 +44,7 @@ def extract(path,geoms,ids):
                 cf=int(can[a,k]);tf=int(ter[a,k])
                 parent={name:value(s[name],int(a)) if name in s and s[name].ndim==1 and len(s[name])==n else None for name in parents}
                 reasons=[]
-                if height is None or not float(P["height_min_m"])<=height<float(P["height_max_exclusive_m"]):reasons.append("invalid_or_missing_height")
+                if height is None or height<float(P["height_min_m"]):reasons.append("invalid_or_missing_height")
                 if cf!=int(P["photon_present"]):reasons.append("canopy_photons_not_confirmed")
                 if tf!=int(P["photon_present"]):reasons.append("terrain_photons_not_confirmed")
                 if parent["layer_flag"]!=int(P["layer_clear"]):reasons.append("parent_cloud_not_clear")
@@ -60,18 +61,15 @@ def main():
         if not os.environ.get("EARTHDATA_TOKEN"):raise RuntimeError("missing token")
         if not earthaccess.login(strategy="environment",persist=False).authenticated:raise RuntimeError("authentication failure")
         report["authentication"]="success"
-        limit=int(P["candidate_limit"]);catalog=discover(mapping(unary_union(geoms)),a.start,a.end,"ATL08_V7",limit+1)
-        granules=catalog["granules"];report["candidate_count_returned"]=len(granules);report["truncated"]=len(granules)>limit
-        for gr in granules[:limit]:
+        catalog=discover(mapping(unary_union(geoms)),a.start,a.end,"ATL08_V7")
+        granules=catalog["granules"];report["candidate_count_returned"]=len(granules);report["truncated"]=catalog["truncated"]
+        for gr,paths,error in download_originals(granules,Path(os.environ.get("DELTAX_LIDAR_ORIGINALS","lidar-originals"))/"ATL08_V7",(".nasa.gov",".nsidc.org")):
             item={"id":gr["id"],"catalog_start":gr["start"],"catalog_end":gr["end"],"status":"pending"};report["granules"].append(item)
             try:
-                urls=[u for u in gr["links"] if urlsplit(u).scheme=="https" and (urlsplit(u).hostname or "").endswith((".nasa.gov",".nsidc.org")) and urlsplit(u).path.lower().endswith((".h5",".hdf5"))]
-                if not urls:raise RuntimeError("no trusted HDF5")
-                with tempfile.TemporaryDirectory() as d:
-                    files=earthaccess.download([urls[0]],local_path=d,provider=gr["id"].split("-",1)[-1],threads=1)
-                    path=Path(files[0]);assert h5py.is_hdf5(path)
-                    rows,schema=extract(path,geoms,ids);report["rows"].extend(rows)
-                    item.update(status="processed",file=path.name,bytes=path.stat().st_size,schema=schema,in_parcel_centers=len(rows))
+                if error is not None:raise error
+                path=paths[0];assert h5py.is_hdf5(path)
+                rows,schema=extract(path,geoms,ids);report["rows"].extend(rows)
+                item.update(status="processed",file=path.name,bytes=path.stat().st_size,schema=schema,in_parcel_centers=len(rows))
             except Exception as e:item.update(status="failed",error_type=type(e).__name__)
         return 0 if report["granules"] and all(g["status"]=="processed" for g in report["granules"]) else 1
     finally:
