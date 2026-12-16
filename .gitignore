@@ -224,3 +224,5 @@ __marimo__/
 
 # Raw NASA source files: keep outside version control.
 lidar-originals/
+
+/private-runtime/
