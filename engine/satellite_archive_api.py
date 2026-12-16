@@ -1,0 +1,63 @@
+"""Read-only interface to the existing satellite SQL archive. No external fallback."""
+import json,os,sqlite3
+from datetime import datetime,timezone
+from pathlib import Path
+from shapely.geometry import shape,box
+from fastapi import APIRouter,HTTPException
+from pydantic import BaseModel
+
+router=APIRouter(prefix="/api/satellite")
+class Search(BaseModel):
+    collections:list[str]
+    datetime:str
+    intersects:dict|None=None
+    bbox:list[float]|None=None
+    limit:int|None=None
+
+def archive():
+    configured=os.environ.get("DELTAX_SATELLITE_DB")
+    if not configured or not Path(configured).is_file():
+        raise HTTPException(503,"MRV satellite archive is not mounted")
+    db=sqlite3.connect(Path(configured).resolve().as_uri()+"?mode=ro",uri=True)
+    db.row_factory=sqlite3.Row
+    return db
+
+def instant(s):
+    return datetime.fromisoformat(s.replace("Z","+00:00")).astimezone(timezone.utc)
+
+@router.post("/search")
+def search(req:Search):
+    if req.collections!=["sentinel-2-l2a"]:
+        raise HTTPException(400,"Unsupported collection")
+    try:
+        start,end=map(instant,req.datetime.split("/"))
+        area=shape(req.intersects) if req.intersects else box(*req.bbox)
+        if start>end or not area.is_valid or area.is_empty:raise ValueError()
+    except Exception:
+        raise HTTPException(400,"Invalid geographic or temporal scope")
+    features=[]
+    db=archive()
+    try:
+        rows=db.execute("""SELECT DISTINCT a.*,p.official_code,p.processing_level
+        FROM acquisitions a JOIN product_versions p ON p.id=a.product_version_id
+        WHERE EXISTS (SELECT 1 FROM satellite_observations o WHERE o.acquisition_id=a.id AND o.storage_kind IN ('scalar','vector','matrix','block'))""")
+        for a in rows:
+            code=str(a["official_code"]).upper()
+            level=str(a["processing_level"] or "").upper()
+            if not (("S2" in code or "SENTINEL-2" in code or "SENTINEL_2" in code) and ("L2A" in code or "L2A" in level or "LEVEL-2A" in level)):continue
+            if not a["footprint_geojson"]:continue
+            try:
+                date=instant(a["observed_start"]);geom=json.loads(a["footprint_geojson"])
+                if not start<=date<=end or not area.intersects(shape(geom)):continue
+                meta=json.loads(a["metadata_json"] or "{}")
+            except (ValueError,TypeError):continue
+            props=dict(meta.get("properties") or {})
+            props["datetime"]=a["observed_start"]
+            props.setdefault("platform",meta.get("platform"))
+            props.setdefault("eo:cloud_cover",meta.get("eo:cloud_cover",meta.get("CLOUDY_PIXEL_PERCENTAGE")))
+            features.append({"type":"Feature","id":a["provider_product_id"],"collection":"sentinel-2-l2a","geometry":geom,"properties":props,"assets":{},"links":[]})
+    except sqlite3.Error as e:
+        raise HTTPException(503,"MRV archive schema unavailable") from e
+    finally:db.close()
+    features.sort(key=lambda f:f["properties"]["datetime"])
+    return {"type":"FeatureCollection","features":features,"numberMatched":len(features),"links":[],"source":"DeltaX-MRV","scope":"stored acquisitions only; absence is not proof of no satellite acquisition"}

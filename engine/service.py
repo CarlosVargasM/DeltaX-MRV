@@ -12,6 +12,8 @@ from parameters import initialize
 ROOT=Path(__file__).resolve().parent.parent
 DB=Path(os.environ.get("DELTAX_DB",str(ROOT/"var"/"monitor.sqlite")))
 app=FastAPI(title="DeltaX MRV local/private API")
+from satellite_archive_api import router as satellite_archive_router
+app.include_router(satellite_archive_router)
 def now():return datetime.now(timezone.utc).isoformat()
 def conn():
     DB.parent.mkdir(parents=True,exist_ok=True)
