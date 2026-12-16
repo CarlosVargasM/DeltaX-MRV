@@ -1,7 +1,0 @@
-fastapi
-uvicorn
-httpx
-shapely
-pyproj
-affine
-rasterio
