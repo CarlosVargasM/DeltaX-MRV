@@ -18,7 +18,7 @@ def archive():
     configured=os.environ.get("DELTAX_SATELLITE_DB")
     if not configured or not Path(configured).is_file():
         raise HTTPException(503,"MRV satellite archive is not mounted")
-    db=sqlite3.connect(Path(configured).resolve().as_uri()+"?mode=ro",uri=True)
+    db=sqlite3.connect(Path(configured).resolve().as_uri()+"?mode=ro",uri=True,check_same_thread=False)
     db.row_factory=sqlite3.Row
     return db
 
@@ -63,3 +63,32 @@ def search(req:Search):
     finally:db.close()
     features.sort(key=lambda f:f["properties"]["datetime"])
     return {"type":"FeatureCollection","features":features,"numberMatched":len(features),"links":[],"source":"DeltaX-MRV","scope":"stored acquisitions only; absence is not proof of no satellite acquisition"}
+
+@router.get("/observations")
+def observations(territory:str,indicator:str|None=None,start:str|None=None,end:str|None=None):
+    """Stream original archived payloads and territory association; no filtering by quality."""
+    import base64
+    from fastapi.responses import StreamingResponse
+    db=archive()
+    try:
+        if not db.execute("SELECT 1 FROM territories WHERE id=?",(territory,)).fetchone():
+            raise HTTPException(404,"Territory absent from MRV archive")
+        sql="""SELECT o.*,t.geometry_hash,t.selection_json,t.intersection_method
+            FROM satellite_observations o JOIN satellite_observation_territories t ON t.observation_id=o.id
+            WHERE t.territory_id=?"""
+        args=[territory]
+        for clause,value in [(" AND o.indicator=?",indicator),(" AND o.observed_at>=?",start),(" AND o.observed_at<=?",end)]:
+            if value is not None:sql+=clause;args.append(value)
+        sql+=" ORDER BY o.observed_at,o.id,t.geometry_hash"
+        cursor=db.execute(sql,args)
+    except Exception:
+        db.close();raise
+    def lines():
+        try:
+            for row in cursor:
+                d=dict(row);blob=d.pop("payload_blob",None)
+                if blob is not None:d["payload_base64"]=base64.b64encode(blob).decode("ascii")
+                d.update(archive_source="DeltaX-MRV",requested_territory=territory)
+                yield json.dumps(d,ensure_ascii=False,allow_nan=False)+"\n"
+        finally:db.close()
+    return StreamingResponse(lines(),media_type="application/x-ndjson")
