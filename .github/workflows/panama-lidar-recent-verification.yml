@@ -1,0 +1,162 @@
+name: Panama LiDAR recent measurement verification
+on:
+  push:
+    branches: [panama-lidar-nov2026]
+    paths: ['.github/workflows/panama-lidar-recent-verification.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-EarthEngine
+          ref: 44f587763805a30a88b7dc174ccdcb8539703817
+          path: earthengine-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'earthaccess>=0.16,<1'
+      - name: Read original NASA HDF5 and intersect measurement centers
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          PYTHONPATH: engine
+        run: |
+          python -u - <<'PY'
+          import json, tempfile, re, math
+          from pathlib import Path
+          from collections import defaultdict
+          from urllib.parse import urlsplit
+          import requests, earthaccess, h5py, numpy as np
+          from shapely.geometry import shape,mapping
+          from shapely.ops import unary_union
+          from shapely import intersects_xy
+          from atl08_geosegments import extract as extract_atl08
+          groups=defaultdict(list)
+          for f in json.loads(Path('earthengine-source/pilots/panama_nov2026.geojson').read_text())['features']:
+              groups[f['properties']['territory_id_proposed']].append(shape(f['geometry']))
+          areas={k:unary_union(v) for k,v in sorted(groups.items())}
+          assert set(areas)=={'PA-BIOMUSEO-01','PA-PNM-01','PA-ANCON-01'}
+          assert all(g.is_valid and not g.is_empty for g in areas.values())
+          union=unary_union(list(areas.values()))
+          products={'GEDI_L2A':{'short_name':'GEDI02_A'},'GEDI_L2B':{'short_name':'GEDI02_B'},'ATL08_V7':{'short_name':'ATL08','version':'007'}}
+          periods=[('2026-12-01','2026-12-15'),('2026-07-01','2026-07-31')]
+          report={'source':'NASA Earthdata','areas':list(areas),'periods':[],'quality_policy':'GEDI: product quality flag=1 and degrade_flag=0; finite non-fill height/cover. ATL08: existing MRV native 20m preliminary quality screen, not independently calibrated. Center inside polygon does not establish full spatial coverage.'}
+          output=Path('panama-lidar-recent-report.json')
+          rowsfile=Path('panama-lidar-recent-measurements.jsonl')
+          rowsfile.touch()
+          def write_report():
+              output.write_text(json.dumps(report,allow_nan=False,indent=2))
+          def val(ds,i):
+              if ds is None:return None
+              x=float(ds[i])
+              for k in ('_FillValue','missing_value'):
+                  if k in ds.attrs and x==float(np.asarray(ds.attrs[k]).reshape(-1)[0]):return None
+              return x if math.isfinite(x) and abs(x)<1e20 and x!=-9999 else None
+          def field(b,*names):
+              for k in names:
+                  if k in b:return b[k]
+              return None
+          def gedi_rows(path,product,granule):
+              with h5py.File(path,'r') as h:
+                  for beam in h:
+                      if not re.fullmatch(r'BEAM\d+',beam):continue
+                      b=h[beam]
+                      lat=field(b,'lat_lowestmode','geolocation/lat_lowestmode')
+                      lon=field(b,'lon_lowestmode','geolocation/lon_lowestmode')
+                      shot=field(b,'shot_number')
+                      q=field(b,'quality_flag','l2b_quality_flag') if product=='GEDI_L2A' else field(b,'l2b_quality_flag','quality_flag')
+                      degrade=field(b,'degrade_flag','geolocation/degrade_flag')
+                      if any(x is None for x in (lat,lon,shot,q,degrade)):raise ValueError('Missing coordinates, shot or quality fields in '+beam)
+                      rh=field(b,'rh'); cover=field(b,'cover'); pai=field(b,'pai')
+                      if product=='GEDI_L2A' and rh is None:raise ValueError('Missing GEDI RH')
+                      if product=='GEDI_L2B' and cover is None:raise ValueError('Missing GEDI cover')
+                      yy,xx=lat[:],lon[:]
+                      indices=np.flatnonzero(np.isfinite(xx)&np.isfinite(yy)&(abs(xx)<=180)&(abs(yy)<=90))
+                      indices=indices[intersects_xy(union,xx[indices],yy[indices])]
+                      for i in indices:
+                          i=int(i)
+                          matched=[k for k,g in areas.items() if intersects_xy(g,float(xx[i]),float(yy[i]))]
+                          height=None
+                          if rh is not None:
+                              z=float(rh[i,100])
+                              height=z if math.isfinite(z) and 0<=z<150 else None
+                          cv=val(cover,i);pv=val(pai,i)
+                          quality=val(q,i);deg=val(degrade,i)
+                          usable=quality==1 and deg==0 and (height is not None if product=='GEDI_L2A' else cv is not None and 0<=cv<=1)
+                          yield {'product':product,'granule':granule,'file':path.name,'beam':beam,'shot_number':str(int(shot[i])),'lon':float(xx[i]),'lat':float(yy[i]),'areas':matched,'quality_flag':quality,'degrade_flag':deg,'sensitivity':val(field(b,'sensitivity'),i),'terrain_elevation_m':val(field(b,'elev_lowestmode','geolocation/elev_lowestmode'),i),'rh100_m':height,'cover':cv,'pai':pv,'quality_pass':usable}
+          def catalog(params,start,end):
+              out=[];seen=set();token=None
+              while True:
+                  r=requests.get('https://cmr.earthdata.nasa.gov/search/granules.json',params={**params,'bounding_box':','.join(map(str,union.bounds)),'temporal':start+'T00:00:00Z,'+end+'T23:59:59Z','page_size':2000},headers={'CMR-Search-After':token} if token else {},timeout=90)
+                  r.raise_for_status()
+                  batch=r.json()['feed']['entry']
+                  if not batch:break
+                  for e in batch:
+                      if e['id'] in seen:raise RuntimeError('Repeated catalog entry')
+                      seen.add(e['id']);out.append(e)
+                  if len(out)>=int(r.headers.get('CMR-Hits',len(out))):break
+                  token=r.headers.get('CMR-Search-After')
+                  if not token:raise RuntimeError('Missing CMR pagination token')
+              return out
+          try:
+              if not earthaccess.login(strategy='environment',persist=False).authenticated:raise RuntimeError('NASA authentication failed')
+              for start,end in periods:
+                  p={'start':start,'end':end,'products':{},'areas_with_quality_screened_measurements':[]}
+                  report['periods'].append(p)
+                  for product,params in products.items():
+                      s={'candidates':None,'files':[],'areas':{k:{'centers_inside':0,'quality_screen_pass':0} for k in areas},'errors':[]}
+                      p['products'][product]=s
+                      try:
+                          entries=catalog(params,start,end);s['candidates']=len(entries)
+                      except Exception as ex:
+                          s['errors'].append({'stage':'catalog','type':type(ex).__name__,'message':str(ex)[:300]});write_report();continue
+                      for e in entries:
+                          fid=e['id'];item={'id':fid,'start':e.get('time_start'),'status':'pending'}
+                          s['files'].append(item)
+                          try:
+                              links=[l['href'] for l in e.get('links',[]) if l.get('href','').startswith('https://') and not l.get('inherited') and urlsplit(l['href']).path.lower().endswith(('.h5','.hdf5')) and (urlsplit(l['href']).hostname or '').endswith(('.nasa.gov','.usgs.gov','.nsidc.org','.ornl.gov'))]
+                              if not links:raise RuntimeError('No approved HDF5 link')
+                              with tempfile.TemporaryDirectory() as d:
+                                  paths=earthaccess.download([links[0]],local_path=d,provider=fid.split('-',1)[-1],threads=1)
+                                  path=Path(paths[0]);assert h5py.is_hdf5(path)
+                                  item['bytes']=path.stat().st_size
+                                  if product=='ATL08_V7':
+                                      native,_=extract_atl08(path,list(areas.values()),list(areas))
+                                      rows=[{**r,'product':product,'granule':fid,'areas':r['parcel_ids'],'quality_pass':r['status']=='preliminary_candidate'} for r in native]
+                                  else:rows=list(gedi_rows(path,product,fid))
+                                  with rowsfile.open('a') as out:
+                                      for row in rows:
+                                          row['period_start']=start;row['acquisition_start']=item['start']
+                                          out.write(json.dumps(row,allow_nan=False)+'\n')
+                                          for a in row['areas']:
+                                              s['areas'][a]['centers_inside']+=1
+                                              s['areas'][a]['quality_screen_pass']+=int(row['quality_pass'])
+                                  item.update(status='read',centers_inside=len(rows),quality_screen_pass=sum(r['quality_pass'] for r in rows))
+                          except Exception as ex:
+                              item.update(status='error',error_type=type(ex).__name__,message=str(ex)[:300])
+                          print('FILE_RESULT',product,json.dumps(item),flush=True)
+                          write_report()
+                      print('AREA_COUNTS',start,product,json.dumps(s),flush=True)
+                  p['areas_with_quality_screened_measurements']=[a for a in areas if any(s['areas'][a]['quality_screen_pass']>0 for s in p['products'].values())]
+                  write_report()
+                  if len(p['areas_with_quality_screened_measurements'])==3:break
+          finally:
+              write_report()
+              print('RECENT_LIDAR_SUMMARY',json.dumps(report),flush=True)
+          if any(s['errors'] or any(f['status']!='read' for f in s['files']) for p in report['periods'] for s in p['products'].values()):raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panama-lidar-recent-verified
+          path: |
+            panama-lidar-recent-report.json
+            panama-lidar-recent-measurements.jsonl
+          if-no-files-found: error
