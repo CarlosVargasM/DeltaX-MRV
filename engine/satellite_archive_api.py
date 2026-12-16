@@ -44,7 +44,7 @@ def search(req:Search):
         for a in rows:
             code=str(a["official_code"]).upper()
             level=str(a["processing_level"] or "").upper()
-            if not (("S2" in code or "SENTINEL-2" in code or "SENTINEL_2" in code) and ("L2A" in code or "L2A" in level or "LEVEL-2A" in level)):continue
+            if not (("S2" in code or "SENTINEL-2" in code or "SENTINEL_2" in code or code=="MSIL2A") and ("L2A" in code or "L2A" in level or "LEVEL-2A" in level)):continue
             if not a["footprint_geojson"]:continue
             try:
                 date=instant(a["observed_start"]);geom=json.loads(a["footprint_geojson"])
@@ -53,6 +53,8 @@ def search(req:Search):
             except (ValueError,TypeError):continue
             props=dict(meta.get("properties") or {})
             props["datetime"]=a["observed_start"]
+            props["archive_acquisition_id"]=a["id"]
+            props["archive_source"]="DeltaX-MRV"
             props.setdefault("platform",meta.get("platform"))
             props.setdefault("eo:cloud_cover",meta.get("eo:cloud_cover",meta.get("CLOUDY_PIXEL_PERCENTAGE")))
             features.append({"type":"Feature","id":a["provider_product_id"],"collection":"sentinel-2-l2a","geometry":geom,"properties":props,"assets":{},"links":[]})
