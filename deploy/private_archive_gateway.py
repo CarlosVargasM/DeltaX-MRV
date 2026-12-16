@@ -46,7 +46,7 @@ class ConfiguredStaticFiles(StaticFiles):
         return response
 
 # Only explicit application directories; never mount the archive data directory.
-for name,var in [("satellite","DELTAX_SATELLITE_UI"),("territory3d","DELTAX_TERRITORY3D_UI"),("naturalresources","DELTAX_NATURALRESOURCES_UI"),("climate","DELTAX_CLIMATE_UI"),("forecast","DELTAX_FORECAST_UI")]:
+for name,var in [("coffee","DELTAX_COFFEE_UI"),("satellite","DELTAX_SATELLITE_UI"),("territory3d","DELTAX_TERRITORY3D_UI"),("naturalresources","DELTAX_NATURALRESOURCES_UI"),("climate","DELTAX_CLIMATE_UI"),("forecast","DELTAX_FORECAST_UI")]:
     path=os.environ.get(var)
     if path and Path(path).is_dir():
         app.mount("/apps/"+name,ConfiguredStaticFiles(directory=path,html=True),name=name)
