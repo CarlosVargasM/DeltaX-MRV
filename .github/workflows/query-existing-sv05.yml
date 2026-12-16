@@ -1,6 +1,12 @@
 name: Query existing SV-05 observations
 on:
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Existing master territory identifier
+        required: true
+        default: SV-05
+        type: string
   push:
     paths: ['.github/workflows/query-existing-sv05.yml']
 permissions:
@@ -18,15 +24,16 @@ jobs:
       - name: Read existing MRV archive
         env:
           GH_TOKEN: ${{ github.token }}
+          TERRITORY: ${{ inputs.territory || 'SV-05' }}
           PERIOD: ${{ matrix.period }}
         run: |
           gh run download 49127238029 --name "step13-descending-$PERIOD" --dir existing
           python - <<'PY'
-          import sqlite3,json,hashlib,pathlib
+          import sqlite3,json,hashlib,pathlib,os
           p=next(pathlib.Path('existing').rglob('*.sqlite'))
           with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:
               print('SCHEMA',db.execute("SELECT sql FROM sqlite_master WHERE name IN ('satellite_observations','satellite_observation_territories')").fetchall())
-              rows=db.execute("""SELECT o.indicator,o.observed_at,t.geometry_hash,o.payload_blob,o.payload_sha256,o.element_count FROM satellite_observations o JOIN satellite_observation_territories t ON o.id=t.observation_id WHERE t.territory_id=?""",('SV-05',))
+              rows=db.execute("""SELECT o.indicator,o.observed_at,t.geometry_hash,o.payload_blob,o.payload_sha256,o.element_count FROM satellite_observations o JOIN satellite_observation_territories t ON o.id=t.observation_id WHERE t.territory_id=?""",(os.environ['TERRITORY'],))
               counts={}
               for code,date,geom,payload,sha,n in rows:
                   assert hashlib.sha256(payload).hexdigest()==sha
@@ -36,6 +43,6 @@ jobs:
                   a['elements']+=n
                   a['first']=min(a['first'],date)
                   a['last']=max(a['last'],date)
-              print('SV05_RESULT',json.dumps([{'indicator':k[0],'geometry_hash':k[1],**v} for k,v in counts.items()]))
-              assert counts,'No SV-05 records'
+              print('TERRITORY_RESULT',json.dumps([{'indicator':k[0],'geometry_hash':k[1],**v} for k,v in counts.items()]))
+              assert counts,'No records for requested territory'
           PY
