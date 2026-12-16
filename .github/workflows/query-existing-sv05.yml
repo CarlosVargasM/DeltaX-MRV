@@ -10,6 +10,7 @@ jobs:
   query:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         period: ['2026-09','2026-10','2026-11','2026-12']
     steps:
@@ -25,7 +26,7 @@ jobs:
           p=next(pathlib.Path('existing').rglob('*.sqlite'))
           with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:
               print('SCHEMA',db.execute("SELECT sql FROM sqlite_master WHERE name IN ('satellite_observations','satellite_observation_territories')").fetchall())
-              rows=db.execute("""SELECT o.indicator,o.observed_at,t.geometry_hash,o.payload_blob,o.payload_sha256,o.element_count FROM satellite_observations o JOIN satellite_observation_territories t ON o.observation_id=t.observation_id WHERE t.territory_id=?""",('SV-05',))
+              rows=db.execute("""SELECT o.indicator,o.observed_at,t.geometry_hash,o.payload_blob,o.payload_sha256,o.element_count FROM satellite_observations o JOIN satellite_observation_territories t ON o.id=t.observation_id WHERE t.territory_id=?""",('SV-05',))
               counts={}
               for code,date,geom,payload,sha,n in rows:
                   assert hashlib.sha256(payload).hexdigest()==sha
