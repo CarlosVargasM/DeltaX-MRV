@@ -46,7 +46,7 @@ def discover(aoi,start,end,product,limit=None,session=requests):
        "granules":[{"id":x["id"],"title":x.get("title"),"start":x.get("time_start"),"end":x.get("time_end"),
           "links":[l.get("href") for l in x.get("links",[]) if l.get("href","").startswith("https://") and not l.get("inherited")]} for x in entries],
        "warning":"Bounding-box granule candidates; not evidence of in-parcel LiDAR coverage."}
-def atl08(path,aoi):
+def atl08(path,aoi,retain_all=False):
     g=shape(geometry(aoi));out=[]
     with h5py.File(path,"r") as h:
         for beam in h:
@@ -55,20 +55,21 @@ def atl08(path,aoi):
             keys=["latitude","longitude","canopy/h_canopy"]
             if not all(k in s for k in keys):raise ValueError("Missing ATL08 variables")
             lat,lon,height=(s[k][:] for k in keys)
-            good=np.isfinite(lat)&np.isfinite(lon)&np.isfinite(height)&(height>=0)&(np.abs(height)<1e20)
+            geo=np.isfinite(lat)&np.isfinite(lon)&(np.abs(lat)<=90)&(np.abs(lon)<=180)
+            good=geo&np.isfinite(height)&(height>=0)&(np.abs(height)<1e20)
             for attr in ("_FillValue","missing_value"):
                 if attr in s["canopy/h_canopy"].attrs:
                     good &= height!=float(np.asarray(s["canopy/h_canopy"].attrs[attr]).reshape(-1)[0])
             # Conservative numerical screen only; preserve flags for further version-specific QA.
-            ids=np.flatnonzero(good);ids=ids[intersects_xy(g,lon[ids],lat[ids])]
+            ids=np.flatnonzero(geo if retain_all else good);ids=ids[intersects_xy(g,lon[ids],lat[ids])]
             for i in ids:
-                row={"beam":beam,"segment_index":int(i),"lat":float(lat[i]),"lon":float(lon[i]),"canopy_height_m":float(height[i]),"quality":"preliminary_not_validated"}
+                row={"beam":beam,"segment_index":int(i),"lat":float(lat[i]),"lon":float(lon[i]),"canopy_height_m":float(height[i]) if np.isfinite(height[i]) else None,"quality":"preliminary_not_validated","quality_pass":bool(good[i])}
                 for k in ("msw_flag","cloud_flag_atm","canopy/n_ca_photons","canopy/h_canopy_uncertainty"):
                     if k in s and s[k].ndim==1:
                         v=float(s[k][i]);row[k]=v if np.isfinite(v) and abs(v)<1e20 else None
                 out.append(row)
     return {"source":"NASA ICESat-2 ATL08","file":Path(path).name,"aoi":aoi,
-        "count":len(out),"samples":out,"sample_mean_canopy_height_m":float(np.mean([r["canopy_height_m"] for r in out])) if out else None,
+        "count":len(out),"samples":out,"sample_mean_canopy_height_m":float(np.mean([r["canopy_height_m"] for r in out if r["quality_pass"]])) if any(r["quality_pass"] for r in out) else None,
         "warning":"Segment centers within AOI; numerical screening only, no parcel-wide height or biomass inference."}
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--aoi",required=True);p.add_argument("--out",default="lidar-report.json")

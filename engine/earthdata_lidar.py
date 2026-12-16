@@ -61,12 +61,12 @@ def main():
                 for f in files:
                     if not h5py.is_hdf5(f):raise ValueError("invalid HDF5")
                     file_info={"name":f.name,"bytes":f.stat().st_size,"hdf5_valid":True};entry["files"].append(file_info)
-                    result=extract(f,mapping(union),version=3) if a.product=="GEDI_L4A_V3" else atl08(f,mapping(union))
+                    result=extract(f,mapping(union),version=3,retain_all=True) if a.product=="GEDI_L4A_V3" else atl08(f,mapping(union),retain_all=True)
                     if a.product=="GEDI_L4A_V3":file_info["blocked_footprints"]=result.get("blocked_footprints",[])
                     samples=result.get("footprints",result.get("samples",[]))
                     file_info["samples_in_union"]=len(samples)
                     for row in samples:
-                        key=(row["beam"],row["shot_number"]) if a.product=="GEDI_L4A_V3" else (f.name,row["beam"],row["segment_index"])
+                        key=(row["beam"],row["shot_number"]) if a.product=="GEDI_L4A_V3" and row.get("shot_number") is not None else (f.name,row["beam"],row["segment_index"])
                         if key in seen:continue
                         seen.add(key)
                         for idx in tree.query(Point(row["lon"],row["lat"]),predicate="intersects"):
@@ -81,7 +81,8 @@ def main():
         field="agbd_Mg_ha" if a.product=="GEDI_L4A_V3" else "canopy_height_m"
         for k in pid:
             samples=grouped[k]
-            report["results"].append({"parcel_id":k,"count":len(samples),"sample_mean":float(np.mean([r[field] for r in samples])) if samples else None,"samples":samples})
+            valid=[r[field] for r in samples if r.get("quality_pass") and r.get(field) is not None]
+            report["results"].append({"parcel_id":k,"count":len(samples),"quality_pass_count":len(valid),"sample_mean":float(np.mean(valid)) if valid else None,"samples":samples})
         report["parcels_with_samples"]=sum(bool(grouped[k]) for k in pid)
         report["unique_samples"]=len(seen)
         report["warning"]="Sample centers intersecting candidate fields; no area-wide biomass estimate. ATL08 numerical screen only."
