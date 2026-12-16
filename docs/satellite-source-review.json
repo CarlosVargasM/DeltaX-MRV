@@ -1,0 +1,28 @@
+{
+  "policy": "Satellite Earth-observation acquisition and storage only MRV and EarthEngine; independent nonsatellite products stay local",
+  "audit_scope": "Repository trees for all 21 and targeted source/adapter inspection, not full transitive dependency or deployment verification",
+  "projects": {
+    "DeltaX-MRV": "central archive; local API verified against existing SQL",
+    "DeltaX-EarthEngine": "central archive; local DEM and Sentinel-2 API verified against existing SQL",
+    "DeltaX-Satellite": "direct STAC queries replaced with central archive; private runtime URL required",
+    "DeltaX-Territory3D": "direct DEM provider replaced with EarthEngine archive; private runtime URL required",
+    "DeltaX-NaturalResources": "CHIRPS3 RNL adapter central; exact archive missing; independent hydrological inventories retained",
+    "DeltaX-PeopleOps": "inspected native integrations consume EarthEngine SQL; field sources remain independent",
+    "DeltaX-Biodiversity": "GBIF independent",
+    "DeltaX-Risk": "World Bank and local risk grid",
+    "DeltaX-Forecast": "FAO GAEZ, weather products independent; mixed satellite-derived radiation provenance still requires classification",
+    "DeltaX-Insurance": "inspected MRV evidence inputs; World Bank and independent climate products",
+    "DeltaX-ClimateIntelligence": "NOAA GFS and weather products independent; mixed satellite-derived radiation provenance still requires classification",
+    "DeltaX-Soil": "ISRIC SoilGrids independent thematic product, accessed via Earth Engine technology; not original satellite observations",
+    "DeltaX-GeoVerify": "inspected geometry and evidence functions, no direct satellite access identified there",
+    "DeltaX-FinancialIntelligence": "World Bank and financial sources",
+    "DeltaX-CO2": "serial hardware source",
+    "DeltaX-MarketAccess": "WFP markets and logistics sources",
+    "DeltaX-SocialImpact": "inspected humanitarian engine, no direct satellite access identified there",
+    "DeltaX-TerritorialImpact": "inspected impact and local influence calculations",
+    "DeltaX-FoodSecurity": "World Bank and local food records",
+    "DeltaX-NatureIntelligence": "GBIF taxonomy and local leaf engine",
+    "DeltaX-EarlyWarning": "official CAP and independent weather forecasts"
+  },
+  "production": "Private endpoint hosting and consumer configuration unverified; no new provider downloads performed"
+}
