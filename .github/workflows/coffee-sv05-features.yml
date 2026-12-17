@@ -1,0 +1,45 @@
+name: San Carlos Dos model input transformation
+on:
+  push:
+    paths:
+      - '.github/workflows/coffee-sv05-features.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  features:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        period: ['2026-09','2026-10','2026-11','2026-12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: e74ad52030d683dcf71ddf54bf2d301eb1369a4d
+          path: coffee
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy
+      - name: Recover existing SQL archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PERIOD: ${{ matrix.period }}
+        run: gh run download 49127238029 --repo CarlosVargasM/DeltaX-MRV --name "step13-descending-$PERIOD" --dir existing
+      - name: Transform original bands, preserve native units and coverage
+        env:
+          PERIOD: ${{ matrix.period }}
+        run: |
+          set -euo pipefail
+          db="$(find existing -name '*.sqlite' -print -quit)"
+          test -n "$db"
+          python coffee/models/prepare_sv05_features.py --sql "$db" --period "$PERIOD" --out evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coffee-sv05-spectral-${{ matrix.period }}
+          path: evidence/
