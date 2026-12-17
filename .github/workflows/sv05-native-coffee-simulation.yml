@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CarlosVargasM/DeltaX-CoffeeProbability
-          ref: a95d89d90543654c2b7890326a534c921c8ef7ce
+          ref: f45175fc83feddb52d50f8ccb0b31ff3d94d23c2
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -25,7 +25,12 @@ jobs:
         with:
           use-public-rspm: true
       - run: Rscript -e 'install.packages("jsonlite")'
-      - run: python models/prepare_caf2021.py > caf-source.log
+      - name: Reuse exact original CAF2021 source revision identified in verified archive
+        run: |
+          mkdir -p caf2021-reference/native
+          git clone https://github.com/MarcelVanOijen/CAF2021.git caf2021-reference/native/CAF2021
+          git -C caf2021-reference/native/CAF2021 checkout --detach e752e2024c420cb1f4518fcfc29010fa65670afd
+          test "$(git -C caf2021-reference/native/CAF2021 rev-parse HEAD)" = e752e2024c420cb1f4518fcfc29010fa65670afd
       - name: Compile original native CAF2021
         run: |
           root=$(find caf2021-reference/native -mindepth 1 -maxdepth 1 -type d -print -quit)
@@ -51,7 +56,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CarlosVargasM/DeltaX-CoffeeProbability
-          ref: a95d89d90543654c2b7890326a534c921c8ef7ce
+          ref: f45175fc83feddb52d50f8ccb0b31ff3d94d23c2
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
