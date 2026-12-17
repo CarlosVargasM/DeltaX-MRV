@@ -1,0 +1,45 @@
+name: SV05 DynACof harvest-aware verification
+on:
+  push:
+    paths: ['.github/workflows/sv05-dynacof-harvest-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dynacof:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: 6665ee9c9378262344386abb52df44bd926bb5ed
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50120935237
+          name: sv05-mrv-first-weather
+          path: weather
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install pinned original engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev libpng-dev libtiff-dev libjpeg-dev
+          git clone https://github.com/VEZY/DynACof.git /tmp/dynacof-native
+          git -C /tmp/dynacof-native checkout --detach dbe67964825edffda1b42b4de2f05d38f37eedbe
+          Rscript -e 'install.packages(c("remotes","jsonlite")); remotes::install_deps("/tmp/dynacof-native",dependencies=NA,upgrade="never")'
+          R CMD INSTALL /tmp/dynacof-native
+      - name: Execute both regional meteorology scenarios
+        run: |
+          for w in weather/sv05-weather-*.csv; do
+            out="evidence/dynacof/$(basename "$w" .csv)"
+            mkdir -p "$out"
+            Rscript models/run_sv05_dynacof.R "$w" data/sv05-agronomy-inputs.json "$out"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sv05-dynacof-native-results
+          path: evidence/
