@@ -1,0 +1,30 @@
+name: SV05 MRV-first agronomy weather
+on:
+  push:
+    paths: ['.github/workflows/sv05-agronomy-weather.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46325112423
+          name: parcel-climate-context
+          path: archived-climate
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python engine/sv05_merge_agronomy_weather.py --archive archived-climate --output sv05-agronomy-weather
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv05-mrv-first-weather
+          path: sv05-agronomy-weather/
+          if-no-files-found: error
