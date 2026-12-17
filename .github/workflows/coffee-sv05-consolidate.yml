@@ -1,0 +1,33 @@
+name: San Carlos Dos existing results consolidation
+on:
+  push:
+    paths:
+      - '.github/workflows/coffee-sv05-consolidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: aa419e9131b2947a4b0d72b996db2605ebb00c51
+          path: coffee
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coffee-sv05-spectral-*
+          run-id: 50075346761
+          repository: CarlosVargasM/DeltaX-MRV
+          github-token: ${{ github.token }}
+          path: inputs
+      - name: Consolidate existing transformed observations
+        run: python coffee/models/consolidate_sv05.py --inputs inputs --output evidence/sv05-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coffee-sv05-consolidated-results
+          path: evidence/
