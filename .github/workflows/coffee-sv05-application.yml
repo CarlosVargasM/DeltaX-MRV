@@ -1,0 +1,44 @@
+name: San Carlos Dos CoffeeProbability application
+on:
+  push:
+    paths:
+      - '.github/workflows/coffee-sv05-application.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        period: ['2026-09','2026-10','2026-11','2026-12']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: aa3d625c37d310b738a6d4658bf99f1da5a8112a
+          path: coffee
+          persist-credentials: false
+      - name: Recover existing archive only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PERIOD: ${{ matrix.period }}
+        run: gh run download 49127238029 --name "step13-descending-$PERIOD" --dir existing
+      - name: Apply territorial model logic on original read-only observations
+        env:
+          PERIOD: ${{ matrix.period }}
+        run: |
+          set -euo pipefail
+          db="$(find existing -name '*.sqlite' -print -quit)"
+          test -n "$db"
+          python coffee/models/apply_sv05_archive.py --sql "$db" --period "$PERIOD" --output "evidence/SV-05-$PERIOD.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coffee-sv05-application-${{ matrix.period }}
+          path: evidence/
