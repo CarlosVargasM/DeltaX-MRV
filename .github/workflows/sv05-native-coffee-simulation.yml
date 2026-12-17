@@ -1,0 +1,83 @@
+name: SV05 native coffee simulations
+on:
+  push:
+    paths: ['.github/workflows/sv05-native-coffee-simulation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  caf2021:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: a95d89d90543654c2b7890326a534c921c8ef7ce
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50120935237
+          name: sv05-mrv-first-weather
+          path: weather
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages("jsonlite")'
+      - run: python models/prepare_caf2021.py > caf-source.log
+      - name: Compile original native CAF2021
+        run: |
+          root=$(find caf2021-reference/native -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$root"
+          gfortran -O3 -fPIC -fdefault-real-8 -c model/declare_parameters.f90 model/environment.f90 model/abovegroundres.f90 model/management.f90 model/tree.f90 model/shade.f90 model/scaling.f90 model/coffee.f90 model/belowgroundres.f90 model/soil.f90 model/set_params.f90 model/CAF2021.f90
+          gfortran -shared -o CAF2021.DLL declare_parameters.o environment.o abovegroundres.o management.o tree.o shade.o scaling.o coffee.o belowgroundres.o soil.o set_params.o CAF2021.o
+      - name: Execute both regional meteorology scenarios
+        run: |
+          root=$(find caf2021-reference/native -mindepth 1 -maxdepth 1 -type d -print -quit)
+          for w in weather/sv05-weather-*.csv; do
+            out="evidence/caf/$(basename "$w" .csv)"
+            mkdir -p "$out"
+            Rscript models/run_sv05_caf2021.R "$root" "$w" data/sv05-agronomy-inputs.json "$out"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sv05-caf2021-native-results
+          path: evidence/
+  dynacof:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: CarlosVargasM/DeltaX-CoffeeProbability
+          ref: a95d89d90543654c2b7890326a534c921c8ef7ce
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50120935237
+          name: sv05-mrv-first-weather
+          path: weather
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install pinned original engine
+        run: |
+          sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev libpng-dev libtiff-dev libjpeg-dev
+          git clone https://github.com/VEZY/DynACof.git /tmp/dynacof-native
+          git -C /tmp/dynacof-native checkout --detach dbe67964825edffda1b42b4de2f05d38f37eedbe
+          Rscript -e 'install.packages(c("remotes","jsonlite")); remotes::install_deps("/tmp/dynacof-native",dependencies=NA,upgrade="never")'
+          R CMD INSTALL /tmp/dynacof-native
+      - name: Execute both regional meteorology scenarios
+        run: |
+          for w in weather/sv05-weather-*.csv; do
+            out="evidence/dynacof/$(basename "$w" .csv)"
+            mkdir -p "$out"
+            Rscript models/run_sv05_dynacof.R "$w" data/sv05-agronomy-inputs.json "$out"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sv05-dynacof-native-results
+          path: evidence/
