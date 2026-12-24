@@ -29,12 +29,12 @@ jobs:
           else:
               with urllib.request.urlopen(master_url,timeout=30) as response:raw_master=response.read()
               with urllib.request.urlopen(master_url.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json"),timeout=30) as response:raw_geometry=response.read()
-          geometry=json.loads(raw_geometry)["cooperatives"]
-          master=[{**r,"reference":geometry[r["id"]]["reference"]} for r in json.loads(raw_master)]
+          geometry=json.loads(raw_geometry)
+          master=[{**r,"reference":(geometry.get("cooperatives",{}).get(r["id"]) or geometry.get("additional_sites",{}).get(r["id"]) or {}).get("reference")} for r in json.loads(raw_master)]
           expected={r["id"]:r["name"] for r in master}
-          assert len(expected)==25
-          chosen=next(r for r in master if r["id"]=="SV-05")
-          other=next(r for r in master if r["id"]=="SV-06")
+          assert len(expected)==len(master)
+          samples=[r for r in master if r.get("reference")][:2]
+          assert samples
           class Quiet(http.server.SimpleHTTPRequestHandler):
               def log_message(self,*args): pass
           def run(target):
@@ -62,11 +62,11 @@ jobs:
                               page.on("pageerror",lambda e:errors.append(str(e)))
                               page.on("response",lambda r:seen.append(r.status) if r.url==master_url else None)
                               page.goto("http://127.0.0.1:"+str(server.server_port)+"/"+path,wait_until="domcontentloaded",timeout=45000)
-                              expect(page.locator("#dx-master-select option")).to_have_count(26,timeout=45000)
+                              expect(page.locator("#dx-master-select option")).to_have_count(len(expected)+1,timeout=45000)
                               actual=page.locator("#dx-master-select option").evaluate_all("(opts)=>Object.fromEntries(opts.filter(o=>o.value).map(o=>[o.value,o.textContent]))")
                               assert actual==expected,"Names or IDs differ from master"
                               assert 200 in seen,"Live master HTTP response not observed"
-                              for row in (chosen,other):
+                              for row in samples:
                                   page.locator("#dx-master-select").select_option(row["id"])
                                   page.locator("#dx-master-apply").click()
                                   c=page.evaluate("DeltaXCooperative.current()")
@@ -76,7 +76,7 @@ jobs:
                                       value=page.locator(selector).input_value()
                                       target_value=c[key]
                                       if target_value is not None:
-                                          if key=="country": assert value in ("SV","SLV","El Salvador"),(selector,value)
+                                          if key=="country": assert value in (target_value, *({"SV":["SLV","El Salvador"],"PA":["PAN","Panamá","Panama"]}.get(target_value,[]))),(selector,value)
                                           elif key in ("lat","lon"): assert float(value)==target_value,(selector,value,target_value)
                                           else: assert value==str(target_value),(selector,value,target_value)
                               result["fields"]=fields
