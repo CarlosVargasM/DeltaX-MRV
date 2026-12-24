@@ -415,5 +415,33 @@
     "territory_id": "PA-BIOMUSEO-01",
     "memberCount": null,
     "entity_type": "monitoring_site"
+  },
+  {
+    "id": "PA-ANCON-01",
+    "name": "Cerro Ancón",
+    "country": "PA",
+    "site_type": "park",
+    "short_name": "Cerro Ancón",
+    "location": "Ciudad de Panamá, Panamá",
+    "reported_area_ha": 60.63805919130814,
+    "area_status": "source_geodesic_area",
+    "territory_status": "existing_monitoring_geometry",
+    "territory_id": "PA-ANCON-01",
+    "memberCount": null,
+    "entity_type": "monitoring_site"
+  },
+  {
+    "id": "PA-PNM-01",
+    "name": "Parque Natural Metropolitano",
+    "country": "PA",
+    "site_type": "park",
+    "short_name": "Parque Natural Metropolitano",
+    "location": "Ciudad de Panamá, Panamá",
+    "reported_area_ha": null,
+    "area_status": "union_area_pending",
+    "territory_status": "existing_monitoring_geometry",
+    "territory_id": "PA-PNM-01",
+    "memberCount": null,
+    "entity_type": "monitoring_site"
   }
 ]
