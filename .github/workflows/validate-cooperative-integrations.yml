@@ -2,7 +2,7 @@ name: Validate live cooperative integrations
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/validate-cooperative-integrations.yml']
+    paths: ['.github/workflows/validate-cooperative-integrations.yml', 'engine/DeltaX-Master-Cooperatives.json', 'engine/DeltaX-Master-Geometries.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install playwright==1.56.0
       - run: python -m playwright install chrome
-      - name: Validate all 18 applications against the live master
+      - name: Validate current application entry points against the live master
         shell: bash
         run: |
           python - <<'PY'
           import concurrent.futures, functools, http.server, json, os, pathlib, subprocess, tempfile, threading, urllib.request
           from playwright.sync_api import sync_playwright, expect
-          targets={"CO2":"index.html","GeoVerify":"docs/index.html","Forecast":"docs/index.html","Satellite":"index.html","AgroEconomy":"docs/local-economy.html","TerritorialImpact":"index.html","LiDAR":"index.html","Leaf":"index.html","Water":"index.html","Risk":"index.html","EarlyWarning":"index.html","WFP":"credit/index.html","Climate":"docs/index.html","Soil":"index.html","MarketAccess":"logistics.html","Insurance":"index.html","Field":"docs/parcels.html","Biodiversity":"index.html"}
+          targets=[["CO2","index.html"],["Satellite","index.html"],["Meteorology","docs/index.html"],["FinancialIntelligence","docs/local-economy.html"],["FinancialIntelligence","docs/modules/insurance/index.html"],["FinancialIntelligence","docs/modules/market-access/logistics.html"],["ImpactModels","index.html"],["Territory3D","index.html"],["Territory3D","modules/geoverify/docs/index.html"],["NatureIntelligence","index.html"],["NatureIntelligence","modules/biodiversity/index.html"],["NaturalResources","index.html"],["NaturalResources","modules/soil/index.html"],["TreeIntelligence","index.html"],["SocialImpact","credit/index.html"],["SocialImpact","modules/territorial-impact/index.html"],["ClimateIntelligence","docs/index.html"],["ClimateIntelligence","docs/modules/early-warning/index.html"],["ClimateIntelligence","docs/modules/forecast/docs/index.html"],["ClimateIntelligence","docs/modules/risk/index.html"],["CoffeeProbability","index.html"],["PeopleOps","docs/index.html"],["Risk","index.html"]]
           master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
           local=os.environ.get("DELTAX_VALIDATION_LOCAL_MASTER")=="1"
           if local:
@@ -90,7 +90,7 @@ jobs:
               except Exception as e: result["error"]=str(e)[:1000]
               return result
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-              results=list(pool.map(run,targets.items()))
+              results=list(pool.map(run,targets))
           pathlib.Path("cooperative-integrations-validation.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
           for r in results: print("RESULT",json.dumps(r,ensure_ascii=False))
           print("TOTAL",json.dumps({"passed":sum(r["status"]=="passed_context" for r in results),"total":len(results)}))
