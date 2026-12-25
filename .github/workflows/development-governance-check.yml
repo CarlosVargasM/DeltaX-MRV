@@ -1,7 +1,7 @@
 name: Development governance verification
 on:
   push:
-    paths: ['.github/workflows/development-governance-check.yml']
+    paths: ['.github/workflows/development-governance-check.yml', 'AGENTS.md', 'engine/sql/**', 'engine/parameters.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           assert len(d['indicator_parameters'])==6
           assert len(d['negative_review_procedures'])==6
           assert len(d['negative_diagnostic_filters'])==9
-          assert len(d['biomass_cover_rules'])==9
+          assert len(d['biomass_cover_rules'])==15
           assert d['spatial_resolution_requirements'][0]['max_native_resolution_m']==30
           assert all(r['max_age_days']==30 for r in d['biomass_freshness_parameters'])
           print('10 mandatory requirements; exact text verified; prior registry preserved; SQL integrity OK')
