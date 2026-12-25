@@ -110,10 +110,10 @@ def process(item,aoi,min_coverage=.70):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--aoi",required=True);p.add_argument("--start",required=True);p.add_argument("--end",required=True)
-    p.add_argument("--out",default="spectral-report.json");p.add_argument("--max-scenes",type=int,default=6)
+    p.add_argument("--out",default="spectral-report.json");p.add_argument("--max-scenes",type=int,default=None)
     p.add_argument("--min-coverage",type=float,default=.70)
     a=p.parse_args()
-    if not 1<=a.max_scenes<=20 or not 0<=a.min_coverage<=1 or datetime.strptime(a.start,"%Y-%m-%d")>datetime.strptime(a.end,"%Y-%m-%d"):p.error("Invalid parameters")
+    if (a.max_scenes is not None and a.max_scenes<1) or not 0<=a.min_coverage<=1 or datetime.strptime(a.start,"%Y-%m-%d")>datetime.strptime(a.end,"%Y-%m-%d"):p.error("Invalid parameters")
     aoi=geometry(json.loads(Path(a.aoi).read_text()))
     scenes=discover(aoi,a.start,a.end,limit=100)
     scenes.sort(key=lambda x:x["properties"].get("eo:cloud_cover") if isinstance(x["properties"].get("eo:cloud_cover"),(int,float)) else 101)
@@ -121,7 +121,7 @@ def main():
     report={"type":"spectral_indicators_not_carbon","source":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
         "aoi":aoi,"start":a.start,"end":a.end,"scl_allowed":list(SCL_ALLOWED),"min_coverage":a.min_coverage,
         "coverage_threshold_note":"Configurable preliminary screen, not certification or proof of representativeness.",
-        "first_page_count":len(scenes),"results":results}
+        "catalog_scene_count":len(scenes),"requested_max_scenes":a.max_scenes,"results":results}
     Path(a.out).write_text(json.dumps(report,indent=2,allow_nan=False))
     for row in results:
         print(json.dumps({"scene":row["scene"],"date":row["datetime"],"indicators":{k:{x:v[x] for x in ("mean","valid_fraction","quality")} for k,v in row["indicators"].items()},"errors":row["errors"]},allow_nan=False))
