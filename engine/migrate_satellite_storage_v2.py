@@ -1,4 +1,5 @@
 """Staged, copy-only SQLite migration for approved step 13. No live database writes."""
+from contextlib import closing
 import argparse
 import hashlib
 import json
@@ -53,7 +54,7 @@ def migrate_copy(source, destination):
     temp = Path(temp_name)
     db = None
     try:
-        with sqlite3.connect(source.as_uri()+"?mode=ro",uri=True) as original:
+        with closing(sqlite3.connect(source.as_uri()+"?mode=ro",uri=True)) as original, original:
             db = sqlite3.connect(temp)
             original.backup(db)
         db.execute("PRAGMA foreign_keys=ON")

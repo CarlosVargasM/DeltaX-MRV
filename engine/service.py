@@ -1,5 +1,6 @@
 """Local/private DeltaX service. Start with uvicorn service:app --app-dir engine.
 Do not expose publicly without authentication and tenant isolation."""
+from contextlib import contextmanager
 import os,json,sqlite3,uuid,math
 from pathlib import Path
 from datetime import datetime,timezone
@@ -15,15 +16,18 @@ app=FastAPI(title="DeltaX MRV local/private API")
 from satellite_archive_api import router as satellite_archive_router
 app.include_router(satellite_archive_router)
 def now():return datetime.now(timezone.utc).isoformat()
+@contextmanager
 def conn():
     DB.parent.mkdir(parents=True,exist_ok=True)
     c=sqlite3.connect(DB,timeout=30)
     c.execute("CREATE TABLE IF NOT EXISTS fields(id TEXT PRIMARY KEY,feature TEXT NOT NULL)")
     c.execute("CREATE TABLE IF NOT EXISTS registry(id TEXT PRIMARY KEY,enabled INTEGER NOT NULL,updated TEXT NOT NULL,result TEXT)")
-    initialize(c)
-    return c
+    try:
+        initialize(c)
+        with c:yield c
+    finally:c.close()
 class Selection(BaseModel):
-    ids:list[str]=Field(min_length=1,max_length=10000)
+    ids:list[str]=Field(min_length=1)
     enabled:bool=True
 @app.get("/api/nearby")
 def search(lat:float,lon:float,radius:float=30):

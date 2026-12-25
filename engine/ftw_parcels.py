@@ -40,22 +40,24 @@ def scan(c,path,bounds,limit):
     sql=f"""SELECT CAST(id AS VARCHAR), "metrics:area", score, ST_AsGeoJSON({geom})
     FROM read_parquet(?) WHERE {where}
     ST_Intersects({geom},ST_MakeEnvelope(?,?,?,?))
-    LIMIT ?"""
-    params.extend([w,s,e,n,limit])
+    """
+    params.extend([w,s,e,n])
+    if limit is not None:
+        sql+=" LIMIT ?";params.append(limit)
     return c.execute(sql,params).fetchall()
 def candidate_id(year,zone,source_id):
     return str(uuid.uuid5(uuid.NAMESPACE_URL,f"FTW/2e/{year}/{zone}/{source_id}"))
-def query(bounds,year=2025,limit=1000,connection=None,partitions=None):
+def query(bounds,year=2025,limit=None,connection=None,partitions=None):
     bounds=tuple(map(float,bounds));zones(bounds)
-    if not 1<=limit<=10000:raise ValueError("limit must be 1..10000")
+    if limit is not None and limit<1:raise ValueError("limit must be positive or None")
     own=connection is None
     c=connection or db()
     features=[]; seen=set();sources=[]; truncated=False
     try:
         for zone,path in (partitions if partitions is not None else urls(year,bounds)):
-            records=scan(c,path,bounds,limit+1)
+            records=scan(c,path,bounds,None if limit is None else limit+1)
             sources.append(str(path))
-            if len(records)>limit:truncated=True
+            if limit is not None and len(records)>limit:truncated=True
             for source_id,area,score,raw in records:
                 key=(zone,source_id)
                 if key in seen:continue
@@ -63,7 +65,7 @@ def query(bounds,year=2025,limit=1000,connection=None,partitions=None):
                 geom=json.loads(raw)
                 g=shape(geom)
                 if g.is_empty or not g.is_valid or g.geom_type not in ("Polygon","MultiPolygon"):continue
-                if len(features)>=limit:truncated=True;continue
+                if limit is not None and len(features)>=limit:truncated=True;continue
                 area=float(area) if area is not None and math.isfinite(area) else None
                 score=float(score) if score is not None and math.isfinite(score) else None
                 features.append({"type":"Feature","id":candidate_id(year,zone,source_id),
@@ -81,7 +83,7 @@ def query(bounds,year=2025,limit=1000,connection=None,partitions=None):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--bbox",required=True,help="west,south,east,north (WGS84)")
-    p.add_argument("--year",type=int,default=2025);p.add_argument("--limit",type=int,default=1000)
+    p.add_argument("--year",type=int,default=2025);p.add_argument("--limit",type=int,default=None,help="optional caller cap; default returns every candidate")
     p.add_argument("--out",default="ftw-candidates.geojson")
     a=p.parse_args()
     data=query([float(x) for x in a.bbox.split(",")],a.year,a.limit)

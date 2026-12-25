@@ -6,10 +6,10 @@ from shapely.ops import transform
 from pyproj import CRS,Transformer
 from ftw_parcels import query
 
-def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query, *, relative_tolerance=0.01, query_limit=10000, continue_outside_tolerance=False):
+def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=query, *, relative_tolerance=0.01, query_limit=None, continue_outside_tolerance=False):
     if not -89<lat<89 or not -180<lon<180 or not math.isfinite(target_ha) or target_ha<=0:
         raise ValueError("Invalid reference or target")
-    if not 0<=relative_tolerance<=1 or not 1<=query_limit<=10000:raise ValueError("Invalid selection tolerance or query limit")
+    if not 0<=relative_tolerance<=1 or (query_limit is not None and query_limit<1):raise ValueError("Invalid selection tolerance or query limit")
     laea=CRS.from_proj4(f"+proj=laea +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
     aeqd=CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m")
     project=Transformer.from_crs("EPSG:4326",laea,always_xy=True).transform
@@ -18,8 +18,8 @@ def select(lat,lon,target_ha=200,year=2025,radii=(2,5,10,20,25,30,40),lookup=que
     history=[];selected=[];union=GeometryCollection();truncated=False
     best=None;stop_reason='radii_exhausted'
     for radius in radii:
-        if not 0<radius<=50:raise ValueError("Radius must be 0..50 km")
-        dy=radius/110;dx=radius/(110*math.cos(math.radians(lat)))
+        if not (math.isfinite(radius) and radius>0):raise ValueError("Radius must be positive")
+        dy=radius/110;dx=radius/(110*math.cos(math.radians(min(89.0,abs(lat)+dy))))
         data=lookup([lon-dx,lat-dy,lon+dx,lat+dy],year=year,limit=query_limit)
         ranked=[]
         for f in data["features"]:

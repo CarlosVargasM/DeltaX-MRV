@@ -1,4 +1,5 @@
 """Synthetic migration tests. No downloads and no production database access."""
+from contextlib import closing
 import hashlib
 from pathlib import Path
 import sqlite3
@@ -13,7 +14,7 @@ class Step13Migration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             original=Path(folder)/"original.sqlite"
             migrated=Path(folder)/"v2.sqlite"
-            with sqlite3.connect(original) as db:
+            with closing(sqlite3.connect(original)) as db, db:
                 db.executescript(CORE.read_text())
                 db.execute("INSERT INTO territories VALUES ('SV-05','SV','test',NULL,NULL,'2026-12-12')")
                 db.execute("INSERT INTO territories VALUES ('SV-08','SV','test2',NULL,NULL,'2026-12-12')")
@@ -27,7 +28,7 @@ class Step13Migration(unittest.TestCase):
             self.assertEqual(report["platforms"],22)
             self.assertEqual(report["legacy_satellite_rows"],1)
             self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(),digest)
-            with sqlite3.connect(migrated) as db:
+            with closing(sqlite3.connect(migrated)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
                 self.assertEqual(db.execute("SELECT value FROM satellite_observations WHERE id='legacy'").fetchone(),(0.125,))
                 db.execute("INSERT INTO product_versions(id,source_id,official_code,version) VALUES ('p','test','test','1')")
@@ -72,9 +73,9 @@ class AuthorizedSentinel2(unittest.TestCase):
         from shapely.geometry import box
         with tempfile.TemporaryDirectory() as folder:
             original=Path(folder)/"original.sqlite"; target=Path(folder)/"v2.sqlite"
-            with sqlite3.connect(original) as db:db.executescript(CORE.read_text())
+            with closing(sqlite3.connect(original)) as db, db:db.executescript(CORE.read_text())
             migrate_copy(original,target)
-            with sqlite3.connect(target) as db:
+            with closing(sqlite3.connect(target)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
                 self.assertEqual(db.execute("SELECT count(*),sum(max_components) FROM sentinel2_authorized_variables").fetchone(),(57,57))
                 # Reopen an existing working copy with an obsolete authorization view.
