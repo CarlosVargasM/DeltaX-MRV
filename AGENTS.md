@@ -2,13 +2,13 @@
 
 Todo desarrollo, modificación, investigación, procedimiento, control, filtro, parámetro, fórmula, modelo o cálculo de DeltaX deberá cumplir obligatoriamente las siguientes condiciones:
 
-1. Autonomía técnica: identificar e incorporar todos los requisitos, controles y validaciones necesarios para el correcto funcionamiento de la plataforma, aunque no hayan sido solicitados expresamente por el usuario.
+1. Autonomía técnica: resolver dependencias técnicas necesarias sin introducir restricciones, requisitos o condiciones de alcance no autorizados; conservar requisitos técnicos y legales reales, acreditados.
 
 2. Registro SQL: incorporar todos los parámetros, estándares, fórmulas, rangos, umbrales, filtros, criterios de aceptación y exclusión, fuentes de información y procedimientos técnicos en la base de datos SQL, evitando parámetros dispersos o incorporados directamente en el código.
 
 3. Implementación efectiva: no limitarse a documentar los procedimientos. Incorporarlos al motor de procesamiento y comprobar su funcionamiento.
 
-4. Controles obligatorios: establecer controles bloqueantes cuando la ausencia de información, evidencia o validación pueda generar resultados incorrectos.
+4. Controles obligatorios: distinguir resultados verificados de estimaciones de investigación no comercial; bloquear únicamente resultados que no puedan calcularse válidamente o incumplan requisitos técnicos o legales acreditados, sin impedir análisis exploratorios válidos.
 
 5. Validación: ejecutar pruebas con datos reales, comprobar los resultados individualmente y documentar las diferencias, errores y limitaciones.
 
