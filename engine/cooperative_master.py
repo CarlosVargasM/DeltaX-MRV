@@ -20,10 +20,15 @@ def read_master_bytes():
                 payload = response.read()
     return payload
 
-def load_cooperatives():
-    rows = json.loads(read_master_bytes())
-    if not isinstance(rows, list) or len(rows) != 25 or len({r["id"] for r in rows}) != 25:
+def cooperative_rows(payload):
+    """Every cooperative of the master, whatever their number; monitoring sites are not cooperatives."""
+    rows = json.loads(payload)
+    if not isinstance(rows, list) or not rows or len({r["id"] for r in rows}) != len(rows):
         raise ValueError("Invalid DeltaX cooperative master")
+    return [r for r in rows if r.get("entity_type") != "monitoring_site"]
+
+def load_cooperatives():
+    rows = cooperative_rows(read_master_bytes())
     geom_path = os.environ.get("DELTAX_MASTER_GEOMETRIES_PATH")
     local = Path(__file__).with_name("DeltaX-Master-Geometries.json")
     if geom_path or local.is_file():
