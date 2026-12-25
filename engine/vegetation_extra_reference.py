@@ -39,7 +39,6 @@ def main():
             params={"f":"json","where":"1=1","geometry":json.dumps(geom),"geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects","returnIdsOnly":"true"}
             try:
                 found=request(base+"/query",params).get("objectIds") or []
-                if len(found)>4000:raise ValueError("Group polygon limit exceeded")
                 return found,None
             except Exception as ex:return [],{"pixels":len(ix),"error":str(ex)[:250]}
         ids=set();query_errors=[]

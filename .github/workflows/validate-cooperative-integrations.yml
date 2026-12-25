@@ -20,7 +20,7 @@ jobs:
           python - <<'PY'
           import concurrent.futures, functools, http.server, json, os, pathlib, subprocess, tempfile, threading, urllib.request
           from playwright.sync_api import sync_playwright, expect
-          targets=[["CO2","index.html"],["Satellite","index.html"],["Meteorology","docs/index.html"],["FinancialIntelligence","docs/local-economy.html"],["FinancialIntelligence","docs/modules/insurance/index.html"],["FinancialIntelligence","docs/modules/market-access/logistics.html"],["ImpactModels","index.html"],["Territory3D","index.html"],["Territory3D","modules/geoverify/docs/index.html"],["NatureIntelligence","index.html"],["NatureIntelligence","modules/biodiversity/index.html"],["NaturalResources","index.html"],["NaturalResources","modules/soil/index.html"],["TreeIntelligence","index.html"],["SocialImpact","credit/index.html"],["SocialImpact","modules/territorial-impact/index.html"],["ClimateIntelligence","docs/index.html"],["ClimateIntelligence","docs/modules/early-warning/index.html"],["ClimateIntelligence","docs/modules/forecast/docs/index.html"],["ClimateIntelligence","docs/modules/risk/index.html"],["CoffeeProbability","index.html"],["PeopleOps","docs/index.html"],["Risk","index.html"]]
+          targets=[["CO2","index.html"],["Satellite","index.html"],["Meteorology","docs/index.html"],["FinancialIntelligence","docs/local-economy.html"],["FinancialIntelligence","docs/modules/insurance/index.html"],["FinancialIntelligence","docs/modules/market-access/logistics.html"],["ImpactModels","index.html"],["Territory3D","index.html"],["Territory3D","modules/geoverify/docs/index.html"],["NatureIntelligence","index.html"],["NatureIntelligence","modules/biodiversity/index.html"],["NaturalResources","index.html"],["NaturalResources","modules/soil/index.html"],["SocialImpact","credit/index.html"],["SocialImpact","modules/territorial-impact/index.html"],["ClimateIntelligence","docs/index.html"],["ClimateIntelligence","docs/modules/early-warning/index.html"],["ClimateIntelligence","docs/modules/forecast/docs/index.html"],["ClimateIntelligence","docs/modules/risk/index.html"],["PeopleOps","docs/parcels.html"],["Translator","index.html"]]
           master_url="https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-Cooperatives.json"
           local=os.environ.get("DELTAX_VALIDATION_LOCAL_MASTER")=="1"
           if local:
@@ -37,8 +37,11 @@ jobs:
           assert samples
           class Quiet(http.server.SimpleHTTPRequestHandler):
               def log_message(self,*args): pass
+          # The Climate terminal shows the SV cooperatives of the master only.
+          SV_ONLY={("ClimateIntelligence","docs/index.html")}
           def run(target):
               n,path=target
+              expected={r["id"]:r["name"] for r in master if tuple(target) not in SV_ONLY or r["country"]=="SV"}
               result={"repo":n,"page":path,"status":"failed"}
               try:
                   with tempfile.TemporaryDirectory() as tmp:

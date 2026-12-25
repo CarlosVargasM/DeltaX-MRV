@@ -12,9 +12,9 @@ def check(f,start,end):
         "area_ha":f["properties"].get("computed_area_ha"),"products":{}}
     for product in PRODUCTS:
         try:
-            d=discover(f["geometry"],start,end,product,limit=100)
+            d=discover(f["geometry"],start,end,product)
             row["products"][product]={"candidate_granules":d["count"],"query_url":d["query_url"],
-               "granule_ids":[x["id"] for x in d["granules"]],"first_page_only":True,
+               "granule_ids":[x["id"] for x in d["granules"]],"first_page_only":False,"catalog_truncated":d["truncated"],
                "in_parcel_samples":None,"status":"catalog_candidates_only" if d["count"] else "no_candidates_returned"}
         except Exception as ex:
             row["products"][product]={"status":"query_failed","error":str(ex),"candidate_granules":None,"in_parcel_samples":None}
