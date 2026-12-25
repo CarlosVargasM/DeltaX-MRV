@@ -26,14 +26,33 @@ def geometry(raw):
     return raw
 
 def discover(aoi, start, end, limit=20):
-    r = requests.post(STAC, json={"collections":[COLLECTION],
-        "intersects":geometry(aoi), "datetime":f"{start}T00:00:00Z/{end}T23:59:59Z",
-        "limit":limit}, timeout=60)
-    r.raise_for_status()
-    items=r.json()["features"]
-    if any(item.get("collection") != COLLECTION for item in items):
-        raise ValueError("Unexpected Sentinel-2 collection")
-    return items
+    from urllib.parse import urljoin
+    body = {"collections":[COLLECTION], "intersects":geometry(aoi),
+            "datetime":f"{start}T00:00:00Z/{end}T23:59:59Z", "limit":limit}
+    url, method = STAC, "POST"
+    items, seen, visited = [], set(), set()
+    while True:
+        key = (method, url, json.dumps(body, sort_keys=True))
+        if key in visited:
+            raise ValueError("Repeated STAC pagination link")
+        visited.add(key)
+        r = requests.request(method, url, json=body if method == "POST" else None, timeout=60)
+        r.raise_for_status()
+        page = r.json()
+        for item in page["features"]:
+            if item.get("collection") != COLLECTION:
+                raise ValueError("Unexpected Sentinel-2 collection")
+            if item["id"] not in seen:
+                seen.add(item["id"])
+                items.append(item)
+        link = next((x for x in page.get("links", []) if x.get("rel") == "next"), None)
+        if link is None:
+            return items
+        url = urljoin(url, link["href"])
+        method = link.get("method", "GET").upper()
+        if method not in ("GET", "POST"):
+            raise ValueError("Unsupported STAC pagination method")
+        body = ({**body, **link.get("body", {})} if link.get("merge") else link.get("body", {})) if method == "POST" else {}
 
 def physical(data, asset):
     b = asset["raster:bands"][0]
@@ -89,17 +108,17 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--aoi",required=True);p.add_argument("--start",required=True)
     p.add_argument("--end",required=True);p.add_argument("--out",default="ndvi-report.json")
-    p.add_argument("--max-scenes",type=int,default=3)
+    p.add_argument("--max-scenes",type=int,default=None)
     args=p.parse_args()
     start=datetime.strptime(args.start,"%Y-%m-%d");end=datetime.strptime(args.end,"%Y-%m-%d")
-    if start>end or not 1<=args.max_scenes<=20:
+    if start>end or (args.max_scenes is not None and args.max_scenes<1):
         p.error("Invalid date range or scene limit")
     aoi=geometry(json.loads(Path(args.aoi).read_text()))
     scenes=discover(aoi,args.start,args.end)
     scenes.sort(key=lambda x:x["properties"].get("eo:cloud_cover") if isinstance(x["properties"].get("eo:cloud_cover"),(int,float)) else 101)
     report={"type":"pixel_ndvi_not_carbon_credits","aoi":aoi,"start":args.start,"end":args.end,
             "catalog":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
-            "catalog_first_page_count":len(scenes),"results":[],"errors":[]}
+            "catalog_scene_count":len(scenes), "requested_max_scenes":args.max_scenes,"results":[],"errors":[]}
     for item in scenes[:args.max_scenes]:
         try:report["results"].append(process_scene(item,aoi))
         except Exception as e:report["errors"].append({"scene":item.get("id"),"error":str(e)})
