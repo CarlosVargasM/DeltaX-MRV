@@ -37,7 +37,7 @@ if(fit&&layer.getBounds().isValid())map.fitBounds(layer.getBounds());const tb=$(
 for(const f of data.features){const p=f.properties||{},r=record(f);if(Number.isFinite(r.value))accepted++;const tr=document.createElement("tr");for(const v of [p.selection_order,num(p.computed_area_ha),num(r.value),status(r.quality),r.date||"—"]){const td=document.createElement("td");td.textContent=v??"—";tr.append(td)}tr.onclick=()=>toggle(f);tb.append(tr)}
 $("summary").textContent=data.features.length+" parcelas · "+num(data.metadata?.union_area_ha)+" ha de unión · "+accepted+" resultados aceptados para "+$("indicator").value;
 if(selected)detail(selected);renderHex();selectionSummary()}
-async function read(id,fn){try{const f=$(id).files[0];if(!f)return;if(f.size>50*1024*1024)throw Error("Archivo demasiado grande");fn(JSON.parse(await f.text()));$("status").textContent="Cargado: "+f.name;render(id==="geo")}catch(e){$("status").textContent="Error: "+e.message}}
+async function read(id,fn){try{const f=$(id).files[0];if(!f)return;fn(JSON.parse(await f.text()));$("status").textContent="Cargado: "+f.name;render(id==="geo")}catch(e){$("status").textContent="Error: "+e.message}}
 $("geo").onchange=()=>read("geo",d=>{if(d.type!=="FeatureCollection"||!Array.isArray(d.features)||d.features.some(f=>!["Polygon","MultiPolygon"].includes(f.geometry?.type)))throw Error("GeoJSON de parcelas inválido");data=d;selected=null});
 $("hist").onchange=()=>read("hist",d=>{if(!Array.isArray(d.results))throw Error("Informe histórico inválido");history=new Map(d.results.map(r=>[r.parcel_id+"|"+r.indicator,r]))});
 $("climate").onchange=()=>read("climate",d=>{if(!Array.isArray(d.cells)||!Array.isArray(d.parcel_cell_map))throw Error("Informe climático inválido");climate=d});
