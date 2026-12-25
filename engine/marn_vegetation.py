@@ -24,19 +24,20 @@ def polygons(bbox):
     base=P["marn_ecosystem_url"]+"/query";w,s,e,n=bbox
     geom=json.dumps({"xmin":w,"ymin":s,"xmax":e,"ymax":n,"spatialReference":{"wkid":4326}})
     ids=get(base,{"f":"json","where":"1=1","geometry":geom,"geometryType":"esriGeometryEnvelope","inSR":4326,"spatialRel":"esriSpatialRelIntersects","returnIdsOnly":"true"}).get("objectIds") or []
-    if len(ids)>int(P["marn_max_polygons"]):raise ValueError("MARN window exceeds polygon limit")
     fs=[];size=int(P["marn_batch_size"])
-    for i in range(0,len(ids),size):
-        r=get(base,{"f":"geojson","objectIds":",".join(map(str,ids[i:i+size])),"outFields":"objectid,cobertura,clasifecosistema,clasifunesco","returnGeometry":"true","outSR":4326})
-        if r.get("exceededTransferLimit"):raise ValueError("Incomplete MARN query")
-        fs.extend(r.get("features",[]))
+    def batch(group):
+        r=get(base,{"f":"geojson","objectIds":",".join(map(str,group)),"outFields":"objectid,cobertura,clasifecosistema,clasifunesco","returnGeometry":"true","outSR":4326})
+        if r.get("exceededTransferLimit"):
+            if len(group)==1:raise ValueError("Incomplete MARN query for single object")
+            mid=len(group)//2
+            return batch(group[:mid])+batch(group[mid:])
+        return r.get("features",[])
+    for i in range(0,len(ids),size):fs.extend(batch(ids[i:i+size]))
     if len(fs)!=len(ids):raise ValueError("MARN object count differs from response")
     return fs
 def marn_grid(crs,tr,w,h):
     """Rasterized center labels only; overlap conflicts remain unknown."""
     bbox=transform_bounds(crs,"EPSG:4326",*array_bounds(h,w,tr))
-    bw,bs,be,bn=json.loads(P["san_carlos_reference_bounds"])
-    if not(bw<=bbox[0] and bs<=bbox[1] and bbox[2]<=be and bbox[3]<=bn):return None,{"status":"outside_pilot_scope"}
     step=float(P["marn_window_degrees"]);x0=math.floor(bbox[0]/step);y0=math.floor(bbox[1]/step);x1=math.ceil(bbox[2]/step);y1=math.ceil(bbox[3]/step)
     try:
         features={}
