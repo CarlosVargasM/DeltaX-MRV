@@ -85,19 +85,39 @@ def process_scene(item, aoi):
                 raise ValueError("Missing raster CRS")
             geom = transform_geom("EPSG:4326", ref.crs, geometry(aoi))
             win = geometry_window(ref,[geom])
-            if win.width*win.height > 5_000_000:
-                raise ValueError("AOI exceeds 5 million pixels; split the AOI")
-            tr = ref.window_transform(win)
-            red = physical(ref.read(1,window=win,masked=True).astype("float64").filled(np.nan),a["red"])
-            def align(k):
-                with rasterio.open(a[k]["href"]) as src:
-                    with WarpedVRT(src,crs=ref.crs,transform=tr,width=int(win.width),
-                                   height=int(win.height),resampling=Resampling.nearest) as vrt:
-                        return vrt.read(1,masked=True).astype("float64").filled(np.nan)
-            nir=physical(align("nir"),a["nir"])
-            scl=align("scl")
-            inside=geometry_mask([geom],out_shape=red.shape,transform=tr,invert=True)
-            result=ndvi_stats(red,nir,scl,inside)
+            from rasterio.windows import Window
+            from contextlib import ExitStack
+            total = count = 0
+            weighted = 0.0
+            minimum, maximum = float("inf"), float("-inf")
+            with ExitStack() as stack:
+                sources = {k: stack.enter_context(rasterio.open(a[k]["href"])) for k in ("nir","scl")}
+                for y in range(0, int(win.height), 1024):
+                    for x in range(0, int(win.width), 1024):
+                        block = Window(win.col_off+x, win.row_off+y,
+                                       min(1024, int(win.width)-x), min(1024, int(win.height)-y))
+                        tr = ref.window_transform(block)
+                        red = physical(ref.read(1,window=block,masked=True).astype("float64").filled(np.nan),a["red"])
+                        def align(k):
+                            with WarpedVRT(sources[k],crs=ref.crs,transform=tr,width=int(block.width),
+                                           height=int(block.height),resampling=Resampling.nearest) as vrt:
+                                return vrt.read(1,masked=True).astype("float64").filled(np.nan)
+                        nir=physical(align("nir"),a["nir"])
+                        scl=align("scl")
+                        inside=geometry_mask([geom],out_shape=red.shape,transform=tr,invert=True)
+                        stats=ndvi_stats(red,nir,scl,inside)
+                        total += stats["aoi_pixels_in_scene"]
+                        n = stats["valid_pixels"]
+                        if n:
+                            count += n
+                            weighted += stats["ndvi_mean"] * n
+                            minimum = min(minimum, stats["ndvi_min"])
+                            maximum = max(maximum, stats["ndvi_max"])
+            result = {"aoi_pixels_in_scene":total,"valid_pixels":count,
+                      "valid_fraction":count/total if total else None,
+                      "ndvi_mean":weighted/count if count else None,
+                      "ndvi_min":minimum if count else None,"ndvi_max":maximum if count else None}
+
     return {"scene":item["id"],"datetime":item["properties"]["datetime"],
             "source":"Element84 Earth Search / Copernicus Sentinel-2 L2A",
             "assets":{k:a[k]["href"] for k in ("red","nir","scl")},
