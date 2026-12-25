@@ -30,7 +30,8 @@ def get(session,url,params):
     r=session.get(url,params=params,timeout=90,headers={"Client-Id":"DeltaX-step13"})
     r.raise_for_status()
     return r
-def nasa(out,bounds):
+def nasa(out,bounds,start=BEGIN,end=END):
+    end_inclusive=(datetime.date.fromisoformat(end)-datetime.timedelta(days=1)).isoformat()
     session=requests.Session()
     result=[]
     errors=[]
@@ -52,7 +53,7 @@ def nasa(out,bounds):
                         # CMR-Hits is a catalogue count for the bounding box, not exact parcel intersections.
                         cid=item["meta"]["concept-id"]
                         r=get(session,CMR+"/granules.umm_json",{"collection_concept_id":cid,"bounding_box":",".join(map(str,bounds)),
-                          "temporal":BEGIN+"T00:00:00Z,2025-05-31T23:59:59.999Z","page_size":1})
+                          "temporal":start+"T00:00:00Z,"+end_inclusive+"T23:59:59.999Z","page_size":1})
                         hits=r.headers.get("CMR-Hits")
                         if hits is None:raise RuntimeError("Missing CMR-Hits")
                         row={"family":family,"short_name":name,"concept_id":cid,
@@ -94,7 +95,7 @@ if __name__=="__main__":
     a.output.mkdir(parents=True,exist_ok=False)
     h,geoms=get_geometries()
     bounds=unary_union(list(geoms.values())).bounds
-    report=nasa(a.output,bounds) if a.mode=="nasa" else s5p(a.output,a.start,a.end,geoms,bounds)
+    report=nasa(a.output,bounds,a.start,a.end) if a.mode=="nasa" else s5p(a.output,a.start,a.end,geoms,bounds)
     report.update({"geometry_master_sha256":h,"territories":len(geoms),"bounds":bounds})
     (a.output/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False))
     print(json.dumps(report,ensure_ascii=False))
