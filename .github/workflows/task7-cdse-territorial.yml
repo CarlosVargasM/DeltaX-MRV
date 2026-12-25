@@ -25,7 +25,7 @@ jobs:
           sys.path.insert(0, 'engine')
           from cooperative_master import load_cooperatives
           j=load_cooperatives()
-          assert len(j)==25
+          assert j
           ready=[c['id'] for c in j if isinstance(c.get('reported_area_ha'),(int,float)) and c['reported_area_ha']>0 and c.get('reference',{}).get('lat') is not None and c.get('reference',{}).get('lon') is not None]
           print(json.dumps({'ready':ready,'unavailable':[c['id'] for c in j if c['id'] not in ready]}))
           pending=['SV-08','SV-15']

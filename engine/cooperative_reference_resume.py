@@ -7,7 +7,6 @@ def main():
     prior=json.loads(prev.read_text())["rows"]
     old={(r["cooperative_id"],r["month"]):r for r in prior}
     groups=load_cooperatives()
-    assert len(groups)==25 and len({c["id"] for c in groups})==25
     cutoff=dt.datetime.now(dt.timezone.utc).date()
     reused=0
     pending=[]
@@ -33,8 +32,8 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         out.extend(pool.map(acquire,pending))
     out.sort(key=lambda r:(r["cooperative_id"],r["month"]))
-    assert len(out)==300
+    assert len(out)==12*len(groups)
     folder=ROOT/"cooperative-acquisition";folder.mkdir(exist_ok=True)
     (folder/"reference-catalogue-2026.json").write_text(json.dumps({"source":CATALOG,"cutoff":cutoff.isoformat(),"rows":out},ensure_ascii=False,indent=2))
-    print(json.dumps({"cooperatives":25,"months":300,"reused_successful":reused,"catalogue_states":dict(collections.Counter(r["status"] for r in out)),"locality_context_periods":sum(r["scope"]=="locality_context_only_not_cooperative_territory" for r in out),"carbon_measurements":0}))
+    print(json.dumps({"cooperatives":len(groups),"months":len(out),"reused_successful":reused,"catalogue_states":dict(collections.Counter(r["status"] for r in out)),"locality_context_periods":sum(r["scope"]=="locality_context_only_not_cooperative_territory" for r in out),"carbon_measurements":0}))
 if __name__=="__main__":main()

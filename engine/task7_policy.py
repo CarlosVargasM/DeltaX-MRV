@@ -1,6 +1,6 @@
 """Task 7 authorization gate and circular area preparation. No satellite acquisition on import."""
 import hashlib, json, math, os, sqlite3
-from cooperative_master import MASTER_URL, read_master_bytes
+from cooperative_master import MASTER_URL, cooperative_rows, read_master_bytes
 from pathlib import Path
 from urllib.parse import urlsplit
 from pyproj import CRS, Transformer
@@ -55,7 +55,7 @@ def prepare(connection):
     if p["registry"] != MASTER_URL: raise ValueError("Registry reference migration required")
     raw=read_master_bytes()
     digest=hashlib.sha256(raw).hexdigest()
-    roster=json.loads(raw)
+    roster=cooperative_rows(raw)
     if {c["id"] for c in roster}!={f"SV-{i:02d}" for i in range(1,int(p["count"])+1)} or len(roster)!=int(p["count"]): raise ValueError("Invalid roster")
     months=[]
     y,m=map(int,p["start_month"].split("-"))
