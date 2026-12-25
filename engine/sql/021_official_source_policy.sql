@@ -8,4 +8,9 @@ INSERT OR IGNORE INTO source_eligibility_policy VALUES
 ('SE-03','Nonofficial and unverified source proposals','blocked','Do not incorporate as eligible inputs without explicit user approval; preserve historical evidence separately.', '2026-12-01');
 DELETE FROM canopy_reference_parameters WHERE code IN ('CH-01','CH-02','CH-03','CH-04','CH-05');
 UPDATE canopy_reference_parameters SET source_ref='User decision 2026-12-01',criterion='Official authorized height data only; historical height is not proof of current vegetation, species, biomass or zero biomass.' WHERE code='CH-07';
+-- Later explicit user authorizations take precedence over general source policy.
+UPDATE source_eligibility_policy SET criterion='Use official sources and sources explicitly authorized later by the user; verify provenance, permissions, date, resolution and methodology.',decision_date='2026-12-25' WHERE code='SE-02';
+UPDATE source_eligibility_policy SET criterion='Distinguish nonofficial from unverified sources. Explicitly authorized sources are eligible subject to actual technical and legal requirements; preserve historical evidence.',decision_date='2026-12-25' WHERE code='SE-03';
+INSERT OR REPLACE INTO source_eligibility_policy VALUES
+('SE-04','GEDI / ICESat-2 ATL03 ATL08 / CHMv2 / SoilGrids','conditional','Explicitly authorized complementary research sources; verify product identity, provenance, permissions and actual numerical availability. Reuse shared storage without duplication.','2026-12-25');
 COMMIT;
