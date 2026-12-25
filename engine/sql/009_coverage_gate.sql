@@ -27,10 +27,11 @@ INSERT OR IGNORE INTO coverage_gate_parameters VALUES
 ('CG-04','require_full_quality','true','Cloud residual/shadow and radiometry must be validated before verified stock.','1.0'),
 ('CG-05','require_full_unit_for_zero','true','Only independently confirmed absence of living aboveground vegetation across the unit permits zero.','1.0'),
 ('CG-06','require_approved_model','true','No verified biomass or CO2 estimate without a validated applicable model or measurement.','1.0'),
-('CG-07','allow_exploratory_by_default','false','Experimental outputs require explicit opt-in and must be labelled nonverified.','1.0'),
+('CG-07','allow_exploratory_by_default','true','Exploratory outputs are permitted without opt-in and must be labelled nonverified.','1.0'),
 ('CG-08','approved_model_status','none','San Carlos NDVI and six-index models rejected; no approved model registered.','1.0'),
 ('CG-09','unavailable_policy','null','Unknown/missing coverage, cloud or unvalidated model: null, never zero.','1.0'),
 ('CG-10','historical_reference_year','2021','WorldCover historical proxy; no current confirmation or automatic zero.','1.0');
+UPDATE coverage_gate_parameters SET value='true', criterion='Exploratory outputs are permitted without opt-in and must be labelled nonverified.' WHERE code='CG-07';
 CREATE TABLE IF NOT EXISTS coverage_reference_sources (
  code TEXT PRIMARY KEY, source TEXT NOT NULL, spatial_support TEXT NOT NULL, role TEXT NOT NULL, url TEXT NOT NULL
 );
