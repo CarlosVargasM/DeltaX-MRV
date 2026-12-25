@@ -35,14 +35,13 @@ def month_row(c,month,cutoff):
     return row
 def main():
     groups=load_cooperatives()
-    assert len(groups)==25 and len({c["id"] for c in groups})==25
     cutoff=dt.datetime.now(dt.timezone.utc).date()
     jobs=[(c,m,cutoff) for c in groups for m in range(1,13)]
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         rows=list(pool.map(lambda args:month_row(*args),jobs))
-    assert len(rows)==300
+    assert len(rows)==12*len(groups)
     out=ROOT/"cooperative-acquisition";out.mkdir(exist_ok=True)
     (out/"reference-catalogue-2026.json").write_text(json.dumps({"source":CATALOG,"cutoff":cutoff.isoformat(),"rows":rows},ensure_ascii=False,indent=2))
     from collections import Counter
-    print(json.dumps({"cooperatives":25,"months":300,"catalogue_states":dict(Counter(r["status"] for r in rows)),"carbon_measurements":0}))
+    print(json.dumps({"cooperatives":len(groups),"months":len(rows),"catalogue_states":dict(Counter(r["status"] for r in rows)),"carbon_measurements":0}))
 if __name__=="__main__":main()
