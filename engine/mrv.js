@@ -2,10 +2,25 @@
 (function(root){'use strict';
 function createEngine(){
 const R=6371008.8,rad=x=>x*Math.PI/180,finite=x=>typeof x==="number"&&Number.isFinite(x);
-function polygon(g){if(g?.type==="Feature")g=g.geometry;if(g?.type!=="Polygon"||g.coordinates?.length!==1)throw Error("Se requiere Polygon GeoJSON WGS84 sin huecos.");const p=g.coordinates[0];if(p.length<4||p.some(a=>!Array.isArray(a)||a.length!==2||!a.every(finite)||Math.abs(a[0])>180||Math.abs(a[1])>90))throw Error("Vértices inválidos");if(p[0].join()!==p.at(-1).join())throw Error("Anillo no cerrado");const x=p.map(a=>a[0]),y=p.map(a=>a[1]),bbox=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];if(bbox[2]-bbox[0]>=180)throw Error("Cruce antimeridiano no soportado");
+function ring(p){if(p.length<4||p.some(a=>!Array.isArray(a)||a.length!==2||!a.every(finite)||Math.abs(a[0])>180||Math.abs(a[1])>90))throw Error("Vértices inválidos");if(p[0].join()!==p.at(-1).join())throw Error("Anillo no cerrado");const x=p.map(a=>a[0]),y=p.map(a=>a[1]),bbox=[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];if(bbox[2]-bbox[0]>=180)throw Error("Cruce antimeridiano no soportado");
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),on=(a,b,c)=>Math.abs(cross(a,b,c))<1e-12&&c[0]>=Math.min(a[0],b[0])-1e-12&&c[0]<=Math.max(a[0],b[0])+1e-12&&c[1]>=Math.min(a[1],b[1])-1e-12&&c[1]<=Math.max(a[1],b[1])+1e-12;
 for(let i=0;i<p.length-1;i++){if(p[i].join()===p[i+1].join())throw Error("Vértice duplicado");for(let j=i+2;j<p.length-1;j++){if(i===0&&j===p.length-2)continue;const [a,b,c,d]=[p[i],p[i+1],p[j],p[j+1]];if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))throw Error("Autointersección")}}
-let area=0;for(let i=0;i<p.length-1;i++)area+=rad(p[i+1][0]-p[i][0])*(Math.sin(rad(p[i][1]))+Math.sin(rad(p[i+1][1])));const hectares=Math.abs(area)*R*R/2/10000;if(!finite(hectares)||hectares<=0)throw Error("Área inválida");return{geometry:g,bbox,hectares}}
+let area=0;for(let i=0;i<p.length-1;i++)area+=rad(p[i+1][0]-p[i][0])*(Math.sin(rad(p[i][1]))+Math.sin(rad(p[i+1][1])));const hectares=Math.abs(area)*R*R/2/10000;if(!finite(hectares)||hectares<=0)throw Error("Área inválida");return{bbox,hectares}}
+function polygon(g){
+if(g?.type==="Feature")g=g.geometry;
+const polys=g?.type==="Polygon"?[g.coordinates]:g?.type==="MultiPolygon"?g.coordinates:null;
+if(!Array.isArray(polys)||!polys.length)throw Error("Se requiere Polygon o MultiPolygon GeoJSON WGS84");
+let hectares=0,bbox=[Infinity,Infinity,-Infinity,-Infinity];
+for(const p of polys){
+if(!Array.isArray(p)||!p.length)throw Error("Polígono vacío");
+const outer=ring(p[0]);let area=outer.hectares;
+for(const hole of p.slice(1)){const h=ring(hole);if(h.bbox[0]<outer.bbox[0]||h.bbox[1]<outer.bbox[1]||h.bbox[2]>outer.bbox[2]||h.bbox[3]>outer.bbox[3])throw Error("Hueco fuera del polígono");area-=h.hectares}
+if(area<=0)throw Error("Área inválida");hectares+=area;
+bbox=[Math.min(bbox[0],outer.bbox[0]),Math.min(bbox[1],outer.bbox[1]),Math.max(bbox[2],outer.bbox[2]),Math.max(bbox[3],outer.bbox[3])];
+}
+if(bbox[2]-bbox[0]>=180)throw Error("Cruce antimeridiano no soportado");
+return{geometry:g,bbox,hectares}}
+
 function fromBounds(b){if(!Array.isArray(b)||b.length!==4||!b.every(finite)||b[0]>=b[2]||b[1]>=b[3])throw Error("Bounding box inválido");return polygon({type:"Polygon",coordinates:[[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]],[b[0],b[1]]]]})}
 function period(s,e){for(const d of [s,e])if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw Error("Fecha inválida");if(s>e)throw Error("Fechas invertidas");return[s+"T00:00:00Z",e+"T23:59:59Z"]}
 function query(base,p){return base+"?"+Object.entries(p).map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&")}
