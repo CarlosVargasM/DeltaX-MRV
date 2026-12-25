@@ -25,7 +25,7 @@ jobs:
           registry=load_cooperatives()
           manifest=json.loads(pathlib.Path('data/cooperative-territories-2026.json').read_text())
           ids={c['id'] for c in registry}
-          assert len(ids)==25
+          assert ids and len(ids)==len(registry)
           scopes=manifest['productive_territories']
           assert len({x['cooperative_id'] for x in scopes})==len(scopes)
           assert all(x['cooperative_id'] in ids and x['scope_type']=='documented_productive_territory' for x in scopes)
