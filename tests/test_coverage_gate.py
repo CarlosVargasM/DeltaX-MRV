@@ -38,6 +38,12 @@ class CoverageGate(unittest.TestCase):
             self.assertEqual(a["living_agb_t"],0.)
             self.assertIsNone(a["soil_carbon_t"])
         self.assertIsNone(assess_cover("mixed",quality_valid=True,surface_verified=True,whole_unit_verified=True,evidence_refs=["synthetic-only"])["living_agb_t"])
+    def test_evidence_backed_product(self):
+        a=assess_cover("bare_soil",quality_valid=True,surface_verified=True,whole_unit_verified=True,evidence_refs=["synthetic-only"])
+        self.assertEqual(verified_product_status(a)["biomass_t"],0.)
+        self.assertEqual(verified_product_status(a)["status"],"confirmed_zero_living_agb")
+        self.assertIsNone(verified_product_status({"status":"validated_estimate","living_agb_t":5,"living_agb_co2_stock_t":8})["biomass_t"])
+        self.assertIsNone(verified_product_status({"status":"validated_estimate","living_agb_t":-1,"living_agb_co2_stock_t":8,"evidence_refs":["synthetic-only"]})["biomass_t"])
     def test_block(self):
         require_research_opt_in(False)
         self.assertEqual(next(r for r in load()['coverage_gate_parameters'] if r['code']=='CG-07')['value'],'true')
