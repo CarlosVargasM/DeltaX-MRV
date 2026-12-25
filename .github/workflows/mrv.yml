@@ -18,6 +18,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Download the canonical master once
+        run: |
+          for name in Cooperatives Geometries; do
+            curl -fsSL --retry 6 --retry-delay 5 --max-time 60 -o "$RUNNER_TEMP/master-$name.json" "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/main/engine/DeltaX-Master-$name.json"
+          done
+          echo "DELTAX_MASTER_COOPERATIVES_PATH=$RUNNER_TEMP/master-Cooperatives.json" >> "$GITHUB_ENV"
+          echo "DELTAX_MASTER_GEOMETRIES_PATH=$RUNNER_TEMP/master-Geometries.json" >> "$GITHUB_ENV"
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
   live-ftw:
     needs: unit
