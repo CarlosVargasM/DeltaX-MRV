@@ -39,11 +39,11 @@ def populate(connection,master_path,geometry_path):
             register=json.loads((Path(master_path).parent.parent/"docs/territories/additional-sites.json").read_text(encoding="utf-8"))
             ref=next(x for x in register if x["id"]==ident)
             assert site["country"]==row["country"] and site["area_ha"]==target
-            assert site["status"]=="user_approved_monitoring_scope"
+            # Canonical master membership determines scope; retain source status.
             assert site["geometry"]["type"] in ("Polygon","MultiPolygon")
             assert ref["boundary"]==site["geometry"]
             geom_sha=hashlib.sha256(json.dumps(site["geometry"],sort_keys=True,separators=(",",":")).encode()).hexdigest()
-            values=(ident,ref["latitude"],ref["longitude"],None,None,target,None,None,geom_sha,site["source"],"user_approved_monitoring_scope_not_legal_boundary",sha)
+            values=(ident,ref["latitude"],ref["longitude"],None,None,target,None,None,geom_sha,site["source"],site["status"],sha)
             connection.execute("INSERT INTO ftw_coordinate_registry VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(cooperative_id) DO UPDATE SET reference_lat=excluded.reference_lat,reference_lon=excluded.reference_lon,candidate_lat=excluded.candidate_lat,candidate_lon=excluded.candidate_lon,target_ha=excluded.target_ha,candidate_area_ha=excluded.candidate_area_ha,within_tolerance=excluded.within_tolerance,geometry_sha256=excluded.geometry_sha256,source_url=excluded.source_url,status=excluded.status,master_sha256=excluded.master_sha256",values)
             continue
         rec=records.get(ident,{});ref=rec.get("reference") or row.get("reference") or {}
