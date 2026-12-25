@@ -33,6 +33,14 @@ def summary(classes,blocked,inside,resolution_m):
 def require_research_opt_in(allowed=None):
     # Compatibility entry point: research is permitted without opt-in.
     return None
-def verified_product_status():
+def verified_product_status(assessment=None):
+    # Accept the output of biomass_cover.assess_cover; never infer zero from missing data.
+    if assessment is not None:
+        import math
+        biomass=assessment.get("living_agb_t")
+        co2=assessment.get("living_agb_co2_stock_t")
+        status=assessment.get("status")
+        if status in ("validated_estimate","confirmed_zero_living_agb") and assessment.get("evidence_refs") and all(isinstance(v,(int,float)) and math.isfinite(v) and v>=0 for v in (biomass,co2)):
+            return {"status":status,"approved_model":P["approved_model_status"],"biomass_t":biomass,"co2_stock_t":co2}
     return {"status":"blocked","reason":"No independently validated pixel coverage, vegetation type and applicable approved biomass model",
             "approved_model":P["approved_model_status"],"biomass_t":None,"co2_stock_t":None}
