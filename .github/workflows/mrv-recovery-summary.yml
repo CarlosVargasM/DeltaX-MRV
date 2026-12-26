@@ -1,0 +1,50 @@
+name: MRV recovery summary and catalog test
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/mrv-recovery-summary.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17941550835/zip" > report.zip
+          unzip -q report.zip
+          python - <<'PY'
+          import json,collections
+          r=json.load(open('inventory.json'))
+          files=[(a,f) for a in r for f in a['files']]
+          hashes=collections.Counter(f['sha256'] for a,f in files)
+          print(json.dumps({'artifacts':len(r),'sqlite_files':len(files),'unique_hashes':len(hashes),'duplicate_copies':len(files)-len(hashes),'integrity_failures':[a['id'] for a,f in files if f['integrity']!=[['ok']]],'download_errors':[a for a in r if 'error' in a]},indent=2))
+          for a,f in files:
+              print(a['id'],a['name'],f['sha256'],json.dumps({k:{x:v[x] for x in ('rows','range') if x in v} for k,v in f['tables'].items()}))
+          PY
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install fastapi shapely
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16785015973/zip" > db.zip
+          unzip -q db.zip -d recovered
+          python - <<'PY'
+          import os, pathlib, sqlite3, json, sys
+          sys.path.insert(0,'engine')
+          import satellite_archive_api as api
+          p=next(p for p in pathlib.Path('recovered').rglob('*') if p.is_file() and p.open('rb').read(16)==b'SQLite format 3\x00')
+          os.environ['DELTAX_SATELLITE_DB']=str(p)
+          result=api.collections()
+          print('CATALOG',json.dumps(result))
+          assert result['collections']
+          with sqlite3.connect(p) as db:
+              row=db.execute("select observed_start,footprint_geojson from acquisitions where footprint_geojson is not null limit 1").fetchone()
+          assert row
+          req=api.Search(collections=['*'],datetime='1900-01-01T00:00:00Z/2100-01-01T00:00:00Z',intersects=json.loads(row[1]))
+          found=api.search(req)
+          print('SEARCH',found['numberMatched'],sorted({f['collection'] for f in found['features']}))
+          assert found['numberMatched']>0
+          PY
