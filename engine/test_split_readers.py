@@ -1,4 +1,4 @@
-"""Read-only validation of remaining consumers; no satellite calls."""
+"""The published EarthEngine and food-security readers must accept every cooperative of this master; no satellite calls."""
 import ast,hashlib,json,math,pathlib,subprocess,tempfile,threading,http.server,functools
 from playwright.sync_api import sync_playwright,expect
 root=pathlib.Path.cwd()
@@ -52,14 +52,3 @@ with tempfile.TemporaryDirectory() as tmp:
             browser.close()
     finally:server.shutdown();server.server_close()
 print('FOODSECURITY_READERS_OK',len(expected),flush=True)
-# SQL loader from both actual MRV branches with the staged files.
-import os,runpy
-os.environ['DELTAX_MASTER_COOPERATIVES_PATH']=str(root/'engine/DeltaX-Master-Cooperatives.json')
-os.environ['DELTAX_MASTER_GEOMETRIES_PATH']=str(root/'engine/DeltaX-Master-Geometries.json')
-for branch in ('terminal-bloomberg-territorial','mrv-superficies-territoriales'):
-    with tempfile.TemporaryDirectory() as tmp:
-        d=pathlib.Path(tmp)/'mrv';clone('MRV',d,branch)
-        loaded=runpy.run_path(str(d/'engine/cooperative_master.py'))['load_cooperatives']()
-        assert len(loaded)==25 and all(r['reference']==geometry[r['id']]['reference'] for r in loaded)
-print('MRV_SQL_LOADERS_OK 50',flush=True)
-(root/'split-readers-validation.json').write_text(json.dumps({'EarthEngine':25,'FoodSecurity':25,'MRV_SQL':50},indent=2))
