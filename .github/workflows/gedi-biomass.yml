@@ -1,0 +1,43 @@
+name: GEDI biomass of the master territories
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 6 9 * *'  # Only the NASA files published since the previous run
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gedi-biomass.yml', 'engine/gedi_biomass_territories.py', 'engine/DeltaX-Master-Geometries.json']
+permissions:
+  contents: write
+concurrency:
+  group: gedi-biomass
+  cancel-in-progress: false
+jobs:
+  biomass:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'earthaccess>=0.14,<1'
+      - run: python tests/test_gedi_biomass_territories.py
+      - name: Read the NASA files not read before
+        shell: bash
+        env:
+          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
+          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          python engine/gedi_biomass_territories.py --out data/gedi-biomass/territories.json 2>&1 | tee run.log || { tail -n 5 run.log | cut -c1-300 | sed 's/^/::error::/'; exit 1; }
+          tail -n 30 run.log | grep -E '^[A-Z]{2}-|failed' | cut -c1-250 | tail -n 9 | sed 's/^/::notice::/'
+      - name: Publish the measurements
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/gedi-biomass
+          git diff --cached --quiet && exit 0
+          git commit -m "Update GEDI biomass of the master territories"
+          git pull --rebase origin main
+          git push origin HEAD:main
