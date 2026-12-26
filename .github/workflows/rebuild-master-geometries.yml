@@ -1,5 +1,15 @@
-name: Rebuild canonical FTW geometries
+name: Evaluate a rebuild of the FTW geometries
+# Experiment only: it has no permission to write and its result is a downloadable candidate.
+# The official master changes only by a decision of the project owner.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rebuild-master-geometries.yml'
+      - 'engine/rebuild_master_geometries.py'
+      - 'engine/geometry_candidate.py'
+      - 'engine/optimize_ftw.py'
+      - 'engine/select_parcels.py'
   workflow_dispatch:
 concurrency:
   group: canonical-ftw-geometries
@@ -38,10 +48,10 @@ jobs:
     needs: extract
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -53,32 +63,16 @@ jobs:
           path: extracted
       - name: Validate and consolidate with SQL run record
         run: python engine/rebuild_master_geometries.py consolidate --input extracted --output results
+      - name: Compare the candidate with the official master
+        run: python engine/geometry_candidate.py --candidate results/DeltaX-Master-Geometries.json --output results
+      - name: Confirm that the official masters did not change
+        if: always()
+        run: git diff --exit-code -- engine/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: DeltaX-Master-Geometries-evidence
+          name: ftw-geometry-candidate
           path: |
             results/
             extracted/geojson/
           if-no-files-found: error
-      - name: Publish geometry master
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git fetch origin main
-          git switch --detach origin/main
-          python - <<'PY'
-          import json,hashlib
-          from pathlib import Path
-          r=json.loads(Path('results/DeltaX-Master-Geometries.json').read_text())
-          m=Path('engine/DeltaX-Master-Cooperatives.json').read_bytes()
-          assert r['master_sha256']==hashlib.sha256(m).hexdigest(), 'Master changed during extraction'
-          assert set(r['cooperatives'])=={x['id'] for x in json.loads(m) if x.get('entity_type')!='monitoring_site'}
-          assert r['validated']==r['total'], 'Incomplete geometries: evidence retained, previous master preserved'
-          PY
-          python engine/sync_ftw_coordinates.py --geometry results/DeltaX-Master-Geometries.json --output synchronized
-          cp synchronized/DeltaX-Master-Geometries.json engine/DeltaX-Master-Geometries.json
-          # Git keeps every previous version of the master; the run evidence is in the workflow artifact.
-          git add engine/DeltaX-Master-Geometries.json
-          git commit -m "Publish FTW geometry master for run ${GITHUB_RUN_ID}"
-          git push origin HEAD:main

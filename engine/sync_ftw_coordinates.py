@@ -5,6 +5,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 from ftw_coordinate_registry import populate,STATUS,unlinked_territories
 from rebuild_master_geometries import area_and_validate
+from geometry_candidate import isolated
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def sync(master,geometry,out):
@@ -52,4 +53,4 @@ def sync(master,geometry,out):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--master",type=Path,default=Path("engine/DeltaX-Master-Cooperatives.json"));p.add_argument("--geometry",type=Path,default=Path("engine/DeltaX-Master-Geometries.json"));p.add_argument("--output",type=Path,required=True)
-    a=p.parse_args();sync(a.master,a.geometry,a.output)
+    a=p.parse_args();sync(a.master,a.geometry,isolated(a.output))
