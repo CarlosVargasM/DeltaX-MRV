@@ -22,7 +22,7 @@ jobs:
   live-sentinel:
     needs: unit
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +33,7 @@ jobs:
         run: |
           python engine/master_aoi.py --parcels 10 --out smoke-aoi.geojson
       - name: Read real satellite pixels and compute NDVI
-        run: python engine/sentinel_ndvi.py --aoi smoke-aoi.geojson --start 2026-04-01 --end 2026-04-30 --max-scenes 3 --out ndvi-report.json
+        run: python engine/sentinel_ndvi.py --aoi smoke-aoi.geojson --start 2026-04-01 --end 2026-04-30 --out ndvi-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,7 +77,7 @@ jobs:
           python engine/lidar.py --aoi smoke-aoi.geojson --start 2024-01-01 --end 2026-04-30 --product ATL08_V7 --out atl08-catalog.json
       - name: Compute six real spectral indicators
         if: always()
-        run: python engine/sentinel_indices.py --aoi smoke-aoi.geojson --start 2026-01-01 --end 2026-04-30 --max-scenes 5 --out spectral-report.json
+        run: python engine/sentinel_indices.py --aoi smoke-aoi.geojson --start 2026-04-01 --end 2026-04-30 --out spectral-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

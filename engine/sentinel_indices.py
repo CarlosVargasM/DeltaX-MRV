@@ -3,6 +3,7 @@ Each index uses its native limiting grid (10 or 20 m).
 No index is a carbon or LAI measurement.
 """
 import argparse, json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -117,7 +118,7 @@ def main():
     aoi=geometry(json.loads(Path(a.aoi).read_text()))
     scenes=discover(aoi,a.start,a.end,limit=100)
     scenes.sort(key=lambda x:x["properties"].get("eo:cloud_cover") if isinstance(x["properties"].get("eo:cloud_cover"),(int,float)) else 101)
-    results=[process(x,aoi,a.min_coverage) for x in scenes[:a.max_scenes]]
+    with ThreadPoolExecutor(6) as pool:results=list(pool.map(lambda x:process(x,aoi,a.min_coverage),scenes[:a.max_scenes]))
     report={"type":"spectral_indicators_not_carbon","source":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
         "aoi":aoi,"start":a.start,"end":a.end,"scl_allowed":list(SCL_ALLOWED),"min_coverage":a.min_coverage,
         "coverage_threshold_note":"Configurable preliminary screen, not certification or proof of representativeness.",
