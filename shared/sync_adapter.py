@@ -25,7 +25,6 @@ CONTEXT = {
     "DeltaX-Satellite": [""],
     "DeltaX-SocialImpact": ["credit"],
     "DeltaX-Territory3D": [""],
-    "DeltaX-Translator": [""],
 }
 
 
