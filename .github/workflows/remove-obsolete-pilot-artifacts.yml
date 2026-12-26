@@ -1,0 +1,31 @@
+name: Remove obsolete pilot backups
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/remove-obsolete-pilot-artifacts.yml']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in 16708381031:step13-native-pilot-2026-08 15721249690:pilot10-recent-sql-results 15675388906:pilot10-recent-sql-results; do
+            id=${pair%:*}
+            expected=${pair#*:}
+            actual=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" --jq .name)
+            test "$actual" = "$expected"
+          done
+          for id in 16708381031 15721249690 15675388906; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            echo "Deleted $id"
+          done
+          for id in 16708381031 15721249690 15675388906; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" > /tmp/check 2>/tmp/error; then exit 1; fi
+            grep -q '404' /tmp/error
+            echo "Verified absent $id"
+          done
