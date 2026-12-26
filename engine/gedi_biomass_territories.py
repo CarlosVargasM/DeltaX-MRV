@@ -1,4 +1,9 @@
-"""Biomass measured by the GEDI laser inside every territory of the master (NASA GEDI L4A version 3).
+"""Biomass measured by the GEDI laser inside every territory of the master (NASA GEDI L4A version 2.1).
+
+Version 3 is not used: NASA reported on 25-09-2026 that its predictions for the broadleaf forests of the
+South American region, which includes Central America, are wrong and must not be used, and that version 2 is
+not affected (https://forum.earthdata.nasa.gov/viewtopic.php?t=8261). Leaving those strata out would keep
+only grass and shrub and give a biomass that is far too low.
 
 Each NASA file is read once for all the territories that it may cross and then deleted; only the
 footprints that pass the quality rules of config are kept, as numbers. The identifiers of the files
@@ -15,7 +20,8 @@ from shapely.geometry import mapping
 from shapely.ops import unary_union
 from master_aoi import ROOT,geometry_sha256,territory_polygons
 
-PRODUCT="GEDI_L4A_V3"
+PRODUCT="GEDI_L4A_V2_1"
+NAME="NASA GEDI L4A version 2.1"
 HOSTS=(".nasa.gov",".ornl.gov",".nsidc.org")
 FIRST="2019-04-01"
 FIELDS={"date":lambda r:r["acquisition_datetime"][:10],"lon":lambda r:round(r["lon"],6),"lat":lambda r:round(r["lat"],6),
@@ -48,7 +54,7 @@ def run(territories,previous,find,download,extract,batch=8):
             for granule,files,error in download([g for g,_ in jobs[start:start+batch]],folder,HOSTS):
                 try:
                     if error is not None:raise error
-                    found={i:[[f(r) for f in FIELDS.values()] for file in files for r in extract(file,mapping(territories[i][0]),version=3)["footprints"]] for i in part[granule["id"]]}
+                    found={i:[[f(r) for f in FIELDS.values()] for file in files for r in extract(file,mapping(territories[i][0]),version=2)["footprints"]] for i in part[granule["id"]]}
                 except Exception as exc:
                     failed[granule["id"]]=type(exc).__name__;continue
                 for ident,rows in found.items():
@@ -72,9 +78,10 @@ def main():
     ids=[r["id"] for r in json.loads((ROOT/"engine/DeltaX-Master-Cooperatives.json").read_text(encoding="utf-8"))] if a.territory==["all"] else a.territory
     territories={i:(unary_union(territory_polygons(i)[1]),geometry_sha256(i,master)) for i in ids}
     result=json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else {"territories":{}}
+    if result.get("product")!=NAME:result={"territories":{}}  # another version of the product is never mixed
     done,failed,total=run(territories,result["territories"],lambda aoi:discover(mapping(aoi),a.start,a.end,PRODUCT)["granules"],download_originals,extract)
-    result={"schema":"deltax.gedi-biomass/1","product":"NASA GEDI L4A version 3","doi":"https://doi.org/10.3334/ORNLDAAC/2508","updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "footprint_columns":list(FIELDS),"warning":"Mean of the points crossed by the laser, not an inventory of the territory nor an annual capture.","granules_failed":failed,
+    result={"schema":"deltax.gedi-biomass/1","product":NAME,"doi":"https://doi.org/10.3334/ORNLDAAC/2056","updated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "footprint_columns":list(FIELDS),"warning":"Mean of the points crossed by the laser, not an inventory of the territory nor an annual capture.","version_note":"Version 3 is excluded by the NASA alert of 25-09-2026 on broadleaf forests of the South American region: https://forum.earthdata.nasa.gov/viewtopic.php?t=8261","granules_failed":failed,
         "territories":{**result["territories"],**done}}
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(result,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n",encoding="utf-8")
     for i,r in done.items():print(i,{k:v for k,v in r.items() if k not in ("footprints","granules_read","geometry_sha256")})
