@@ -1,6 +1,7 @@
 """Task 7 authorization gate and circular area preparation. No satellite acquisition on import."""
 import hashlib, json, math, os, sqlite3
 from cooperative_master import MASTER_URL, cooperative_rows, read_master_bytes
+from urllib.request import urlopen
 from pathlib import Path
 from urllib.parse import urlsplit
 from pyproj import CRS, Transformer
@@ -8,6 +9,7 @@ from shapely.geometry import Polygon, mapping
 from shapely.ops import transform
 
 ROOT = Path(__file__).resolve().parents[1]
+GEOMETRY_URL = MASTER_URL.replace("DeltaX-Master-Cooperatives.json","DeltaX-Master-Geometries.json")
 def policy(connection=None):
     own = connection is None
     if own:
@@ -16,7 +18,7 @@ def policy(connection=None):
         initialize(connection)
     try:
         p = dict(connection.execute("SELECT parameter,value FROM task7_policy"))
-        if (p["version"],p["source"],p["collection"],p["eligible_scl"],p["fallback"]) != ("2026-12-09-v2","CDSE","sentinel-2-l2a","4","forbidden"):
+        if (p["version"],p["source"],p["collection"],p["eligible_scl"],p["fallback"]) != ("2026-12-26-v3","CDSE","sentinel-2-l2a","4","forbidden"):
             raise ValueError("Unauthorized Task 7 policy")
         return p
     finally:
@@ -50,12 +52,22 @@ def circle(lat,lon,ha,p):
     geo=transform(Transformer.from_crs(crs,"EPSG:4326",always_xy=True).transform,poly)
     return radius,json.dumps(mapping(geo),allow_nan=False)
 
+def read_geometry_bytes():
+    """Canonical geometry master, which holds the reference point of each cooperative."""
+    path=os.environ.get("DELTAX_MASTER_GEOMETRIES_PATH")
+    local=Path(__file__).with_name("DeltaX-Master-Geometries.json")
+    if path or local.is_file(): return Path(path or local).read_bytes()
+    with urlopen(GEOMETRY_URL,timeout=30) as response: return response.read()
+
 def prepare(connection):
     p=policy(connection)
     if p["registry"] != MASTER_URL: raise ValueError("Registry reference migration required")
+    if p["reference_registry"] != GEOMETRY_URL: raise ValueError("Coordinate reference migration required")
     raw=read_master_bytes()
     digest=hashlib.sha256(raw).hexdigest()
     roster=cooperative_rows(raw)
+    raw_geometry=read_geometry_bytes(); reference_digest=hashlib.sha256(raw_geometry).hexdigest()
+    records=json.loads(raw_geometry)["cooperatives"]
     if {c["id"] for c in roster}!={f"SV-{i:02d}" for i in range(1,int(p["count"])+1)} or len(roster)!=int(p["count"]): raise ValueError("Invalid roster")
     months=[]
     y,m=map(int,p["start_month"].split("-"))
@@ -64,14 +76,15 @@ def prepare(connection):
         y,m=(y+1,1) if m==12 else (y,m+1)
     with connection:
         for c in roster:
-            ref=c.get("reference") or {}; lat,lon=ref.get("lat"),ref.get("lon")
-            ha=c.get("reported_area_ha"); radius=geo=None
+            rec=records.get(c["id"]) or {}; ha=c.get("reported_area_ha"); radius=geo=None
+            if rec and (rec["cooperative_id"]!=c["id"] or rec["target_ha"]!=ha): raise ValueError("Geometry reference mismatch")
+            ref=rec.get("reference") or {}; lat,lon=ref.get("lat"),ref.get("lon")
             if not isinstance(ha,(int,float)) or not math.isfinite(ha) or ha<=0: status="missing_area"
             elif not isinstance(lat,(int,float)) or not isinstance(lon,(int,float)) or not (-90<lat<90 and -180<=lon<=180): status="missing_coordinates"
             else: status="ready"; radius,geo=circle(lat,lon,ha,p)
-            old=connection.execute("SELECT registry_sha256 FROM task7_areas WHERE cooperative_id=?",(c["id"],)).fetchone()
-            if old and old[0]!=digest: raise ValueError("Registry changed; retain prior scope version separately")
-            connection.execute("INSERT OR IGNORE INTO task7_areas VALUES(?,?,?,?,?,?,?,?,?)",(c["id"],lat,lon,ha,radius,geo,ref.get("scope"),digest,status))
+            old=connection.execute("SELECT registry_sha256,reference_sha256 FROM task7_areas WHERE cooperative_id=?",(c["id"],)).fetchone()
+            if old and old!=(digest,reference_digest): raise ValueError("Registry changed; retain prior scope version separately")
+            connection.execute("INSERT OR IGNORE INTO task7_areas(cooperative_id,lat,lon,area_ha,radius_m,geometry_json,reference_scope,registry_sha256,status,reference_sha256) VALUES(?,?,?,?,?,?,?,?,?,?)",(c["id"],lat,lon,ha,radius,geo,ref.get("scope"),digest,status,reference_digest))
             connection.executemany("INSERT OR IGNORE INTO task7_monthly(cooperative_id,month,status) VALUES(?,?,?)",[(c["id"],m,"pending_processing" if status=="ready" else status) for m in months])
     return dict(connection.execute("SELECT status,COUNT(*) FROM task7_areas GROUP BY status"))
 
