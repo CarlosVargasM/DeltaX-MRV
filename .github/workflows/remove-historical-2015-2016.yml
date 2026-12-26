@@ -25,13 +25,12 @@ jobs:
             gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
             echo "Deleted annual artifact $id"
           done < ids
-          if gh release view mrv-historical-recovery --json assets > release.json; then
+          gh release view mrv-historical-recovery --repo "$GITHUB_REPOSITORY" --json assets > release.json
             jq -r '.assets[].name | select(test("^MRV-historical-201[5-9]\\."))' release.json > assets
             while read -r asset; do
-              gh release delete-asset mrv-historical-recovery "$asset" --yes
+              gh release delete-asset mrv-historical-recovery --repo "$GITHUB_REPOSITORY" "$asset" --yes
               echo "Deleted recovered asset $asset"
             done < assets
-            gh release view mrv-historical-recovery --json assets | jq -e '[.assets[].name | select(test("^MRV-historical-201[5-9]\\."))] | length == 0'
-          fi
+            gh release view mrv-historical-recovery --repo "$GITHUB_REPOSITORY" --json assets | jq -e '[.assets[].name | select(test("^MRV-historical-201[5-9]\\."))] | length == 0'
           gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.name | test("^historical-native-201[5-9]$"))) | .id' > remaining
           test ! -s remaining
