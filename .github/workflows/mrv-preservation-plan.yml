@@ -1,0 +1,40 @@
+name: MRV unique SQL preservation inventory
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/mrv-preservation-plan.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17941550835/zip" > report.zip
+          unzip -q report.zip
+          python - <<'PY'
+          import json,collections,subprocess,os
+          r=json.load(open('inventory.json'))
+          groups={}
+          for a in r:
+              for f in a['files']:
+                  assert f['integrity']==[['ok']]
+                  g=groups.setdefault(f['sha256'],{'sha256':f['sha256'],'copies':[],'tables':{k:v['rows'] for k,v in f['tables'].items()},'ranges':{k:v['range'] for k,v in f['tables'].items() if 'range' in v}})
+                  g['copies'].append({'id':a['id'],'name':a['name'],'member':f['member']})
+          for g in groups.values():
+              g['copies'].sort(key=lambda x:x['id'],reverse=True)
+              c=g['copies'][0]
+              meta=json.loads(subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{c['id']}"]))
+              g['artifact_bytes']=meta['size_in_bytes']
+              g['classification']='pilot-review' if any('pilot' in x['name'] for x in g['copies']) else 'native-schema' if 'satellite_observations' in g['tables'] else 'other-schema'
+              print(g['classification'],c['id'],c['name'],g['artifact_bytes'],g['tables'].get('satellite_observations'),g['ranges'],flush=True)
+          print('SUMMARY',len(groups),sum(g['artifact_bytes'] for g in groups.values()),dict(collections.Counter(g['classification'] for g in groups.values())))
+          open('preservation-inventory.json','w').write(json.dumps(list(groups.values()),indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mrv-preservation-inventory
+          path: preservation-inventory.json
