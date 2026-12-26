@@ -4,7 +4,7 @@ on:
     branches: [fix/mrv-dynamic-archive-catalog]
     paths: ['.github/workflows/restore-recovered-regression.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     strategy:
