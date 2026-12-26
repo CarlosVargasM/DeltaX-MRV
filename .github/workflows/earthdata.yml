@@ -5,6 +5,9 @@ on:
       territory:
         description: Territory of the DeltaX-MRV master; the first cooperative when empty
         type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/earthdata.yml', 'engine/earthdata_lidar.py']
 permissions:
   contents: read
   actions: read
@@ -38,7 +41,14 @@ jobs:
           EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
-          python engine/earthdata_lidar.py --parcels input/selected-parcels.geojson --product ${{ matrix.product }} --out lidar-${{ matrix.product }}.json
+          status=0; python engine/earthdata_lidar.py --parcels input/selected-parcels.geojson --product ${{ matrix.product }} --out lidar-${{ matrix.product }}.json || status=$?
+          python - <<'PY'
+          import json
+          r = json.load(open('lidar-${{ matrix.product }}.json'))
+          kept = {k: v for k, v in r.items() if isinstance(v, (str, int, float))}
+          print('::' + ('notice' if r.get('results') else 'warning') + '::' + json.dumps({**kept, 'granules': len(r.get('granules', [])), 'results': len(r.get('results', []))}))
+          PY
+          exit $status
       - uses: actions/upload-artifact@v4
         if: always()
         with:
