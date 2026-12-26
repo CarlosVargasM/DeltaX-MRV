@@ -14,6 +14,8 @@ from lidar import discover
 from lidar_storage import download_originals
 P={r["parameter"]:r["value"] for r in load()["atl08_read_parameters"]}
 CITATION="Neuenschwander et al. (2025), ATLAS/ICESat-2 L3A Land and Vegetation Height, Version 7, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL08.007"
+from master_aoi import parcel_collection
+
 def value(ds,index):
     v=float(ds[index])
     for key in ("_FillValue","missing_value"):
@@ -54,8 +56,8 @@ def extract(path,geoms,ids):
                 rows.append({"file":Path(path).name,"beam":b,"parent_index":int(a),"geosegment_index":int(k)+1,"lat":float(lat[a,k]),"lon":float(lon[a,k]),"parcel_ids":[ids[int(t)] for t in matches],"height_m":height,"canopy_flag":cf,"terrain_flag":tf,"parent_100m":parent,"status":"retained_flagged" if reasons else "preliminary_candidate","quality_pass":not reasons,"reasons":reasons,"verified_height_m":None,"verified_biomass_t":None})
     return rows,schema
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--start",required=True);p.add_argument("--end",required=True);p.add_argument("--parcels",default="data/demo/parcel-indicators.geojson");a=p.parse_args()
-    fs=json.loads(Path(a.parcels).read_text())["features"];geoms=[shape(f["geometry"]) for f in fs];ids=[str(f["id"]) for f in fs]
+    p=argparse.ArgumentParser();p.add_argument("--start",required=True);p.add_argument("--end",required=True);p.add_argument("--parcels",help="GeoJSON of parcels; the master is read by default");p.add_argument("--territory",help="Identifier of the master");a=p.parse_args()
+    fs=(json.loads(Path(a.parcels).read_text()) if a.parcels else parcel_collection(a.territory))["features"];geoms=[shape(f["geometry"]) for f in fs];ids=[str(f["id"]) for f in fs]
     report={"citation":CITATION,"product":"ATL08 V7","retrieved_utc":datetime.now(timezone.utc).isoformat(),"start":a.start,"end":a.end,"parcel_count":len(fs),"native_along_track_m":20,"authentication":"pending","granules":[],"rows":[],"verified_biomass_t":None}
     try:
         if not os.environ.get("EARTHDATA_TOKEN"):raise RuntimeError("missing token")

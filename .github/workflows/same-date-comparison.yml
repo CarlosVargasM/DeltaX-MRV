@@ -1,8 +1,14 @@
 name: Same calendar date comparison
 on:
-  push:
-    paths: ['.github/workflows/same-date-comparison.yml']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
+      observations_run:
+        description: Run of "Five-year monthly H3 measurement" for the same territory
+        type: string
+        required: true
 permissions:
   contents: read
   actions: read
@@ -15,19 +21,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46331098566
+          run-id: ${{ inputs.observations_run }}
           pattern: monthly-*
           path: observations
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46313220099
-          name: selected-parcels-200ha
-          path: input
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - name: Read the parcels of the territory from the master
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
       - run: python engine/same_date_comparison.py --observations observations --parcels input/selected-parcels.geojson --out-dir results
       - uses: actions/upload-artifact@v4
         if: always()

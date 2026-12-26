@@ -153,7 +153,7 @@ def run(features,start,end,max_scenes,min_coverage,shard,shards,map_dir=None):
             reports.append({"parcel_id":pid,"selection_order":p.get("selection_order"),"area_ha":p.get("computed_area_ha"),
                 "distance_m":p.get("distance_to_field_m"),"indices":best[pid],"candidate_scene_count":len(candidates),
                 "status":"FTW_candidate_not_verified"})
-        print(json.dumps({"cluster":key,"parcels":len(group),"candidate_scenes":len(candidates),"processed":min(max_scenes,len(candidates))}),flush=True)
+        print(json.dumps({"cluster":key,"parcels":len(group),"candidate_scenes":len(candidates),"processed":len(candidates[:max_scenes])}),flush=True)
     return {"source":STAC,"collection":COLLECTION,"start":start,"end":end,"min_coverage":min_coverage,"min_valid_pixels":5,"shard":shard,
             "results":reports,"scenes":scenes_used,"errors":errors}
 
@@ -161,10 +161,10 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--parcels",required=True);p.add_argument("--start",required=True);p.add_argument("--end",required=True)
     p.add_argument("--shard",type=int,default=0);p.add_argument("--shards",type=int,default=1)
-    p.add_argument("--max-scenes",type=int,default=3);p.add_argument("--min-coverage",type=float,default=.70)
+    p.add_argument("--max-scenes",type=int,help="Every available scene by default");p.add_argument("--min-coverage",type=float,default=.70)
     p.add_argument("--out",required=True);p.add_argument("--map-dir")
     a=p.parse_args();data=json.loads(Path(a.parcels).read_text())
-    if not 0<=a.shard<a.shards or not 1<=a.max_scenes<=20: p.error("Invalid shard or scenes")
+    if not 0<=a.shard<a.shards or (a.max_scenes is not None and a.max_scenes<1): p.error("Invalid shard or scenes")
     r=run(data["features"],a.start,a.end,a.max_scenes,a.min_coverage,a.shard,a.shards,a.map_dir)
     Path(a.out).write_text(json.dumps(r,allow_nan=False))
     print("Processed parcels:",len(r["results"]),flush=True)

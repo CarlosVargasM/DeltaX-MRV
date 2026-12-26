@@ -8,10 +8,12 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 import gedidb as gdb
 from biomass_freshness import assess_gedi
+from master_aoi import parcel_collection
+import os
 
 def main():
     out=Path("gedi-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
+    fs=parcel_collection(os.environ.get("TERRITORY") or None)["features"]
     geoms=[shape(f["geometry"]) for f in fs];tree=STRtree(geoms);u=unary_union(geoms)
     target=date(2026,11,30);start=target-timedelta(days=30)
     # Slight buffer: allow reference points near the site for later calibration, never label them in-parcel.

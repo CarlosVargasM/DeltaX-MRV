@@ -1,8 +1,10 @@
 name: Authenticated NASA LiDAR
 on:
-  push:
-    paths: ['.github/workflows/earthdata.yml']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
 permissions:
   contents: read
   actions: read
@@ -15,16 +17,14 @@ jobs:
         product: [GEDI_L4A_V3, ATL08_V7]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46313220099
-          name: selected-parcels-200ha
-          path: input
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'earthaccess>=0.14,<1'
+      - name: Read the parcels of the territory from the master
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
       - name: Verify secret names without revealing values
         env:
           EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}

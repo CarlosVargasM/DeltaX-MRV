@@ -11,9 +11,12 @@ from parameters import load
 P={r["parameter"]:r["value"] for r in load()["radar_source_parameters"]}
 MPC=P["mpc_stac"]
 CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
+from master_aoi import parcel_collection
+import os
+
 def main():
     out=Path("radar-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
+    fs=parcel_collection(os.environ.get("TERRITORY") or None)["features"]
     f=fs[0];geo=f["geometry"];target=date(2026,11,30);start=target-timedelta(days=int(P["pilot_max_age_days"]))
     report={"parcel_id":f["id"],"target":str(target),"start":str(start),"status":"not_measured","catalogs":{},"warning":"Radar backscatter is a structural predictor, not direct biomass. No validated model or verified stock."}
     try:

@@ -1,8 +1,10 @@
 name: NASA POWER parcel climate
 on:
-  push:
-    paths: ['.github/workflows/climate.yml']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
 permissions:
   contents: read
   actions: read
@@ -12,16 +14,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46313220099
-          name: selected-parcels-200ha
-          path: input
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Read the parcels of the territory from the master
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
       - run: python engine/parcel_climate.py --parcels input/selected-parcels.geojson --start 2025-01-01 --end 2026-04-30 --out-dir climate
       - uses: actions/upload-artifact@v4
         if: always()
