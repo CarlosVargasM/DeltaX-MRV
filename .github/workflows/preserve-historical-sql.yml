@@ -1,0 +1,42 @@
+name: Preserve MRV historical SQL
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/preserve-historical-sql.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17940369915/zip" > inventory.zip
+          unzip -q inventory.zip
+          python - <<'PY'
+          import json,subprocess,zipfile,pathlib,hashlib,sqlite3,gzip,shutil,re
+          tag='mrv-historical-recovery'
+          def gh(*args): return subprocess.check_output(['gh',*args])
+          try: gh('release','view',tag)
+          except subprocess.CalledProcessError: gh('release','create',tag,'--draft','--target',__import__('os').environ['GITHUB_SHA'],'--title','MRV historical SQL recovery','--notes','Recovered annual snapshots; not production masters.')
+          for g in json.load(open('preservation-inventory.json')):
+              c=g['copies'][0]
+              if not re.fullmatch(r'historical-native-20[0-9]{2}',c['name']): continue
+              year=c['name'][-4:]
+              with open('archive.zip','wb') as f: subprocess.run(['gh','api',f"repos/{__import__('os').environ['GITHUB_REPOSITORY']}/actions/artifacts/{c['id']}/zip"],stdout=f,check=True)
+              with zipfile.ZipFile('archive.zip') as z,z.open(c['member']) as src,open('native.sqlite','wb') as dst: shutil.copyfileobj(src,dst)
+              with open('native.sqlite','rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==g['sha256']
+              with sqlite3.connect('file:native.sqlite?mode=ro',uri=True) as db: assert db.execute('pragma integrity_check').fetchall()==[('ok',)]
+              out=f'MRV-historical-{year}.sqlite.gz'
+              with open('native.sqlite','rb') as src,gzip.open(out,'wb',compresslevel=1) as dst: shutil.copyfileobj(src,dst)
+              with gzip.open(out,'rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==g['sha256']
+              manifest=f'MRV-historical-{year}.json'
+              pathlib.Path(manifest).write_text(json.dumps(g,indent=2))
+              gh('release','upload',tag,out,manifest)
+              print('PRESERVED',year,c['id'],pathlib.Path(out).stat().st_size,flush=True)
+              for p in ['archive.zip','native.sqlite',out,manifest]: pathlib.Path(p).unlink()
+          PY
