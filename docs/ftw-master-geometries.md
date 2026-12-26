@@ -24,3 +24,10 @@ Los bloques research_backup (25 cooperativas) y control_interno (21 cooperativas
 
 ## Separación final del maestro (12 diciembre 2026, Chile)
 El maestro de cooperativas conserva únicamente los campos de identificación y operación en un arreglo JSON de 25 líneas. Todos los lectores unen por ID las referencias del maestro geométrico. Los campos históricos se consultan en DeltaX-Cooperatives-Research.json (incluidas cinco referencias alternativas históricas); localidades y fundamentos en sus maestros independientes. Las geometrías y sus hashes de procedencia no se reescriben. El registro SQL verifica el hash actual o la proyección íntegra del respaldo v05; no utiliza coordenadas históricas como operativas. La reconstrucción a partir de los maestros reproduce los 25 registros v05. Las extracciones FTW quedan bajo ejecución manual explícita, no al modificar el padrón. Respaldo limpio v07 y validación en backups/ftw/2026-12-12-final-master-v07.
+
+## Ámbito de trabajo aprobado (26 diciembre 2026)
+El propietario del proyecto aprobó los polígonos de las 25 cooperativas como ámbito de trabajo, igual que el perímetro del BioMuseo. No son límites legales ni acreditan propiedad: siguen siendo parcelas candidatas FTW y las páginas conservan sus avisos.
+- `DeltaX-Master-Cooperatives.json`: `territory_status` pasa de `boundary_pending` a `user_approved_monitoring_scope_not_legal_boundary`. No cambia ningún otro campo.
+- `DeltaX-Master-Geometries.json`: cada cooperativa lleva `scope_approval` con la fecha y el SHA-256 del polígono aprobado. Si el polígono cambia, la aprobación deja de valer y hay que renovarla. Las geometrías y sus huellas no se reescriben.
+- Parcelas compartidas: los totales territoriales cuentan cada parcela una sola vez (`area_without_shared_parcels_ha`), no la suma de las cooperativas.
+- SQL: `engine/sql/069_territorial_scope_approval.sql`, cargado por `ftw_coordinate_registry.populate`. Pruebas: `tests/test_scope_approval.py`.

@@ -37,11 +37,8 @@ jobs:
           assert samples
           class Quiet(http.server.SimpleHTTPRequestHandler):
               def log_message(self,*args): pass
-          # The Climate terminal shows the SV cooperatives of the master only.
-          SV_ONLY={("ClimateIntelligence","docs/index.html")}
           def run(target):
               n,path=target
-              expected={r["id"]:r["name"] for r in master if tuple(target) not in SV_ONLY or r["country"]=="SV"}
               result={"repo":n,"page":path,"status":"failed"}
               try:
                   with tempfile.TemporaryDirectory() as tmp:

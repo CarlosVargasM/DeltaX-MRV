@@ -9,7 +9,7 @@
     "country": "SV",
     "reported_area_ha": 98,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las familias de SIGLO XXI producen café con dedicación y una profunda conexión con su territorio. Su trabajo diario protege los recursos naturales, fortalece la organización cooperativa y genera oportunidades para las nuevas generaciones. Gracias a procesos de monitoreo y trazabilidad, ese compromiso hoy puede demostrarse con evidencia verificable, permitiendo reconocer el verdadero valor ambiental y social que existe detrás de cada taza de café.",
     "memberCount": 32
@@ -24,7 +24,7 @@
     "country": "SV",
     "reported_area_ha": 140,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "En Las Delicias, la producción de café representa mucho más que una actividad agrícola. Cada cosecha refleja el esfuerzo de familias que conservan el suelo, protegen el agua y fortalecen el desarrollo de su comunidad. Ese trabajo constante genera beneficios ambientales y sociales que hoy pueden ser respaldados mediante procesos transparentes de monitoreo y verificación.",
     "memberCount": 22
@@ -39,7 +39,7 @@
     "country": "SV",
     "reported_area_ha": 595,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las familias de Las Lajas cultivan café aplicando prácticas responsables que favorecen la conservación del territorio y el bienestar de su comunidad. Su experiencia, organización y compromiso con la sostenibilidad permiten generar un impacto positivo que puede demostrarse mediante evidencia ambiental verificable y procesos de trazabilidad confiables.",
     "memberCount": 250
@@ -54,7 +54,7 @@
     "country": "SV",
     "reported_area_ha": 388,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "En Los Pinos, cada cultivo de café representa años de trabajo, organización y compromiso con la conservación del entorno natural. Las familias productoras desarrollan prácticas sostenibles que fortalecen la resiliencia de sus comunidades y generan evidencia verificable del impacto positivo alcanzado en su territorio.",
     "memberCount": 90
@@ -69,7 +69,7 @@
     "country": "SV",
     "reported_area_ha": 490,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "San Carlos integra la producción de café y cacao mediante prácticas sostenibles que fortalecen la biodiversidad, mejoran la resiliencia del territorio y generan nuevas oportunidades para las familias productoras.",
     "profileDescriptionEn": "San Carlos combines coffee and cacao production with sustainable practices that support biodiversity, help the land withstand environmental changes, and create new opportunities for farming families.",
@@ -85,7 +85,7 @@
     "country": "SV",
     "reported_area_ha": 84,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "En la Sierra Tecapa, las familias productoras cultivan café y cacao bajo principios agroecológicos que fortalecen la biodiversidad, conservan los recursos naturales y promueven una agricultura resiliente. Su compromiso con el territorio demuestra que es posible producir con responsabilidad, generando un impacto ambiental y social respaldado por procesos de monitoreo y trazabilidad verificables.",
     "memberCount": 76
@@ -100,7 +100,7 @@
     "country": "SV",
     "reported_area_ha": 1,
     "area_status": "provisional_not_verified",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las mujeres de ACOMUDT impulsan una producción diversificada de café, cacao, frutales y hortalizas que fortalece la seguridad alimentaria y el desarrollo económico de sus familias. Su liderazgo, organización y compromiso con la sostenibilidad generan beneficios ambientales y sociales que hoy pueden demostrarse mediante evidencia verificable y procesos transparentes de trazabilidad.",
     "memberCount": null,
@@ -124,7 +124,7 @@
     "country": "SV",
     "reported_area_ha": 228,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las Marías Noventa y Tres combina la producción de café con cultivos tradicionales como maíz y frijol, fortaleciendo la resiliencia de las familias productoras y la seguridad alimentaria. La organización cooperativa y el manejo responsable de sus recursos permiten demostrar un impacto positivo que trasciende cada cosecha y beneficia a toda la comunidad.",
     "memberCount": 93
@@ -139,7 +139,7 @@
     "country": "SV",
     "reported_area_ha": 32,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "La Carranza desarrolla una producción camaronera basada en prácticas responsables que contribuyen a la conservación de manglares y ecosistemas costeros. El esfuerzo de sus productores fortalece la economía local mientras protege el patrimonio natural, demostrando que el desarrollo sostenible también se construye desde las comunidades pesqueras.",
     "memberCount": 27
@@ -154,7 +154,7 @@
     "country": "SV",
     "reported_area_ha": 71,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "La Camaronera Salvadoreña promueve una producción sostenible que integra el aprovechamiento responsable de los recursos naturales con la conservación de los ecosistemas costeros. Cada jornada de trabajo refleja el compromiso de sus productores con la protección del entorno y la generación de nuevas oportunidades para las futuras generaciones.",
     "memberCount": 23
@@ -169,7 +169,7 @@
     "country": "SV",
     "reported_area_ha": 61,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las Doce Playas desarrolla una producción acuícola responsable que promueve el cuidado de los ecosistemas costeros y el aprovechamiento sostenible de los recursos naturales. El compromiso de sus productores fortalece el desarrollo comunitario y demuestra que la conservación del entorno también genera oportunidades para las familias y las futuras generaciones.",
     "memberCount": 22
@@ -184,7 +184,7 @@
     "country": "SV",
     "reported_area_ha": 16.76,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "La cooperativa Wilber Mendoza impulsa una producción responsable que integra el trabajo comunitario con el cuidado de los recursos naturales. Cada proyecto refleja el compromiso de sus productores por conservar el entorno, fortalecer la economía local y construir oportunidades sostenibles respaldadas por procesos de monitoreo y trazabilidad.",
     "memberCount": null,
@@ -207,7 +207,7 @@
     "country": "SV",
     "reported_area_ha": 15,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "El Torno desarrolla una producción pesquera y acuícola basada en prácticas responsables que favorecen la conservación de los ecosistemas costeros y fortalecen el bienestar de las familias productoras. Su compromiso demuestra que el crecimiento económico puede avanzar de la mano con la protección del patrimonio natural.",
     "memberCount": null,
@@ -230,7 +230,7 @@
     "country": "SV",
     "reported_area_ha": 81,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las familias de La Maroma producen caña de azúcar aplicando prácticas agrícolas responsables que fortalecen la conservación del suelo y el uso eficiente de los recursos naturales. Su trabajo diario refleja el compromiso de una comunidad organizada que impulsa el desarrollo sostenible desde el territorio.",
     "memberCount": 24
@@ -245,7 +245,7 @@
     "country": "SV",
     "reported_area_ha": 455,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "En El Sunza, la producción de caña de azúcar se desarrolla bajo prácticas responsables que promueven la conservación de los recursos naturales y fortalecen la resiliencia de la comunidad. Cada cosecha representa el esfuerzo colectivo de productores comprometidos con generar un impacto ambiental, social y económico positivo para las futuras generaciones.",
     "memberCount": 215
@@ -260,7 +260,7 @@
     "country": "SV",
     "reported_area_ha": 36,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Nuevo Modelo de Esperanza impulsa una producción responsable de caña de azúcar basada en el trabajo cooperativo y el compromiso con el desarrollo sostenible. Cada cosecha refleja el esfuerzo de familias que protegen los recursos naturales, fortalecen su comunidad y generan un impacto positivo que hoy puede demostrarse mediante procesos de monitoreo y trazabilidad verificables.",
     "memberCount": 28
@@ -275,7 +275,7 @@
     "country": "SV",
     "reported_area_ha": 25,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "La Cooperativa Dios con Nosotros Vainilla promueve la conservación y el manejo sostenible de sistemas forestales que generan beneficios ambientales y oportunidades para las familias productoras. Su trabajo fortalece la biodiversidad, captura carbono y demuestra que proteger los bosques también impulsa el desarrollo económico de las comunidades rurales.",
     "memberCount": 25
@@ -290,7 +290,7 @@
     "country": "SV",
     "reported_area_ha": 84,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "AGADECIBA reúne a productores ganaderos comprometidos con prácticas que fortalecen la productividad, mejoran el manejo de los recursos naturales y contribuyen a la sostenibilidad del territorio. La organización cooperativa impulsa un desarrollo rural más resiliente, respaldado por procesos de trazabilidad y evidencia verificable.",
     "memberCount": 55
@@ -305,7 +305,7 @@
     "country": "SV",
     "reported_area_ha": 32,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "El Jocotal integra el trabajo de productores y comunidades comprometidas con el manejo responsable de los recursos naturales y el fortalecimiento del desarrollo local. La organización cooperativa promueve prácticas sostenibles que generan beneficios ambientales y sociales, respaldados por procesos de monitoreo y trazabilidad verificables.",
     "memberCount": 35
@@ -320,7 +320,7 @@
     "country": "SV",
     "reported_area_ha": 5,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Las Mujeres Guadalupanas desarrollan una producción apícola basada en el cuidado del entorno natural y el trabajo cooperativo. Cada cosecha de miel refleja el compromiso de mujeres emprendedoras que promueven la conservación de la biodiversidad, fortalecen la economía familiar y generan un impacto positivo para sus comunidades.",
     "memberCount": null
@@ -335,7 +335,7 @@
     "country": "SV",
     "reported_area_ha": 25,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Bosque Salado reúne a familias dedicadas a la pesca y la producción agropecuaria que trabajan con un firme compromiso por conservar los manglares y los recursos naturales que sustentan su comunidad. Su esfuerzo diario fortalece la biodiversidad, impulsa medios de vida sostenibles y demuestra que producir con responsabilidad también significa proteger el patrimonio natural para las futuras generaciones.",
     "memberCount": 27
@@ -350,7 +350,7 @@
     "country": "SV",
     "reported_area_ha": 1,
     "area_status": "provisional_not_verified",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "El Varadero desarrolla una actividad pesquera basada en el aprovechamiento responsable de los recursos marinos y el trabajo cooperativo. Cada jornada representa el compromiso de sus asociados con la conservación del entorno costero, fortaleciendo la economía local mediante prácticas que promueven la sostenibilidad y la trazabilidad ambiental.",
     "memberCount": 26
@@ -365,7 +365,7 @@
     "country": "SV",
     "reported_area_ha": 18,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Puerto Flor integra la actividad pesquera con el compromiso de conservar los recursos naturales que sostienen a la comunidad. Sus productores impulsan prácticas responsables que fortalecen la resiliencia del territorio, promueven el desarrollo local y generan un impacto ambiental positivo respaldado por procesos de monitoreo y trazabilidad.",
     "memberCount": 22
@@ -380,7 +380,7 @@
     "country": "SV",
     "reported_area_ha": 8,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Los Manunes reúne a productores comprometidos con el desarrollo sostenible de su territorio mediante prácticas responsables y trabajo cooperativo. Cada jornada refleja el esfuerzo de familias que fortalecen la organización comunitaria, protegen los recursos naturales y construyen oportunidades que trascienden generaciones gracias a un impacto verificable.",
     "memberCount": 31
@@ -395,7 +395,7 @@
     "country": "SV",
     "reported_area_ha": 0.05,
     "area_status": "reported_not_delimited",
-    "territory_status": "boundary_pending",
+    "territory_status": "user_approved_monitoring_scope_not_legal_boundary",
     "territory_id": null,
     "profileDescription": "Mazatepeque impulsa el trabajo cooperativo como una herramienta para fortalecer el desarrollo rural y la sostenibilidad de su territorio. El compromiso de sus asociados con la producción responsable y la conservación de los recursos naturales genera beneficios ambientales, sociales y económicos que pueden ser respaldados mediante procesos de monitoreo y trazabilidad verificables.",
     "memberCount": 46

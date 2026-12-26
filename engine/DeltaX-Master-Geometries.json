@@ -299,7 +299,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-01; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "83b45aed9dd2ea58437da58055592bb840409a291ac7104c107ab9a8ab476d80",
+        "legal_boundary_verified": false
+      }
     },
     "SV-02": {
       "cooperative_id": "SV-02",
@@ -689,7 +695,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-02; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "f825f8412b9c64d6c5d7f98326e88ad595c13909b85152318e8a39c3bc94f62e",
+        "legal_boundary_verified": false
+      }
     },
     "SV-03": {
       "cooperative_id": "SV-03",
@@ -1203,7 +1215,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-03; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "29aba11bbfdcd9be2449adfee10c679c45eb6f405b05b0c81d8ceea30a6592c0",
+        "legal_boundary_verified": false
+      }
     },
     "SV-04": {
       "cooperative_id": "SV-04",
@@ -1471,7 +1489,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-04; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "dbd240ccab93111b13006ee8cd52d9bd7682fa70d77ff9f0e294916181629fa7",
+        "legal_boundary_verified": false
+      }
     },
     "SV-05": {
       "cooperative_id": "SV-05",
@@ -2019,7 +2043,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-05; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "aa0e434af7b8e8dc2a372fc91d3f8cf41f967f2a34638a795cd6792c6e996628",
+        "legal_boundary_verified": false
+      }
     },
     "SV-06": {
       "cooperative_id": "SV-06",
@@ -2361,7 +2391,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-06; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "f97b6ad4f5f8180023d72eab4e97e8ff06b865c751890350b0655faf91efd7d0",
+        "legal_boundary_verified": false
+      }
     },
     "SV-07": {
       "cooperative_id": "SV-07",
@@ -2748,7 +2784,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-07; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "5525992a89c8d2293c50ed23e0a67104495b5793d1cde647aff6e8b2ce1f587d",
+        "legal_boundary_verified": false
+      }
     },
     "SV-08": {
       "cooperative_id": "SV-08",
@@ -3553,7 +3595,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-08; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "5376b9cc75a633a46eee062d96f1cf51b7d0388e515e533d29dbd1d3af4a6a58",
+        "legal_boundary_verified": false
+      }
     },
     "SV-09": {
       "cooperative_id": "SV-09",
@@ -3741,7 +3789,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-09; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "af3821590202acc3bb5b98c4d0b61e16246d2048057d6a2ecaf25be8d2a8945e",
+        "legal_boundary_verified": false
+      }
     },
     "SV-10": {
       "cooperative_id": "SV-10",
@@ -3915,7 +3969,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-10; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "60f78d7800134cf84e5ca9628ee813eca2e7990ab2d404d3c14820f713cdff77",
+        "legal_boundary_verified": false
+      }
     },
     "SV-11": {
       "cooperative_id": "SV-11",
@@ -4153,7 +4213,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-11; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "7c7fde5168d8e1290d457285ec643d807a06ca23a7e9050ac24704766a0261c2",
+        "legal_boundary_verified": false
+      }
     },
     "SV-12": {
       "cooperative_id": "SV-12",
@@ -4318,7 +4384,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-12; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "a72b88d5dfbfca7db4ca89e4a830e20a4879cdccb90f2a2e651296bd0287df78",
+        "legal_boundary_verified": false
+      }
     },
     "SV-13": {
       "cooperative_id": "SV-13",
@@ -4557,7 +4629,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-13; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "12808d51d3c58b12180ce58ef8fe2cb74dbbab1ffc50b6c50f71ea9c5e4bd614",
+        "legal_boundary_verified": false
+      }
     },
     "SV-14": {
       "cooperative_id": "SV-14",
@@ -4863,7 +4941,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-14; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "3879bebc9d29cd0c239a1aa57cfbf8370f4448e00b562e7912fd3653c9ffdde9",
+        "legal_boundary_verified": false
+      }
     },
     "SV-15": {
       "cooperative_id": "SV-15",
@@ -5019,7 +5103,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-15; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "55b451659b527d2e53bbefd61e0a27c3004a4913cc9cc65a9b9840093f46c008",
+        "legal_boundary_verified": false
+      }
     },
     "SV-16": {
       "cooperative_id": "SV-16",
@@ -5310,7 +5400,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-16; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "a1c7c35df62f5683df0c0ca1ba72043f3d7694038680345db7e40aa0e394905f",
+        "legal_boundary_verified": false
+      }
     },
     "SV-17": {
       "cooperative_id": "SV-17",
@@ -5666,7 +5762,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-17; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "962fb67ad0c4cdd8d0090fa41eb9d1a9a2fdb99528be23c0fc3a17489f12ad6a",
+        "legal_boundary_verified": false
+      }
     },
     "SV-18": {
       "cooperative_id": "SV-18",
@@ -6500,7 +6602,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-18; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "b02d05721e26ba5054fc8dae00b1b1f7ef23c54b20668abf599aad54e77a5e37",
+        "legal_boundary_verified": false
+      }
     },
     "SV-19": {
       "cooperative_id": "SV-19",
@@ -6860,7 +6968,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-19; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "e6dda5afe8b454289c618fe088af891125a01eb5968f482d8c65b298ee363f08",
+        "legal_boundary_verified": false
+      }
     },
     "SV-20": {
       "cooperative_id": "SV-20",
@@ -7544,7 +7658,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-20; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "d2268125038afc526af572a9dc7e8fb2d060754cc1538163e56798f8fc6d1d84",
+        "legal_boundary_verified": false
+      }
     },
     "SV-21": {
       "cooperative_id": "SV-21",
@@ -7700,7 +7820,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-21; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "6631819de99adb9f7ee9b32e114bdb540af9f3a37003d4b28ed76016c56f2a79",
+        "legal_boundary_verified": false
+      }
     },
     "SV-22": {
       "cooperative_id": "SV-22",
@@ -7910,7 +8036,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-22; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "9f914d6490be493124448b8e50fcc0b8a9769dffc1a80def3d500f7f68213e98",
+        "legal_boundary_verified": false
+      }
     },
     "SV-23": {
       "cooperative_id": "SV-23",
@@ -8609,7 +8741,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-23; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "8f4550f9bf35720853c7ab6fcf0d85c898c768635874a73c0280b4e9654b2a92",
+        "legal_boundary_verified": false
+      }
     },
     "SV-24": {
       "cooperative_id": "SV-24",
@@ -8844,7 +8982,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-24; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "a48c0e89b76646c50a16d156b419612b697b09f7a99d9649dca04348b92b9321",
+        "legal_boundary_verified": false
+      }
     },
     "SV-25": {
       "cooperative_id": "SV-25",
@@ -9778,7 +9922,13 @@
         "scope": "FTW 2e 2025; punto interior de geometría candidata SV-25; no sede ni límite de propiedad",
         "status": "ftw_candidate_geometry_reference_only"
       },
-      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be"
+      "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
+      "scope_approval": {
+        "status": "user_approved_monitoring_scope",
+        "approved_on": "2026-12-26",
+        "geometry_sha256": "155d8268c106057b8f1a8e754e6f6ed079e55493a7084deaa61d1ceb1803d6f9",
+        "legal_boundary_verified": false
+      }
     }
   },
   "extraction_master_sha256": "10ca90535e9586d21c635942153a4f82e9f4844c151f007ec87ddecb86f534be",
@@ -12203,5 +12353,18 @@
       "crs": "EPSG:4326",
       "legal_boundary_verified": false
     }
+  },
+  "scope_approval": {
+    "status": "user_approved_monitoring_scope",
+    "approved_by": "project_owner",
+    "approved_on": "2026-12-26",
+    "cooperatives": 25,
+    "legal_boundary_verified": false,
+    "statement": "Working scope approved by the project owner: FTW candidate parcels, not cooperative ownership or legal boundary. It applies only to the geometry with the recorded SHA-256.",
+    "parcel_records": 2337,
+    "unique_parcels": 1952,
+    "area_sum_ha": 2991.396733,
+    "area_without_shared_parcels_ha": 2683.788858,
+    "shared_parcels_rule": "Territorial totals count each shared parcel once; use area_without_shared_parcels_ha, not the sum of cooperative areas."
   }
 }
