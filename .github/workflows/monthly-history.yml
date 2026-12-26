@@ -1,62 +1,116 @@
-name: Five-year monthly H3 measurement
+name: Monthly spectral history of the master territories
+# Every run calculates the months that are missing in data/history, the most recent first, and keeps
+# the published ones. A run without pending months ends at once.
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/monthly-history.yml', 'engine/monthly_queue.py']
+  schedule:
+    - cron: '20 5 * * *'
   workflow_dispatch:
     inputs:
       territory:
-        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        description: Territories of the DeltaX-MRV master separated by spaces; every territory when empty
+        type: string
+      start:
+        description: First month, YYYY-MM; 60 complete months when empty
+        type: string
+      end:
+        description: Last month, YYYY-MM; the last complete month when empty
         type: string
 permissions:
   contents: read
-  actions: read
+concurrency:
+  group: monthly-history
+  cancel-in-progress: false
 jobs:
-  measure:
+  select:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    outputs:
+      jobs: ${{ steps.queue.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'shapely>=2,<3'
+      - id: queue
+        env:
+          TERRITORY: ${{ inputs.territory }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          read -r -a IDS <<< "$TERRITORY"
+          python engine/monthly_queue.py ${START:+--start "$START"} ${END:+--end "$END"} ${IDS:+--territory "${IDS[@]}"} > queue.json
+          echo "jobs=$(jq -c .jobs queue.json)" >> "$GITHUB_OUTPUT"
+          echo "::notice::$(jq -r '"\(.jobs|length) of \(.total) pending months in this run"' queue.json)"
+  measure:
+    needs: select
+    if: needs.select.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 12
       matrix:
-        month: ["2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"]
+        job: ${{ fromJSON(needs.select.outputs.jobs) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'h3>=4.2,<5'
-      - name: Read the parcels of the territory from the master
+      - name: Process all available observations of the month
+        shell: bash
         env:
-          TERRITORY: ${{ inputs.territory }}
-        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
-      - name: Process all available observations for month
-        run: python engine/monthly_h3.py --parcels input/selected-parcels.geojson --month ${{ matrix.month }} --out-dir result
+          TERRITORY: ${{ matrix.job.territory }}
+          MONTH: ${{ matrix.job.month }}
+        run: |
+          python engine/master_aoi.py --territory "$TERRITORY" --format parcels --out input/parcels.geojson
+          python -u engine/monthly_h3.py --parcels input/parcels.geojson --month "$MONTH" --out-dir "result/$TERRITORY/$MONTH" 2>&1 | tee run.log
+      - name: Show the cause of a failure
+        if: failure()
+        run: |
+          tail -n 4 run.log | cut -c1-500 | sed 's/^/::error::/'
+          jq -r '.summary.errors[:3][] | tostring' result/*/*/month.json | cut -c1-600 | sed 's/^/::error::/'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: monthly-${{ matrix.month }}
+          name: monthly-${{ matrix.job.territory }}-${{ matrix.job.month }}
           path: result/
           if-no-files-found: warn
-  consolidate:
-    if: always()
-    needs: measure
+  publish:
+    needs: [select, measure]
+    if: ${{ !cancelled() && needs.measure.result != 'skipped' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: monthly-*
+          merge-multiple: true
           path: monthly
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'h3>=4.2,<5'
-      - name: Read the parcels of the territory from the master
-        env:
-          TERRITORY: ${{ inputs.territory }}
-        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
-      - run: python engine/consolidate_monthly.py --reports monthly --parcels input/selected-parcels.geojson --out-dir history
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: five-year-monthly-history
-          path: history/
-          if-no-files-found: warn
+      - name: Join the new months with the published ones
+        run: |
+          for FOLDER in monthly/*/; do
+            T=$(basename "$FOLDER"); MONTHS=$(ls "$FOLDER" | sort)
+            python engine/master_aoi.py --territory "$T" --format parcels --out "input/$T.geojson"
+            python engine/consolidate_monthly.py --reports "$FOLDER" --parcels "input/$T.geojson" --out-dir "history/$T" --start "$(head -1 <<< "$MONTHS")" --end "$(tail -1 <<< "$MONTHS")" --publish data/history || true
+          done
+      - name: Publish only the histories
+        run: |
+          git diff --exit-code -- engine/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/history
+          git diff --cached --quiet && exit 0
+          git commit -m "Update the monthly spectral history of the master territories"
+          git pull --rebase origin main
+          git push origin HEAD:main

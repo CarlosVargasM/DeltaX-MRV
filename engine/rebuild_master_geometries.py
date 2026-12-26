@@ -1,4 +1,5 @@
-"""Canonical geometry motor using the original San Carlos nearest-prefix algorithm.
+"""Experimental rebuild of the FTW geometries with the original nearest-prefix algorithm.
+It reads the official masters and never writes them; the result is a candidate to compare.
 All cooperative identities, reference points and target areas come from the master.
 No biomass, carbon, CO2, or satellite calculation is run.
 """
@@ -12,6 +13,7 @@ from shapely.ops import transform, unary_union
 from ftw_parcels import db, query
 from select_parcels import select
 from optimize_ftw import optimize
+from geometry_candidate import isolated
 
 ROOT=Path(__file__).resolve().parents[1]
 MASTER=ROOT/"engine/DeltaX-Master-Cooperatives.json"
@@ -145,7 +147,7 @@ def extract(group,groups,out):
                           relative_difference_pct=round(100*diff/target,6))
             (out/"geojson").mkdir(parents=True,exist_ok=True)
             (out/"geojson"/(ident+".geojson")).write_bytes(raw)
-        except Exception as e:
+        except Exception as e:  # The record keeps the cause; consolidation reports it and the comparison fails.
             result["error"]=type(e).__name__+": "+str(e)
         dump(out/"records"/(ident+".json"),result)
         print("FTW",ident,result["status"],"target",target,"area",result["union_area_ha"],"within",result["within_tolerance"],result.get("error",""),flush=True)
@@ -203,6 +205,6 @@ def consolidate(indir,out):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("mode",choices=["extract","consolidate"]);parser.add_argument("--group",type=int,default=0);parser.add_argument("--groups",type=int,default=6);parser.add_argument("--input",default="extracted");parser.add_argument("--output",default="results")
-    a=parser.parse_args()
-    if a.mode=="extract":extract(a.group,a.groups,Path(a.output))
-    else:consolidate(Path(a.input),Path(a.output))
+    a=parser.parse_args();output=isolated(a.output)
+    if a.mode=="extract":extract(a.group,a.groups,output)
+    else:consolidate(Path(a.input),output)

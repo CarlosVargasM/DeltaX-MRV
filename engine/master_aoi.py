@@ -30,10 +30,16 @@ def parcel_collection(ident=None,root=ROOT):
     if ident in master["additional_sites"]:
         site=master["additional_sites"][ident]
         area=round(geodesic_ha(polygons[0]),4)
-        return {"type":"FeatureCollection","metadata":{"territory":ident,"union_area_ha":area},"features":[{"type":"Feature","id":ident,"properties":{"selection_order":1,"computed_area_ha":area,"distance_to_field_m":0},"geometry":site["geometry"]}]}
+        return {"type":"FeatureCollection","metadata":{"territory":ident,"union_area_ha":area,"geometry_sha256":geometry_sha256(ident,master)},"features":[{"type":"Feature","id":ident,"properties":{"selection_order":1,"computed_area_ha":area,"distance_to_field_m":0},"geometry":site["geometry"]}]}
     data=json.loads(gzip.decompress(base64.b64decode(master["cooperatives"][ident]["geometry_gzip"],validate=True)))
-    data["metadata"]={**data["metadata"],"territory":ident}
+    data["metadata"]={**data["metadata"],"territory":ident,"geometry_sha256":geometry_sha256(ident,master)}
     return data
+
+def geometry_sha256(ident,master):
+    """Digest that identifies the geometry of a territory in every published series."""
+    site=master["additional_sites"].get(ident)
+    if site:return hashlib.sha256(json.dumps(site["geometry"],sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    return master["cooperatives"][ident]["sha256"]
 
 def geodesic_ha(polygon):
     from pyproj import Geod

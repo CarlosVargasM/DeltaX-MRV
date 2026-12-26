@@ -1,0 +1,3233 @@
+{
+ "schema": "deltax.esa-biomass/1",
+ "source": "ESA CCI Biomass v7.0",
+ "doi": "https://doi.org/10.5285/6429d1aafe1e43b9b414e4a5a7f8b903",
+ "calculated_at": "2026-12-26",
+ "kind": "modelled_estimate",
+ "variable": "Aboveground woody biomass, annual map of about 100 m",
+ "carbon_fraction": 0.47,
+ "min_coverage_pct": 70.0,
+ "uncertainty": "Standard deviation of the map added as fully correlated. It excludes bias of the global model at the site.",
+ "territories": {
+  "SV-01": {
+   "name": "Siglo XXI",
+   "geometry_sha256": "83b45aed9dd2ea58437da58055592bb840409a291ac7104c107ab9a8ab476d80",
+   "area_ha": 98.224,
+   "native_pixels": 310,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1731.508,
+     "biomass_t_ha": 17.628,
+     "biomass_sd_t_ha": 16.175,
+     "co2_t": 2983.965,
+     "co2_t_ha": 30.379
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1837.988,
+     "biomass_t_ha": 18.712,
+     "biomass_sd_t_ha": 15.668,
+     "co2_t": 3167.465,
+     "co2_t_ha": 32.247
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1672.681,
+     "biomass_t_ha": 17.029,
+     "biomass_sd_t_ha": 13.812,
+     "co2_t": 2882.587,
+     "co2_t_ha": 29.347
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1664.099,
+     "biomass_t_ha": 16.942,
+     "biomass_sd_t_ha": 15.08,
+     "co2_t": 2867.797,
+     "co2_t_ha": 29.197
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1491.04,
+     "biomass_t_ha": 15.18,
+     "biomass_sd_t_ha": 11.82,
+     "co2_t": 2569.56,
+     "co2_t_ha": 26.16
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1436.449,
+     "biomass_t_ha": 14.624,
+     "biomass_sd_t_ha": 11.038,
+     "co2_t": 2475.481,
+     "co2_t_ha": 25.202
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1144.077,
+     "biomass_t_ha": 11.648,
+     "biomass_sd_t_ha": 8.051,
+     "co2_t": 1971.626,
+     "co2_t_ha": 20.073
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1800.612,
+     "biomass_t_ha": 18.332,
+     "biomass_sd_t_ha": 14.084,
+     "co2_t": 3103.055,
+     "co2_t_ha": 31.592
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2002.244,
+     "biomass_t_ha": 20.384,
+     "biomass_sd_t_ha": 17.939,
+     "co2_t": 3450.534,
+     "co2_t_ha": 35.129
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1721.834,
+     "biomass_t_ha": 17.53,
+     "biomass_sd_t_ha": 13.58,
+     "co2_t": 2967.294,
+     "co2_t_ha": 30.209
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -0.098,
+    "sd_t_ha": 21.12,
+    "distinguishable": false
+   }
+  },
+  "SV-02": {
+   "name": "Delicias del Común",
+   "geometry_sha256": "f825f8412b9c64d6c5d7f98326e88ad595c13909b85152318e8a39c3bc94f62e",
+   "area_ha": 139.9149,
+   "native_pixels": 491,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 606.665,
+     "biomass_t_ha": 4.336,
+     "biomass_sd_t_ha": 3.97,
+     "co2_t": 1045.486,
+     "co2_t_ha": 7.472
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 462.73,
+     "biomass_t_ha": 3.307,
+     "biomass_sd_t_ha": 2.66,
+     "co2_t": 797.439,
+     "co2_t_ha": 5.699
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 475.326,
+     "biomass_t_ha": 3.397,
+     "biomass_sd_t_ha": 2.775,
+     "co2_t": 819.145,
+     "co2_t_ha": 5.855
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 601.22,
+     "biomass_t_ha": 4.297,
+     "biomass_sd_t_ha": 3.379,
+     "co2_t": 1036.102,
+     "co2_t_ha": 7.405
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 614.174,
+     "biomass_t_ha": 4.39,
+     "biomass_sd_t_ha": 3.377,
+     "co2_t": 1058.427,
+     "co2_t_ha": 7.565
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 671.738,
+     "biomass_t_ha": 4.801,
+     "biomass_sd_t_ha": 3.725,
+     "co2_t": 1157.629,
+     "co2_t_ha": 8.274
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 634.637,
+     "biomass_t_ha": 4.536,
+     "biomass_sd_t_ha": 3.568,
+     "co2_t": 1093.691,
+     "co2_t_ha": 7.817
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 809.218,
+     "biomass_t_ha": 5.784,
+     "biomass_sd_t_ha": 4.541,
+     "co2_t": 1394.552,
+     "co2_t_ha": 9.967
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1146.981,
+     "biomass_t_ha": 8.198,
+     "biomass_sd_t_ha": 6.467,
+     "co2_t": 1976.631,
+     "co2_t_ha": 14.127
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1039.283,
+     "biomass_t_ha": 7.428,
+     "biomass_sd_t_ha": 5.752,
+     "co2_t": 1791.032,
+     "co2_t_ha": 12.801
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 3.092,
+    "sd_t_ha": 6.989,
+    "distinguishable": false
+   }
+  },
+  "SV-03": {
+   "name": "Las Lajas",
+   "geometry_sha256": "29aba11bbfdcd9be2449adfee10c679c45eb6f405b05b0c81d8ceea30a6592c0",
+   "area_ha": 595.2783,
+   "native_pixels": 1154,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12040.378,
+     "biomass_t_ha": 20.226,
+     "biomass_sd_t_ha": 17.401,
+     "co2_t": 20749.584,
+     "co2_t_ha": 34.857
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12064.006,
+     "biomass_t_ha": 20.266,
+     "biomass_sd_t_ha": 16.314,
+     "co2_t": 20790.304,
+     "co2_t_ha": 34.925
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 11330.108,
+     "biomass_t_ha": 19.033,
+     "biomass_sd_t_ha": 14.83,
+     "co2_t": 19525.554,
+     "co2_t_ha": 32.801
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12541.451,
+     "biomass_t_ha": 21.068,
+     "biomass_sd_t_ha": 16.943,
+     "co2_t": 21613.101,
+     "co2_t_ha": 36.308
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 9960.968,
+     "biomass_t_ha": 16.733,
+     "biomass_sd_t_ha": 12.957,
+     "co2_t": 17166.069,
+     "co2_t_ha": 28.837
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 10865.579,
+     "biomass_t_ha": 18.253,
+     "biomass_sd_t_ha": 14.612,
+     "co2_t": 18725.015,
+     "co2_t_ha": 31.456
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 10678.679,
+     "biomass_t_ha": 17.939,
+     "biomass_sd_t_ha": 14.941,
+     "co2_t": 18402.923,
+     "co2_t_ha": 30.915
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 10345.115,
+     "biomass_t_ha": 17.379,
+     "biomass_sd_t_ha": 13.667,
+     "co2_t": 17828.082,
+     "co2_t_ha": 29.949
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12102.205,
+     "biomass_t_ha": 20.33,
+     "biomass_sd_t_ha": 16.511,
+     "co2_t": 20856.132,
+     "co2_t_ha": 35.036
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 9394.259,
+     "biomass_t_ha": 15.781,
+     "biomass_sd_t_ha": 12.951,
+     "co2_t": 16189.439,
+     "co2_t_ha": 27.196
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -4.445,
+    "sd_t_ha": 21.692,
+    "distinguishable": false
+   }
+  },
+  "SV-04": {
+   "name": "Los Pinos",
+   "geometry_sha256": "dbd240ccab93111b13006ee8cd52d9bd7682fa70d77ff9f0e294916181629fa7",
+   "area_ha": 389.7585,
+   "native_pixels": 804,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5526.17,
+     "biomass_t_ha": 14.178,
+     "biomass_sd_t_ha": 12.911,
+     "co2_t": 9523.432,
+     "co2_t_ha": 24.434
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6207.593,
+     "biomass_t_ha": 15.927,
+     "biomass_sd_t_ha": 13.354,
+     "co2_t": 10697.752,
+     "co2_t_ha": 27.447
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5548.66,
+     "biomass_t_ha": 14.236,
+     "biomass_sd_t_ha": 11.024,
+     "co2_t": 9562.191,
+     "co2_t_ha": 24.534
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 4941.601,
+     "biomass_t_ha": 12.679,
+     "biomass_sd_t_ha": 9.657,
+     "co2_t": 8516.025,
+     "co2_t_ha": 21.849
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 4956.83,
+     "biomass_t_ha": 12.718,
+     "biomass_sd_t_ha": 9.733,
+     "co2_t": 8542.27,
+     "co2_t_ha": 21.917
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3607.011,
+     "biomass_t_ha": 9.254,
+     "biomass_sd_t_ha": 6.857,
+     "co2_t": 6216.083,
+     "co2_t_ha": 15.949
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3202.941,
+     "biomass_t_ha": 8.218,
+     "biomass_sd_t_ha": 6.243,
+     "co2_t": 5519.734,
+     "co2_t_ha": 14.162
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5539.701,
+     "biomass_t_ha": 14.213,
+     "biomass_sd_t_ha": 11.168,
+     "co2_t": 9546.752,
+     "co2_t_ha": 24.494
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5150.103,
+     "biomass_t_ha": 13.214,
+     "biomass_sd_t_ha": 10.46,
+     "co2_t": 8875.344,
+     "co2_t_ha": 22.771
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3484.609,
+     "biomass_t_ha": 8.94,
+     "biomass_sd_t_ha": 6.886,
+     "co2_t": 6005.143,
+     "co2_t_ha": 15.407
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -5.238,
+    "sd_t_ha": 14.633,
+    "distinguishable": false
+   }
+  },
+  "SV-05": {
+   "name": "San Carlos Dos",
+   "geometry_sha256": "aa0e434af7b8e8dc2a372fc91d3f8cf41f967f2a34638a795cd6792c6e996628",
+   "area_ha": 488.6801,
+   "native_pixels": 1980,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2780.9,
+     "biomass_t_ha": 5.691,
+     "biomass_sd_t_ha": 5.231,
+     "co2_t": 4792.418,
+     "co2_t_ha": 9.807
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3369.676,
+     "biomass_t_ha": 6.895,
+     "biomass_sd_t_ha": 5.887,
+     "co2_t": 5807.076,
+     "co2_t_ha": 11.883
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2612.5,
+     "biomass_t_ha": 5.346,
+     "biomass_sd_t_ha": 4.042,
+     "co2_t": 4502.208,
+     "co2_t_ha": 9.213
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2877.516,
+     "biomass_t_ha": 5.888,
+     "biomass_sd_t_ha": 4.684,
+     "co2_t": 4958.92,
+     "co2_t_ha": 10.148
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2973.173,
+     "biomass_t_ha": 6.084,
+     "biomass_sd_t_ha": 4.747,
+     "co2_t": 5123.769,
+     "co2_t_ha": 10.485
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3150.591,
+     "biomass_t_ha": 6.447,
+     "biomass_sd_t_ha": 4.838,
+     "co2_t": 5429.519,
+     "co2_t_ha": 11.111
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3060.974,
+     "biomass_t_ha": 6.264,
+     "biomass_sd_t_ha": 4.607,
+     "co2_t": 5275.079,
+     "co2_t_ha": 10.795
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3320.31,
+     "biomass_t_ha": 6.794,
+     "biomass_sd_t_ha": 5.467,
+     "co2_t": 5722.001,
+     "co2_t_ha": 11.709
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3182.616,
+     "biomass_t_ha": 6.513,
+     "biomass_sd_t_ha": 5.146,
+     "co2_t": 5484.709,
+     "co2_t_ha": 11.224
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3478.559,
+     "biomass_t_ha": 7.118,
+     "biomass_sd_t_ha": 5.676,
+     "co2_t": 5994.717,
+     "co2_t_ha": 12.267
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 1.427,
+    "sd_t_ha": 7.719,
+    "distinguishable": false
+   }
+  },
+  "SV-06": {
+   "name": "El Grupo de los Orgánicos",
+   "geometry_sha256": "f97b6ad4f5f8180023d72eab4e97e8ff06b865c751890350b0655faf91efd7d0",
+   "area_ha": 83.8336,
+   "native_pixels": 389,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1236.491,
+     "biomass_t_ha": 14.749,
+     "biomass_sd_t_ha": 13.558,
+     "co2_t": 2130.886,
+     "co2_t_ha": 25.418
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1685.843,
+     "biomass_t_ha": 20.109,
+     "biomass_sd_t_ha": 16.472,
+     "co2_t": 2905.27,
+     "co2_t_ha": 34.655
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1841.166,
+     "biomass_t_ha": 21.962,
+     "biomass_sd_t_ha": 14.761,
+     "co2_t": 3172.943,
+     "co2_t_ha": 37.848
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1251.741,
+     "biomass_t_ha": 14.931,
+     "biomass_sd_t_ha": 9.804,
+     "co2_t": 2157.167,
+     "co2_t_ha": 25.732
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1215.272,
+     "biomass_t_ha": 14.496,
+     "biomass_sd_t_ha": 9.417,
+     "co2_t": 2094.318,
+     "co2_t_ha": 24.982
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1299.774,
+     "biomass_t_ha": 15.504,
+     "biomass_sd_t_ha": 9.756,
+     "co2_t": 2239.944,
+     "co2_t_ha": 26.719
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1528.531,
+     "biomass_t_ha": 18.233,
+     "biomass_sd_t_ha": 12.095,
+     "co2_t": 2634.168,
+     "co2_t_ha": 31.421
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1456.931,
+     "biomass_t_ha": 17.379,
+     "biomass_sd_t_ha": 11.84,
+     "co2_t": 2510.778,
+     "co2_t_ha": 29.95
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1091.636,
+     "biomass_t_ha": 13.021,
+     "biomass_sd_t_ha": 8.722,
+     "co2_t": 1881.253,
+     "co2_t_ha": 22.44
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1354.824,
+     "biomass_t_ha": 16.161,
+     "biomass_sd_t_ha": 10.967,
+     "co2_t": 2334.813,
+     "co2_t_ha": 27.851
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 1.412,
+    "sd_t_ha": 17.438,
+    "distinguishable": false
+   }
+  },
+  "SV-07": {
+   "name": "Mujeres de Usulután",
+   "geometry_sha256": "5525992a89c8d2293c50ed23e0a67104495b5793d1cde647aff6e8b2ce1f587d",
+   "area_ha": 1.0008,
+   "native_pixels": 10,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 52.887,
+     "biomass_t_ha": 52.847,
+     "biomass_sd_t_ha": 48.641,
+     "co2_t": 91.142,
+     "co2_t_ha": 91.074
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 72.583,
+     "biomass_t_ha": 72.528,
+     "biomass_sd_t_ha": 63.113,
+     "co2_t": 125.084,
+     "co2_t_ha": 124.99
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 55.852,
+     "biomass_t_ha": 55.81,
+     "biomass_sd_t_ha": 34.087,
+     "co2_t": 96.251,
+     "co2_t_ha": 96.178
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 67.026,
+     "biomass_t_ha": 66.976,
+     "biomass_sd_t_ha": 39.741,
+     "co2_t": 115.509,
+     "co2_t_ha": 115.422
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 75.794,
+     "biomass_t_ha": 75.737,
+     "biomass_sd_t_ha": 45.001,
+     "co2_t": 130.618,
+     "co2_t_ha": 130.52
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 76.131,
+     "biomass_t_ha": 76.073,
+     "biomass_sd_t_ha": 44.402,
+     "co2_t": 131.198,
+     "co2_t_ha": 131.1
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 80.593,
+     "biomass_t_ha": 80.532,
+     "biomass_sd_t_ha": 49.448,
+     "co2_t": 138.889,
+     "co2_t_ha": 138.784
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 84.249,
+     "biomass_t_ha": 84.186,
+     "biomass_sd_t_ha": 57.014,
+     "co2_t": 145.189,
+     "co2_t_ha": 145.08
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 42.979,
+     "biomass_t_ha": 42.947,
+     "biomass_sd_t_ha": 30.224,
+     "co2_t": 74.067,
+     "co2_t_ha": 74.011
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 66.007,
+     "biomass_t_ha": 65.957,
+     "biomass_sd_t_ha": 40.966,
+     "co2_t": 113.752,
+     "co2_t_ha": 113.667
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 13.11,
+    "sd_t_ha": 63.594,
+    "distinguishable": false
+   }
+  },
+  "SV-08": {
+   "name": "Marías 93",
+   "geometry_sha256": "5376b9cc75a633a46eee062d96f1cf51b7d0388e515e533d29dbd1d3af4a6a58",
+   "area_ha": 228.3301,
+   "native_pixels": 844,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2380.499,
+     "biomass_t_ha": 10.426,
+     "biomass_sd_t_ha": 9.595,
+     "co2_t": 4102.393,
+     "co2_t_ha": 17.967
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3114.592,
+     "biomass_t_ha": 13.641,
+     "biomass_sd_t_ha": 10.715,
+     "co2_t": 5367.48,
+     "co2_t_ha": 23.508
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3107.394,
+     "biomass_t_ha": 13.609,
+     "biomass_sd_t_ha": 9.841,
+     "co2_t": 5355.075,
+     "co2_t_ha": 23.453
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3145.013,
+     "biomass_t_ha": 13.774,
+     "biomass_sd_t_ha": 10.743,
+     "co2_t": 5419.905,
+     "co2_t_ha": 23.737
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2390.421,
+     "biomass_t_ha": 10.469,
+     "biomass_sd_t_ha": 7.357,
+     "co2_t": 4119.492,
+     "co2_t_ha": 18.042
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2699.135,
+     "biomass_t_ha": 11.821,
+     "biomass_sd_t_ha": 8.281,
+     "co2_t": 4651.509,
+     "co2_t_ha": 20.372
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3144.625,
+     "biomass_t_ha": 13.772,
+     "biomass_sd_t_ha": 9.834,
+     "co2_t": 5419.238,
+     "co2_t_ha": 23.734
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 4216.254,
+     "biomass_t_ha": 18.466,
+     "biomass_sd_t_ha": 14.452,
+     "co2_t": 7266.011,
+     "co2_t_ha": 31.822
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2229.122,
+     "biomass_t_ha": 9.763,
+     "biomass_sd_t_ha": 6.893,
+     "co2_t": 3841.52,
+     "co2_t_ha": 16.824
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2220.794,
+     "biomass_t_ha": 9.726,
+     "biomass_sd_t_ha": 6.909,
+     "co2_t": 3827.169,
+     "co2_t_ha": 16.762
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -0.7,
+    "sd_t_ha": 11.824,
+    "distinguishable": false
+   }
+  },
+  "SV-09": {
+   "name": "La Carranza",
+   "geometry_sha256": "af3821590202acc3bb5b98c4d0b61e16246d2048057d6a2ecaf25be8d2a8945e",
+   "area_ha": 32.274,
+   "native_pixels": 124,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 95.626,
+     "biomass_t_ha": 2.963,
+     "biomass_sd_t_ha": 2.724,
+     "co2_t": 164.796,
+     "co2_t_ha": 5.106
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 369.538,
+     "biomass_t_ha": 11.45,
+     "biomass_sd_t_ha": 10.273,
+     "co2_t": 636.838,
+     "co2_t_ha": 19.732
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 449.463,
+     "biomass_t_ha": 13.926,
+     "biomass_sd_t_ha": 12.626,
+     "co2_t": 774.575,
+     "co2_t_ha": 24.0
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 187.905,
+     "biomass_t_ha": 5.822,
+     "biomass_sd_t_ha": 5.15,
+     "co2_t": 323.822,
+     "co2_t_ha": 10.034
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 140.59,
+     "biomass_t_ha": 4.356,
+     "biomass_sd_t_ha": 3.74,
+     "co2_t": 242.283,
+     "co2_t_ha": 7.507
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 75.682,
+     "biomass_t_ha": 2.345,
+     "biomass_sd_t_ha": 1.694,
+     "co2_t": 130.425,
+     "co2_t_ha": 4.041
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 138.704,
+     "biomass_t_ha": 4.298,
+     "biomass_sd_t_ha": 3.396,
+     "co2_t": 239.033,
+     "co2_t_ha": 7.406
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 236.255,
+     "biomass_t_ha": 7.32,
+     "biomass_sd_t_ha": 6.219,
+     "co2_t": 407.146,
+     "co2_t_ha": 12.615
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 210.393,
+     "biomass_t_ha": 6.519,
+     "biomass_sd_t_ha": 5.58,
+     "co2_t": 362.577,
+     "co2_t_ha": 11.234
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 249.088,
+     "biomass_t_ha": 7.718,
+     "biomass_sd_t_ha": 6.643,
+     "co2_t": 429.262,
+     "co2_t_ha": 13.301
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 4.755,
+    "sd_t_ha": 7.18,
+    "distinguishable": false
+   }
+  },
+  "SV-10": {
+   "name": "La Salvadoreña",
+   "geometry_sha256": "60f78d7800134cf84e5ca9628ee813eca2e7990ab2d404d3c14820f713cdff77",
+   "area_ha": 70.8448,
+   "native_pixels": 150,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 173.863,
+     "biomass_t_ha": 2.454,
+     "biomass_sd_t_ha": 2.23,
+     "co2_t": 299.624,
+     "co2_t_ha": 4.229
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 265.454,
+     "biomass_t_ha": 3.747,
+     "biomass_sd_t_ha": 3.347,
+     "co2_t": 457.465,
+     "co2_t_ha": 6.457
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 259.45,
+     "biomass_t_ha": 3.662,
+     "biomass_sd_t_ha": 3.329,
+     "co2_t": 447.118,
+     "co2_t_ha": 6.311
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 148.458,
+     "biomass_t_ha": 2.096,
+     "biomass_sd_t_ha": 1.861,
+     "co2_t": 255.843,
+     "co2_t_ha": 3.611
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 496.993,
+     "biomass_t_ha": 7.015,
+     "biomass_sd_t_ha": 6.281,
+     "co2_t": 856.485,
+     "co2_t_ha": 12.09
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 984.946,
+     "biomass_t_ha": 13.903,
+     "biomass_sd_t_ha": 12.692,
+     "co2_t": 1697.39,
+     "co2_t_ha": 23.959
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1722.178,
+     "biomass_t_ha": 24.309,
+     "biomass_sd_t_ha": 22.153,
+     "co2_t": 2967.886,
+     "co2_t_ha": 41.893
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1416.06,
+     "biomass_t_ha": 19.988,
+     "biomass_sd_t_ha": 18.138,
+     "co2_t": 2440.343,
+     "co2_t_ha": 34.446
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1833.491,
+     "biomass_t_ha": 25.88,
+     "biomass_sd_t_ha": 23.614,
+     "co2_t": 3159.715,
+     "co2_t_ha": 44.6
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 342.552,
+     "biomass_t_ha": 4.835,
+     "biomass_sd_t_ha": 4.347,
+     "co2_t": 590.332,
+     "co2_t_ha": 8.333
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 2.381,
+    "sd_t_ha": 4.886,
+    "distinguishable": false
+   }
+  },
+  "SV-11": {
+   "name": "Las Doce Playas",
+   "geometry_sha256": "7c7fde5168d8e1290d457285ec643d807a06ca23a7e9050ac24704766a0261c2",
+   "area_ha": 60.5916,
+   "native_pixels": 211,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 76.437,
+     "biomass_t_ha": 1.262,
+     "biomass_sd_t_ha": 1.163,
+     "co2_t": 131.726,
+     "co2_t_ha": 2.174
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 144.318,
+     "biomass_t_ha": 2.382,
+     "biomass_sd_t_ha": 2.171,
+     "co2_t": 248.707,
+     "co2_t_ha": 4.105
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 232.512,
+     "biomass_t_ha": 3.837,
+     "biomass_sd_t_ha": 3.529,
+     "co2_t": 400.696,
+     "co2_t_ha": 6.613
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 386.908,
+     "biomass_t_ha": 6.385,
+     "biomass_sd_t_ha": 5.792,
+     "co2_t": 666.771,
+     "co2_t_ha": 11.004
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 484.872,
+     "biomass_t_ha": 8.002,
+     "biomass_sd_t_ha": 7.226,
+     "co2_t": 835.596,
+     "co2_t_ha": 13.791
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 975.955,
+     "biomass_t_ha": 16.107,
+     "biomass_sd_t_ha": 14.671,
+     "co2_t": 1681.897,
+     "co2_t_ha": 27.758
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 424.873,
+     "biomass_t_ha": 7.012,
+     "biomass_sd_t_ha": 6.322,
+     "co2_t": 732.198,
+     "co2_t_ha": 12.084
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 761.568,
+     "biomass_t_ha": 12.569,
+     "biomass_sd_t_ha": 11.42,
+     "co2_t": 1312.436,
+     "co2_t_ha": 21.66
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 601.295,
+     "biomass_t_ha": 9.924,
+     "biomass_sd_t_ha": 9.024,
+     "co2_t": 1036.231,
+     "co2_t_ha": 17.102
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 230.0,
+     "biomass_t_ha": 3.796,
+     "biomass_sd_t_ha": 3.412,
+     "co2_t": 396.367,
+     "co2_t_ha": 6.542
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 2.534,
+    "sd_t_ha": 3.605,
+    "distinguishable": false
+   }
+  },
+  "SV-12": {
+   "name": "Wilber Mendoza",
+   "geometry_sha256": "a72b88d5dfbfca7db4ca89e4a830e20a4879cdccb90f2a2e651296bd0287df78",
+   "area_ha": 16.7718,
+   "native_pixels": 49,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1.303,
+     "biomass_t_ha": 0.078,
+     "biomass_sd_t_ha": 0.077,
+     "co2_t": 2.246,
+     "co2_t_ha": 0.134
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1.205,
+     "biomass_t_ha": 0.072,
+     "biomass_sd_t_ha": 0.049,
+     "co2_t": 2.076,
+     "co2_t_ha": 0.124
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 3.944,
+     "biomass_t_ha": 0.235,
+     "biomass_sd_t_ha": 0.125,
+     "co2_t": 6.797,
+     "co2_t_ha": 0.405
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7.0,
+     "biomass_t_ha": 0.417,
+     "biomass_sd_t_ha": 0.291,
+     "co2_t": 12.064,
+     "co2_t_ha": 0.719
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7.132,
+     "biomass_t_ha": 0.425,
+     "biomass_sd_t_ha": 0.187,
+     "co2_t": 12.291,
+     "co2_t_ha": 0.733
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7.818,
+     "biomass_t_ha": 0.466,
+     "biomass_sd_t_ha": 0.286,
+     "co2_t": 13.473,
+     "co2_t_ha": 0.803
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 17.381,
+     "biomass_t_ha": 1.036,
+     "biomass_sd_t_ha": 0.814,
+     "co2_t": 29.954,
+     "co2_t_ha": 1.786
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 39.396,
+     "biomass_t_ha": 2.349,
+     "biomass_sd_t_ha": 2.095,
+     "co2_t": 67.892,
+     "co2_t_ha": 4.048
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12.557,
+     "biomass_t_ha": 0.749,
+     "biomass_sd_t_ha": 0.612,
+     "co2_t": 21.639,
+     "co2_t_ha": 1.29
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 11.418,
+     "biomass_t_ha": 0.681,
+     "biomass_sd_t_ha": 0.586,
+     "co2_t": 19.677,
+     "co2_t_ha": 1.173
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 0.603,
+    "sd_t_ha": 0.591,
+    "distinguishable": false
+   }
+  },
+  "SV-13": {
+   "name": "El Torno",
+   "geometry_sha256": "12808d51d3c58b12180ce58ef8fe2cb74dbbab1ffc50b6c50f71ea9c5e4bd614",
+   "area_ha": 15.0759,
+   "native_pixels": 34,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 540.451,
+     "biomass_t_ha": 35.849,
+     "biomass_sd_t_ha": 32.697,
+     "co2_t": 931.376,
+     "co2_t_ha": 61.779
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 419.176,
+     "biomass_t_ha": 27.804,
+     "biomass_sd_t_ha": 25.554,
+     "co2_t": 722.38,
+     "co2_t_ha": 47.916
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 142.746,
+     "biomass_t_ha": 9.468,
+     "biomass_sd_t_ha": 8.457,
+     "co2_t": 245.998,
+     "co2_t_ha": 16.317
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 75.433,
+     "biomass_t_ha": 5.004,
+     "biomass_sd_t_ha": 4.429,
+     "co2_t": 129.995,
+     "co2_t_ha": 8.623
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 242.132,
+     "biomass_t_ha": 16.061,
+     "biomass_sd_t_ha": 14.702,
+     "co2_t": 417.274,
+     "co2_t_ha": 27.678
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 914.063,
+     "biomass_t_ha": 60.631,
+     "biomass_sd_t_ha": 55.253,
+     "co2_t": 1575.235,
+     "co2_t_ha": 104.487
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1409.802,
+     "biomass_t_ha": 93.514,
+     "biomass_sd_t_ha": 85.525,
+     "co2_t": 2429.558,
+     "co2_t_ha": 161.155
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1142.789,
+     "biomass_t_ha": 75.802,
+     "biomass_sd_t_ha": 69.325,
+     "co2_t": 1969.406,
+     "co2_t_ha": 130.633
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 359.217,
+     "biomass_t_ha": 23.827,
+     "biomass_sd_t_ha": 21.663,
+     "co2_t": 619.05,
+     "co2_t_ha": 41.062
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 379.971,
+     "biomass_t_ha": 25.204,
+     "biomass_sd_t_ha": 22.97,
+     "co2_t": 654.817,
+     "co2_t_ha": 43.435
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -10.645,
+    "sd_t_ha": 39.959,
+    "distinguishable": false
+   }
+  },
+  "SV-14": {
+   "name": "La Maroma",
+   "geometry_sha256": "3879bebc9d29cd0c239a1aa57cfbf8370f4448e00b562e7912fd3653c9ffdde9",
+   "area_ha": 81.0377,
+   "native_pixels": 191,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 393.131,
+     "biomass_t_ha": 4.851,
+     "biomass_sd_t_ha": 4.465,
+     "co2_t": 677.495,
+     "co2_t_ha": 8.36
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 887.462,
+     "biomass_t_ha": 10.951,
+     "biomass_sd_t_ha": 10.041,
+     "co2_t": 1529.393,
+     "co2_t_ha": 18.873
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 876.846,
+     "biomass_t_ha": 10.82,
+     "biomass_sd_t_ha": 9.908,
+     "co2_t": 1511.099,
+     "co2_t_ha": 18.647
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 711.534,
+     "biomass_t_ha": 8.78,
+     "biomass_sd_t_ha": 8.049,
+     "co2_t": 1226.21,
+     "co2_t_ha": 15.131
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 312.084,
+     "biomass_t_ha": 3.851,
+     "biomass_sd_t_ha": 3.518,
+     "co2_t": 537.825,
+     "co2_t_ha": 6.637
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 810.74,
+     "biomass_t_ha": 10.004,
+     "biomass_sd_t_ha": 9.142,
+     "co2_t": 1397.174,
+     "co2_t_ha": 17.241
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1289.581,
+     "biomass_t_ha": 15.913,
+     "biomass_sd_t_ha": 14.559,
+     "co2_t": 2222.378,
+     "co2_t_ha": 27.424
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 847.164,
+     "biomass_t_ha": 10.454,
+     "biomass_sd_t_ha": 9.577,
+     "co2_t": 1459.947,
+     "co2_t_ha": 18.016
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1179.923,
+     "biomass_t_ha": 14.56,
+     "biomass_sd_t_ha": 13.336,
+     "co2_t": 2033.401,
+     "co2_t_ha": 25.092
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1046.762,
+     "biomass_t_ha": 12.917,
+     "biomass_sd_t_ha": 11.758,
+     "co2_t": 1803.919,
+     "co2_t_ha": 22.26
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 8.066,
+    "sd_t_ha": 12.577,
+    "distinguishable": false
+   }
+  },
+  "SV-15": {
+   "name": "El Sunza",
+   "geometry_sha256": "55b451659b527d2e53bbefd61e0a27c3004a4913cc9cc65a9b9840093f46c008",
+   "area_ha": 455.3828,
+   "native_pixels": 861,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6185.446,
+     "biomass_t_ha": 13.583,
+     "biomass_sd_t_ha": 11.567,
+     "co2_t": 10659.585,
+     "co2_t_ha": 23.408
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6500.272,
+     "biomass_t_ha": 14.274,
+     "biomass_sd_t_ha": 12.492,
+     "co2_t": 11202.135,
+     "co2_t_ha": 24.599
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 9702.806,
+     "biomass_t_ha": 21.307,
+     "biomass_sd_t_ha": 18.182,
+     "co2_t": 16721.168,
+     "co2_t_ha": 36.719
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 8319.853,
+     "biomass_t_ha": 18.27,
+     "biomass_sd_t_ha": 15.436,
+     "co2_t": 14337.88,
+     "co2_t_ha": 31.485
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5563.572,
+     "biomass_t_ha": 12.217,
+     "biomass_sd_t_ha": 9.979,
+     "co2_t": 9587.889,
+     "co2_t_ha": 21.055
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5835.746,
+     "biomass_t_ha": 12.815,
+     "biomass_sd_t_ha": 10.923,
+     "co2_t": 10056.936,
+     "co2_t_ha": 22.085
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5901.956,
+     "biomass_t_ha": 12.96,
+     "biomass_sd_t_ha": 10.819,
+     "co2_t": 10171.038,
+     "co2_t_ha": 22.335
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6864.73,
+     "biomass_t_ha": 15.075,
+     "biomass_sd_t_ha": 12.804,
+     "co2_t": 11830.217,
+     "co2_t_ha": 25.979
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 8544.663,
+     "biomass_t_ha": 18.764,
+     "biomass_sd_t_ha": 16.059,
+     "co2_t": 14725.302,
+     "co2_t_ha": 32.336
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 5140.891,
+     "biomass_t_ha": 11.289,
+     "biomass_sd_t_ha": 9.21,
+     "co2_t": 8859.469,
+     "co2_t_ha": 19.455
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -2.294,
+    "sd_t_ha": 14.786,
+    "distinguishable": false
+   }
+  },
+  "SV-16": {
+   "name": "Nuevo Modelo de Esperanza",
+   "geometry_sha256": "a1c7c35df62f5683df0c0ca1ba72043f3d7694038680345db7e40aa0e394905f",
+   "area_ha": 35.9966,
+   "native_pixels": 95,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 639.556,
+     "biomass_t_ha": 17.767,
+     "biomass_sd_t_ha": 16.251,
+     "co2_t": 1102.169,
+     "co2_t_ha": 30.619
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 737.835,
+     "biomass_t_ha": 20.497,
+     "biomass_sd_t_ha": 18.713,
+     "co2_t": 1271.536,
+     "co2_t_ha": 35.324
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 739.539,
+     "biomass_t_ha": 20.545,
+     "biomass_sd_t_ha": 18.686,
+     "co2_t": 1274.473,
+     "co2_t_ha": 35.405
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 916.909,
+     "biomass_t_ha": 25.472,
+     "biomass_sd_t_ha": 22.903,
+     "co2_t": 1580.14,
+     "co2_t_ha": 43.897
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 853.299,
+     "biomass_t_ha": 23.705,
+     "biomass_sd_t_ha": 21.295,
+     "co2_t": 1470.518,
+     "co2_t_ha": 40.852
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1543.544,
+     "biomass_t_ha": 42.88,
+     "biomass_sd_t_ha": 38.752,
+     "co2_t": 2660.041,
+     "co2_t_ha": 73.897
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2226.229,
+     "biomass_t_ha": 61.846,
+     "biomass_sd_t_ha": 56.139,
+     "co2_t": 3836.535,
+     "co2_t_ha": 106.581
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1585.61,
+     "biomass_t_ha": 44.049,
+     "biomass_sd_t_ha": 39.61,
+     "co2_t": 2732.534,
+     "co2_t_ha": 75.911
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 525.851,
+     "biomass_t_ha": 14.608,
+     "biomass_sd_t_ha": 12.891,
+     "co2_t": 906.217,
+     "co2_t_ha": 25.175
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 1012.195,
+     "biomass_t_ha": 28.119,
+     "biomass_sd_t_ha": 25.537,
+     "co2_t": 1744.35,
+     "co2_t_ha": 48.459
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 10.352,
+    "sd_t_ha": 30.269,
+    "distinguishable": false
+   }
+  },
+  "SV-17": {
+   "name": "Dios con Nosotros Vainilla",
+   "geometry_sha256": "962fb67ad0c4cdd8d0090fa41eb9d1a9a2fdb99528be23c0fc3a17489f12ad6a",
+   "area_ha": 24.8364,
+   "native_pixels": 110,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 378.582,
+     "biomass_t_ha": 15.243,
+     "biomass_sd_t_ha": 13.987,
+     "co2_t": 652.424,
+     "co2_t_ha": 26.269
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 409.97,
+     "biomass_t_ha": 16.507,
+     "biomass_sd_t_ha": 13.158,
+     "co2_t": 706.515,
+     "co2_t_ha": 28.447
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 544.197,
+     "biomass_t_ha": 21.911,
+     "biomass_sd_t_ha": 13.869,
+     "co2_t": 937.834,
+     "co2_t_ha": 37.761
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 456.044,
+     "biomass_t_ha": 18.362,
+     "biomass_sd_t_ha": 12.312,
+     "co2_t": 785.916,
+     "co2_t_ha": 31.644
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 469.242,
+     "biomass_t_ha": 18.893,
+     "biomass_sd_t_ha": 11.954,
+     "co2_t": 808.66,
+     "co2_t_ha": 32.56
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 470.9,
+     "biomass_t_ha": 18.96,
+     "biomass_sd_t_ha": 11.245,
+     "co2_t": 811.518,
+     "co2_t_ha": 32.675
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 589.626,
+     "biomass_t_ha": 23.74,
+     "biomass_sd_t_ha": 14.178,
+     "co2_t": 1016.122,
+     "co2_t_ha": 40.913
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 718.965,
+     "biomass_t_ha": 28.948,
+     "biomass_sd_t_ha": 18.3,
+     "co2_t": 1239.017,
+     "co2_t_ha": 49.887
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 747.465,
+     "biomass_t_ha": 30.096,
+     "biomass_sd_t_ha": 22.061,
+     "co2_t": 1288.131,
+     "co2_t_ha": 51.865
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 473.509,
+     "biomass_t_ha": 19.065,
+     "biomass_sd_t_ha": 12.871,
+     "co2_t": 816.013,
+     "co2_t_ha": 32.856
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 3.822,
+    "sd_t_ha": 19.008,
+    "distinguishable": false
+   }
+  },
+  "SV-18": {
+   "name": "Ganaderos de Ciudad Barrios",
+   "geometry_sha256": "b02d05721e26ba5054fc8dae00b1b1f7ef23c54b20668abf599aad54e77a5e37",
+   "area_ha": 83.972,
+   "native_pixels": 357,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 446.324,
+     "biomass_t_ha": 5.315,
+     "biomass_sd_t_ha": 4.864,
+     "co2_t": 769.165,
+     "co2_t_ha": 9.16
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 729.417,
+     "biomass_t_ha": 8.686,
+     "biomass_sd_t_ha": 7.05,
+     "co2_t": 1257.029,
+     "co2_t_ha": 14.97
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 512.932,
+     "biomass_t_ha": 6.108,
+     "biomass_sd_t_ha": 4.512,
+     "co2_t": 883.952,
+     "co2_t_ha": 10.527
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 600.443,
+     "biomass_t_ha": 7.151,
+     "biomass_sd_t_ha": 5.311,
+     "co2_t": 1034.764,
+     "co2_t_ha": 12.323
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 586.473,
+     "biomass_t_ha": 6.984,
+     "biomass_sd_t_ha": 5.138,
+     "co2_t": 1010.689,
+     "co2_t_ha": 12.036
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 673.884,
+     "biomass_t_ha": 8.025,
+     "biomass_sd_t_ha": 5.733,
+     "co2_t": 1161.327,
+     "co2_t_ha": 13.83
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 689.59,
+     "biomass_t_ha": 8.212,
+     "biomass_sd_t_ha": 5.738,
+     "co2_t": 1188.393,
+     "co2_t_ha": 14.152
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 774.727,
+     "biomass_t_ha": 9.226,
+     "biomass_sd_t_ha": 7.312,
+     "co2_t": 1335.113,
+     "co2_t_ha": 15.899
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 736.395,
+     "biomass_t_ha": 8.77,
+     "biomass_sd_t_ha": 6.374,
+     "co2_t": 1269.055,
+     "co2_t_ha": 15.113
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 831.541,
+     "biomass_t_ha": 9.903,
+     "biomass_sd_t_ha": 7.473,
+     "co2_t": 1433.023,
+     "co2_t_ha": 17.065
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 4.588,
+    "sd_t_ha": 8.917,
+    "distinguishable": false
+   }
+  },
+  "SV-19": {
+   "name": "El Jocotal",
+   "geometry_sha256": "e6dda5afe8b454289c618fe088af891125a01eb5968f482d8c65b298ee363f08",
+   "area_ha": 31.9942,
+   "native_pixels": 92,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 194.139,
+     "biomass_t_ha": 6.068,
+     "biomass_sd_t_ha": 5.56,
+     "co2_t": 334.567,
+     "co2_t_ha": 10.457
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 213.031,
+     "biomass_t_ha": 6.658,
+     "biomass_sd_t_ha": 6.069,
+     "co2_t": 367.124,
+     "co2_t_ha": 11.475
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 79.444,
+     "biomass_t_ha": 2.483,
+     "biomass_sd_t_ha": 2.171,
+     "co2_t": 136.909,
+     "co2_t_ha": 4.279
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 135.226,
+     "biomass_t_ha": 4.227,
+     "biomass_sd_t_ha": 3.809,
+     "co2_t": 233.039,
+     "co2_t_ha": 7.284
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 89.268,
+     "biomass_t_ha": 2.79,
+     "biomass_sd_t_ha": 2.5,
+     "co2_t": 153.838,
+     "co2_t_ha": 4.808
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 190.903,
+     "biomass_t_ha": 5.967,
+     "biomass_sd_t_ha": 5.346,
+     "co2_t": 328.99,
+     "co2_t_ha": 10.283
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 124.703,
+     "biomass_t_ha": 3.898,
+     "biomass_sd_t_ha": 3.473,
+     "co2_t": 214.905,
+     "co2_t_ha": 6.717
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 363.86,
+     "biomass_t_ha": 11.373,
+     "biomass_sd_t_ha": 10.311,
+     "co2_t": 627.052,
+     "co2_t_ha": 19.599
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 373.731,
+     "biomass_t_ha": 11.681,
+     "biomass_sd_t_ha": 10.392,
+     "co2_t": 644.064,
+     "co2_t_ha": 20.131
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 178.66,
+     "biomass_t_ha": 5.584,
+     "biomass_sd_t_ha": 5.105,
+     "co2_t": 307.891,
+     "co2_t_ha": 9.623
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -0.484,
+    "sd_t_ha": 7.548,
+    "distinguishable": false
+   }
+  },
+  "SV-20": {
+   "name": "Mujeres Guadalupanas",
+   "geometry_sha256": "d2268125038afc526af572a9dc7e8fb2d060754cc1538163e56798f8fc6d1d84",
+   "area_ha": 5.0275,
+   "native_pixels": 23,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 44.839,
+     "biomass_t_ha": 8.919,
+     "biomass_sd_t_ha": 8.221,
+     "co2_t": 77.272,
+     "co2_t_ha": 15.37
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 88.492,
+     "biomass_t_ha": 17.602,
+     "biomass_sd_t_ha": 15.967,
+     "co2_t": 152.501,
+     "co2_t_ha": 30.334
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 87.917,
+     "biomass_t_ha": 17.487,
+     "biomass_sd_t_ha": 13.033,
+     "co2_t": 151.51,
+     "co2_t_ha": 30.136
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 86.813,
+     "biomass_t_ha": 17.268,
+     "biomass_sd_t_ha": 12.831,
+     "co2_t": 149.608,
+     "co2_t_ha": 29.758
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 95.317,
+     "biomass_t_ha": 18.959,
+     "biomass_sd_t_ha": 14.7,
+     "co2_t": 164.263,
+     "co2_t_ha": 32.673
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 106.827,
+     "biomass_t_ha": 21.249,
+     "biomass_sd_t_ha": 15.832,
+     "co2_t": 184.098,
+     "co2_t_ha": 36.618
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 149.989,
+     "biomass_t_ha": 29.834,
+     "biomass_sd_t_ha": 21.721,
+     "co2_t": 258.481,
+     "co2_t_ha": 51.414
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 193.825,
+     "biomass_t_ha": 38.553,
+     "biomass_sd_t_ha": 33.351,
+     "co2_t": 334.025,
+     "co2_t_ha": 66.44
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 140.261,
+     "biomass_t_ha": 27.899,
+     "biomass_sd_t_ha": 21.933,
+     "co2_t": 241.717,
+     "co2_t_ha": 48.079
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 133.602,
+     "biomass_t_ha": 26.574,
+     "biomass_sd_t_ha": 22.07,
+     "co2_t": 230.241,
+     "co2_t_ha": 45.797
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 17.655,
+    "sd_t_ha": 23.551,
+    "distinguishable": false
+   }
+  },
+  "SV-21": {
+   "name": "Bosque Salado",
+   "geometry_sha256": "6631819de99adb9f7ee9b32e114bdb540af9f3a37003d4b28ed76016c56f2a79",
+   "area_ha": 25.0228,
+   "native_pixels": 52,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 118.925,
+     "biomass_t_ha": 4.753,
+     "biomass_sd_t_ha": 4.346,
+     "co2_t": 204.947,
+     "co2_t_ha": 8.19
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 96.1,
+     "biomass_t_ha": 3.84,
+     "biomass_sd_t_ha": 3.413,
+     "co2_t": 165.612,
+     "co2_t_ha": 6.618
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 163.73,
+     "biomass_t_ha": 6.543,
+     "biomass_sd_t_ha": 6.015,
+     "co2_t": 282.162,
+     "co2_t_ha": 11.276
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 257.81,
+     "biomass_t_ha": 10.303,
+     "biomass_sd_t_ha": 9.354,
+     "co2_t": 444.292,
+     "co2_t_ha": 17.756
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 143.482,
+     "biomass_t_ha": 5.734,
+     "biomass_sd_t_ha": 5.17,
+     "co2_t": 247.267,
+     "co2_t_ha": 9.882
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 306.142,
+     "biomass_t_ha": 12.235,
+     "biomass_sd_t_ha": 11.099,
+     "co2_t": 527.585,
+     "co2_t_ha": 21.084
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 87.645,
+     "biomass_t_ha": 3.503,
+     "biomass_sd_t_ha": 3.052,
+     "co2_t": 151.042,
+     "co2_t_ha": 6.036
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 187.02,
+     "biomass_t_ha": 7.474,
+     "biomass_sd_t_ha": 6.8,
+     "co2_t": 322.298,
+     "co2_t_ha": 12.88
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 131.382,
+     "biomass_t_ha": 5.251,
+     "biomass_sd_t_ha": 4.745,
+     "co2_t": 226.415,
+     "co2_t_ha": 9.048
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 112.445,
+     "biomass_t_ha": 4.494,
+     "biomass_sd_t_ha": 4.037,
+     "co2_t": 193.78,
+     "co2_t_ha": 7.744
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -0.259,
+    "sd_t_ha": 5.932,
+    "distinguishable": false
+   }
+  },
+  "SV-22": {
+   "name": "El Varadero",
+   "geometry_sha256": "9f914d6490be493124448b8e50fcc0b8a9769dffc1a80def3d500f7f68213e98",
+   "area_ha": 1.0042,
+   "native_pixels": 9,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.214,
+     "biomass_t_ha": 0.213,
+     "biomass_sd_t_ha": 0.207,
+     "co2_t": 0.368,
+     "co2_t_ha": 0.367
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.462,
+     "biomass_t_ha": 0.46,
+     "biomass_sd_t_ha": 0.447,
+     "co2_t": 0.796,
+     "co2_t_ha": 0.793
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.351,
+     "biomass_t_ha": 0.349,
+     "biomass_sd_t_ha": 0.347,
+     "co2_t": 0.605,
+     "co2_t_ha": 0.602
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.424,
+     "biomass_t_ha": 0.422,
+     "biomass_sd_t_ha": 0.414,
+     "co2_t": 0.731,
+     "co2_t_ha": 0.728
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.269,
+     "biomass_t_ha": 0.267,
+     "biomass_sd_t_ha": 0.257,
+     "co2_t": 0.463,
+     "co2_t_ha": 0.461
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.136,
+     "biomass_t_ha": 0.135,
+     "biomass_sd_t_ha": 0.127,
+     "co2_t": 0.234,
+     "co2_t_ha": 0.233
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.239,
+     "biomass_t_ha": 0.238,
+     "biomass_sd_t_ha": 0.233,
+     "co2_t": 0.413,
+     "co2_t_ha": 0.411
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.082,
+     "biomass_t_ha": 0.081,
+     "biomass_sd_t_ha": 0.016,
+     "co2_t": 0.141,
+     "co2_t_ha": 0.14
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.285,
+     "biomass_t_ha": 0.284,
+     "biomass_sd_t_ha": 0.276,
+     "co2_t": 0.492,
+     "co2_t_ha": 0.49
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.22,
+     "biomass_t_ha": 0.219,
+     "biomass_sd_t_ha": 0.211,
+     "co2_t": 0.379,
+     "co2_t_ha": 0.378
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 0.006,
+    "sd_t_ha": 0.296,
+    "distinguishable": false
+   }
+  },
+  "SV-23": {
+   "name": "Puerto Flor",
+   "geometry_sha256": "8f4550f9bf35720853c7ab6fcf0d85c898c768635874a73c0280b4e9654b2a92",
+   "area_ha": 17.9946,
+   "native_pixels": 72,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 67.129,
+     "biomass_t_ha": 3.731,
+     "biomass_sd_t_ha": 3.434,
+     "co2_t": 115.686,
+     "co2_t_ha": 6.429
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 79.347,
+     "biomass_t_ha": 4.409,
+     "biomass_sd_t_ha": 3.632,
+     "co2_t": 136.741,
+     "co2_t_ha": 7.599
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 67.689,
+     "biomass_t_ha": 3.762,
+     "biomass_sd_t_ha": 3.163,
+     "co2_t": 116.65,
+     "co2_t_ha": 6.483
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 64.607,
+     "biomass_t_ha": 3.59,
+     "biomass_sd_t_ha": 3.015,
+     "co2_t": 111.339,
+     "co2_t_ha": 6.187
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 70.572,
+     "biomass_t_ha": 3.922,
+     "biomass_sd_t_ha": 3.108,
+     "co2_t": 121.62,
+     "co2_t_ha": 6.759
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 109.361,
+     "biomass_t_ha": 6.077,
+     "biomass_sd_t_ha": 4.806,
+     "co2_t": 188.466,
+     "co2_t_ha": 10.473
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 112.227,
+     "biomass_t_ha": 6.237,
+     "biomass_sd_t_ha": 4.803,
+     "co2_t": 193.405,
+     "co2_t_ha": 10.748
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 113.719,
+     "biomass_t_ha": 6.32,
+     "biomass_sd_t_ha": 5.275,
+     "co2_t": 195.976,
+     "co2_t_ha": 10.891
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 168.154,
+     "biomass_t_ha": 9.345,
+     "biomass_sd_t_ha": 7.617,
+     "co2_t": 289.786,
+     "co2_t_ha": 16.104
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 162.87,
+     "biomass_t_ha": 9.051,
+     "biomass_sd_t_ha": 8.083,
+     "co2_t": 280.679,
+     "co2_t_ha": 15.598
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 5.32,
+    "sd_t_ha": 8.782,
+    "distinguishable": false
+   }
+  },
+  "SV-24": {
+   "name": "Los Manunes",
+   "geometry_sha256": "a48c0e89b76646c50a16d156b419612b697b09f7a99d9649dca04348b92b9321",
+   "area_ha": 8.032,
+   "native_pixels": 26,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 22.751,
+     "biomass_t_ha": 2.832,
+     "biomass_sd_t_ha": 2.529,
+     "co2_t": 39.207,
+     "co2_t_ha": 4.881
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 13.328,
+     "biomass_t_ha": 1.659,
+     "biomass_sd_t_ha": 1.541,
+     "co2_t": 22.969,
+     "co2_t_ha": 2.86
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 20.495,
+     "biomass_t_ha": 2.552,
+     "biomass_sd_t_ha": 2.352,
+     "co2_t": 35.319,
+     "co2_t_ha": 4.397
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 173.08,
+     "biomass_t_ha": 21.549,
+     "biomass_sd_t_ha": 19.748,
+     "co2_t": 298.274,
+     "co2_t_ha": 37.136
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2.011,
+     "biomass_t_ha": 0.25,
+     "biomass_sd_t_ha": 0.226,
+     "co2_t": 3.466,
+     "co2_t_ha": 0.431
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 24.584,
+     "biomass_t_ha": 3.061,
+     "biomass_sd_t_ha": 2.772,
+     "co2_t": 42.366,
+     "co2_t_ha": 5.275
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 11.622,
+     "biomass_t_ha": 1.447,
+     "biomass_sd_t_ha": 1.321,
+     "co2_t": 20.029,
+     "co2_t_ha": 2.494
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 12.351,
+     "biomass_t_ha": 1.538,
+     "biomass_sd_t_ha": 1.389,
+     "co2_t": 21.284,
+     "co2_t_ha": 2.65
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 9.387,
+     "biomass_t_ha": 1.169,
+     "biomass_sd_t_ha": 1.06,
+     "co2_t": 16.177,
+     "co2_t_ha": 2.014
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 2.383,
+     "biomass_t_ha": 0.297,
+     "biomass_sd_t_ha": 0.273,
+     "co2_t": 4.107,
+     "co2_t_ha": 0.511
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": -2.535,
+    "sd_t_ha": 2.544,
+    "distinguishable": false
+   }
+  },
+  "SV-25": {
+   "name": "Mazatepeque",
+   "geometry_sha256": "155d8268c106057b8f1a8e754e6f6ed079e55493a7084deaa61d1ceb1803d6f9",
+   "area_ha": 0.5176,
+   "native_pixels": 3,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.001,
+     "biomass_t_ha": 0.003,
+     "biomass_sd_t_ha": 0.003,
+     "co2_t": 0.003,
+     "co2_t_ha": 0.005
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.0,
+     "biomass_t_ha": 0.0,
+     "biomass_sd_t_ha": 0.0,
+     "co2_t": 0.0,
+     "co2_t_ha": 0.0
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 0.137,
+     "biomass_t_ha": 0.265,
+     "biomass_sd_t_ha": 0.265,
+     "co2_t": 0.236,
+     "co2_t_ha": 0.456
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 0.265,
+    "sd_t_ha": 0.265,
+    "distinguishable": false
+   }
+  },
+  "PA-BIOMUSEO-01": {
+   "name": "BioMuseo y Parque",
+   "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+   "area_ha": 10.8835,
+   "native_pixels": 25,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 353.818,
+     "biomass_t_ha": 32.51,
+     "biomass_sd_t_ha": 26.907,
+     "co2_t": 609.746,
+     "co2_t_ha": 56.025
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 264.879,
+     "biomass_t_ha": 24.338,
+     "biomass_sd_t_ha": 19.157,
+     "co2_t": 456.475,
+     "co2_t_ha": 41.942
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 296.35,
+     "biomass_t_ha": 27.229,
+     "biomass_sd_t_ha": 21.2,
+     "co2_t": 510.71,
+     "co2_t_ha": 46.925
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 359.114,
+     "biomass_t_ha": 32.996,
+     "biomass_sd_t_ha": 26.329,
+     "co2_t": 618.872,
+     "co2_t_ha": 56.863
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 484.323,
+     "biomass_t_ha": 44.501,
+     "biomass_sd_t_ha": 36.0,
+     "co2_t": 834.649,
+     "co2_t_ha": 76.689
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 212.152,
+     "biomass_t_ha": 19.493,
+     "biomass_sd_t_ha": 14.2,
+     "co2_t": 365.609,
+     "co2_t_ha": 33.593
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 529.522,
+     "biomass_t_ha": 48.654,
+     "biomass_sd_t_ha": 38.547,
+     "co2_t": 912.543,
+     "co2_t_ha": 83.846
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 549.374,
+     "biomass_t_ha": 50.478,
+     "biomass_sd_t_ha": 40.068,
+     "co2_t": 946.755,
+     "co2_t_ha": 86.99
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 474.494,
+     "biomass_t_ha": 43.598,
+     "biomass_sd_t_ha": 32.965,
+     "co2_t": 817.712,
+     "co2_t_ha": 75.133
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 367.731,
+     "biomass_t_ha": 33.788,
+     "biomass_sd_t_ha": 24.799,
+     "co2_t": 633.723,
+     "co2_t_ha": 58.228
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 1.278,
+    "sd_t_ha": 36.592,
+    "distinguishable": false
+   }
+  },
+  "PA-ANCON-01": {
+   "name": "Cerro Ancón",
+   "geometry_sha256": "8a87a3f44522a3de56c66d21ea9682fb428b6998aeeae63607c21f463c7d595e",
+   "area_ha": 60.6381,
+   "native_pixels": 111,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6539.717,
+     "biomass_t_ha": 107.848,
+     "biomass_sd_t_ha": 68.945,
+     "co2_t": 11270.112,
+     "co2_t_ha": 185.859
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6673.886,
+     "biomass_t_ha": 110.061,
+     "biomass_sd_t_ha": 66.255,
+     "co2_t": 11501.331,
+     "co2_t_ha": 189.672
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6801.644,
+     "biomass_t_ha": 112.168,
+     "biomass_sd_t_ha": 85.36,
+     "co2_t": 11721.499,
+     "co2_t_ha": 193.303
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6403.756,
+     "biomass_t_ha": 105.606,
+     "biomass_sd_t_ha": 64.236,
+     "co2_t": 11035.806,
+     "co2_t_ha": 181.995
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6668.867,
+     "biomass_t_ha": 109.978,
+     "biomass_sd_t_ha": 64.53,
+     "co2_t": 11492.681,
+     "co2_t_ha": 189.529
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7179.217,
+     "biomass_t_ha": 118.395,
+     "biomass_sd_t_ha": 67.224,
+     "co2_t": 12372.183,
+     "co2_t_ha": 204.033
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6989.394,
+     "biomass_t_ha": 115.264,
+     "biomass_sd_t_ha": 64.814,
+     "co2_t": 12045.056,
+     "co2_t_ha": 198.639
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7245.27,
+     "biomass_t_ha": 119.484,
+     "biomass_sd_t_ha": 66.967,
+     "co2_t": 12486.015,
+     "co2_t_ha": 205.911
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 6959.205,
+     "biomass_t_ha": 114.766,
+     "biomass_sd_t_ha": 73.787,
+     "co2_t": 11993.029,
+     "co2_t_ha": 197.781
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 7211.236,
+     "biomass_t_ha": 118.923,
+     "biomass_sd_t_ha": 79.906,
+     "co2_t": 12427.364,
+     "co2_t_ha": 204.943
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 11.075,
+    "sd_t_ha": 105.539,
+    "distinguishable": false
+   }
+  },
+  "PA-PNM-01": {
+   "name": "Parque Natural Metropolitano",
+   "geometry_sha256": "439cbcdfafe1bfcd10628d37cfcdbc24a106a2a766482da623e258492dad3537",
+   "area_ha": 207.9779,
+   "native_pixels": 278,
+   "years": [
+    {
+     "year": 2015,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 29131.115,
+     "biomass_t_ha": 140.068,
+     "biomass_sd_t_ha": 104.968,
+     "co2_t": 50202.621,
+     "co2_t_ha": 241.384
+    },
+    {
+     "year": 2016,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 30344.943,
+     "biomass_t_ha": 145.905,
+     "biomass_sd_t_ha": 89.848,
+     "co2_t": 52294.452,
+     "co2_t_ha": 251.442
+    },
+    {
+     "year": 2017,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 30254.351,
+     "biomass_t_ha": 145.469,
+     "biomass_sd_t_ha": 94.008,
+     "co2_t": 52138.331,
+     "co2_t_ha": 250.692
+    },
+    {
+     "year": 2018,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 30730.575,
+     "biomass_t_ha": 147.759,
+     "biomass_sd_t_ha": 99.521,
+     "co2_t": 52959.024,
+     "co2_t_ha": 254.638
+    },
+    {
+     "year": 2019,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 30558.763,
+     "biomass_t_ha": 146.933,
+     "biomass_sd_t_ha": 82.464,
+     "co2_t": 52662.935,
+     "co2_t_ha": 253.214
+    },
+    {
+     "year": 2020,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 31585.387,
+     "biomass_t_ha": 151.869,
+     "biomass_sd_t_ha": 97.447,
+     "co2_t": 54432.151,
+     "co2_t_ha": 261.721
+    },
+    {
+     "year": 2021,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 31373.806,
+     "biomass_t_ha": 150.852,
+     "biomass_sd_t_ha": 88.758,
+     "co2_t": 54067.525,
+     "co2_t_ha": 259.968
+    },
+    {
+     "year": 2022,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 32780.901,
+     "biomass_t_ha": 157.617,
+     "biomass_sd_t_ha": 94.55,
+     "co2_t": 56492.419,
+     "co2_t_ha": 271.627
+    },
+    {
+     "year": 2023,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 31687.577,
+     "biomass_t_ha": 152.36,
+     "biomass_sd_t_ha": 115.187,
+     "co2_t": 54608.258,
+     "co2_t_ha": 262.568
+    },
+    {
+     "year": 2024,
+     "status": "calculated",
+     "coverage_pct": 100.0,
+     "biomass_t": 31006.788,
+     "biomass_t_ha": 149.087,
+     "biomass_sd_t_ha": 121.656,
+     "co2_t": 53435.031,
+     "co2_t_ha": 256.927
+    }
+   ],
+   "change": {
+    "from": 2015,
+    "to": 2024,
+    "biomass_t_ha": 9.019,
+    "sd_t_ha": 160.681,
+    "distinguishable": false
+   }
+  }
+ }
+}

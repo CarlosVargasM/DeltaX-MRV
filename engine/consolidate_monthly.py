@@ -1,16 +1,42 @@
 """Consolidate monthly H3/parcel observations without silently filling missing data."""
-import argparse,csv,json
+import argparse,csv,hashlib,json
+from datetime import date
 from pathlib import Path
 from collections import defaultdict
 from sentinel_indices import SPECS
 from hexagon_indices import area
+from month_period import months
 from shapely.geometry import shape
 from shapely.ops import unary_union
 
-MONTHS=[f"{y}-{m:02d}" for y in range(2021,2027) for m in range(1,13) if "2021-11"<=f"{y}-{m:02d}"<="2026-10"]
+def compact(archive,territory,reports,sha):
+    """What the page reads: every monthly total and the H3 cells of the last complete month."""
+    last=next((m["month"] for m in reversed(archive["monthly"]) if m["status"]=="complete"),None);cells=defaultdict(list)
+    for x in reports.get(last,[]):
+        for r in x["hexagons"]:
+            cells[r["h3_id"]].append({"parcel_id":r["parcel_id"],"area_ha":round(r["area_ha"],5),"indices":{n:[None if v["mean"] is None else round(v["mean"],4),v["accepted_days"]] for n,v in r["indices"].items()}})
+    keep=("accepted_parcels","reported_parcels","accepted_area_ha","area_coverage_fraction","area_weighted_mean","unique_scenes")
+    trim=lambda v:round(v,5) if isinstance(v,float) else v
+    return {"schema":"deltax.monthly-history/1","territory":territory,"geometry_sha256":sha,"calculated_at":date.today().isoformat(),
+        "source":"Sentinel-2 L2A Collection 1, Earth Search","kind":"satellite_observation",
+        **{k:archive[k] for k in ("expected_months","complete_months","expected_parcels","area_ha","note")},
+        "monthly":[{"month":m["month"],"status":m["status"],"totals":{n:{k:trim(t[k]) for k in keep} for n,t in m["totals"].items()}} for m in archive["monthly"]],
+        "cells_month":last,"cells":dict(sorted(cells.items()))}
+def merge(old,new):
+    """Published months are kept; a month is replaced only by a complete one."""
+    if old.get("geometry_sha256")!=new["geometry_sha256"]:old={}
+    rows={m["month"]:m for m in old.get("monthly",[])}
+    for m in new["monthly"]:
+        if m["status"]=="complete" or m["month"] not in rows:rows[m["month"]]=m
+    new["monthly"]=[rows[k] for k in sorted(rows)]
+    if (old.get("cells_month") or "")>(new["cells_month"] or ""):new.update(cells_month=old["cells_month"],cells=old["cells"])
+    new.update(expected_months=len(rows),complete_months=sum(m["status"]=="complete" for m in rows.values()))
+    return new
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--reports",required=True);p.add_argument("--parcels",required=True);p.add_argument("--out-dir",required=True);a=p.parse_args()
-    fs=json.loads(Path(a.parcels).read_text())["features"];ids={str(f["id"]) for f in fs};area_ha=area(unary_union([shape(f["geometry"]) for f in fs]))
+    p=argparse.ArgumentParser();p.add_argument("--reports",required=True);p.add_argument("--parcels",required=True);p.add_argument("--out-dir",required=True)
+    p.add_argument("--start");p.add_argument("--end");p.add_argument("--publish",type=Path,help="Folder of the published histories");a=p.parse_args();MONTHS=months(a.start,a.end)
+    collection=json.loads(Path(a.parcels).read_text());fs=collection["features"];ids={str(f["id"]) for f in fs};area_ha=area(unary_union([shape(f["geometry"]) for f in fs]))
     if abs(sum(area(shape(f["geometry"])) for f in fs)-area_ha)>1e-5:raise ValueError("Overlapping parcels: regional totals require reconciliation")
     by_month=defaultdict(list)
     for f in Path(a.reports).rglob("month.json"):
@@ -39,5 +65,10 @@ def main():
     result={"expected_months":len(MONTHS),"complete_months":complete,"expected_parcels":len(ids),"area_ha":area_ha,"monthly":summary,"note":"Dimensionless spectral indices averaged by accepted parcel area, never summed as CO2. Missing months and uncovered parcels not extrapolated."}
     (out/"history-summary.json").write_text(json.dumps(result,allow_nan=False))
     print(json.dumps({"expected_months":len(MONTHS),"complete_months":complete,"parcels":len(ids),"area_ha":area_ha,"month_status":{x["month"]:x["status"] for x in summary}}))
+    if a.publish and complete:
+        a.publish.mkdir(parents=True,exist_ok=True);ident=collection["metadata"]["territory"];path=a.publish/(ident+".json")
+        old=json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        path.write_text(json.dumps(merge(old,compact(result,ident,by_month,collection["metadata"]["geometry_sha256"])),allow_nan=False,separators=(",",":"))+"\n",encoding="utf-8")
+        (a.publish/"index.json").write_text(json.dumps(sorted(p.stem for p in a.publish.glob("*.json") if p.stem!="index"))+"\n",encoding="utf-8")
     if complete!=len(MONTHS):raise SystemExit("History incomplete; partial artifact retained")
 if __name__=="__main__":main()

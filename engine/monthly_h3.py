@@ -2,7 +2,7 @@
 Monthly means give equal weight to accepted observation dates within each parcel.
 All scene observations, including rejected and overlapping-tile candidates, retained.
 No inference of biomass or carbon from spectral indices."""
-import argparse,calendar,gzip,json,math
+import argparse,calendar,gzip,json,math,time
 from collections import defaultdict,Counter
 from pathlib import Path
 from datetime import datetime,timezone
@@ -15,6 +15,27 @@ from sentinel_indices import SPECS
 from sentinel_ndvi import STAC,COLLECTION
 from hexagon_indices import intersections,summarize
 
+def request(method,url,waits=(3,10,30),**kw):
+    """Temporary failures of the catalogue are repeated; any other answer is final."""
+    for wait in (*waits,None):
+        try:
+            r=requests.request(method,url,**kw)
+            if r.status_code not in (429,500,502,503,504) or wait is None:
+                r.raise_for_status();return r
+        except (requests.ConnectionError,requests.Timeout):
+            if wait is None:raise
+        time.sleep(wait)
+
+def read_scene(item,group,capture,commit,waits=(3,15)):
+    """Observations of a scene. An incomplete reading is repeated and only the last one is recorded."""
+    for wait in (*waits,None):
+        pending=[]
+        _,err=analyse_scene(item,group,on_pixels=lambda *a:pending.append(capture(*a)))
+        if not err or wait is None:
+            for o in pending:commit(o)
+            return err
+        time.sleep(wait)
+
 def discover_all(aoi,start,end):
     payload={"collections":[COLLECTION],"intersects":aoi,"datetime":start+"T00:00:00Z/"+end+"T23:59:59Z","limit":100}
     url=STAC;method="POST";seen=set();items={}
@@ -22,8 +43,7 @@ def discover_all(aoi,start,end):
         fingerprint=json.dumps([url,method,payload],sort_keys=True)
         if fingerprint in seen:raise RuntimeError("STAC pagination cycle")
         seen.add(fingerprint)
-        r=requests.request(method,url,json=payload if method=="POST" else None,timeout=90)
-        r.raise_for_status();page=r.json()
+        page=request(method,url,json=payload if method=="POST" else None,timeout=90).json()
         for it in page["features"]:
             if it.get("collection")!=COLLECTION:raise ValueError("Unexpected collection")
             items[it["id"]]=it
@@ -52,10 +72,9 @@ def run(fs,month,out,shard=0,shards=1):
     out.mkdir(parents=True,exist_ok=True);parts={};areas={};cache={};errors=[];scene_ids=set();candidate_count=0;record_count=0
     for f in selected:
         pid=str(f["id"]);parts[pid],areas[pid]=intersections(f,10)
-    daily={};found=defaultdict(set)
+    daily={}
     with gzip.open(out/"observations.jsonl.gz","wt",encoding="utf-8") as log:
         def capture(f,name,r,pixels,inside,tr,crs,item):
-            nonlocal record_count
             pid=str(f["id"]);date=item["properties"]["datetime"];key=(pid,str(crs),tuple(tr),inside.shape)
             if key not in cache:
                 iy,ix=np.nonzero(inside);x,y=rasterio.transform.xy(tr,iy,ix,offset="center")
@@ -70,9 +89,11 @@ def run(fs,month,out,shard=0,shards=1):
                 cells[c]=summarize(len(a),len(v),float(v.astype("float64").sum()),suspect=suspect)
             n=sum(x["valid_pixels"] for x in cells.values());total=sum(x["aoi_pixels"] for x in cells.values());s=sum(x["sum"] for x in cells.values())
             if n!=r["valid_pixels"] or total!=r["aoi_pixels"] or (n and not math.isclose(s/n,r["mean"],abs_tol=1e-6)):raise ValueError("H3 observation reconciliation")
-            o={"parcel_id":pid,"indicator":name,"scene":item["id"],"datetime":date,"resolution_m":r["resolution_m"],"parcel":summarize(total,n,s,suspect=suspect),"hexagons":cells,"radiometry_status":r["radiometry_status"]}
+            return {"parcel_id":pid,"indicator":name,"scene":item["id"],"datetime":date,"resolution_m":r["resolution_m"],"parcel":summarize(total,n,s,suspect=suspect),"hexagons":cells,"radiometry_status":r["radiometry_status"]}
+        def commit(o):
+            nonlocal record_count
             log.write(json.dumps(o,allow_nan=False)+"\n");record_count+=1
-            k=(pid,name,date[:10]);found[pid,name].add(date[:10])
+            day=o["datetime"][:10];k=(o["parcel_id"],o["indicator"],day)
             if k not in daily or obs_rank(o)>obs_rank(daily[k]):daily[k]=o
         for i,(key,group) in enumerate(clusters(fs)):
             if i%shards!=shard:continue
@@ -82,7 +103,7 @@ def run(fs,month,out,shard=0,shards=1):
             candidate_count+=len(items)
             for item in items:
                 scene_ids.add(item["id"])
-                _,err=analyse_scene(item,group,on_pixels=capture)
+                err=read_scene(item,group,capture,commit)
                 if err:errors.append({"cluster":key,"scene":item["id"],"errors":err})
             print(json.dumps({"month":month,"cluster":key,"catalog_scenes":len(items),"observations":record_count,"errors":len(errors)}),flush=True)
     grouped=defaultdict(list)
