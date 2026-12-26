@@ -14,7 +14,6 @@ from pathlib import Path
 HERE = Path(__file__).parent
 GEOMETRY = {"DeltaX-Satellite": [""]}
 CONTEXT = {
-    "Betriax-Intelligence": ["docs"],
     "DeltaX-CO2": [""],
     "DeltaX-ClimateIntelligence": ["docs"],
     "DeltaX-FinancialIntelligence": ["docs"],

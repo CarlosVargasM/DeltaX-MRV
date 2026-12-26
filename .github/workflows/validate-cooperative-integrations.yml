@@ -2,11 +2,18 @@ name: Validate live cooperative integrations
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/validate-cooperative-integrations.yml', 'engine/DeltaX-Master-Cooperatives.json', 'engine/DeltaX-Master-Geometries.json']
+    paths: ['.github/workflows/validate-cooperative-integrations.yml', 'engine/DeltaX-Master-Cooperatives.json', 'engine/DeltaX-Master-Geometries.json', 'shared/**', 'engine/test_split_readers.py']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  copies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test shared/cooperative-context.test.mjs shared/master-geometry.test.mjs
+      - run: python shared/sync_adapter.py --check
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -14,6 +21,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install playwright==1.56.0
       - run: python -m playwright install chrome
+      - name: Validate the remaining readers of the master
+        run: python engine/test_split_readers.py
       - name: Validate current application entry points against the live master
         shell: bash
         run: |
