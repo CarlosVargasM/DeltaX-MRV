@@ -1,0 +1,40 @@
+name: Post pilot removal audit
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/post-pilot-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17940369915/zip" > inventory.zip
+          unzip -q inventory.zip
+          python - <<'PY'
+          import json,collections
+          r=json.load(open('preservation-inventory.json'))
+          r=[g for g in r if g['classification']!='pilot-review']
+          assert len(r)==67
+          groups=collections.defaultdict(list)
+          for g in r:
+              groups[tuple(sorted(g['tables']))].append(g)
+          for schema,items in groups.items():
+              print('SCHEMA',len(items),schema,flush=True)
+              for g in items:
+                  print('DATABASE',g['copies'][0],g['tables'],g['ranges'],flush=True)
+          open('remaining-inventory.json','w').write(json.dumps(r,indent=2))
+          PY
+          git grep -nEi '16708381031|15721249690|15675388906|pilot10|pilot-2026-08|pilot.?10|10.?hect' -- ':!.github/workflows/post-pilot-audit.yml' ':!.github/workflows/remove-obsolete-pilot-artifacts.yml' > pilot-references.txt || test "$?" = 1
+          cat pilot-references.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: post-pilot-audit
+          path: |
+            remaining-inventory.json
+            pilot-references.txt
