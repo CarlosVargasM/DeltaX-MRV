@@ -5,30 +5,24 @@ ROOT=Path(__file__).resolve().parent
 STATUS="ftw_candidate_geometry_reference_only"
 APPROVED_STATUS="user_approved_monitoring_scope_not_legal_boundary"
 APPROVAL="user_approved_monitoring_scope"
-def linked_master_hash(master_path, geometry_hash):
-    """Verify current hash or lossless v05 projection after separating non-spatial fields."""
-    raw=Path(master_path).read_bytes()
-    if hashlib.sha256(raw).hexdigest()==geometry_hash:
-        return True
-    current=json.loads(raw)
-    # Additional monitoring sites do not alter the original FTW cooperative scope.
-    current=[r for r in current if r.get("country")=="SV"]
-    # The owner's approval changes only the status; the FTW extraction used the same rows.
-    current=[{**r,"territory_status":"boundary_pending"} if r.get("territory_status")==APPROVED_STATUS else r for r in current]
-    removed={"area_references","registration_references","research_evidence","locality_reference","area_basis"}
-    for name in ("DeltaX-Master-Cooperatives-Backup-2026-12-12-v07.json",
-                 "DeltaX-Master-Cooperatives-Backup-2026-12-12-v05.json"):
-        backup=ROOT.parent/"backups"/name
-        if not backup.exists():
-            continue
-        previous=backup.read_bytes()
-        if hashlib.sha256(previous).hexdigest()!=geometry_hash:
-            continue
-        old=json.loads(previous)
-        if any(current==[{k:v for k,v in row.items() if k not in fields} for row in old]
-               for fields in (set(),removed,removed|{"reference","coordinate_references","additional_references"})):
-            return True
-    return False
+def linked_territory(row,record):
+    """A geometry belongs to the current master row while the inputs of its extraction are the same.
+
+    The extraction depends on the identifier, the registered area and the reference point. The area
+    lives in the cooperative master and the point only in the geometry master, so both are compared
+    here with the current files. Other fields of the master can change without a new extraction.
+    """
+    reference=record.get("reference") or {}
+    return (record.get("cooperative_id")==row["id"] and record.get("status")=="validated"
+            and row.get("reported_area_ha") is not None and record.get("target_ha")==row["reported_area_ha"]
+            and reference.get("lat") is not None and reference.get("lon") is not None
+            and ("reference" not in row or row["reference"]==reference))
+
+def unlinked_territories(rows,geometries):
+    """Territories of either master without a valid counterpart in the other one."""
+    records=geometries.get("cooperatives",{})
+    rows={r["id"]:r for r in rows if r.get("entity_type")!="monitoring_site"}
+    return sorted((set(records)-set(rows))|{i for i,r in rows.items() if not linked_territory(r,records.get(i,{}))})
 
 def scope_approvals(rows,geometries):
     """Approved working scopes. A regenerated geometry is not covered by an earlier approval."""
@@ -43,7 +37,7 @@ def scope_approvals(rows,geometries):
 def populate(connection,master_path,geometry_path):
     raw=Path(master_path).read_bytes()
     rows=json.loads(raw); sha=hashlib.sha256(raw).hexdigest()
-    geometries=json.loads(Path(geometry_path).read_text()) if Path(geometry_path).exists() else {}
+    geometries=json.loads(Path(geometry_path).read_text(encoding="utf-8")) if Path(geometry_path).exists() else {}
     records=geometries.get("cooperatives",{})
     connection.executescript((ROOT/"sql/023_ftw_selection.sql").read_text())
     connection.executescript((ROOT/"sql/069_territorial_scope_approval.sql").read_text(encoding="utf-8"))
@@ -66,9 +60,7 @@ def populate(connection,master_path,geometry_path):
         candidate=rec.get("candidate_reference")
         linked=(bool(candidate) and candidate.get("status")==STATUS
                 and ("coordinate_references" not in row or (len(candidates)==1 and candidate==candidates[0]))
-                and ("reference" not in row or row["reference"]==ref) and rec.get("status")=="validated"
-                and rec.get("target_ha")==target and ref.get("lat") is not None and ref.get("lon") is not None
-                and linked_master_hash(master_path,geometries.get("master_sha256")))
+                and linked_territory(row,rec))
         values=(ident,ref.get("lat"),ref.get("lon"),candidate["lat"] if linked else None,candidate["lon"] if linked else None,
                 target,rec.get("union_area_ha") if linked else None,int(rec["within_tolerance"]) if linked else None,
                 rec.get("sha256") if linked else None,geometries.get("run_url") if linked else None,

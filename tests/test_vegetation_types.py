@@ -2,7 +2,7 @@ import sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"engine"))
 import numpy as np
-from vegetation_types import candidate,type_summary,RULES,MAP
+from vegetation_types import candidate,default_references,reference_tiles,type_summary,RULES,MAP
 from marn_vegetation import mapped_type
 class VegetationType(unittest.TestCase):
     def test_tree_not_coffee(self):
@@ -26,6 +26,13 @@ class VegetationType(unittest.TestCase):
         self.assertEqual(len(RULES),24)
         self.assertIn("coffee_shade",RULES)
         self.assertIn("coffee_sun",RULES)
+    def test_reference_tiles_follow_the_location(self):
+        self.assertEqual(reference_tiles(-88.2,13.77),("N12W090","16P"))
+        self.assertEqual(reference_tiles(-79.55,8.95),("N06W081","17P"))
+        self.assertEqual(reference_tiles(-75.0,-9.2),("S12W075","18L"))
+        self.assertEqual(reference_tiles(-70.1,18.9),("N18W072","19Q"))
+        self.assertTrue(default_references(-79.55,8.95)["IO"]["href"].endswith("/17P_20230101-20240101.tif"))
+        with self.assertRaises(ValueError):reference_tiles(0,-70)
     def test_marn_exact_labels(self):
         self.assertEqual(mapped_type("Cafetal (media altura)"),"coffee_unspecified")
         self.assertEqual(mapped_type("Cultivos anuales"),"annual_crop")

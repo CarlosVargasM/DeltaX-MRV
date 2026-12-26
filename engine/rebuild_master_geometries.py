@@ -30,8 +30,9 @@ def validate_master(rows):
     return {r["id"]:r for r in rows}
 def read_master():
     raw=MASTER.read_bytes()
-    rows=json.loads(raw)
-    geometry=json.loads(PREVIOUS.read_text())["cooperatives"]
+    # Monitoring sites have an official geometry of their own and are not selected from FTW.
+    rows=[r for r in json.loads(raw) if r.get("entity_type")!="monitoring_site"]
+    geometry=json.loads(PREVIOUS.read_text(encoding="utf-8"))["cooperatives"]
     for row in rows:
         record=geometry.get(row["id"])
         if not record or not record.get("reference"):
@@ -86,7 +87,7 @@ def compare(current,old_record):
 
 def extract(group,groups,out):
     master,sha=read_master();p=config();year=int(p["source_year"]);tolerance=float(p["relative_tolerance"])
-    old=json.loads(PREVIOUS.read_text())["cooperatives"] if PREVIOUS.exists() else {}
+    old=json.loads(PREVIOUS.read_text(encoding="utf-8"))["cooperatives"] if PREVIOUS.exists() else {}
     old_fc={}
     for k,v in old.items():
         if v.get("geometry_gzip"):
@@ -176,10 +177,19 @@ def consolidate(indir,out):
       "scope":"candidate agricultural fields, not cooperative ownership or boundary",
       "run_url":url,"validated":n,"within_tolerance":matched,"total":len(master),"parameters":p,
       "shared_parcel_pairs":overlaps,"cooperatives":records}
+    # The sites and the owner's approval are not part of the FTW extraction. An approval stays
+    # valid only for the territories whose polygon did not change (scope_approvals checks the digest).
+    published=json.loads(PREVIOUS.read_text(encoding="utf-8")) if PREVIOUS.exists() else {}
+    if "additional_sites" in published:result["additional_sites"]=published["additional_sites"]
+    approved=published.get("cooperatives",{})
+    for ident,record in records.items():
+        approval=approved.get(ident,{}).get("scope_approval")
+        if approval and approval.get("geometry_sha256")==record.get("sha256"):record["scope_approval"]=approval
+    if "scope_approval" in published and all("scope_approval" in r for r in records.values()):
+        result["scope_approval"]=published["scope_approval"]
     dump(out/"DeltaX-Master-Geometries.json",result)
     report=[{"id":k,**{f:r.get(f) for f in ("status","target_ha","parcel_count","union_area_ha","difference_ha","relative_difference_pct","within_tolerance","sha256","error","comparison","attempts","optimization_status","optimization_stop_reason","optimization_improved")}} for k,r in records.items()]
     dump(out/"validation.json",{"run":run,"master_sha256":sha,"parameters":p,"validated":n,"within_tolerance":matched,"total":len(master),"shared_parcel_pairs":overlaps,"rows":report})
-    (out/"DeltaX-Master-Cooperatives-Backup.json").write_bytes(MASTER.read_bytes())
     with sqlite3.connect(out/"ftw-geometry-run.sqlite") as c:
         c.execute("PRAGMA foreign_keys=ON");parameters(c)
         c.execute("INSERT INTO ftw_geometry_runs VALUES (?,?,?,?,?,?)",(run,sha,started,json.dumps(p),os.environ.get("GITHUB_SHA","local"),url))
