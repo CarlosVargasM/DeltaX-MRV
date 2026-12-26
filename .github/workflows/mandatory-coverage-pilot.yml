@@ -1,7 +1,7 @@
 name: Mandatory coverage check on a master parcel
 on:
   push:
-    paths: ['.github/workflows/mandatory-coverage-pilot.yml', 'engine/reference_parcel.py']
+    paths: ['.github/workflows/mandatory-coverage-pilot.yml', 'engine/reference_parcel.py', 'requirements.txt']
   workflow_dispatch:
     inputs:
       territory:
