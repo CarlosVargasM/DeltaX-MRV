@@ -2,7 +2,7 @@ import base64,copy,gzip,hashlib,json,sqlite3,sys,tempfile,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
-from ftw_coordinate_registry import APPROVED_STATUS,STATUS,linked_master_hash,populate,scope_approvals
+from ftw_coordinate_registry import APPROVED_STATUS,STATUS,populate,scope_approvals,unlinked_territories
 MASTER=ROOT/"engine/DeltaX-Master-Cooperatives.json"
 GEOMETRY=ROOT/"engine/DeltaX-Master-Geometries.json"
 
@@ -33,12 +33,33 @@ class ScopeApprovalTests(unittest.TestCase):
         next(r for r in rows if r["id"]==self.cooperatives[0]["id"])["territory_status"]="boundary_pending"
         self.assertEqual([x[0] for x in scope_approvals(rows,self.geometry)],[r["id"] for r in self.cooperatives[1:]])
 
-    def test_extraction_link_accepts_only_the_status_change(self):
-        self.assertTrue(linked_master_hash(MASTER,self.geometry["master_sha256"]))
-        rows=copy.deepcopy(self.rows);rows[0]["reported_area_ha"]+=1
+    def test_geometry_link_depends_on_the_extraction_inputs_only(self):
+        self.assertEqual(unlinked_territories(self.rows,self.geometry),[])
+        first=self.cooperatives[0]["id"]
+        rows=copy.deepcopy(self.rows);next(r for r in rows if r["id"]==first)["name"]="Nombre corregido"
+        self.assertEqual(unlinked_territories(rows,self.geometry),[])
+        next(r for r in rows if r["id"]==first)["reported_area_ha"]+=1
+        self.assertEqual(unlinked_territories(rows,self.geometry),[first])
+        self.assertEqual(unlinked_territories([r for r in self.rows if r["id"]!=first],self.geometry),[first])
+
+    def test_changed_area_leaves_only_that_territory_pending(self):
+        first=self.cooperatives[0]["id"]
+        rows=copy.deepcopy(self.rows);next(r for r in rows if r["id"]==first)["reported_area_ha"]+=1
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/"master.json";path.write_text(json.dumps(rows),encoding="utf-8")
-            self.assertFalse(linked_master_hash(path,self.geometry["master_sha256"]))
+            engine=Path(tmp)/"engine";engine.mkdir();(Path(tmp)/"docs/territories").mkdir(parents=True)
+            (Path(tmp)/"docs/territories/additional-sites.json").write_bytes((ROOT/"docs/territories/additional-sites.json").read_bytes())
+            path=engine/"master.json";path.write_text(json.dumps(rows),encoding="utf-8")
+            c=sqlite3.connect(":memory:")
+            try:
+                populate(c,path,GEOMETRY)
+                pending=c.execute("SELECT cooperative_id,candidate_area_ha FROM ftw_coordinate_registry WHERE status='geometry_reference_pending'").fetchall()
+            finally:c.close()
+        self.assertEqual(pending,[(first,None)])
+
+    def test_no_operation_reads_a_backup(self):
+        for path in (ROOT/"engine").glob("*.py"):
+            self.assertNotIn("backups/",path.read_text(encoding="utf-8"),path.name)
+        self.assertFalse((ROOT/"backups").exists())
 
     def test_shared_parcels_are_counted_once(self):
         ids=[]

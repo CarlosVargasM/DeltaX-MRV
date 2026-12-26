@@ -29,9 +29,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - name: Prepare exploratory AOI, not a verified farm boundary
+      - name: Take the area from the master, not a verified farm boundary
         run: |
-          echo '{"type":"Polygon","coordinates":[[[-88.203333,13.766750],[-88.193333,13.766750],[-88.193333,13.776750],[-88.203333,13.776750],[-88.203333,13.766750]]]}' > smoke-aoi.geojson
+          python engine/master_aoi.py --parcels 10 --out smoke-aoi.geojson
       - name: Read real satellite pixels and compute NDVI
         run: python engine/sentinel_ndvi.py --aoi smoke-aoi.geojson --start 2026-04-01 --end 2026-04-30 --max-scenes 3 --out ndvi-report.json
       - uses: actions/upload-artifact@v4
@@ -50,8 +50,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - name: Query published FTW agricultural boundaries in exploratory Osicala area
-        run: python engine/ftw_parcels.py --bbox=-88.203333,13.766750,-88.193333,13.776750 --year 2025 --out ftw-candidates.geojson
+      - name: Query published FTW agricultural boundaries around parcels of the master
+        run: python engine/ftw_parcels.py --bbox="$(python engine/master_aoi.py --parcels 10 --format bbox)" --year 2025 --out ftw-candidates.geojson
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,9 +68,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - name: Prepare exploratory AOI
+      - name: Take the area from the master
         run: |
-          echo '{"type":"Polygon","coordinates":[[[-88.203333,13.766750],[-88.193333,13.766750],[-88.193333,13.776750],[-88.203333,13.776750],[-88.203333,13.766750]]]}' > smoke-aoi.geojson
+          python engine/master_aoi.py --parcels 10 --out smoke-aoi.geojson
       - name: Query NASA GEDI and ICESat-2
         run: |
           python engine/lidar.py --aoi smoke-aoi.geojson --start 2024-01-01 --end 2025-07-10 --product GEDI_L4A_V3 --out gedi-catalog.json

@@ -3,15 +3,18 @@ import argparse,base64,copy,gzip,hashlib,json,sqlite3
 from pathlib import Path
 from shapely.geometry import shape
 from shapely.ops import unary_union
-from ftw_coordinate_registry import populate,STATUS,linked_master_hash
+from ftw_coordinate_registry import populate,STATUS,unlinked_territories
 from rebuild_master_geometries import area_and_validate
 
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def sync(master,geometry,out):
     raw=master.read_bytes(); original=json.loads(raw); rows=copy.deepcopy(original)
-    g=json.loads(geometry.read_text()); records=g["cooperatives"];oldsha=digest(raw)
-    assert linked_master_hash(master,g["master_sha256"])
-    assert set(records)=={r["id"] for r in rows} and g["validated"]==len(rows)
+    g=json.loads(geometry.read_text(encoding="utf-8")); records=g["cooperatives"];oldsha=digest(raw)
+    # Monitoring sites keep their own official geometry; only cooperatives come from FTW.
+    rows=[r for r in rows if r.get("entity_type")!="monitoring_site"]
+    pending=unlinked_territories(rows,g)
+    assert not pending, "Rebuild these geometries first: "+", ".join(pending)
+    assert g["validated"]==len(rows)
     for row in rows:
         rec=records[row["id"]]; ref=rec["reference"]
         assert rec["status"]=="validated" and rec["target_ha"]==row["reported_area_ha"]
@@ -38,12 +41,12 @@ def sync(master,geometry,out):
         for rec in records.values():rec.setdefault("extraction_master_sha256",oldsha)
         path.write_text(json.dumps(g,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
     with sqlite3.connect(out/"ftw-coordinate-registry.sqlite") as conn:
-        assert populate(conn,m,path)==len(rows)
+        assert populate(conn,master,path)==len(original)
         actual=conn.execute("SELECT cooperative_id,reference_lat,reference_lon,candidate_lat,candidate_lon,target_ha,candidate_area_ha,within_tolerance FROM ftw_coordinate_registry WHERE status=? ORDER BY cooperative_id",(STATUS,)).fetchall()
         assert len(actual)==len(rows)
         assert conn.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
     report=[dict(zip(("id","reference_lat","reference_lon","candidate_lat","candidate_lon","target_ha","candidate_area_ha","within_tolerance"),x)) for x in actual]
-    (out/"coordinate-validation.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    (out/"coordinate-validation.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print("COORDINATES_SYNC",len(actual),len(rows),"WITHIN_TOLERANCE",g["within_tolerance"],flush=True)
     for record in report:print("COORDINATE",json.dumps(record),flush=True)
 

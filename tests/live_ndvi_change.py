@@ -1,11 +1,14 @@
-"""Two real dates over the already published exploratory Osicala AOI."""
+"""Two real dates over the bounding box of a few parcels of the first cooperative of the master."""
 import json
 from pathlib import Path
 from engine.sentinel_ndvi import discover,process_scene
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"engine"))
 from ndvi_change import compare
-aoi={"type":"Polygon","coordinates":[[[-88.203333,13.766750],[-88.193333,13.766750],[-88.193333,13.776750],[-88.203333,13.776750],[-88.203333,13.766750]]]}
+from master_aoi import area_of_interest
+from shapely.geometry import box,mapping
+_,territory=area_of_interest(parcels=3)
+aoi=mapping(box(*territory.bounds))
 scenes=discover(aoi,"2026-04-01","2026-04-30",100)
 scenes.sort(key=lambda s:s["properties"].get("eo:cloud_cover",101))
 valid=[]

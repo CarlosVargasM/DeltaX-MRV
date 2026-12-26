@@ -45,6 +45,20 @@ def type_summary(scl,inside,blocked=None,wc=None,io=None,io_year=None,observatio
             "references":{"worldcover_year":int(P["worldcover_year"]) if wc is not None else None,"io_year":io_year if io is not None else None},
             "living_agb_t":None,"co2_stock_t":None}
 
+def reference_tiles(lon,lat):
+    """Names of the WorldCover (3 x 3 degrees) and IO (UTM zone and band) tiles of a location."""
+    import math
+    if not (-180<=lon<180 and -56<=lat<84):raise ValueError("Location without annual reference maps")
+    s,w=3*math.floor(lat/3),3*math.floor(lon/3)
+    worldcover=f"{'N' if s>=0 else 'S'}{abs(s):02d}{'E' if w>=0 else 'W'}{abs(w):03d}"
+    band="CDEFGHJKLMNPQRSTUVWX"[min(int((lat+80)//8),19)]
+    return worldcover,f"{int((lon+180)//6)+1:02d}{band}"
+
+def default_references(lon,lat):
+    worldcover,io=reference_tiles(lon,lat);year=int(P["io_tested_year"])
+    return {"WC":{"year":int(P["worldcover_year"]),"href":P["worldcover_url_template"].format(tile=worldcover)},
+            "IO":{"year":year,"href":P["io_url_template"].format(tile=io,year=year,next_year=year+1)}}
+
 def reference_grids(crs,transform,width,height,observation_year):
     """Optional explicitly configured source manifest; failures recorded, never substituted by zeros.
     Historical annual classes are not verified observations. Native support retained in metadata.
@@ -59,15 +73,12 @@ def reference_grids(crs,transform,width,height,observation_year):
     if source:
         manifest=json.loads(Path(source).read_text());meta["status"]="configured_manifest"
     else:
-        # Automatic reference selection only within the validated pilot access area.
         from rasterio.transform import array_bounds
         from rasterio.warp import transform_bounds
         w,s,e,n=transform_bounds(crs,"EPSG:4326",*array_bounds(height,width,transform))
-        bw,bs,be,bn=json.loads(P["san_carlos_reference_bounds"])
-        if not (bw<=w and bs<=s and e<=be and n<=bn):return arrays,{"status":"outside_configured_reference_scope"}
-        manifest={"WC":{"year":int(P["worldcover_year"]),"href":P["worldcover_url"]},
-                  "IO":{"year":int(P["io_tested_year"]),"href":P["io_tested_url"]}}
-        meta["status"]="automatic_san_carlos_reference"
+        # An area on the edge of a tile keeps the part outside it without data.
+        manifest=default_references((w+e)/2,(s+n)/2)
+        meta["status"]="automatic_reference_by_location"
     for key in ("WC","IO"):
         row=manifest.get(key)
         if not row:continue

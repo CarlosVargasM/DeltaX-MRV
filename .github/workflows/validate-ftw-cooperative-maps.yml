@@ -29,9 +29,9 @@ jobs:
           g=json.loads(geom)
           import sys
           sys.path.insert(0,str(root/'engine'))
-          from ftw_coordinate_registry import linked_master_hash
-          assert linked_master_hash(root/'engine/DeltaX-Master-Cooperatives.json',g['master_sha256'])
-          assert set(g['cooperatives'])=={r['id'] for r in master}
+          from ftw_coordinate_registry import unlinked_territories
+          assert not unlinked_territories(master,g)
+          master=[r for r in master if r.get('entity_type')!='monitoring_site']
           # Test the actual applications against a master with only map removed.
           cleaned=[{k:v for k,v in row.items() if k!='map'} for row in master]
           for row in cleaned:
