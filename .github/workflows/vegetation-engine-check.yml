@@ -1,7 +1,7 @@
 name: Vegetation type engine integration
 on:
   push:
-    paths: ['.github/workflows/vegetation-engine-check.yml']
+    paths: ['.github/workflows/vegetation-engine-check.yml', 'engine/reference_parcel.py', 'requirements.txt']
   workflow_dispatch:
 permissions:
   contents: read

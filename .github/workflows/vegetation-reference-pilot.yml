@@ -1,7 +1,7 @@
 name: Vegetation reference check of a master territory
 on:
   push:
-    paths: ['.github/workflows/vegetation-reference-pilot.yml', 'engine/reference_parcel.py']
+    paths: ['.github/workflows/vegetation-reference-pilot.yml', 'engine/reference_parcel.py', 'requirements.txt']
   workflow_dispatch:
     inputs:
       territory:
