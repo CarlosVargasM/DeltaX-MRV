@@ -1,0 +1,68 @@
+name: MRV existing archive recovery audit
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/mrv-recovery-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inventory and inspect existing artifacts only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p audit
+          python - <<'PY'
+          import os,json,subprocess,sqlite3,tempfile,zipfile,hashlib,re
+          from pathlib import Path
+          def gh(*args):
+              return subprocess.check_output(['gh',*args])
+          pages=json.loads(gh('api','--paginate','--slurp','repos/'+os.environ['GH_REPO']+'/actions/artifacts?per_page=100'))
+          selected={a['id']:a for p in pages for a in p['artifacts'] if not a['expired'] and re.search(r'sql|native|step13|archive|storage',a['name'],re.I)}
+          report=[]
+          for aid,a in selected.items():
+              entry={'id':aid,'name':a['name'],'files':[]}
+              try:
+                  with tempfile.TemporaryDirectory() as d:
+                      z=Path(d)/'artifact.zip'
+                      with z.open('wb') as f:
+                          subprocess.run(['gh','api',f"repos/{os.environ['GH_REPO']}/actions/artifacts/{aid}/zip"],stdout=f,check=True)
+                      with zipfile.ZipFile(z) as arc:
+                          entry['members']=arc.namelist()
+                          for i,m in enumerate(arc.infolist()):
+                              if m.is_dir(): continue
+                              with arc.open(m) as src:
+                                  if src.read(16)!=b'SQLite format 3\x00': continue
+                              p=Path(d)/f'{i}.sqlite'
+                              with arc.open(m) as src,p.open('wb') as dst:
+                                  import shutil
+                                  shutil.copyfileobj(src,dst)
+                              with p.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
+                              db=sqlite3.connect(p.as_uri()+'?mode=ro',uri=True)
+                              try:
+                                  tables=[r[0] for r in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'")]
+                                  info={'member':m.filename,'sha256':digest,'integrity':db.execute('pragma integrity_check').fetchall(),'tables':{}}
+                                  for t in tables:
+                                      q='"'+t.replace('"','""')+'"'
+                                      info['tables'][t]={'rows':db.execute('select count(*) from '+q).fetchone()[0],'columns':db.execute('pragma table_info('+q+')').fetchall()}
+                                  for t in ['satellite_observations','acquisitions']:
+                                      if t in tables:
+                                          cols={r[1] for r in info['tables'][t]['columns']}
+                                          date='observed_at' if t=='satellite_observations' else 'observed_start'
+                                          if date in cols: info['tables'][t]['range']=db.execute(f'select min({date}),max({date}) from {t}').fetchone()
+                                  entry['files'].append(info)
+                              finally: db.close()
+              except Exception as e: entry['error']=str(e)
+              report.append(entry)
+              print(aid,a['name'],len(entry['files']),entry.get('error',''),flush=True)
+              Path('audit/inventory.json').write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mrv-recovery-audit-report
+          path: audit/
