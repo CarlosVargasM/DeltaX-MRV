@@ -1,10 +1,16 @@
-name: San Carlos regional proxy calibration
+name: Regional proxy calibration of a master territory
 on:
   push:
-    paths: ['.github/workflows/regional-proxy-calibration.yml']
+    paths: ['.github/workflows/regional-proxy-calibration.yml', 'engine/reference_parcel.py']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
 permissions:
   contents: read
+env:
+  TERRITORY: ${{ inputs.territory }}
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -19,7 +25,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: san-carlos-regional-proxy-calibration
+          name: regional-proxy-calibration
           path: regional-proxy/
           if-no-files-found: warn
 

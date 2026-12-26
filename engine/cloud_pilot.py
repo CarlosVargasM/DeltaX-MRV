@@ -1,4 +1,4 @@
-"""One-scene San Carlos pilot, no paid service or cloud credentials.
+"""One-scene cloud screening check on a parcel of the master, no paid service or cloud credentials.
 Generate s2cloudless probability from matching public L1C TOA bands.
 Never substitute a different acquisition or Sen2Cor probability.
 """
@@ -14,6 +14,7 @@ from s2cloudless import S2PixelCloudDetector
 from parameters import load
 from parcel_indices import analyse_scene
 from sentinel_ndvi import STAC, COLLECTION
+from reference_parcel import reference_parcels
 
 BUCKET="gcp-public-data-sentinel-2"
 BANDS=("B01","B02","B04","B05","B08","B8A","B09","B10","B11","B12")
@@ -67,7 +68,7 @@ def main():
     out=Path("result");out.mkdir(exist_ok=True)
     report={"status":"not_completed","source":"public Sentinel-2 L1C / s2cloudless","pilot_only":True}
     try:
-        f=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"][0]
+        f=reference_parcels()[0]
         scene=f["properties"]["NDVI_scene"]
         report.update(parcel_id=f["id"],scene=scene,date=f["properties"]["NDVI_date"])
         url=STAC.rsplit("/",1)[0]+f"/collections/{COLLECTION}/items/{scene}"

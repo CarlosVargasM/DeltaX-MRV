@@ -1,4 +1,4 @@
-"""San Carlos 247-plot vegetation reference audit, no inference of species from broad classes."""
+"""Vegetation reference audit of the parcels of a master territory, no inference of species from broad classes."""
 import json,csv,os,math
 from pathlib import Path
 from collections import Counter,defaultdict
@@ -11,9 +11,10 @@ from shapely.geometry import shape,mapping
 from shapely.ops import unary_union
 from vegetation_types import P,source_type,candidate,reference_grids
 from sentinel_ndvi import STAC,COLLECTION
+from reference_parcel import reference_parcels
 def main():
     out=Path("vegetation-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
+    fs=reference_parcels(every=True)
     report={"plots":len(fs),"sources":{},"warnings":["Annual cover maps are proxies, not current field confirmation.","A tree-cover class does not establish coffee, forest origin or individual tree count.","SCL quality only; no verified biomass."]}
     manifest={}
     for key,year,href in [("WC",int(P["worldcover_year"]),P["worldcover_url"]),("IO",int(P["io_year"]),P["io_tile_url"]),("IO",int(P["io_fallback_year"]),P["io_fallback_url"])]:

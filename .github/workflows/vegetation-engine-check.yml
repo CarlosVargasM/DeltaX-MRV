@@ -23,13 +23,14 @@ jobs:
           from parameters import initialize,load
           from parcel_indices import analyse_scene
           from sentinel_ndvi import STAC,COLLECTION
+          from reference_parcel import reference_parcels
           c=sqlite3.connect(':memory:');initialize(c);initialize(c)
           assert c.execute('pragma integrity_check').fetchone()[0]=='ok'
           assert not c.execute('pragma foreign_key_check').fetchall()
           d=load();assert len(d['vegetation_type_rules'])==24
           assert len(d['vegetation_vector_classes'])==16
           assert len(d['vegetation_type_parameters'])==30
-          f=json.loads(Path('data/demo/parcel-indicators.geojson').read_text())['features'][0]
+          f=reference_parcels()[0]
           sid=f['properties']['NDMI_scene'];r=requests.get(STAC.rsplit('/',1)[0]+f'/collections/{COLLECTION}/items/{sid}',timeout=30);r.raise_for_status()
           rows,err=analyse_scene(r.json(),[f])
           results=rows[str(f['id'])]

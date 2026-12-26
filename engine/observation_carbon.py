@@ -3,6 +3,7 @@ Annual ESA labels are weak supervision, not monthly biomass truth.
 Annual spatial/temporal holdouts assess annual agreement only.
 """
 from coverage_gate import require_research_opt_in
+from month_period import months as period
 import argparse,csv,gzip,json,math
 from collections import defaultdict,Counter
 from pathlib import Path
@@ -84,7 +85,7 @@ def main():
             k=o["key"];area0=units[k]["area_ha"];agb=float(predict(model,o["x"]));co2=agb*area0*CO2
             r={"status":"experimental_unverified","parcel_id":k[0],"h3_id":k[1],"date":o["date"],"area_ha":area0,"agb_mg_ha":agb,"co2_stock_t":co2,"parcel_proxy":o["proxy"],"sources":o["source"]}
             f.write(json.dumps(r,allow_nan=False)+"\n");monthly[k+(o["date"][:7],)].append(r);daily[o["date"]][k]=r
-    months=[f"{y}-{m:02d}" for y in range(2021,2027) for m in range(1,13) if "2021-11"<=f"{y}-{m:02d}"<="2026-10"]
+    seen=sorted({k[2] for k in monthly});months=period(seen[0],seen[-1])
     rows=[];parcels=[];hexes=[];previous={};previous_month=None;yearly=defaultdict(list)
     for month in months:
         current={};parcel_groups=defaultdict(list)

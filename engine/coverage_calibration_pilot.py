@@ -1,4 +1,4 @@
-"""Real San Carlos optical diagnostic pilot. Thresholds against annual WorldCover are exploratory only."""
+"""Optical diagnostic check on a parcel of the master. Thresholds against annual WorldCover are exploratory only."""
 import json,csv,math
 from pathlib import Path
 import requests,numpy as np,rasterio
@@ -8,9 +8,17 @@ from rasterio.features import geometry_mask,geometry_window
 from rasterio.warp import transform_geom,Resampling
 from shapely.geometry import shape,mapping,box
 from sentinel_ndvi import STAC,COLLECTION,discover,physical
+from reference_parcel import reference_parcels
 
-WC="https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N12W090_Map.tif"
-DEM="https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N13_00_W089_00_DEM/Copernicus_DSM_COG_10_N13_00_W089_00_DEM.tif"
+def corner(lat,lon,size):
+    a,b=math.floor(lat/size)*size,math.floor(lon/size)*size
+    return ("N" if a>=0 else "S")+f"{abs(a):02d}",("E" if b>=0 else "W")+f"{abs(b):03d}"
+def worldcover(point):
+    """Three-degree tile named after its south-west corner."""
+    return "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_"+"".join(corner(point.y,point.x,3))+"_Map.tif"
+def elevation(point):
+    a,b=corner(point.y,point.x,1);name=f"Copernicus_DSM_COG_10_{a}_00_{b}_00_DEM"
+    return f"https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
 def ratio(a,b):
     return np.divide(a,b,out=np.full(a.shape,np.nan),where=np.isfinite(a)&np.isfinite(b)&(np.abs(b)>1e-6))
 def read(href,crs,t,w,h,mode=Resampling.nearest):
@@ -45,7 +53,7 @@ def fit_proxy(a,labels,positive,good):
     return {"status":"exploratory_proxy_only","threshold":float(t),"train_balanced_accuracy":score(train,t),"holdout_balanced_accuracy":score(test,t),"counts":counts}
 def main():
     out=Path("coverage-pilot");out.mkdir(exist_ok=True)
-    f=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"][0]
+    f=reference_parcels()[0];point=shape(f["geometry"]).representative_point();WC,DEM=worldcover(point),elevation(point)
     sid=f["properties"]["NDMI_scene"]
     r=requests.get(STAC.rsplit("/",1)[0]+f"/collections/{COLLECTION}/items/{sid}",timeout=60);r.raise_for_status();current=r.json()
     report={"parcel_id":f["id"],"scene":sid,"status":"partial","worldcover_source":WC,"dem_source":DEM,"notes":["WorldCover 2021 annual proxy not ground truth or 2026 independent confirmation; shares Sentinel inputs.","SCL only; complementary cloud filtering not evaluated for these scenes.","DEM screen is local slope illumination only, not cast shadow.","No production thresholds or biomass zero assigned."]}
