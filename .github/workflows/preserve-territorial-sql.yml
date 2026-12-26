@@ -1,0 +1,60 @@
+name: Preserve MRV territorial SQL
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/preserve-territorial-sql.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17942157253/zip" > plan.zip
+          unzip -q plan.zip
+          python - <<'PY'
+          import json,os
+          g=json.load(open('territorial-selection.json'))
+          assert len(g)==25
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('matrix='+json.dumps([{'territory':k,'id':v[0]['artifact']['id'],'member':v[0]['artifact']['member'],'sha':v[0]['sha256'],'pixels':v[0]['pixels']} for k,v in sorted(g.items())]),file=f)
+          PY
+          gh release create mrv-territorial-recovery --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "MRV territorial recovery" --notes "Candidate snapshots only; not production masters; earlier versions retained."
+  preserve:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        item: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TERRITORY: ${{ matrix.item.territory }}
+      ARTIFACT: ${{ matrix.item.id }}
+      MEMBER: ${{ matrix.item.member }}
+      SHA: ${{ matrix.item.sha }}
+      PIXELS: ${{ matrix.item.pixels }}
+    steps:
+      - run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > archive.zip
+          unzip -p archive.zip "$MEMBER" > native.sqlite
+          rm archive.zip
+          echo "$SHA  native.sqlite" | sha256sum -c -
+          python - <<'PY'
+          import sqlite3,os,json,pathlib
+          with sqlite3.connect('file:native.sqlite?mode=ro',uri=True) as db:
+              assert db.execute('pragma integrity_check').fetchall()==[('ok',)]
+              assert db.execute('select count(*) from task7_pixels').fetchone()[0]==int(os.environ['PIXELS'])
+              print('PIXEL_SCHEMA',db.execute('pragma table_info(task7_pixels)').fetchall())
+          pathlib.Path(os.environ['TERRITORY']+'.json').write_text(json.dumps({k:os.environ[k] for k in ['TERRITORY','ARTIFACT','SHA','PIXELS']}))
+          PY
+          gzip -n -1 -c native.sqlite | split -b 500M -d - "$TERRITORY.sqlite.gz.part-"
+          test "$(cat "$TERRITORY".sqlite.gz.part-* | gzip -dc | sha256sum | cut -d' ' -f1)" = "$SHA"
+          gh release upload mrv-territorial-recovery --repo "$GITHUB_REPOSITORY" "$TERRITORY".json "$TERRITORY".sqlite.gz.part-*
