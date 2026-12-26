@@ -1,0 +1,49 @@
+name: MRV recovered SQL regression
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/restore-recovered-regression.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        tag: [mrv-historical-recovery,mrv-native-recovery-2026-09-12,mrv-territorial-recovery]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.tag }}
+        run: |
+          python - <<'PY'
+          import sys,os,json,tempfile
+          from pathlib import Path
+          sys.path.insert(0,'deploy')
+          import restore_recovered_sql as r
+          tag=os.environ['TAG']
+          repo=os.environ['GITHUB_REPOSITORY']
+          original=r.gh
+          release=json.loads(original('release','view',tag,'--repo',repo,'--json','assets'))
+          assets=release['assets']
+          manifests=[a['name'] for a in assets if a['name'].endswith('.json')]
+          assert len(manifests)=={'mrv-historical-recovery':7,'mrv-native-recovery-2026-09-12':4,'mrv-territorial-recovery':25}[tag]
+          r.TAGS=(tag,)
+          for name in sorted(manifests):
+              stem=name[:-5]
+              selected=[a for a in assets if a['name']==name or a['name'].startswith(stem+'.sqlite.gz')]
+              def filtered(*args):
+                  if args[:2]==('release','view'): return json.dumps({'assets':selected}).encode()
+                  return original(*args)
+              r.gh=filtered
+              with tempfile.TemporaryDirectory() as d:
+                  r.restore(repo,Path(d))
+                  assert len(list(Path(d).glob('*.sqlite')))==1
+          print('VERIFIED',tag,len(manifests))
+          PY
