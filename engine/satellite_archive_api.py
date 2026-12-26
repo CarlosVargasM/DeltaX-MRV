@@ -22,6 +22,25 @@ def archive():
     db.row_factory=sqlite3.Row
     return db
 
+@router.get("/archive-inventory")
+def archive_inventory():
+    """Expose mounted partitions by actual schema, not by filename."""
+    paths=[]
+    if os.environ.get("DELTAX_SATELLITE_DB"):
+        paths.append(Path(os.environ["DELTAX_SATELLITE_DB"]))
+    if os.environ.get("DELTAX_MRV_SQL_DIR"):
+        paths.extend(Path(os.environ["DELTAX_MRV_SQL_DIR"]).glob("*.sqlite"))
+    result=[]
+    for p in sorted({p.resolve() for p in paths if p.is_file()}):
+        db=sqlite3.connect(p.as_uri()+"?mode=ro",uri=True)
+        try:
+            tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
+            kind="native" if {"acquisitions","satellite_observations","product_versions"}<=tables else "territorial" if "task7_pixels" in tables else "other"
+            result.append({"partition":p.name,"schema":kind,"tables":sorted(tables)})
+        finally:db.close()
+    if not result:raise HTTPException(503,"MRV SQL partitions not mounted")
+    return {"source":"DeltaX-MRV","partitions":result}
+
 def instant(s):
     return datetime.fromisoformat(s.replace("Z","+00:00")).astimezone(timezone.utc)
 
