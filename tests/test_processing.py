@@ -27,4 +27,13 @@ class TestProcessing(unittest.TestCase):
                     b.create_dataset(k,data=v)
             r=extract(path,AOI)
             self.assertEqual(r["count"],1);self.assertEqual(r["sample_mean_Mg_ha"],100)
+    def test_gedi_version_2_keeps_the_forest_with_its_date(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"fixture.h5"
+            with h5py.File(path,"w") as h:
+                b=h.create_group("BEAM0000")
+                for k,v in {"lat_lowestmode":[.5],"lon_lowestmode":[.5],"agbd":[180.],"agbd_se":[17.],"l4_quality_flag":[1],"degrade_flag":[0],"shot_number":[1],"delta_time":[86400.],"predict_stratum":[b"EBT_SAm"]}.items():
+                    b.create_dataset(k,data=v)
+            r=extract(path,AOI,version=2)["footprints"]
+            self.assertEqual([(x["agbd_Mg_ha"],x["acquisition_datetime"][:10]) for x in r],[(180.0,"2018-01-02")])
 if __name__=="__main__":unittest.main()

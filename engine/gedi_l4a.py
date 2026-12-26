@@ -42,6 +42,8 @@ def extract(path, aoi, version=None, retain_all=False):
                     row.update(predict_stratum=s,acquisition_datetime=(datetime(2018,1,1,tzinfo=timezone.utc)+timedelta(seconds=float(dt[i]))).isoformat(),predictor_limit_flag=int(pl[i]),response_limit_flag=int(rl[i]),elev_highestreturn_outlier_flag=int(eo[i]),degrade_flag=int(d[i]))
                     if not s or s in rejected_strata or s.lower() in ("none","nan","unknown"):
                         row["quality_status"]="blocked_stratum_pending_verification";blocked.append(row);continue
+                elif "delta_time" in beam:
+                    row["acquisition_datetime"]=(datetime(2018,1,1,tzinfo=timezone.utc)+timedelta(seconds=float(beam["delta_time"][i]))).isoformat()
                 records.append(row)
     vals=[r["agbd_Mg_ha"] for r in records]
     return {"type":"GEDI_L4A_sampled_footprints_not_area_estimate","file":Path(path).name,
