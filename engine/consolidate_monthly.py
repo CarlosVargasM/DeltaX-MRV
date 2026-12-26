@@ -15,13 +15,15 @@ def compact(archive,territory,reports,sha):
     for x in reports.get(last,[]):
         for r in x["hexagons"]:
             cells[r["h3_id"]].append({"parcel_id":r["parcel_id"],"area_ha":round(r["area_ha"],5),"indices":{n:[None if v["mean"] is None else round(v["mean"],4),v["accepted_days"]] for n,v in r["indices"].items()}})
+    value=lambda v:[None if v["mean"] is None else round(v["mean"],4),v["accepted_days"]]
+    parcels={r["parcel_id"]:{n:value(v) for n,v in r["indices"].items()} for x in reports.get(last,[]) for r in x["parcels"]}
     keep=("accepted_parcels","reported_parcels","accepted_area_ha","area_coverage_fraction","area_weighted_mean","unique_scenes")
     trim=lambda v:round(v,5) if isinstance(v,float) else v
     return {"schema":"deltax.monthly-history/1","territory":territory,"geometry_sha256":sha,"calculated_at":date.today().isoformat(),
         "source":"Sentinel-2 L2A Collection 1, Earth Search","kind":"satellite_observation",
         **{k:archive[k] for k in ("expected_months","complete_months","expected_parcels","area_ha","note")},
         "monthly":[{"month":m["month"],"status":m["status"],"totals":{n:{k:trim(t[k]) for k in keep} for n,t in m["totals"].items()}} for m in archive["monthly"]],
-        "cells_month":last,"cells":dict(sorted(cells.items()))}
+        "cells_month":last,"parcels":dict(sorted(parcels.items())),"cells":dict(sorted(cells.items()))}
 def merge(old,new):
     """Published months are kept; a month is replaced only by a complete one."""
     if old.get("geometry_sha256")!=new["geometry_sha256"]:old={}
@@ -29,7 +31,7 @@ def merge(old,new):
     for m in new["monthly"]:
         if m["status"]=="complete" or m["month"] not in rows:rows[m["month"]]=m
     new["monthly"]=[rows[k] for k in sorted(rows)]
-    if (old.get("cells_month") or "")>(new["cells_month"] or ""):new.update(cells_month=old["cells_month"],cells=old["cells"])
+    if (old.get("cells_month") or "")>(new["cells_month"] or ""):new.update({k:old.get(k,{}) for k in ("cells_month","cells","parcels")})
     new.update(expected_months=len(rows),complete_months=sum(m["status"]=="complete" for m in rows.values()))
     return new
 

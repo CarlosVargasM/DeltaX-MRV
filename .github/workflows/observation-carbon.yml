@@ -1,8 +1,14 @@
 name: Observation-level carbon calibration
 on:
-  push:
-    paths: ['.github/workflows/observation-carbon.yml']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
+      run:
+        description: Run of the monthly history with the observations
+        type: string
+        required: true
 permissions:
   contents: read
   actions: read
@@ -15,14 +21,21 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46331098566
+          run-id: ${{ inputs.run }}
           pattern: monthly-*
           path: observations
+          merge-multiple: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy 'h3>=4.2,<5'
-      - run: python engine/observation_carbon.py --observations observations --labels data/demo/carbon-hexagons.json --out-dir carbon-model
+      - run: pip install -r requirements.txt 'h3>=4.2,<5'
+      - name: Annual ESA labels of the same parcels
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: |
+          python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/parcels.geojson
+          python engine/esa_biomass.py --parcels input/parcels.geojson --out-dir labels
+      - run: python engine/observation_carbon.py --observations observations --labels labels/carbon-hexagons.json --out-dir carbon-model
       - uses: actions/upload-artifact@v4
         if: always()
         with:

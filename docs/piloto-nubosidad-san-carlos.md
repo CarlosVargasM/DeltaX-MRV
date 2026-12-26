@@ -4,7 +4,7 @@ Fecha: 30-11-2026. Estado: ejecución real completada; validación local indepen
 
 - Escena L2A: S2B_T16PCA_20260311T162633_L2A.
 - Parcela FTW candidata: 81ac2574-8243-5728-a0e6-c058a07573b8; 0,7134 ha.
-- Entrada: data/demo/parcel-indicators.geojson, primera parcela; selección de conveniencia, no muestra representativa.
+- Entrada del ensayo original: primera parcela de una muestra retirada (las parcelas siguen en el maestro, SV-05); selección de conveniencia, no muestra representativa.
 - Método: s2cloudless 1.7.3, diez bandas L1C de la misma adquisición, órbita y cuadrícula; escala y desplazamientos radiométricos de metadatos L1C.
 - Fuente de datos L1C: conjunto público gcp-public-data-sentinel-2. No se sustituye por otra fecha o por probabilidad Sen2Cor. Disponibilidad efectiva confirmada para esta adquisición.
 - Comparación: mismos píxeles y escena, máscara SCL original versus máscara complementaria con parámetros SQL v1.3/1.4. Resolución de probabilidad 10 m; exclusión conservadora para indicadores de 20 m.

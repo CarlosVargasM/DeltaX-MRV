@@ -1,5 +1,6 @@
 """Expanded WorldCover proxy calibration, no production thresholds or independent truth."""
-import json,math
+import json,math,os
+from datetime import date
 from pathlib import Path
 import numpy as np,rasterio
 from rasterio.features import geometry_window
@@ -9,7 +10,9 @@ from shapely.geometry import shape,mapping,box
 from shapely.ops import unary_union
 import requests
 from sentinel_ndvi import STAC,COLLECTION
-from coverage_calibration_pilot import WC,read,bands,ratio
+from master_aoi import parcel_collection
+from reference_parcel import clear_scene
+from coverage_calibration_pilot import worldcover,read,bands,ratio
 def calibrate(a,labels,code,good,gx,gy):
     # Pure proxy class samples; split by 1km spatial blocks, not random adjacent pixels.
     split=(gx+3*gy)%5==0
@@ -28,8 +31,10 @@ def calibrate(a,labels,code,good,gx,gy):
     return {"status":"exploratory_proxy_only","threshold":threshold,"train_balanced_accuracy":float(ss.max()),"holdout_balanced_accuracy":float((sensitivity+specificity)/2),"holdout_sensitivity":sensitivity,"holdout_specificity":specificity,"counts":counts}
 def main():
     out=Path("regional-proxy");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"];u=unary_union([shape(f["geometry"]) for f in fs])
-    sid="S2A_T16PCA_20210302T161751_L2A"
+    fs=parcel_collection(os.environ.get("TERRITORY") or None)["features"];u=unary_union([shape(f["geometry"]) for f in fs])
+    WC=worldcover(u.representative_point())
+    # The reference map is of 2021, so the scene must be of that year.
+    sid=os.environ.get("SCENE") or clear_scene(u.representative_point(),date(2021,1,1),date(2021,12,31))[0]
     r=requests.get(STAC.rsplit("/",1)[0]+f"/collections/{COLLECTION}/items/{sid}",timeout=60);r.raise_for_status();item=r.json()
     report={"scene":sid,"reference":"ESA WorldCover 2021 annual 10 m","status":"not_completed","notes":["Annual proxy labels share Sentinel inputs; no field truth; no thresholds activated. SCL-only initial screen; residual cloud unvalidated.","Thresholds trained on one 2021 scene; spatial block holdout, not temporal validation.","Snow not expected in region; insufficient classes explicitly reported."]}
     with rasterio.Env(GDAL_HTTP_TIMEOUT="45",GDAL_HTTP_MAX_RETRY="2",GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):

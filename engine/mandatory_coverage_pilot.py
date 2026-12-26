@@ -12,9 +12,10 @@ from pyproj import Transformer
 from rasterio.features import geometry_window,geometry_mask
 from rasterio.warp import transform_geom
 from affine import Affine
-from coverage_calibration_pilot import WC,read,bands,ratio
+from coverage_calibration_pilot import worldcover,read,bands,ratio
 from coverage_gate import screen_grid,label,summary,verified_product_status
 from sentinel_ndvi import STAC,COLLECTION
+from reference_parcel import reference_parcels
 from parameters import load
 P={r['parameter']:r['value'] for r in load()['infrastructure_source_parameters']}
 
@@ -63,8 +64,8 @@ def osm(bounds,crs):
     return result,raw
 def main():
     out=Path("mandatory-coverage-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
-    f=fs[0];sid=f["properties"]["NDMI_scene"]
+    fs=reference_parcels()
+    f=fs[0];WC=worldcover(shape(f["geometry"]).representative_point());sid=f["properties"]["NDMI_scene"]
     r=requests.get(STAC.rsplit("/",1)[0]+f"/collections/{COLLECTION}/items/{sid}",timeout=60);r.raise_for_status();item=r.json()
     report={"scene":sid,"date":item["properties"]["datetime"],"target_parcel":f["id"],"status":"partial","policy":verified_product_status(),"warnings":["SCL native 20 m; 10 m grid has inherited context. WorldCover 2021 and OSM snapshot are hints only.","Road lines are not road widths; no automatic zero or verified model. Historical map cannot confirm current cover.","Optical SCL only in this pilot; residual clouds not verified."] }
     with rasterio.Env(GDAL_HTTP_TIMEOUT="45",GDAL_HTTP_MAX_RETRY="2",GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):

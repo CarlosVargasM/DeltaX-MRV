@@ -1,4 +1,4 @@
-"""Audit actual NDMI/NBR source pixels on the existing March pilot parcel.
+"""Audit actual NDMI/NBR source pixels on a parcel of the master.
 Direct native reads independent of WarpedVRT; compare 10 m nearest vs area mean.
 No inference of field condition from spectral sign alone.
 """
@@ -9,10 +9,11 @@ from rasterio.features import geometry_mask,geometry_window
 from rasterio.warp import transform_geom
 from rasterio.windows import Window
 from sentinel_ndvi import STAC,COLLECTION
+from reference_parcel import reference_parcels
 from parcel_indices import analyse_scene
 def main():
     out=Path("audit");out.mkdir(exist_ok=True)
-    f=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"][0]
+    f=reference_parcels()[0]
     scene=f["properties"]["NDMI_scene"]
     r=requests.get(STAC.rsplit("/",1)[0]+f"/collections/{COLLECTION}/items/{scene}",timeout=60);r.raise_for_status();item=r.json()
     if item["id"]!=scene or item["collection"]!=COLLECTION:raise ValueError("Wrong scene")
@@ -71,6 +72,6 @@ def main():
         summary[k]={"min":min(x[k] for x in rows),"max":max(x[k] for x in rows),"mean":float(np.mean([x[k] for x in rows]))}
     (out/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
     print(json.dumps(summary,allow_nan=False),flush=True)
-    if len(rows)!=18:raise ValueError("Unexpected pilot pixel count")
+    if len(rows)!=int(inside.sum()):raise ValueError("Unexpected pixel count")
     if any(v["max_abs_engine_difference"]>1e-6 for v in summary["results"].values()):raise ValueError("Nearest pixel reproduction differs")
 if __name__=="__main__":main()

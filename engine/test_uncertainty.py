@@ -30,10 +30,10 @@ class Tests(unittest.TestCase):
         g=inventory_parameter(100,12,12)
         self.assertLessEqual(g["deltax"]["adjusted"],g["gold_standard_3_11_5"]["adjusted"])
     def test_real_esa(self):
-        p=Path("data/demo/carbon-summary.json")
-        self.assertTrue(p.exists())
-        d=esa_diagnostic(json.loads(p.read_text()))
-        self.assertGreater(d["estimate_tco2"],0)
+        data=json.loads((Path(__file__).resolve().parents[1]/"data/esa-biomass/territories.json").read_text(encoding="utf-8"))
+        first=next(iter(data["territories"].values()));a,b=first["years"][-2:];co2=data["carbon_fraction"]*44/12
+        d=esa_diagnostic({"change":{"stock_change_tco2":b["co2_t"]-a["co2_t"],"change_sd_correlated_upper_tco2":(a["biomass_sd_t_ha"]+b["biomass_sd_t_ha"])*first["area_ha"]*co2}})
+        self.assertAlmostEqual(d["estimate_tco2"],b["co2_t"]-a["co2_t"])
         self.assertIsNone(d["confidence_interval"])
         print(json.dumps(d,ensure_ascii=False))
 if __name__=="__main__":unittest.main()
