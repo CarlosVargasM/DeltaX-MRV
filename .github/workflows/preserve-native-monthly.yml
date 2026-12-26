@@ -1,0 +1,43 @@
+name: Preserve MRV monthly native SQL
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/preserve-native-monthly.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=mrv-native-recovery-2026-09-12
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --draft --title "MRV native SQL recovery September–December 2026" --notes "Independent MRV archive; recovered snapshots, not production master."
+          for pair in 09:16698686434:16475 10:16694357251:22822 11:16688154053:20388 12:16684121426:10410; do
+            IFS=: read -r month id count <<< "$pair"
+            mkdir -p work
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > work/archive.zip
+            unzip -p work/archive.zip step13-period.sqlite > work/native.sqlite
+            python - "$month" "$id" "$count" <<'PY'
+          import sqlite3,hashlib,json,sys,pathlib
+          month,aid,count=sys.argv[1:]
+          p=pathlib.Path('work/native.sqlite')
+          with sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True) as db:
+              assert db.execute('pragma integrity_check').fetchall()==[('ok',)]
+              assert db.execute('select count(*) from satellite_observations').fetchone()[0]==int(count)
+          with p.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
+          pathlib.Path(f'work/MRV-2026-{month}.json').write_text(json.dumps({'artifact':int(aid),'sha256':sha,'bytes':p.stat().st_size,'records':int(count)},indent=2))
+          PY
+            rm work/archive.zip
+            gzip -n -1 -c work/native.sqlite | split -b 500M -d - "work/MRV-2026-$month.sqlite.gz.part-"
+            expected=$(python -c "import json;print(json.load(open('work/MRV-2026-$month.json'))['sha256'])")
+            actual=$(cat work/MRV-2026-$month.sqlite.gz.part-* | gzip -dc | sha256sum | cut -d' ' -f1)
+            test "$expected" = "$actual"
+            gh release upload "$tag" work/MRV-2026-"$month".*
+            rm -rf work
+          done
+          gh release view "$tag" --json assets
