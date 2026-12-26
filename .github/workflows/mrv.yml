@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - name: Take the area from the master, not a verified farm boundary
+      - name: Take the area from the approved master
         run: |
           python engine/master_aoi.py --parcels 10 --out smoke-aoi.geojson
       - name: Read real satellite pixels and compute NDVI
