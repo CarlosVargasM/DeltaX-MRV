@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ['.github/workflows/gedi-biomass.yml', 'engine/gedi_biomass_territories.py', 'engine/DeltaX-Master-Geometries.json']
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: gedi-biomass
   cancel-in-progress: false
@@ -32,8 +32,24 @@ jobs:
         run: |
           python engine/gedi_biomass_territories.py --out data/gedi-biomass/territories.json 2>&1 | tee run.log || { tail -n 5 run.log | cut -c1-300 | sed 's/^/::error::/'; exit 1; }
           tail -n 30 run.log | grep -E '^[A-Z]{2}-|failed' | cut -c1-250 | tail -n 9 | sed 's/^/::notice::/'
-      - name: Publish the measurements
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gedi-biomass
+          path: data/gedi-biomass/territories.json
+  publish:
+    needs: biomass
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gedi-biomass
+          path: data/gedi-biomass
+      - name: Publish only the measurements
         run: |
+          git diff --exit-code -- engine/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/gedi-biomass
