@@ -1,0 +1,35 @@
+name: Territorial SQL storage selection
+on:
+  push:
+    branches: [fix/mrv-dynamic-archive-catalog]
+    paths: ['.github/workflows/territorial-storage-selection.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17940369915/zip" > inventory.zip
+          unzip -q inventory.zip
+          python - <<'PY'
+          import json,re,collections
+          groups=collections.defaultdict(list)
+          for g in json.load(open('preservation-inventory.json')):
+              c=g['copies'][0]
+              m=re.search(r'(SV-\d{2})$',c['name'])
+              if m and g['classification']!='pilot-review':
+                  groups[m[1]].append({'artifact':c,'sha256':g['sha256'],'pixels':g['tables'].get('task7_pixels',0),'tables':g['tables'],'bytes':g['artifact_bytes']})
+          for territory,items in sorted(groups.items()):
+              items.sort(key=lambda x:(x['pixels'],x['artifact']['id']),reverse=True)
+              print(territory,[(x['artifact']['id'],x['pixels'],x['bytes']) for x in items],flush=True)
+          print('MISSING',sorted(set(f'SV-{i:02}' for i in range(1,26))-groups.keys()))
+          open('territorial-selection.json','w').write(json.dumps(groups,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: territorial-selection
+          path: territorial-selection.json
