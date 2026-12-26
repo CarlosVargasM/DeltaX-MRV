@@ -1,4 +1,5 @@
-"""Keep one territorial adapter: this folder holds the canonical file and the consumers an identical copy.
+"""Keep one territorial adapter and one geometry reader: this folder holds the canonical files and the consumers identical copies.
+Inner modules of a consumer re-export the copy of their own repository.
 
   python shared/sync_adapter.py --check            compares the published copies on GitHub
   python shared/sync_adapter.py --root .. --check  compares local clones next to DeltaX-MRV
@@ -10,29 +11,29 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-NAME = "cooperative-context.mjs"
-CANONICAL = Path(__file__).with_name(NAME)
-CONSUMERS = {
+HERE = Path(__file__).parent
+GEOMETRY = {"DeltaX-Satellite": [""]}
+CONTEXT = {
     "Betriax-Intelligence": ["docs"],
     "DeltaX-CO2": [""],
-    "DeltaX-ClimateIntelligence": ["docs", "docs/modules/early-warning", "docs/modules/forecast/docs", "docs/modules/risk"],
-    "DeltaX-CoffeeProbability": [""],
+    "DeltaX-ClimateIntelligence": ["docs"],
     "DeltaX-FinancialIntelligence": ["docs"],
     "DeltaX-ImpactModels": [""],
     "DeltaX-Meteorology": ["docs"],
-    "DeltaX-NaturalResources": ["", "modules/soil"],
-    "DeltaX-NatureIntelligence": ["", "modules/biodiversity"],
+    "DeltaX-NaturalResources": [""],
+    "DeltaX-NatureIntelligence": [""],
     "DeltaX-PeopleOps": ["docs"],
     "DeltaX-Satellite": [""],
-    "DeltaX-SocialImpact": ["credit", "modules/territorial-impact"],
-    "DeltaX-Territory3D": ["", "modules/geoverify/docs"],
+    "DeltaX-SocialImpact": ["credit"],
+    "DeltaX-Territory3D": [""],
     "DeltaX-Translator": [""],
-    "DeltaX-TreeIntelligence": [""],
 }
 
 
 def paths():
-    return [(repo, "/".join(filter(None, (folder, NAME)))) for repo, folders in CONSUMERS.items() for folder in folders]
+    return [(repo, "/".join(filter(None, (folder, name))), name)
+            for name, consumers in (("cooperative-context.mjs", CONTEXT), ("master-geometry.mjs", GEOMETRY))
+            for repo, folders in consumers.items() for folder in folders]
 
 
 def main():
@@ -42,10 +43,10 @@ def main():
     args = parser.parse_args()
     if not args.root and not args.check:
         parser.error("Only local clones can be updated; give --root")
-    wanted = CANONICAL.read_bytes().replace(b"\r\n", b"\n")
+    wanted = {name: (HERE / name).read_bytes().replace(b"\r\n", b"\n") for _, _, name in paths()}
 
     def read(item):
-        repo, path = item
+        repo, path, _ = item
         if args.root:
             file = args.root / repo / path
             return file.read_bytes().replace(b"\r\n", b"\n") if file.exists() else None
@@ -54,12 +55,12 @@ def main():
             return response.read()
 
     with ThreadPoolExecutor(8) as pool:
-        different = [item for item, found in zip(paths(), pool.map(read, paths())) if found != wanted]
+        different = [item for item, found in zip(paths(), pool.map(read, paths())) if found != wanted[item[2]]]
     if not args.check:
-        for repo, path in different:
-            (args.root / repo / path).write_bytes(wanted)
+        for repo, path, name in different:
+            (args.root / repo / path).write_bytes(wanted[name])
     for item in different:
-        print("Different:" if args.check else "Updated:", *item)
+        print("Different:" if args.check else "Updated:", *item[:2])
     print(len(paths()) - len(different), "identical of", len(paths()))
     sys.exit(bool(different and args.check))
 

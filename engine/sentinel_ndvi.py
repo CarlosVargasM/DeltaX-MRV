@@ -1,6 +1,7 @@
 """Actual pixel processing for Sentinel-2 L2A COG assets, not catalog-only."""
 import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
@@ -139,9 +140,10 @@ def main():
     report={"type":"pixel_ndvi_not_carbon_credits","aoi":aoi,"start":args.start,"end":args.end,
             "catalog":STAC,"retrieved_at":datetime.now(timezone.utc).isoformat(),
             "catalog_scene_count":len(scenes), "requested_max_scenes":args.max_scenes,"results":[],"errors":[]}
-    for item in scenes[:args.max_scenes]:
-        try:report["results"].append(process_scene(item,aoi))
-        except Exception as e:report["errors"].append({"scene":item.get("id"),"error":str(e)})
+    with ThreadPoolExecutor(6) as pool:
+        for item,job in [(x,pool.submit(process_scene,x,aoi)) for x in scenes[:args.max_scenes]]:
+            try:report["results"].append(job.result())
+            except Exception as e:report["errors"].append({"scene":item.get("id"),"error":str(e)})
     Path(args.out).write_text(json.dumps(report,indent=2,allow_nan=False))
     if not any(x["valid_pixels"] for x in report["results"]):
         raise SystemExit("No valid measured pixels; inspect report")
