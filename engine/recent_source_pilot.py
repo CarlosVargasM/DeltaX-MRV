@@ -7,6 +7,9 @@ from shapely.ops import unary_union
 import requests
 from urllib.parse import urljoin
 from lidar import discover
+from master_aoi import parcel_collection
+import os
+
 def stac_items(endpoint,body,session=requests):
     """Follow every STAC page; limit is only the provider page size."""
     url,method,items,seen,visited=endpoint,"POST",[],set(),set()
@@ -23,7 +26,7 @@ def stac_items(endpoint,body,session=requests):
         body=({**body,**link.get("body",{})} if link.get("merge") else link.get("body",{})) if method=="POST" else {}
 def main():
     out=Path("source-pilot");out.mkdir(exist_ok=True)
-    fs=json.loads(Path("data/demo/parcel-indicators.geojson").read_text())["features"]
+    fs=parcel_collection(os.environ.get("TERRITORY") or None)["features"]
     u=unary_union([shape(f["geometry"]) for f in fs]);geom=mapping(u)
     target=date(2026,11,30);start=target-timedelta(days=30)
     report={"target":str(target),"start":str(start),"parcel_count":len(fs),"catalogs":{},"note":"Catalog candidates only; no authenticated footprint download or radar pixel validation."}

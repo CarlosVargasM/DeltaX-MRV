@@ -20,6 +20,25 @@ def territory_polygons(ident=None,root=ROOT):
     if hashlib.sha256(raw).hexdigest()!=record["sha256"]:raise ValueError("Geometry digest mismatch: "+ident)
     return ident,[shape(f["geometry"]) for f in json.loads(raw)["features"]]
 
+def parcel_collection(ident=None,root=ROOT):
+    """Parcels of a territory with their identifiers, as the parcel engines read them.
+
+    A cooperative keeps the candidate fields recorded in the master; a monitoring site is one parcel.
+    """
+    ident,polygons=territory_polygons(ident,root)
+    master=json.loads((root/"engine/DeltaX-Master-Geometries.json").read_text(encoding="utf-8"))
+    if ident in master["additional_sites"]:
+        site=master["additional_sites"][ident]
+        area=round(geodesic_ha(polygons[0]),4)
+        return {"type":"FeatureCollection","metadata":{"territory":ident,"union_area_ha":area},"features":[{"type":"Feature","id":ident,"properties":{"selection_order":1,"computed_area_ha":area,"distance_to_field_m":0},"geometry":site["geometry"]}]}
+    data=json.loads(gzip.decompress(base64.b64decode(master["cooperatives"][ident]["geometry_gzip"],validate=True)))
+    data["metadata"]={**data["metadata"],"territory":ident}
+    return data
+
+def geodesic_ha(polygon):
+    from pyproj import Geod
+    return abs(Geod(ellps="WGS84").geometry_area_perimeter(polygon)[0])/10000
+
 def area_of_interest(ident=None,parcels=None,root=ROOT):
     """Union of the parcels; with a number, only those closest to the centre of the territory."""
     ident,polygons=territory_polygons(ident,root)
@@ -32,8 +51,17 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--territory",help="Identifier of the master; the first cooperative by default")
     p.add_argument("--parcels",type=int,help="Only this many parcels, for a quick check")
-    p.add_argument("--format",choices=("geojson","bbox"),default="geojson");p.add_argument("--out")
-    a=p.parse_args();ident,g=area_of_interest(a.territory,a.parcels)
+    p.add_argument("--format",choices=("geojson","bbox","parcels"),default="geojson");p.add_argument("--out")
+    a=p.parse_args()
+    if a.format=="parcels":
+        data=parcel_collection(a.territory)
+        if a.parcels:data["features"]=data["features"][:a.parcels]
+        text=json.dumps(data);print(f"{data['metadata']['territory']}: {len(data['features'])} parcels")
+        if a.out:
+            Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(text,encoding="utf-8")
+        else:print(text)
+        return
+    ident,g=area_of_interest(a.territory,a.parcels)
     text=",".join(f"{v:.6f}" for v in g.bounds) if a.format=="bbox" else json.dumps(mapping(box(*g.bounds) if g.geom_type not in ("Polygon","MultiPolygon") else g))
     Path(a.out).write_text(text,encoding="utf-8") if a.out else print(text)
 

@@ -1,8 +1,10 @@
 name: Historical parcel indicators - Collection 1
 on:
-  push:
-    paths: ['.github/workflows/historical.yml']
   workflow_dispatch:
+    inputs:
+      territory:
+        description: Territory of the DeltaX-MRV master; the first cooperative when empty
+        type: string
 permissions:
   contents: read
   actions: read
@@ -17,20 +19,18 @@ jobs:
         shard: [0,1,2,3]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46313220099
-          name: selected-parcels-200ha
-          path: input
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Read the parcels of the territory from the master
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
       - name: Process same-season Collection 1 imagery
         run: |
           mkdir -p output/maps
-          python engine/parcel_indices.py --parcels input/selected-parcels.geojson --start ${{ matrix.year }}-03-11 --end ${{ matrix.year }}-03-20 --max-scenes 6 --shard ${{ matrix.shard }} --shards 4 --out output/spectral-${{ matrix.shard }}.json --map-dir output/maps
+          python engine/parcel_indices.py --parcels input/selected-parcels.geojson --start ${{ matrix.year }}-03-11 --end ${{ matrix.year }}-03-20 --shard ${{ matrix.shard }} --shards 4 --out output/spectral-${{ matrix.shard }}.json --map-dir output/maps
       - uses: actions/upload-artifact@v4
         with:
           name: year-${{ matrix.year }}-shard-${{ matrix.shard }}
@@ -40,12 +40,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46313220099
-          name: selected-parcels-200ha
-          path: input
       - uses: actions/download-artifact@v4
         with:
           pattern: year-2025-shard-*
@@ -58,6 +52,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Read the parcels of the territory from the master
+        env:
+          TERRITORY: ${{ inputs.territory }}
+        run: python engine/master_aoi.py ${TERRITORY:+--territory "$TERRITORY"} --format parcels --out input/selected-parcels.geojson
       - run: python engine/historical_comparison.py --parcels input/selected-parcels.geojson --baseline baseline --comparison comparison --out-dir result
       - uses: actions/upload-artifact@v4
         with:
