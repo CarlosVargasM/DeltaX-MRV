@@ -55,6 +55,19 @@ class TestNative(unittest.TestCase):
         x={"product_name":NAME,"geometry_sha":"g","master_sha":"m","numerical_candidates":{"NDVI":{"grid":grid,"pixel_sha256":a,"parcel":{"valid_pixels":1}}}}
         self.assertEqual(n.compare_native_reports(x,x)["NDVI"]["status"],"exact_pixel_match")
         with self.assertRaises(n.ProviderError):n.compare_native_reports(x,{**x,"product_name":"other"})
+    def test_independent_scalar_e84_expanded(self):
+        from copernicus_element84_compare import scalar_pixels
+        reflectance={"B08":.6,"B04":.2,"B03":.3,"B02":.1,"B05":.4,"B06":.5,"B11":.25,"B12":.2}
+        bands={k:np.array([[v,v,v,v]]) for k,v in reflectance.items()}
+        scl=np.array([[4,6,11,9]]);inside=np.array([[True,True,True,True]])
+        for name in c.INDICES:
+            expected=n.vector_index(name,bands,scl,inside)
+            actual=scalar_pixels(name,bands,scl,inside)
+            np.testing.assert_array_equal(actual,expected,err_msg=name)
+    def test_empty_hash_match_is_not_measurement(self):
+        template={"product_name":NAME,"geometry_sha":"g","master_sha":"m",
+          "numerical_candidates":{"NDVI":{"grid":[1],"pixel_sha256":"same","parcel":{"valid_pixels":0}}}}
+        self.assertEqual(n.compare_native_reports(template,template)["NDVI"]["status"],"no_valid_pixels")
     def test_rasterio_opener_synthetic(self):
         # Installed-dependency CI verifies the range opener against a real raster decoder, no remote calls.
         try:

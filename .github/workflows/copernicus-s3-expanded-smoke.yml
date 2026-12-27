@@ -1,0 +1,58 @@
+name: Copernicus S3 and Element84 expanded 34-index comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/copernicus-s3-expanded-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: copernicus-s3-smoke
+  cancel-in-progress: false
+jobs:
+  comparison:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'boto3>=1.34,<2'
+      - run: python -m unittest discover -s tests -p test_copernicus_native.py -v
+      - name: Compare the previously successful product and master parcel in two shared grids
+        env:
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This immutable scope is a repeatable smoke test, never the production territory or history scope.
+          python engine/copernicus_native.py --territory SV-01 --parcel 8a080926-795e-5802-a98e-e49c7ef5b210 --product-id da1db50c-645e-4d2a-ba51-168a1ab1e81c --indicator all --max-s3-requests 300 --max-s3-bytes 104857600 --max-pixels 100000 --compare-element84 --live
+      - name: Report every index, distinguish exact matches from empty observations and failures
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          path=Path("validation/s3_native_report.json")
+          if not path.exists():raise SystemExit("No numerical report")
+          r=json.loads(path.read_text())
+          comparison=r.get("element84_comparison",{})
+          results=comparison.get("results",{})
+          counts=Counter(x["status"] for x in results.values())
+          same_scope=r.get("geometry_sha")=="76d1fd1c125a8518d4e77159907d574d5f357c4bac1f1efb7f2646a81dd74eca" and r.get("product_name")=="S2A_MSIL2A_20261226T162651_N0513_R040_T15PZR_20261226T222524.SAFE"
+          print("COMPARISON_TOTALS "+json.dumps({"scope_matches_previous":same_scope,"requested":len(r.get("indicators",[])),"measured":len(r.get("numerical_candidates",{})),"comparison_statuses":counts,"failure":r.get("failure") or comparison.get("failure"),"s3_requests":r.get("s3_requests"),"s3_received_bytes":r.get("s3_received_bytes")}))
+          for k,v in results.items():print("INDEX_RESULT "+json.dumps({"indicator":k,**v}))
+          if not same_scope or len(results)!=34 or counts.get("exact_pixel_match",0)!=34:
+              raise SystemExit("Not all 34 have verified nonempty exact matches; inspect numerical report")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: copernicus-s3-expanded-numeric
+          path: validation/s3_native_report.json
+          if-no-files-found: warn

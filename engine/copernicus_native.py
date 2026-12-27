@@ -194,8 +194,12 @@ def compare_native_reports(left,right):
         if not b:results[name]={"status":"missing_in_comparator"};continue
         if a["grid"]!=b["grid"]:results[name]={"status":"different_grid"};continue
         if not a.get("pixel_sha256") or not b.get("pixel_sha256"):results[name]={"status":"missing_pixel_fingerprint"};continue
-        results[name]={"status":"exact_pixel_match" if a["pixel_sha256"]==b["pixel_sha256"] else "pixel_mismatch",
-                       "left_valid":a["parcel"]["valid_pixels"],"right_valid":b["parcel"]["valid_pixels"]}
+        left_valid,right_valid=a["parcel"]["valid_pixels"],b["parcel"]["valid_pixels"]
+        same=a["pixel_sha256"]==b["pixel_sha256"]
+        status=("no_valid_pixels" if not left_valid and not right_valid else "exact_pixel_match") if same else "pixel_mismatch"
+        results[name]={"status":status,"left_valid":left_valid,"right_valid":right_valid,
+                       "left_mean":a["parcel"].get("mean"),"right_mean":b["parcel"].get("mean"),
+                       "formula_engine":b.get("formula_engine","existing_native_pipeline")}
     return results
 
 def summarize_pixels(pixels,inside,transform,crs,feature):
@@ -265,9 +269,10 @@ def measure(s3,objects,assets,meta,feature,names,budget,max_pixels):
                     result[name]["resolution_m"]=res
     return result
 
-def compare_element84(scope,feature):
+def compare_element84(scope,feature,max_pixels=100000):
     """Select only an explicit identical product URI, not merely the same day/tile.
-    Element84 supports the six existing native indices; expanded results remain candidates.
+    For expanded indices an independent COG read uses native formulas for the core
+    and the scalar registry for the remaining indices. Expanded results remain candidates.
     """
     from sentinel_ndvi import discover,COLLECTION
     from parcel_indices import analyse_scene
@@ -281,10 +286,20 @@ def compare_element84(scope,feature):
     selected=[it for it in scenes if exact(it)]
     if len(selected)!=1:raise ProviderError("exact_element84_product_not_verified")
     item=selected[0];captured={}
+    if any(n not in CORE for n in scope["numerical_candidates"]):
+        from copernicus_element84_compare import measure_cogs
+        captured,errors=measure_cogs(item,feature,list(scope["numerical_candidates"]),max_pixels,pixel_digest)
+        right={"product_name":scope["product_name"],"geometry_sha":scope["geometry_sha"],"master_sha":scope["master_sha"],"numerical_candidates":captured}
+        results=compare_native_reports(scope,right)
+        for n,error in errors.items():
+            if n in results:results[n]["comparator_error"]=error
+        return {"element84_scene_id":item["id"],"results":results,"candidate_only":True,
+                "comparison_scope":"same_product_same_grid_scl_and_formula_only",
+                "note":"No proof of optional cloud-model or monthly aggregation equivalence. No-valid-pixel matches do not count as verified."}
     def capture(f,name,r,pixels,inside,tr,crs,it):
         if name not in scope["numerical_candidates"]:return
         captured[name]={"grid":{"crs":str(crs),"transform":list(tr),"shape":list(inside.shape)},
-                        "pixel_sha256":pixel_digest(pixels,inside,tr,crs),"parcel":{"valid_pixels":r["valid_pixels"],"quality":r["quality"]},
+                        "pixel_sha256":pixel_digest(pixels,inside,tr,crs),"parcel":{"valid_pixels":r["valid_pixels"],"quality":r["quality"],"mean":r.get("mean")},
                         "radiometry_status":r["radiometry_status"]}
     _,errors=analyse_scene(item,[feature],on_pixels=capture,vegetation=False)
     if errors:raise ProviderError("element84_native_comparison_read_failed")
@@ -318,7 +333,7 @@ def main():
         scope.update({"product_name":product["Name"],"product_time":product.get("ContentDate"),"radiometry":meta,"assets":{k:{"key":v,**objects[v]} for k,v in assets.items()},
                       "numerical_candidates":measure(s3,objects,assets,meta,fs[0],names,budget,a.max_pixels),"catalog_http_requests":catalog.requests})
         if a.compare_element84:
-            try:scope["element84_comparison"]=compare_element84(scope,fs[0])
+            try:scope["element84_comparison"]=compare_element84(scope,fs[0],a.max_pixels)
             except Exception as ex:scope["element84_comparison"]={"failure":ex.code if isinstance(ex,ProviderError) else type(ex).__name__}
     except Exception as ex:scope["failure"]=ex.code if isinstance(ex,ProviderError) else type(ex).__name__
     report={**scope,**budget.report()}
