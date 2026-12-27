@@ -5,17 +5,17 @@
 | Ruta | Función | Estado |
 |---|---|---|
 | Element84 | escenas Collection 1 L2A, COG, píxeles nativos y H3 | motor MRV existente, intacto |
-| Sentinel Hub Statistical | seis índices numéricos diarios, sin guardar imágenes | adaptador prioritario de validación |
-| Sentinel Hub Process | seis índices diarios, raster temporal en memoria, resumen numérico | respaldo ante error temporal SH, no ante 429/401/403 |
+| Sentinel Hub Statistical | 34 índices numéricos diarios (6 predeterminados; ampliación explícita), sin guardar imágenes | adaptador prioritario de validación |
+| Sentinel Hub Process | 34 índices configurables, raster temporal en memoria, resumen numérico | respaldo ante error temporal SH, no ante 429/401/403 |
 | openEO | NDVI con filtro SCL por parcela | prueba explícita, sin conteos nativos; no conmutación automática |
 | Copernicus OData | catálogo independiente de productos Sentinel-2 L2A | inventario, no medición |
 | Copernicus S3 | identifica objetos del producto SAFE por S3Path de OData | comprobación explícita; lectura radiométrica nativa queda pendiente |
 
-Los métodos SH procesan un mosaico diario con los parámetros de los seis índices del registro MRV (ver prueba), reflectancia no recortada, SCL 4/5 y denominador positivo. Su grilla UTM, mosaico, versión de producto y filtros adicionales **no** equivalen automáticamente a la selección por escena y píxel del motor nativo. No se presentan sampleCount como cobertura nativa, y los intervalos sin datos no se convierten a cero. openEO conserva valores numéricos separados, sin declarar equivalencia radiométrica.
+Los métodos SH conservan los seis índices del registro MRV por defecto. El catálogo ampliado permite 34 fórmulas versionadas, con reflectancia no recortada, máscaras SCL por dominio y políticas de denominador explícitas. No confundir una máscara de vegetación SCL 4/5 con las de agua o nieve. Su grilla UTM, mosaico, versión de producto y filtros adicionales **no** equivalen automáticamente a la selección por escena y píxel del motor nativo. No se presentan sampleCount como cobertura nativa, y los intervalos sin datos no se convierten a cero. openEO conserva valores numéricos separados, sin declarar equivalencia radiométrica.
 
 ## Validación, presupuesto y persistencia
 
-Acción manual [Copernicus numerical candidate validation](../.github/workflows/copernicus-validation.yml). Por defecto no llama a ningún proveedor. Seleccionar ID de maestro, período (final exclusivo), indicador opcional y presupuesto de solicitudes explícito. Marcar live únicamente para una prueba acotada con cuenta gratuita existente, no contratar servicios. Los meses nativos completos con la misma huella de geometría se saltan salvo comparación autorizada; las observaciones candidatas medidas se conservan sin volver a pedirlas. Una geometría nueva genera una identidad nueva. El workflow intenta recuperar la última base candidata disponible como artefacto y no modifica el archivo histórico; los artefactos tienen retención limitada y no sustituyen almacenamiento SQL persistente de producción.
+Acción manual [Copernicus numerical candidate validation](../.github/workflows/copernicus-validation.yml). Por defecto no llama a ningún proveedor. Seleccionar ID de maestro, período (final exclusivo), indicador opcional (uno de los 34, o all de forma explícita) y presupuesto de solicitudes explícito. Marcar live únicamente para una prueba acotada con cuenta gratuita existente, no contratar servicios. Los meses nativos completos con la misma huella de geometría se saltan salvo comparación autorizada; las observaciones candidatas medidas se conservan sin volver a pedirlas. Una geometría nueva genera una identidad nueva. El workflow intenta recuperar la última base candidata disponible como artefacto y no modifica el archivo histórico; los artefactos tienen retención limitada y no sustituyen almacenamiento SQL persistente de producción.
 
 Ejemplo de validación local, primero sin red:
 
@@ -31,6 +31,15 @@ Credenciales únicamente como GitHub Actions secrets o variables de entorno, nun
 - `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY`: claves S3 de Copernicus.
 
 S3 (tras consulta OData, requiere boto3): `python engine/copernicus_secondary.py s3 --inventory validation/copernicus_report.json --product-id ID --max-pages 5 --report validation/s3_report.json --live`. Solo lista objetos, no descarga imágenes. openEO (requiere SDK openeo) se valida con una parcela explícita, `openeo --territory ID --parcel ID_PARCELA --start FECHA --end FECHA --report validation/openeo_report.json --live`. No habilitar automáticamente hasta verificar cuota y semántica.
+
+## Catálogo espectral compartido
+
+[Catálogo de fórmulas](../engine/spectral_catalog.json): 34 índices, 6 originales y 28 adicionales. Incluye vegetación, pigmentos/clorofila, senescencia, humedad, incendios, suelo, agua superficial, nieve y áreas construidas. Usa resolución limitante de 10/20 m y máscaras por dominio. 
+- El valor por defecto sigue siendo el conjunto de seis índices históricos; no se amplían las descargas automáticas ni se alteran las bases canónicas.
+- `--indicator all` habilita la ampliación expresamente, con presupuesto. Esto puede necesitar más solicitudes: cada fórmula no derivada tiene su propia máscara y resultado.
+- NDII es alias de NDMI; NDTI usa la misma fórmula y máscara que NBR2. GCI/CIRE admiten alias explícitos. NDBI es el inverso de NDMI y reutiliza su resultado, intercambiando min/max y signo de la media.
+- Los índices adicionales de SH siguen siendo candidatos. `spectral_catalog.evaluate()` es una evaluación escalar sin red para cualquier motor que aporte reflectancias físicas alineadas, SCL y máscara de validez.
+- El catálogo de Copernicus/Sentinel Hub es más amplio (https://custom-scripts.sentinel-hub.com/sentinel-2/indexdb/). Esta selección revisada es extensible, no una afirmación de cubrir todos los scripts. Variables biofísicas como LAI, FAPAR, FVC y clorofila de modelos se gestionarán como productos/modelos separados, no como ratios equivalentes.
 
 ## Reconciliación MRV / EarthEngine
 

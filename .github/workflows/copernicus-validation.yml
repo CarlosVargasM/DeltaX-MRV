@@ -23,7 +23,7 @@ on:
         options: [auto, statistical, process, odata, openeo]
         default: auto
       indicator:
-        description: Indicator; blank selects all six (openEO only NDVI)
+        description: Indicator ID or all (34); blank selects six core indices; openEO only NDVI
         type: string
       max_requests:
         description: Explicit HTTP request budget for SH/OData
@@ -45,6 +45,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -64,8 +65,9 @@ jobs:
           if [[ -n "$artifact" ]]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > prior.zip
             mkdir -p validation
-            unzip -p prior.zip copernicus_candidates.sqlite > validation/copernicus_candidates.sqlite
-            python -c "import sqlite3; c=sqlite3.connect('file:validation/copernicus_candidates.sqlite?mode=ro',uri=True); assert c.execute('PRAGMA quick_check').fetchone()==('ok',)"
+            unzip -p prior.zip copernicus_candidates.sqlite > prior.sqlite
+            python -c "import sqlite3; c=sqlite3.connect('file:prior.sqlite?mode=ro',uri=True); assert c.execute('PRAGMA quick_check').fetchone()==('ok',)"
+            mv prior.sqlite validation/copernicus_candidates.sqlite
           fi
       - name: Validate selected scope
         env:

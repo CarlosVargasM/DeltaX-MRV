@@ -29,7 +29,7 @@ class Fake:
     def report(self):return {"http_requests_attempted":len(self.calls)}
 class Test(unittest.TestCase):
     def test_evalscript(self):
-        for name in c.SPECS:
+        for name in c.CORE:
             x=c.evalscript(name)
             self.assertIn("s.SCL===4 || s.SCL===5",x)
             self.assertIn("denominator>0.000001",x)

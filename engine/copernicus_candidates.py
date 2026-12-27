@@ -16,15 +16,9 @@ TOKEN = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/open
 SH = "https://sh.dataspace.copernicus.eu"
 ODATA = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
 VERSION = "cdse-candidate-v1"
-# Mirrors 001_parameters.sql; tests verify consistency against the versioned registry.
-SPECS = {
-    "NDVI": (10, ("B08","B04"), "s.B08-s.B04", "s.B08+s.B04"),
-    "EVI": (10, ("B08","B04","B02"), "2.5*(s.B08-s.B04)", "s.B08+6*s.B04-7.5*s.B02+1"),
-    "SAVI": (10, ("B08","B04"), "1.5*(s.B08-s.B04)", "s.B08+s.B04+0.5"),
-    "NDRE": (20, ("B08","B05"), "s.B08-s.B05", "s.B08+s.B05"),
-    "NDMI": (20, ("B08","B11"), "s.B08-s.B11", "s.B08+s.B11"),
-    "NBR": (20, ("B08","B12"), "s.B08-s.B12", "s.B08+s.B12"),
-}
+# Core definitions mirror 001_parameters.sql; extra indices are opt-in.
+from spectral_catalog import INDICES, CORE, ALIASES, VERSION as CATALOG_VERSION, resolve, specs
+SPECS = specs()
 
 class ProviderError(Exception):
     def __init__(self, code, status=None):
@@ -50,6 +44,9 @@ def interval(day):
 
 def evalscript(indicator, process=False):
     _, bands, numerator, denominator = SPECS[indicator]
+    definition=INDICES[indicator]
+    classes=" || ".join("s.SCL==="+str(k) for k in definition["scl"])
+    denom_check="Math.abs(denominator)" if definition["denominator_policy"]=="nonzero" else "denominator"
     inputs = list(bands)+["SCL","dataMask"]
     units = ["REFLECTANCE"]*len(bands)+["DN","DN"]
     output = '[{id:"default",bands:2,sampleType:"FLOAT32"}]' if process else '[{id:"index",bands:1,sampleType:"FLOAT32"},{id:"dataMask",bands:1}]'
@@ -60,7 +57,7 @@ function setup() {{return {{input:[{{bands:{json.dumps(inputs)},units:{json.dump
 function evaluatePixel(s) {{
  let denominator={denominator};
  let value=({numerator})/denominator;
- let valid=s.dataMask===1 && (s.SCL===4 || s.SCL===5) && {checks} && Number.isFinite(denominator) && denominator>0.000001 && Number.isFinite(value);
+ let valid=s.dataMask===1 && ({classes}) && {checks} && Number.isFinite(denominator) && {denom_check}>0.000001 && Number.isFinite(value);
  return {result};
 }}
 """
@@ -223,9 +220,12 @@ class CandidateStore:
         )""")
         self.db.commit()
     def key(self,territory,parcel,master_sha,geometry_sha,name,day,provider):
-        return digest([VERSION,territory,parcel,master_sha,geometry_sha,name,day.isoformat(),provider])
+        return digest([VERSION if name in CORE else CATALOG_VERSION+":"+digest(INDICES[name]),territory,parcel,master_sha,geometry_sha,name,day.isoformat(),provider])
     def exists(self,*args):
         return bool(self.db.execute("SELECT 1 FROM candidates WHERE candidate_key=? AND status='candidate'",(self.key(*args),)).fetchone())
+    def get(self,territory,parcel,master_sha,geometry_sha,name,day,provider):
+        row=self.db.execute("SELECT result_json FROM candidates WHERE candidate_key=? AND status='candidate'",(self.key(territory,parcel,master_sha,geometry_sha,name,day,provider),)).fetchone()
+        return json.loads(row[0]) if row else None
     def put(self,territory,parcel,master_sha,geometry_sha,name,day,provider,stats):
         status="missing_interval" if stats is None else ("candidate" if stats["valid_count"] else "no_valid_pixels")
         key=self.key(territory,parcel,master_sha,geometry_sha,name,day,provider)
@@ -234,7 +234,7 @@ class CandidateStore:
             self.db.execute("""INSERT INTO candidates VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(candidate_key) DO UPDATE SET status=excluded.status,result_json=excluded.result_json,
             recorded_utc=excluded.recorded_utc WHERE candidates.status!='candidate'""",
-            (key,territory,parcel,master_sha,geometry_sha,name,day.isoformat(),provider,VERSION,status,
+            (key,territory,parcel,master_sha,geometry_sha,name,day.isoformat(),provider,VERSION if name in CORE else CATALOG_VERSION,status,
              canonical(stats) if stats is not None else None,dt.datetime.now(dt.timezone.utc).isoformat()))
         return status
 
@@ -269,6 +269,19 @@ def run_candidates(client,store,territory,features,master_sha,start,end,names,pr
         if stop: break
         parcel=str(f["id"]); gh=digest(f["geometry"])
         for name in names:
+            if name=="NDBI":
+                order=("statistical","process") if provider=="auto" else (provider,)
+                for d in date_range(start,end):
+                    if d.isoformat()[:7] in completed: counts["native_month_complete"]+=1;continue
+                    args=(territory,parcel,master_sha,gh)
+                    for route in order:
+                        if store.exists(*args,name,d,route): counts["cached"]+=1;break
+                        base=store.get(*args,"NDMI",d,route)
+                        if base:
+                            inverse={**base,"mean":-base["mean"],"min":-base["max"],"max":-base["min"]}
+                            counts[store.put(*args,name,d,route,inverse)]+=1;break
+                    else: failures.append({"provider":"derived","parcel":parcel,"indicator":name,"day":str(d),"error":"ndmi_candidate_missing","status":None})
+                continue
             bounds=project(f["geometry"],SPECS[name][0])
             days=list(date_range(start,end))
             order=("statistical","process") if provider=="auto" else (provider,)
@@ -317,7 +330,7 @@ def main():
     p.add_argument("--parcel",action="append",help="Optional explicit master parcel ID; default all")
     p.add_argument("--start",required=True,type=dt.date.fromisoformat)
     p.add_argument("--end",required=True,type=dt.date.fromisoformat,help="Exclusive end date")
-    p.add_argument("--indicator",action="append",choices=SPECS,help="Default all six")
+    p.add_argument("--indicator",action="append",choices=sorted(set(SPECS)|set(ALIASES)|{"all"}),help="Opt-in index or all; default six core indices")
     p.add_argument("--provider",choices=("auto","statistical","process","odata"),default="auto")
     p.add_argument("--max-requests",type=int,required=True,help="Explicit caller HTTP request budget, including authentication")
     p.add_argument("--db",default="validation/copernicus_candidates.sqlite")
@@ -327,12 +340,14 @@ def main():
     p.add_argument("--live",action="store_true",help="Explicitly authorize network/credit usage; otherwise only plan")
     a=p.parse_args()
     if a.start>=a.end or a.max_requests<=0 or a.end>dt.datetime.now(dt.timezone.utc).date(): p.error("Invalid date range or request allowance")
-    fc=parcel_collection(a.territory); features=fc["features"]; names=list(dict.fromkeys(a.indicator or SPECS))
+    fc=parcel_collection(a.territory); features=fc["features"]; names=list(SPECS) if a.indicator and "all" in a.indicator else list(dict.fromkeys(resolve(n) for n in (a.indicator or CORE)))
+    if "NDBI" in names:
+        names=[n for n in names if n not in ("NDMI","NDBI")]+["NDMI","NDBI"]
     if a.parcel:
         if set(a.parcel)-{str(f["id"]) for f in features}: p.error("Unknown parcel ID")
         features=[f for f in features if str(f["id"]) in a.parcel]
     if not features or len({str(f["id"]) for f in features})!=len(features): p.error("Empty or duplicate master parcel IDs")
-    metadata={"territory":a.territory,"geometry_sha256":fc["metadata"]["geometry_sha256"],"parcels":len(features),"indicators":names,"start":str(a.start),"exclusive_end":str(a.end),"mode":a.provider,"live":a.live}
+    metadata={"territory":a.territory,"geometry_sha256":fc["metadata"]["geometry_sha256"],"parcels":len(features),"indicators":names,"catalog_version":CATALOG_VERSION,"start":str(a.start),"exclusive_end":str(a.end),"mode":a.provider,"live":a.live}
     if not a.live:
         print(canonical({**metadata,"planned_parcel_indicator_pairs":len(features)*len(names),"request_budget":a.max_requests,"requests":0,"canonical_native_writes":0}));return
     client=Client(a.max_requests)
