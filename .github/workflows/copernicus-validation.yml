@@ -1,0 +1,111 @@
+name: Copernicus numerical candidate validation
+on:
+  workflow_dispatch:
+    inputs:
+      territory:
+        description: Master territory ID
+        required: true
+        type: string
+      parcel:
+        description: Optional exact master parcel ID; blank selects all parcels
+        type: string
+      start:
+        description: Start date YYYY-MM-DD
+        required: true
+        type: string
+      end:
+        description: Exclusive end date YYYY-MM-DD
+        required: true
+        type: string
+      provider:
+        description: Provider
+        type: choice
+        options: [auto, statistical, process, odata, openeo]
+        default: auto
+      indicator:
+        description: Indicator; blank selects all six (openEO only NDVI)
+        type: string
+      max_requests:
+        description: Explicit HTTP request budget for SH/OData
+        required: true
+        type: number
+      compare:
+        description: Permit validation of dates already complete in native MRV
+        type: boolean
+        default: false
+      live:
+        description: Allow use of existing free-account credentials/credits
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: copernicus-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_copernicus_candidates.py -v
+      - name: Recover most recent candidate database artifact
+        if: inputs.live && inputs.provider != 'openeo' && inputs.provider != 'odata'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=copernicus-candidates&per_page=100" --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty')
+          if [[ -n "$artifact" ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > prior.zip
+            mkdir -p validation
+            unzip -p prior.zip copernicus_candidates.sqlite > validation/copernicus_candidates.sqlite
+            python -c "import sqlite3; c=sqlite3.connect('file:validation/copernicus_candidates.sqlite?mode=ro',uri=True); assert c.execute('PRAGMA quick_check').fetchone()==('ok',)"
+          fi
+      - name: Validate selected scope
+        env:
+          TERRITORY: ${{ inputs.territory }}
+          PARCEL: ${{ inputs.parcel }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+          PROVIDER: ${{ inputs.provider }}
+          INDICATOR: ${{ inputs.indicator }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+          COMPARE: ${{ inputs.compare }}
+          LIVE: ${{ inputs.live }}
+          CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
+          CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
+          CDSE_OPENEO_CLIENT_ID: ${{ secrets.CDSE_OPENEO_CLIENT_ID }}
+          CDSE_OPENEO_CLIENT_SECRET: ${{ secrets.CDSE_OPENEO_CLIENT_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PROVIDER" == openeo ]]; then
+            [[ "$LIVE" == true && -n "$PARCEL" && ( -z "$INDICATOR" || "$INDICATOR" == NDVI ) ]] || { echo "openEO: select one parcel, NDVI and explicit live authorization"; exit 2; }
+            pip install 'openeo>=0.35,<1'
+            python engine/copernicus_secondary.py openeo --territory "$TERRITORY" --parcel "$PARCEL" --start "$START" --end "$END" --report validation/openeo_report.json --live
+          else
+            args=(--territory "$TERRITORY" --start "$START" --end "$END" --provider "$PROVIDER" --max-requests "$MAX_REQUESTS")
+            [[ -z "$PARCEL" ]] || args+=(--parcel "$PARCEL")
+            [[ -z "$INDICATOR" ]] || args+=(--indicator "$INDICATOR")
+            [[ "$COMPARE" != true ]] || args+=(--compare)
+            [[ "$LIVE" != true ]] || args+=(--live)
+            python engine/copernicus_candidates.py "${args[@]}"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.live
+        with:
+          name: copernicus-validation-report
+          path: validation/*report.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.live && inputs.provider != 'odata' && inputs.provider != 'openeo'
+        with:
+          name: copernicus-candidates
+          path: validation/copernicus_candidates.sqlite
+          if-no-files-found: ignore
