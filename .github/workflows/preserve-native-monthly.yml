@@ -1,20 +1,21 @@
 name: Preserve MRV monthly native SQL
 on:
-  push:
-    branches: [fix/mrv-dynamic-archive-catalog]
-    paths: ['.github/workflows/preserve-native-monthly.yml']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   preserve:
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
           tag=mrv-native-recovery-2026-09-12
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --draft --title "MRV native SQL recovery September–December 2026" --notes "Independent MRV archive; recovered snapshots, not production master."
           for pair in 09:16698686434:16475 10:16694357251:22822 11:16688154053:20388 12:16684121426:10410; do
