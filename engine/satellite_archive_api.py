@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 router=APIRouter(prefix="/api/satellite")
 class Search(BaseModel):
-    collections:list[str]
+    collections:list[str]|None=None
     datetime:str
     intersects:dict|None=None
     bbox:list[float]|None=None
@@ -22,13 +22,41 @@ def archive():
     db.row_factory=sqlite3.Row
     return db
 
+@router.get("/archive-inventory")
+def archive_inventory():
+    """Expose mounted partitions by actual schema, not by filename."""
+    paths=[]
+    if os.environ.get("DELTAX_SATELLITE_DB"):
+        paths.append(Path(os.environ["DELTAX_SATELLITE_DB"]))
+    if os.environ.get("DELTAX_MRV_SQL_DIR"):
+        paths.extend(Path(os.environ["DELTAX_MRV_SQL_DIR"]).glob("*.sqlite"))
+    result=[]
+    for p in sorted({p.resolve() for p in paths if p.is_file()}):
+        db=sqlite3.connect(p.as_uri()+"?mode=ro",uri=True)
+        try:
+            tables={r[0] for r in db.execute("select name from sqlite_master where type='table'")}
+            kind="native" if {"acquisitions","satellite_observations","product_versions"}<=tables else "territorial" if "task7_pixels" in tables else "other"
+            result.append({"partition":p.name,"schema":kind,"tables":sorted(tables)})
+        finally:db.close()
+    if not result:raise HTTPException(503,"MRV SQL partitions not mounted")
+    return {"source":"DeltaX-MRV","partitions":result}
+
 def instant(s):
     return datetime.fromisoformat(s.replace("Z","+00:00")).astimezone(timezone.utc)
 
+@router.get("/collections")
+def collections():
+    db=archive()
+    try:
+        rows=db.execute("""SELECT p.official_code,p.processing_level,COUNT(DISTINCT a.id) AS acquisitions
+        FROM product_versions p JOIN acquisitions a ON a.product_version_id=p.id
+        WHERE EXISTS (SELECT 1 FROM satellite_observations o WHERE o.acquisition_id=a.id AND o.storage_kind IN (\'scalar\',\'vector\',\'matrix\',\'block\'))
+        GROUP BY p.official_code,p.processing_level ORDER BY p.official_code,p.processing_level""")
+        return {"collections":[dict(r) for r in rows],"source":"DeltaX-MRV"}
+    finally:db.close()
+
 @router.post("/search")
 def search(req:Search):
-    if req.collections!=["sentinel-2-l2a"]:
-        raise HTTPException(400,"Unsupported collection")
     try:
         start,end=map(instant,req.datetime.split("/"))
         area=shape(req.intersects) if req.intersects else box(*req.bbox)
@@ -44,7 +72,10 @@ def search(req:Search):
         for a in rows:
             code=str(a["official_code"]).upper()
             level=str(a["processing_level"] or "").upper()
-            if not (("S2" in code or "SENTINEL-2" in code or "SENTINEL_2" in code or code=="MSIL2A") and ("L2A" in code or "L2A" in level or "LEVEL-2A" in level)):continue
+            sentinel=(("S2" in code or "SENTINEL-2" in code or "SENTINEL_2" in code or code=="MSIL2A") and ("L2A" in code or "L2A" in level or "LEVEL-2A" in level))
+            collection="sentinel-2-l2a" if sentinel else str(a["official_code"])
+            requested={x.casefold() for x in (req.collections or [])}
+            if requested and "*" not in requested and not requested.intersection({collection.casefold(),code.casefold()}):continue
             if not a["footprint_geojson"]:continue
             try:
                 date=instant(a["observed_start"]);geom=json.loads(a["footprint_geojson"])
@@ -57,7 +88,7 @@ def search(req:Search):
             props["archive_source"]="DeltaX-MRV"
             props.setdefault("platform",meta.get("platform"))
             props.setdefault("eo:cloud_cover",meta.get("eo:cloud_cover",meta.get("CLOUDY_PIXEL_PERCENTAGE")))
-            features.append({"type":"Feature","id":a["provider_product_id"],"collection":"sentinel-2-l2a","geometry":geom,"properties":props,"assets":{},"links":[]})
+            features.append({"type":"Feature","id":a["provider_product_id"],"collection":collection,"geometry":geom,"properties":props,"assets":{},"links":[]})
     except sqlite3.Error as e:
         raise HTTPException(503,"MRV archive schema unavailable") from e
     finally:db.close()

@@ -24,5 +24,11 @@ async def main():
         assert r.json()["numberMatched"]>=1,r.json()
         assert r.json()["source"]=="DeltaX-MRV"
         assert all(not f["assets"] for f in r.json()["features"])
+        r=await h.get("/api/satellite/collections")
+        r.raise_for_status()
+        assert any(c["official_code"]=="MSIL2A" and c["acquisitions"]>0 for c in r.json()["collections"]),r.json()
+        r=await h.get("/api/satellite/archive-inventory")
+        r.raise_for_status()
+        assert [p["schema"] for p in r.json()["partitions"]]==["native"],r.json()
         print("MRV archive verified",n,values,r.json()["numberMatched"],day)
 if __name__=="__main__":asyncio.run(main())
