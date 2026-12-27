@@ -1,16 +1,16 @@
 name: Preserve MRV historical SQL
 on:
-  push:
-    branches: [fix/mrv-dynamic-archive-catalog]
-    paths: ['.github/workflows/preserve-historical-sql.yml']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   preserve:
+    permissions:
+      contents: write
+      actions: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -20,12 +20,12 @@ jobs:
           python - <<'PY'
           import json,subprocess,zipfile,pathlib,hashlib,sqlite3,gzip,shutil,re
           tag='mrv-historical-recovery'
-          def gh(*args): return subprocess.check_output(['gh',*args])
+          def gh(*args): return subprocess.check_output(['gh',*args,'--repo',__import__('os').environ['GITHUB_REPOSITORY']])
           try: gh('release','view',tag)
           except subprocess.CalledProcessError: gh('release','create',tag,'--draft','--target',__import__('os').environ['GITHUB_SHA'],'--title','MRV historical SQL recovery','--notes','Recovered annual snapshots; not production masters.')
           for g in json.load(open('preservation-inventory.json')):
               c=g['copies'][0]
-              if not re.fullmatch(r'historical-native-20[0-9]{2}',c['name']): continue
+              if not re.fullmatch(r'historical-native-20[2-9][0-9]',c['name']): continue
               year=c['name'][-4:]
               with open('archive.zip','wb') as f: subprocess.run(['gh','api',f"repos/{__import__('os').environ['GITHUB_REPOSITORY']}/actions/artifacts/{c['id']}/zip"],stdout=f,check=True)
               with zipfile.ZipFile('archive.zip') as z,z.open(c['member']) as src,open('native.sqlite','wb') as dst: shutil.copyfileobj(src,dst)
