@@ -65,9 +65,9 @@ class TestNative(unittest.TestCase):
         with MemoryFile() as mem:
             with mem.open(driver="GTiff",height=10,width=10,count=1,dtype="uint16",crs="EPSG:32616",transform=from_origin(100,200,10,10)) as ds:
                 ds.write(np.arange(100,dtype="uint16").reshape(10,10),1)
-            data=mem.read()
+            mem.seek(0);data=mem.read()
         fake=FakeS3(data);budget=n.Budget(30,2*len(data))
-        def opener(path,mode):
+        def opener(path,mode="rb"):
             if str(path).lstrip("/")!="sample.tif":raise FileNotFoundError(path)
             return n.RangeReader(fake,"sample.tif",{"size":len(data),"etag":'"etag"'},budget)
         with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",GDAL_PAM_ENABLED="NO"):

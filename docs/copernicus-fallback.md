@@ -25,6 +25,8 @@ python engine/copernicus_candidates.py --territory ID_MAESTRO --start 2026-12-01
 
 Agregar `--live` para ejecutar; `--compare` solo para comparar un mes nativo ya completo. `--provider statistical|process|odata|auto`. El presupuesto limita intentos HTTP, no supone que un intento equivale a una PU. Se registran los estados HTTP y las PU solo si el servicio las devuelve; el saldo mensual de la cuenta queda desconocido y debe consultarse en el [panel real](https://shapps.dataspace.copernicus.eu/dashboard/). Ambas API SH comparten cuota; una respuesta 429 detiene las solicitudes, no intenta consumir la misma cuota por otro endpoint.
 
+[Comprobación de acceso sin procesamiento](../.github/workflows/copernicus-auth-check.yml): verifica el catálogo público y, cuando estén configuradas las parejas de secretos, OAuth de Sentinel Hub/openEO y listado S3 de un objeto. No procesa imágenes, no obtiene rásteres ni declara saldo de cuenta. Solo informa estados; no muestra credenciales.
+
 Credenciales únicamente como GitHub Actions secrets o variables de entorno, nunca en código/artefactos:
 - `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`: OAuth de Sentinel Hub.
 - `CDSE_OPENEO_CLIENT_ID`, `CDSE_OPENEO_CLIENT_SECRET`: cliente openEO autorizado por el backend (experimental).

@@ -225,7 +225,7 @@ def measure(s3,objects,assets,meta,feature,names,budget,max_pixels):
     from rasterio.warp import transform_geom,Resampling
     from rasterio.vrt import WarpedVRT
     # Only virtual, in-memory access. No download to filesystem.
-    def opener(key,mode):
+    def opener(key,mode="rb"):
         key=str(key).lstrip("/")
         if key not in objects or mode not in ("r","rb"):raise FileNotFoundError("Unknown read-only SAFE asset")
         return RangeReader(s3,key,objects[key],budget)
