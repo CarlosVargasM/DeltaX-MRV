@@ -1,13 +1,14 @@
 name: Remove historical archives before 2020
 on:
-  push:
-    branches: [fix/mrv-dynamic-archive-catalog]
-    paths: ['.github/workflows/remove-historical-2015-2016.yml']
+  workflow_dispatch:
 permissions:
-  actions: write
-  contents: write
+  actions: read
+  contents: read
 jobs:
   remove:
+    permissions:
+      contents: write
+      actions: write
     runs-on: ubuntu-latest
     steps:
       - env:
