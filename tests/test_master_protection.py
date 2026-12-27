@@ -16,6 +16,21 @@ class MasterProtectionTests(unittest.TestCase):
             for job in re.split(r"\n(?=  [\w-]+:\n)","\n"+body):
                 if not re.search(r"contents:\s*write|write-all|git push",job):continue
                 with self.subTest(path.name):
+                    release_jobs = {
+                        "preserve-historical-sql.yml": {"preserve"},
+                        "preserve-native-monthly.yml": {"preserve"},
+                        "preserve-territorial-sql.yml": {"prepare", "preserve"},
+                        "remove-historical-2015-2016.yml": {"remove"},
+                        "restore-recovered-regression.yml": {"verify"},
+                    }
+                    name = re.match(r"\n  ([\w-]+):", job)
+                    if name and name.group(1) in release_jobs.get(path.name, set()):
+                        self.assertNotRegex(job, r"git\s+(push|add|commit)|write-all|gh\s+(repo|pr)\s|/git/(refs|trees|commits)|/contents/")
+                        if "actions/checkout@" in job:
+                            self.assertIn("persist-credentials: false", job)
+                        self.assertIn("workflow_dispatch:", head)
+                        self.assertIn("contents: read", head)
+                        continue
                     self.assertIn("git diff --exit-code -- engine/",job,"the masters must be verified before publishing")
                     added=re.findall(r"git add ([^\n]+)",job)
                     self.assertTrue(added and all(a.startswith("data/") for a in added),added)
