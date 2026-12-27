@@ -5,9 +5,9 @@ from contextlib import closing
 TAGS=('mrv-historical-recovery','mrv-native-recovery-2026-09-12','mrv-territorial-recovery')
 def gh(*args):
     return subprocess.check_output(['gh',*args])
-def restore(repo,dest):
+def restore(repo,dest,tags=TAGS):
     dest.mkdir(parents=True,exist_ok=True)
-    for tag in TAGS:
+    for tag in tags:
         release=json.loads(gh('release','view',tag,'--repo',repo,'--json','assets'))
         names={a['name'] for a in release['assets']}
         for name in sorted(n for n in names if n.endswith('.json')):
@@ -44,5 +44,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('--repo',default='CarlosVargasM/DeltaX-MRV')
     ap.add_argument('--dest',type=Path,required=True)
+    ap.add_argument('--tag',nargs='+',default=TAGS,help='releases to restore; the Copernicus variables are in mrv-copernicus-integral')
     a=ap.parse_args()
-    restore(a.repo,a.dest.resolve())
+    restore(a.repo,a.dest.resolve(),a.tag)

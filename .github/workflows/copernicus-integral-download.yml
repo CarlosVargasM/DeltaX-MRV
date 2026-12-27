@@ -1,0 +1,187 @@
+name: Copernicus Integral Download — MRV
+# Every run downloads what is missing since 2020 for the master territories, the most recent first, stores it
+# in the private SQL release and starts the next run while something is still missing and it makes progress.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/copernicus-integral-download.yml', 'engine/copernicus_integral.py', 'engine/s2_biophysical.py', 'engine/sql/025_copernicus_variables.sql']
+  schedule:
+    - cron: '50 3 * * *'
+    - cron: '50 21 * * *'
+  workflow_dispatch:
+    inputs:
+      territory:
+        description: Territories of the DeltaX-MRV master separated by spaces; every territory when empty
+        type: string
+      variable:
+        description: Variables of the registry separated by spaces, for example NDVI LAI CCC; every variable when empty
+        type: string
+      product:
+        description: Collections (MSIL2A, clms_lai_global_300m_10daily_v2_cog...) or product names separated by spaces
+        type: string
+      start:
+        description: First day, YYYY-MM-DD; 2020-01-01 when empty
+        type: string
+      end:
+        description: Last day, YYYY-MM-DD; today when empty
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: copernicus-integral-download
+  cancel-in-progress: false
+jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      public: ${{ steps.queue.outputs.public }}
+      copernicus: ${{ steps.queue.outputs.copernicus }}
+      partitions: ${{ steps.queue.outputs.partitions }}
+      missing: ${{ steps.queue.outputs.missing }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - id: queue
+        env:
+          TERRITORY: ${{ inputs.territory }}
+          VARIABLE: ${{ inputs.variable }}
+          PRODUCT: ${{ inputs.product }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          read -r -a T <<< "$TERRITORY"; read -r -a V <<< "$VARIABLE"; read -r -a P <<< "$PRODUCT"
+          python engine/copernicus_integral.py queue ${START:+--start "$START"} ${END:+--end "$END"} ${T:+--territory "${T[@]}"} ${V:+--variable "${V[@]}"} ${P:+--product "${P[@]}"}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: queue
+          path: queue.json
+          retention-days: 1
+  public:
+    needs: select
+    if: needs.select.outputs.public != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        job: ${{ fromJSON(needs.select.outputs.public) }}
+    steps: &measure
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'boto3>=1.34,<2'
+      - uses: actions/download-artifact@v4
+        with:
+          name: queue
+      - name: Read each product once and write every variable to SQL
+        env:
+          PARTITION: ${{ matrix.job.partition }}
+          PROVIDER: ${{ matrix.job.provider }}
+          CDSE_S3_ACCESS_KEY: ${{ matrix.job.provider == 'CDSE' && secrets.CDSE_S3_ACCESS_KEY || '' }}
+          CDSE_S3_SECRET_KEY: ${{ matrix.job.provider == 'CDSE' && secrets.CDSE_S3_SECRET_KEY || '' }}
+        run: |
+          python -u engine/copernicus_integral.py measure --queue queue.json --partition "$PARTITION" --provider "$PROVIDER" --minutes 120 --out result 2>&1 | tee run.log
+          exit "${PIPESTATUS[0]}"
+      - name: Show the cause of a failure
+        if: failure()
+        run: tail -n 4 run.log | cut -c1-500 | sed 's/^/::error::/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delta-${{ matrix.job.partition }}.${{ matrix.job.provider }}
+          path: |
+            result/delta.sqlite
+            result/delta.json
+          retention-days: 3
+          compression-level: 0
+  copernicus:
+    needs: select
+    if: needs.select.outputs.copernicus != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 1  # The Copernicus account accepts four simultaneous connections
+      matrix:
+        job: ${{ fromJSON(needs.select.outputs.copernicus) }}
+    steps: *measure
+  publish:
+    needs: [select, public, copernicus]
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.partitions != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        partition: ${{ fromJSON(needs.select.outputs.partitions) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PARTITION: ${{ matrix.partition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: delta-${{ matrix.partition }}.*
+          path: deltas
+      - name: Join, verify and store the partition
+        run: |
+          python engine/copernicus_integral.py prepare ${{ strategy.job-index == 0 && '--create' || '' }}
+          python -u engine/copernicus_integral.py publish --partition "$PARTITION" --deltas deltas
+      - name: Publish only the index
+        run: |
+          git diff --exit-code -- engine/
+          mkdir -p data/copernicus
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/copernicus
+          git diff --cached --quiet && exit 0
+          git commit -m "Update the Copernicus index of $PARTITION"
+          for TRY in 1 2 3 4 5 6 7 8 9 10; do
+            git pull --rebase origin main && git push origin HEAD:main && exec python engine/copernicus_integral.py clean --partition "$PARTITION"
+            sleep $((RANDOM % 15 + 2))
+          done
+          exit 1
+  continue:
+    needs: [select, publish]
+    if: ${{ !cancelled() && needs.select.outputs.partitions != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Start the next run while there is progress and something is missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MISSING: ${{ needs.select.outputs.missing }}
+          TERRITORY: ${{ inputs.territory }}
+          VARIABLE: ${{ inputs.variable }}
+          PRODUCT: ${{ inputs.product }}
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+        run: |
+          count() { cat data/copernicus/*.json 2>/dev/null | jq -s '[.[].products | length] | add // 0'; }
+          AFTER=$(count); git checkout -q "$GITHUB_SHA"; BEFORE=$(count); LEFT=$((MISSING - AFTER + BEFORE))
+          echo "::notice::$((AFTER - BEFORE)) products stored in this run, $AFTER in total, $LEFT missing"
+          if [ "$AFTER" -gt "$BEFORE" ] && [ "$LEFT" -gt 0 ]; then
+            gh workflow run copernicus-integral-download.yml --ref main -f territory="$TERRITORY" -f variable="$VARIABLE" -f product="$PRODUCT" -f start="$START" -f end="$END"
+          fi
