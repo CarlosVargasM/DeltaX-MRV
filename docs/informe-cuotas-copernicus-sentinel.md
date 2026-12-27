@@ -1,7 +1,7 @@
 # DeltaX-MRV | Informe de control de cuotas de Copernicus / Sentinel
 
 **Fecha de referencia:** 27 de diciembre de 2026 (Chile).  
-**Estado:** límites públicos verificados; saldos de la cuenta DeltaX pendientes de lectura autenticada.
+**Estado:** asignación y consumo mensual de Sentinel Hub verificados mediante el panel oficial autenticado (capturas aportadas por el usuario el 27-12-2026, 18:00–18:01 hora de Chile).
 
 ## Panel oficial
 
@@ -13,12 +13,22 @@
 
 El panel Sentinel Hub documentado por Copernicus muestra, para las unidades de procesamiento y solicitudes, la asignación configurada, el consumo del período y el saldo. La cuenta activa puede tener una asignación diferente de los límites públicos generales: registrar el valor mostrado por el panel, no asumirlo. La presentación oficial de octubre de 2026 indica que no hay un panel de cuota para S3/OData; no equiparar las estadísticas de Sentinel Hub con la totalidad de las descargas.
 
+## Resultado de la verificación de cuenta — 27-12-2026
+
+- Tipo mostrado: Copernicus General user Account; categoría General Public.
+- Período de consumo mostrado: desde el 01-12-2026.
+- Unidades de procesamiento: 30.000 configuradas, 89 consumidas, 29.911 restantes (99,70% disponible).
+- Solicitudes: 30.000 configuradas, 93 consumidas, 29.907 restantes (99,69% disponible).
+- Overage (excedente): cero asignado, consumido y disponible en ambas categorías.
+- La asignación efectiva es tres veces la referencia general de 10.000 publicada en la guía consultada. Prevalece el saldo observado del período, sin asumir que se mantendrá en meses futuros.
+- La fecha de renovación ordinaria esperada es el 01-01-2027, según la política mensual. No se verificó aún el consumo propio atribuible a DeltaX-MRV ni otros servicios de la cuenta.
+
 ## Matriz de control
 
 | Servicio / recurso | Referencia general publicada | Renovación o ventana | Asignado a DeltaX | Consumido | Disponible |
 |---|---:|---|---|---|---|
-| Sentinel Hub: unidades de procesamiento | 10.000 PU | Mensual, primer día | Pendiente | Pendiente | Pendiente |
-| Sentinel Hub: solicitudes | 10.000 | Mensual, primer día | Pendiente | Pendiente | Pendiente |
+| Sentinel Hub: unidades de procesamiento | 10.000 PU | Mensual, primer día | 30.000 PU | 89 PU | 29.911 PU |
+| Sentinel Hub: solicitudes | 10.000 | Mensual, primer día | 30.000 | 93 | 29.907 |
 | Sentinel Hub: solicitudes por minuto | 300 | Por minuto | Pendiente | No es saldo mensual | No es saldo mensual |
 | Sentinel Hub: PU por minuto | 300 | Por minuto | Pendiente | No es saldo mensual | No es saldo mensual |
 | openEO: créditos | 10.000 (incremento temporal según guía) | Mensual, primer día | Pendiente | Pendiente | Pendiente |
@@ -43,4 +53,4 @@ Para cada consulta de cuota registrar: fecha y hora de Chile, servicio, tipo de 
 
 Usar esta información para evaluar la continuidad de DeltaX-MRV y DeltaX-EarthEngine como motores independientes con datos comunes equivalentes, preservando fuentes específicas y evitando duplicados. Mantener los SQL independientes. Identificar qué catálogo y API utiliza realmente cada flujo; no atribuir a Copernicus una solicitud cursada a un proveedor diferente. La existencia de una cuota no confirma que los motores sean gemelos ni que se haya completado la descarga.
 
-**Alcance de este informe:** referencia y enlace al panel oficial, no integración automática ni consulta autenticada de la cuenta. No modifica los motores, los flujos programados, las cuotas, la configuración de acceso ni los datos existentes.
+**Alcance de este informe:** referencia, enlace al panel oficial y transcripción de los saldos observados en capturas autenticadas aportadas por el usuario; todavía no hay integración automática ni lectura directa de la cuenta desde el motor. No se publica la captura ni datos identificativos de la cuenta. No modifica los motores, los flujos programados, las cuotas, la configuración de acceso ni los datos existentes.
