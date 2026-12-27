@@ -20,6 +20,11 @@ class MonthlyHistoryTests(unittest.TestCase):
         for bad in (("2026-02","2026-01"),("2026-01","2027-01")):
             with self.assertRaises(ValueError):months(*bad,TODAY)
 
+    def test_a_month_waits_for_its_last_scenes(self):
+        for day,last in ((date(2027,1,1),"2026-11"),(date(2027,1,5),"2026-11"),(date(2027,1,6),"2026-12"),(date(2027,3,2),"2027-01")):
+            self.assertEqual((months(today=day)[-1],len(months(today=day))),(last,60))
+        self.assertEqual(months("2026-12","2026-12",date(2027,1,1)),["2026-12"])
+
     def test_queue_covers_the_master_and_skips_complete_months(self):
         with tempfile.TemporaryDirectory() as folder:
             queue=pending(folder,start="2026-10",end="2026-11",today=TODAY);ids={q["territory"] for q in queue}
