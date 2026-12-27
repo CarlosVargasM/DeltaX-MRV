@@ -1,0 +1,69 @@
+name: Copernicus S3 real numeric smoke
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/copernicus-s3-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: copernicus-s3-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'boto3>=1.34,<2'
+      - name: Pick one current master parcel and one exact OData product
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation
+          PYTHONPATH=engine python - <<'PY'
+          import json, datetime as dt
+          from pathlib import Path
+          from master_aoi import parcel_collection, geodesic_ha
+          from shapely.geometry import shape
+          from copernicus_candidates import Client, odata_inventory
+          from sentinel_ndvi import discover
+          fc=parcel_collection(); territory=fc["metadata"]["territory"]
+          candidates=[(geodesic_ha(shape(f["geometry"])),f) for f in fc["features"]]
+          # The limited smoke test alone uses a small valid parcel, not the historical ingestion scope.
+          candidates=[(area,f) for area,f in candidates if area>=.2]
+          if not candidates: raise SystemExit("No sufficient master parcel")
+          area,f=min(candidates,key=lambda x:x[0])
+          end=dt.datetime.now(dt.timezone.utc).date()
+          start=end-dt.timedelta(days=14)
+          odata=odata_inventory(Client(20),f["geometry"],start,end)
+          if not odata: raise SystemExit("No product in the smoke window")
+          scenes=discover(f["geometry"],start.isoformat(),(end-dt.timedelta(days=1)).isoformat(),limit=100)
+          names={v for r in scenes for k,v in r.get("properties",{}).items() if k in ("s2:product_uri","s2:product_id","sentinel:product_id","sentinel:product_uri") and isinstance(v,str)}
+          both=[r for r in odata if r.get("Name") in names]
+          product=max(both or odata,key=lambda r:(r.get("ContentDate",{}).get("Start") or "",r["Id"]))
+          choice={"territory":territory,"parcel":str(f["id"]),"area_ha":area,"product_id":product["Id"],"product_name":product["Name"],"exact_element84_product_in_catalog":bool(both)}
+          Path("validation/smoke_scope.json").write_text(json.dumps(choice,indent=2))
+          print(json.dumps(choice))
+          PY
+      - name: Read original Sentinel-2 red, NIR and SCL in memory
+        env:
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          territory=$(jq -r .territory validation/smoke_scope.json)
+          parcel=$(jq -r .parcel validation/smoke_scope.json)
+          product=$(jq -r .product_id validation/smoke_scope.json)
+          python engine/copernicus_native.py --territory "$territory" --parcel "$parcel" --product-id "$product" --indicator NDVI --max-s3-requests 300 --max-s3-bytes 104857600 --max-pixels 100000 --compare-element84 --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: copernicus-s3-smoke-numeric
+          path: validation/*.json
+          if-no-files-found: warn
