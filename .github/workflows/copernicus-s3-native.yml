@@ -1,0 +1,83 @@
+name: Copernicus S3 native pixel validation
+on:
+  workflow_dispatch:
+    inputs:
+      territory:
+        description: Master territory ID
+        required: true
+        type: string
+      parcel:
+        description: Exact master parcel ID
+        required: true
+        type: string
+      product_id:
+        description: Exact OData Sentinel-2 product UUID
+        required: true
+        type: string
+      indicator:
+        description: Index ID or all (34); blank uses six core
+        type: string
+      max_s3_requests:
+        description: Maximum S3 list and range requests
+        type: number
+        required: true
+      max_s3_bytes:
+        description: Maximum bytes requested from S3
+        type: number
+        required: true
+      max_pixels:
+        description: Maximum parcel sampling grid pixels per resolution
+        type: number
+        required: true
+      compare_element84:
+        description: Compare exact matching public Element84 product
+        type: boolean
+        default: false
+      live:
+        description: Allow actual CDSE access with existing S3 credentials
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: copernicus-s3-native
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'boto3>=1.34,<2'
+      - run: python -m unittest discover -s tests -p test_copernicus_native.py -v
+      - name: Read original SAFE data as numerical observations
+        env:
+          TERRITORY: ${{ inputs.territory }}
+          PARCEL: ${{ inputs.parcel }}
+          PRODUCT: ${{ inputs.product_id }}
+          INDICATOR: ${{ inputs.indicator }}
+          MAX_REQUESTS: ${{ inputs.max_s3_requests }}
+          MAX_BYTES: ${{ inputs.max_s3_bytes }}
+          MAX_PIXELS: ${{ inputs.max_pixels }}
+          COMPARE: ${{ inputs.compare_element84 }}
+          LIVE: ${{ inputs.live }}
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--territory "$TERRITORY" --parcel "$PARCEL" --product-id "$PRODUCT" --max-s3-requests "$MAX_REQUESTS" --max-s3-bytes "$MAX_BYTES" --max-pixels "$MAX_PIXELS")
+          [[ -z "$INDICATOR" ]] || args+=(--indicator "$INDICATOR")
+          [[ "$COMPARE" != true ]] || args+=(--compare-element84)
+          [[ "$LIVE" != true ]] || args+=(--live)
+          python engine/copernicus_native.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.live
+        with:
+          name: copernicus-s3-native-numerical
+          path: validation/s3_native_report.json
+          if-no-files-found: ignore

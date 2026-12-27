@@ -62,6 +62,47 @@ function evaluatePixel(s) {{
 }}
 """
 
+def grouped_evalscript(names):
+    """One output + named dataMask per indicator, as specified by Statistical API.
+    Share input bands and resolution, never intersect differing validity masks.
+    """
+    if not names or len(set(names))!=len(names) or "NDBI" in names:
+        raise ValueError("Invalid grouped indicators")
+    if len({SPECS[n][0] for n in names})!=1: raise ValueError("Do not mix resolutions")
+    bands=sorted({b for n in names for b in SPECS[n][1]})
+    outputs=[{"id":n,"bands":1,"sampleType":"FLOAT32"} for n in names]+[{"id":"dataMask","bands":list(names)}]
+    lines=["//VERSION=3", "function setup() {return "+json.dumps({"input":[{"bands":bands+["SCL","dataMask"],"units":["REFLECTANCE"]*len(bands)+["DN","DN"]}],"output":outputs})+";}", "function evaluatePixel(s) {"]
+    for j,n in enumerate(names):
+        _,needed,num,den=SPECS[n]
+        row=INDICES[n]
+        classes=" || ".join("s.SCL==="+str(k) for k in row["scl"])
+        checks=" && ".join(f"Number.isFinite(s.{b}) && s.{b}>=0" for b in needed)
+        test=f"Math.abs(d{j})" if row["denominator_policy"]=="nonzero" else f"d{j}"
+        lines += [f"let d{j}={den}, v{j}=({num})/d{j};",
+                  f"let m{j}=s.dataMask===1 && ({classes}) && {checks} && Number.isFinite(d{j}) && {test}>0.000001 && Number.isFinite(v{j});"]
+    vals=[json.dumps(n)+f":[m{j}?v{j}:0]" for j,n in enumerate(names)]
+    vals.append("dataMask:["+ ",".join(f"m{j}?1:0" for j in range(len(names)))+"]")
+    lines += ["return {"+",".join(vals)+"};","}"]
+    return "\n".join(lines)+"\n"
+
+def grouped_payload(bounds,start,end,names):
+    result=statistics_payload(bounds,start,end,names[0])
+    result["aggregation"]["evalscript"]=grouped_evalscript(names)
+    return result
+
+def parse_grouped(body,start,end,names):
+    if body.get("status") not in (None,"OK") or not isinstance(body.get("data"),list):
+        raise ProviderError("invalid_statistics_response")
+    found={};expected={day_utc(d):d for d in date_range(start,end)}
+    for row in body["data"]:
+        d=expected.get(row.get("interval",{}).get("from"))
+        if d is None or row["interval"]!=interval(d) or d in found or row.get("error"):
+            raise ProviderError("invalid_or_duplicate_interval")
+        try:
+            found[d]={n:numeric_stats(row["outputs"][n]["bands"]["B0"]["stats"]) for n in names}
+        except (KeyError,TypeError):raise ProviderError("missing_statistics")
+    return found
+
 def projected(geometry, res):
     # No territory is hardcoded. Project and align to a reproducible UTM grid.
     from shapely.geometry import shape, mapping
@@ -198,6 +239,11 @@ class Client:
         except (KeyError,ValueError,TypeError): raise ProviderError("invalid_token_response") from None
     def statistical(self,bounds,start,end,name):
         return parse_statistics(self.call(SH+"/statistics/v1",statistics_payload(bounds,start,end,name),auth=True,provider="statistical"),start,end)
+    def statistical_group(self,bounds,start,end,names):
+        if len(names)==1:
+            n=names[0]
+            return {d:{n:v} for d,v in self.statistical(bounds,start,end,n).items()}
+        return parse_grouped(self.call(SH+"/statistics/v1",grouped_payload(bounds,start,end,names),auth=True,provider="statistical"),start,end,names)
     def process(self,bounds,day,name):
         return parse_process(self.call(SH+"/api/v1/process",process_payload(bounds,day,name),auth=True,provider="process",binary=True),bounds)
     def report(self):
@@ -261,7 +307,82 @@ def complete_months(folder, territory, master_sha):
     if data.get("geometry_sha256")!=master_sha: return set()
     return {m["month"] for m in data.get("monthly",[]) if m.get("status")=="complete"}
 
+def plan_groups(days, names, missing):
+    """Group equal pending indicator sets by resolution and contiguous days."""
+    groups=[]
+    for res in sorted({SPECS[n][0] for n in names}):
+        active=None
+        for day in days:
+            wanted=tuple(n for n in names if SPECS[n][0]==res and (day,n) in missing)
+            if not wanted: active=None;continue
+            if active and active["names"]==wanted and active["end"]==day:
+                active["end"]=day+dt.timedelta(days=1)
+            else:
+                active={"res":res,"names":wanted,"start":day,"end":day+dt.timedelta(days=1)}
+                groups.append(active)
+    return groups
+
+def run_grouped(client,store,territory,features,master_sha,start,end,names,provider,project,completed):
+    counts={"candidate":0,"no_valid_pixels":0,"missing_interval":0,"cached":0,"native_month_complete":0}
+    failures=[];stop=False;planned=0;baseline=0
+    order=("statistical","process") if provider=="auto" else ("statistical",)
+    raw_names=[n for n in names if n!="NDBI"]
+    days=list(date_range(start,end))
+    def blocked(exc):
+        return exc.code in ("request_budget_exhausted","missing_cdse_credentials") or exc.status in (401,403,429)
+    for feature in features:
+        args=(territory,str(feature["id"]),master_sha,digest(feature["geometry"]))
+        missing=set();derived="NDBI" in names
+        for day in days:
+            for n in raw_names:
+                if day.isoformat()[:7] in completed: counts["native_month_complete"]+=1;continue
+                if any(store.exists(*args,n,day,p) for p in order):counts["cached"]+=1
+                else:missing.add((day,n))
+        groups=plan_groups(days,raw_names,missing)
+        planned+=len(groups)
+        # Previous method sent one request per index/contiguous missing interval.
+        baseline+=sum(len(plan_groups(days,[n],missing)) for n in raw_names)
+        bounds_cache={}
+        for item in groups:
+            ns,first,last,res=item["names"],item["start"],item["end"],item["res"]
+            if res not in bounds_cache:bounds_cache[res]=project(feature["geometry"],res)
+            bounds=bounds_cache[res]
+            try:
+                measured=client.statistical_group(bounds,first,last,ns)
+                for day in date_range(first,last):
+                    for n in ns:
+                        counts[store.put(*args,n,day,"statistical",measured.get(day,{}).get(n))]+=1
+                continue
+            except ProviderError as exc:
+                failures.append({"provider":"statistical","parcel":args[1],"indicators":list(ns),"start":str(first),"end":str(last),"error":exc.code,"status":exc.status})
+                if blocked(exc): stop=True;break
+                if provider!="auto" or (exc.status not in (500,502,503,504) and exc.code!="transport_error"):continue
+            for day in date_range(first,last):
+                for n in ns:
+                    try:counts[store.put(*args,n,day,"process",client.process(bounds,day,n))]+=1
+                    except ProviderError as exc:
+                        failures.append({"provider":"process","parcel":args[1],"indicator":n,"day":str(day),"error":exc.code,"status":exc.status})
+                        if blocked(exc):stop=True;break
+                if stop:break
+            if stop:break
+        if stop:break
+        if derived:
+            for day in days:
+                if day.isoformat()[:7] in completed:counts["native_month_complete"]+=1;continue
+                for route in order:
+                    if store.exists(*args,"NDBI",day,route):counts["cached"]+=1;break
+                    base=store.get(*args,"NDMI",day,route)
+                    if base:
+                        v={**base,"mean":-base["mean"],"min":-base["max"],"max":-base["min"]}
+                        counts[store.put(*args,"NDBI",day,route,v)]+=1;break
+                else:failures.append({"provider":"derived","parcel":args[1],"indicator":"NDBI","day":str(day),"error":"ndmi_candidate_missing","status":None})
+    return {"counts":counts,"failures":failures,"stopped_early":stop,"canonical_native_writes":0,"native_equivalence":"not_established",
+            "grouped_statistical_requests_planned":planned,"previous_per_index_requests_planned":baseline,
+            "planned_statistical_request_reduction":baseline-planned,**client.report()}
+
 def run_candidates(client,store,territory,features,master_sha,start,end,names,provider,project=projected,completed=()):
+    if provider in ("auto","statistical") and hasattr(client,"statistical_group"):
+        return run_grouped(client,store,territory,features,master_sha,start,end,names,provider,project,completed)
     counts={"candidate":0,"no_valid_pixels":0,"missing_interval":0,"cached":0,"native_month_complete":0}
     failures=[]
     stop=False

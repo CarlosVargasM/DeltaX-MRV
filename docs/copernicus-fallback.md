@@ -9,7 +9,7 @@
 | Sentinel Hub Process | 34 índices configurables, raster temporal en memoria, resumen numérico | respaldo ante error temporal SH, no ante 429/401/403 |
 | openEO | NDVI con filtro SCL por parcela | prueba explícita, sin conteos nativos; no conmutación automática |
 | Copernicus OData | catálogo independiente de productos Sentinel-2 L2A | inventario, no medición |
-| Copernicus S3 | identifica objetos del producto SAFE por S3Path de OData | comprobación explícita; lectura radiométrica nativa queda pendiente |
+| Copernicus S3 | lee bandas originales SAFE por rangos S3, extrae reflectancia y calcula índices/H3 | adaptador nativo de validación, pendiente prueba autenticada |
 
 Los métodos SH conservan los seis índices del registro MRV por defecto. El catálogo ampliado permite 34 fórmulas versionadas, con reflectancia no recortada, máscaras SCL por dominio y políticas de denominador explícitas. No confundir una máscara de vegetación SCL 4/5 con las de agua o nieve. Su grilla UTM, mosaico, versión de producto y filtros adicionales **no** equivalen automáticamente a la selección por escena y píxel del motor nativo. No se presentan sampleCount como cobertura nativa, y los intervalos sin datos no se convierten a cero. openEO conserva valores numéricos separados, sin declarar equivalencia radiométrica.
 
@@ -36,14 +36,20 @@ S3 (tras consulta OData, requiere boto3): `python engine/copernicus_secondary.py
 
 [Catálogo de fórmulas](../engine/spectral_catalog.json): 34 índices, 6 originales y 28 adicionales. Incluye vegetación, pigmentos/clorofila, senescencia, humedad, incendios, suelo, agua superficial, nieve y áreas construidas. Usa resolución limitante de 10/20 m y máscaras por dominio. 
 - El valor por defecto sigue siendo el conjunto de seis índices históricos; no se amplían las descargas automáticas ni se alteran las bases canónicas.
-- `--indicator all` habilita la ampliación expresamente, con presupuesto. Esto puede necesitar más solicitudes: cada fórmula no derivada tiene su propia máscara y resultado.
+- `--indicator all` habilita la ampliación expresamente, con presupuesto. El planificador agrupa fórmulas de igual resolución y mismos intervalos pendientes; cada salida conserva una máscara independiente. Para una parcela y un período continuo sin observaciones previas, 33 solicitudes estadísticas separadas se convierten en 2 (10 y 20 m), con NDBI derivado. El ahorro de PU no es necesariamente igual al ahorro de solicitudes; se verifica con la cuenta real.
 - NDII es alias de NDMI; NDTI usa la misma fórmula y máscara que NBR2. GCI/CIRE admiten alias explícitos. NDBI es el inverso de NDMI y reutiliza su resultado, intercambiando min/max y signo de la media.
 - Los índices adicionales de SH siguen siendo candidatos. `spectral_catalog.evaluate()` es una evaluación escalar sin red para cualquier motor que aporte reflectancias físicas alineadas, SCL y máscara de validez.
 - El catálogo de Copernicus/Sentinel Hub es más amplio (https://custom-scripts.sentinel-hub.com/sentinel-2/indexdb/). Esta selección revisada es extensible, no una afirmación de cubrir todos los scripts. Variables biofísicas como LAI, FAPAR, FVC y clorofila de modelos se gestionarán como productos/modelos separados, no como ratios equivalentes.
 
+## Lectura nativa S3 y comparación exacta
+
+[Acción manual independiente](../.github/workflows/copernicus-s3-native.yml). Un producto Sentinel-2 identificado por UUID de OData y una parcela del maestro. Se comprueba el nombre SAFE contra su metadata, baseline, cuantificación, offsets por banda, NoData y georreferencia. Se leen los JP2 mediante solicitudes S3 Range con ETag y presupuesto explícito de solicitudes y bytes. Solo se conserva el resumen numérico por parcela/H3 y huella SHA-256 de los píxeles y máscaras; no se guarda ninguna imagen. Resoluciones limitantes 10 y 20 m, remuestreo nearest declarado. El operador fija también un presupuesto explícito de píxeles por ventana.
+
+La opción compare_element84 exige un producto **exactamente idéntico** por metadata, no aproxima por día/tile. Compara huellas de malla, máscara y valores para los seis índices nativos. Una coincidencia puntual no demuestra equivalencia global. Si la URI exacta no aparece, se declara no comprobada. Los errores no provocan escritura canónica. No activado en producción; requiere credenciales S3 y ensayo autenticado con un producto real.
+
 ## Reconciliación MRV / EarthEngine
 
-La base candidata `copernicus_candidates.sqlite` es independiente. No se inserta ninguna fila en SQL nativo. Usar el [crosswalk existente](earthengine-mrv-sql-crosswalk.md): fuente/producto/versión, variable, período, geometría, CRS, escala/offset, máscara y soportes espaciales deben coincidir antes de copiar; un agregado nunca sustituye una observación individual. Las bases reales montadas no han sido inspeccionadas en esta validación. Próxima prueba: una parcela y los mismos días en Element84/SH/openEO, comparar cobertura, recuentos, precisión y resultados; implementar lectura S3 nativa conservando la radiometría SAFE, después validar discrepancias y solo entonces decidir promoción y automatización.
+La base candidata `copernicus_candidates.sqlite` es independiente. No se inserta ninguna fila en SQL nativo. Usar el [crosswalk existente](earthengine-mrv-sql-crosswalk.md): fuente/producto/versión, variable, período, geometría, CRS, escala/offset, máscara y soportes espaciales deben coincidir antes de copiar; un agregado nunca sustituye una observación individual. Las bases reales montadas no han sido inspeccionadas en esta validación. Próxima prueba: una parcela y los mismos días en Element84/SH/openEO, comparar cobertura, recuentos, precisión y resultados; validar lectura S3 nativa y discrepancias y solo entonces decidir promoción y automatización.
 
 ## Referencias
 
