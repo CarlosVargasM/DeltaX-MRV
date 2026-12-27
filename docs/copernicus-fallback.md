@@ -1,6 +1,6 @@
 # Copernicus: ruta alternativa de validación para MRV
 
-**Estado:** implementado en código de validación y pruebas unitarias; pendiente de autenticar y comparar resultados reales. No cambia el motor Element84, los maestros, las bases canónicas, ni el flujo mensual. No es todavía una capacidad de gemelo certificada.
+**Estado:** lectura S3 y comparación real con Element84 verificadas para 34 índices en una parcela y un producto. No se ha certificado equivalencia integral entre motores; la ruta estadística y openEO requieren comprobación independiente. No cambia el motor Element84, los maestros, las bases canónicas, ni el flujo mensual. No es todavía una capacidad de gemelo certificada.
 
 | Ruta | Función | Estado |
 |---|---|---|
@@ -9,7 +9,7 @@
 | Sentinel Hub Process | 34 índices configurables, raster temporal en memoria, resumen numérico | respaldo ante error temporal SH, no ante 429/401/403 |
 | openEO | NDVI con filtro SCL por parcela | prueba explícita, sin conteos nativos; no conmutación automática |
 | Copernicus OData | catálogo independiente de productos Sentinel-2 L2A | inventario, no medición |
-| Copernicus S3 | lee bandas originales SAFE por rangos S3, extrae reflectancia y calcula índices/H3 | adaptador nativo de validación, pendiente prueba autenticada |
+| Copernicus S3 | lee bandas originales SAFE por rangos S3, extrae reflectancia y calcula índices/H3 | adaptador nativo autenticado; comparación real 34/34 en una parcela |
 
 Los métodos SH conservan los seis índices del registro MRV por defecto. El catálogo ampliado permite 34 fórmulas versionadas, con reflectancia no recortada, máscaras SCL por dominio y políticas de denominador explícitas. No confundir una máscara de vegetación SCL 4/5 con las de agua o nieve. Su grilla UTM, mosaico, versión de producto y filtros adicionales **no** equivalen automáticamente a la selección por escena y píxel del motor nativo. No se presentan sampleCount como cobertura nativa, y los intervalos sin datos no se convierten a cero. openEO conserva valores numéricos separados, sin declarar equivalencia radiométrica.
 
@@ -28,8 +28,8 @@ Agregar `--live` para ejecutar; `--compare` solo para comparar un mes nativo ya 
 [Comprobación de acceso sin procesamiento](../.github/workflows/copernicus-auth-check.yml): verifica el catálogo público y, cuando estén configuradas las parejas de secretos, OAuth de Sentinel Hub/openEO y listado S3 de un objeto. No procesa imágenes, no obtiene rásteres ni declara saldo de cuenta. Solo informa estados; no muestra credenciales.
 
 Credenciales únicamente como GitHub Actions secrets o variables de entorno, nunca en código/artefactos:
-- `CDSE_CLIENT_ID`, `CDSE_CLIENT_SECRET`: OAuth de Sentinel Hub.
-- `CDSE_OPENEO_CLIENT_ID`, `CDSE_OPENEO_CLIENT_SECRET`: cliente openEO autorizado por el backend (experimental).
+- `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET`: pareja ya usada por el motor MRV en `pixel_measurements.py`; es prioritaria, sin crear secretos duplicados. `CDSE_CLIENT_ID` y `CDSE_CLIENT_SECRET` son alternativa si existe la pareja completa.
+- `CDSE_OPENEO_CLIENT_ID`, `CDSE_OPENEO_CLIENT_SECRET`: pareja dedicada opcional para openEO; si no existe, se reutiliza la pareja completa de Sentinel Hub para autenticación. El saldo de la cuenta de servicio es independiente; no se supone que los créditos personales estén vinculados.
 - `CDSE_S3_ACCESS_KEY`, `CDSE_S3_SECRET_KEY`: claves S3 de Copernicus.
 
 S3 (tras consulta OData, requiere boto3): `python engine/copernicus_secondary.py s3 --inventory validation/copernicus_report.json --product-id ID --max-pages 5 --report validation/s3_report.json --live`. Solo lista objetos, no descarga imágenes. openEO (requiere SDK openeo) se valida con una parcela explícita, `openeo --territory ID --parcel ID_PARCELA --start FECHA --end FECHA --report validation/openeo_report.json --live`. No habilitar automáticamente hasta verificar cuota y semántica.
@@ -47,7 +47,7 @@ S3 (tras consulta OData, requiere boto3): `python engine/copernicus_secondary.py
 
 [Acción manual independiente](../.github/workflows/copernicus-s3-native.yml). Un producto Sentinel-2 identificado por UUID de OData y una parcela del maestro. Se comprueba el nombre SAFE contra su metadata, baseline, cuantificación, offsets por banda, NoData y georreferencia. Se leen los JP2 mediante solicitudes S3 Range con ETag y presupuesto explícito de solicitudes y bytes. Solo se conserva el resumen numérico por parcela/H3 y huella SHA-256 de los píxeles y máscaras; no se guarda ninguna imagen. Resoluciones limitantes 10 y 20 m, remuestreo nearest declarado. El operador fija también un presupuesto explícito de píxeles por ventana.
 
-La opción compare_element84 exige un producto **exactamente idéntico** por metadata, no aproxima por día/tile. Compara huellas de malla, máscara y valores para los seis índices nativos. Una coincidencia puntual no demuestra equivalencia global. Si la URI exacta no aparece, se declara no comprobada. Los errores no provocan escritura canónica. No activado en producción; requiere credenciales S3 y ensayo autenticado con un producto real.
+La opción compare_element84 exige un producto **exactamente idéntico** por metadata, no aproxima por día/tile. Compara huellas de malla, máscara y valores para los seis índices nativos y, en modo ampliado, los otros 28 con lectura COG independiente y evaluación escalar del catálogo. La [prueba real ampliada](https://github.com/CarlosVargasM/DeltaX-MRV/actions/runs/52176098429) obtuvo 34/34 coincidencias exactas no vacías (SV-01, 26-12-2026; 23 píxeles válidos a 10 m y 3 a 20 m), con 68 solicitudes S3 y 17.355.385 bytes. El contraste usa SCL y fórmulas; no certifica equivalencia de filtros de nubosidad adicionales, otros dominios de superficie, agregación mensual ni cobertura histórica. Si la URI exacta no aparece, se declara no comprobada. Los errores no provocan escritura canónica. No activado en producción; las credenciales S3 y este ensayo real están verificados.
 
 ## Reconciliación MRV / EarthEngine
 

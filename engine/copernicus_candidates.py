@@ -230,8 +230,10 @@ class Client:
         except (urllib.error.URLError,TimeoutError,OSError): raise ProviderError("transport_error") from None
         except (ValueError,UnicodeError): raise ProviderError("invalid_response") from None
     def login(self):
-        cid,secret=os.getenv("CDSE_CLIENT_ID"),os.getenv("CDSE_CLIENT_SECRET")
-        if not cid or not secret: raise ProviderError("missing_cdse_credentials")
+        from copernicus_credentials import credential_pair
+        pair=credential_pair("sentinel_hub")
+        if not pair: raise ProviderError("missing_cdse_credentials")
+        _,cid,secret=pair
         data=self.call(TOKEN,{"client_id":cid,"client_secret":secret,"grant_type":"client_credentials"},form=True,provider="oauth")
         try:
             self.token=data["access_token"]

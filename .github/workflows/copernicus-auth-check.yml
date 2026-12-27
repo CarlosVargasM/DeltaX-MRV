@@ -18,6 +18,8 @@ jobs:
           python-version: '3.12'
       - name: Check public catalog and configured credentials without processing imagery
         env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
           CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
@@ -29,13 +31,15 @@ jobs:
           set -euo pipefail
           pip install 'boto3>=1.34,<2' 'openeo>=0.35,<1'
           PYTHONPATH=engine python - <<'PY'
-          import json, os, urllib.parse
+          import json, math, os, urllib.parse
           from pathlib import Path
           from copernicus_candidates import Client, ODATA, ProviderError
           from copernicus_secondary import s3_client, OPENEO
+          from copernicus_credentials import credential_pair
+          sh_pair=credential_pair("sentinel_hub"); eo_pair=credential_pair("openeo")
           report={"sentinel_hub_processing_requests":0,"openeo_processing_jobs":0,"s3_raster_bytes":0,"account_remaining":None}
-          def check(name,names,fn):
-              if names and not all(os.getenv(n) for n in names):
+          def check(name,available,fn):
+              if not available:
                   report[name]={"status":"credential_pair_not_configured"}
                   return
               try:
@@ -50,11 +54,20 @@ jobs:
           def s3():s3_client().list_objects_v2(Bucket="eodata",Prefix="Sentinel-2/MSI/L2A/",MaxKeys=1)
           def openeo_access():
               import openeo
-              openeo.connect(OPENEO).authenticate_oidc_client_credentials(client_id=os.environ["CDSE_OPENEO_CLIENT_ID"], client_secret=os.environ["CDSE_OPENEO_CLIENT_SECRET"])
-          check("odata",[],catalog)
-          check("sentinel_hub_oauth",["CDSE_CLIENT_ID","CDSE_CLIENT_SECRET"],sh)
-          check("s3_list",["CDSE_S3_ACCESS_KEY","CDSE_S3_SECRET_KEY"],s3)
-          check("openeo_oauth",["CDSE_OPENEO_CLIENT_ID","CDSE_OPENEO_CLIENT_SECRET"],openeo_access)
+              _,cid,secret=eo_pair
+              conn=openeo.connect(OPENEO).authenticate_oidc_client_credentials(client_id=cid,client_secret=secret)
+              try:
+                  account=conn.describe_account()
+                  balance=account.get("credits")
+                  report["openeo_account"]={"lookup":"verified","credits":balance if type(balance) in (int,float) and math.isfinite(balance) else None}
+              except Exception as exc:
+                  report["openeo_account"]={"lookup":"not_verified","error":type(exc).__name__,"credits":None}
+          check("odata",True,catalog)
+          check("sentinel_hub_oauth",bool(sh_pair),sh)
+          check("s3_list",all(os.getenv(n) for n in ("CDSE_S3_ACCESS_KEY","CDSE_S3_SECRET_KEY")),s3)
+          check("openeo_oauth",bool(eo_pair),openeo_access)
+          if sh_pair:report["sentinel_hub_oauth"]["credential_source"]=sh_pair[0]
+          if eo_pair:report["openeo_oauth"]["credential_source"]=eo_pair[0]
           Path("access-report.json").write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY

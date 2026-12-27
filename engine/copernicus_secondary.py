@@ -99,8 +99,10 @@ def main():
             fc=parcel_collection(a.territory)
             selected=[f for f in fc["features"] if str(f["id"])==a.parcel]
             if len(selected)!=1: p.error("Invalid master parcel")
-            cid,secret=os.getenv("CDSE_OPENEO_CLIENT_ID"),os.getenv("CDSE_OPENEO_CLIENT_SECRET")
-            if not cid or not secret: raise ProviderError("missing_openeo_credentials")
+            from copernicus_credentials import credential_pair
+            pair=credential_pair("openeo")
+            if not pair: raise ProviderError("missing_openeo_credentials")
+            _,cid,secret=pair
             import openeo
             conn=openeo.connect(OPENEO).authenticate_oidc_client_credentials(client_id=cid,client_secret=secret)
             geometry=selected[0]["geometry"]

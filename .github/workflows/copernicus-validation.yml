@@ -80,6 +80,8 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests }}
           COMPARE: ${{ inputs.compare }}
           LIVE: ${{ inputs.live }}
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
           CDSE_CLIENT_ID: ${{ secrets.CDSE_CLIENT_ID }}
           CDSE_CLIENT_SECRET: ${{ secrets.CDSE_CLIENT_SECRET }}
           CDSE_OPENEO_CLIENT_ID: ${{ secrets.CDSE_OPENEO_CLIENT_ID }}
