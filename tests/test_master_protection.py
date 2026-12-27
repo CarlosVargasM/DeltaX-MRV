@@ -23,7 +23,7 @@ class MasterProtectionTests(unittest.TestCase):
                         "remove-historical-2015-2016.yml": {"remove"},
                         "restore-recovered-regression.yml": {"verify"},
                     }
-                    name = re.match(r"\n  ([\w-]+):", job)
+                    name = re.match(r"\s*([\w-]+):", job)
                     if name and name.group(1) in release_jobs.get(path.name, set()):
                         self.assertNotRegex(job, r"git\s+(push|add|commit)|write-all|gh\s+(repo|pr)\s|/git/(refs|trees|commits)|/contents/")
                         if "actions/checkout@" in job:
