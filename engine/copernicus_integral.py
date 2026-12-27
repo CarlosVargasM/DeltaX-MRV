@@ -167,7 +167,7 @@ def clms_products(variables,start,end):
             rank=(int(m[2]),tuple(map(int,m[5].split("."))));key=(code,m[3])
             if key not in best or rank>best[key][0]:
                 best[key]=(rank,{"name":p["Name"],"provider":"CDSE","path":p["S3Path"],"variable":code,"start":p["ContentDate"]["Start"],"end":p["ContentDate"]["End"],"published":p["PublicationDate"]})
-    return [best[k][1] for k in sorted(best,key=lambda k:(k[1],k[0]))]
+    return [best[k][1] for k in sorted(best,key=lambda k:(k[1],k[0]),reverse=True)]
 
 def required(partition):
     """Variables that a complete product of the partition has, with their versions."""
