@@ -1,0 +1,3 @@
+# Optional isolated catalogue/native reader requirements. Does not change existing workflows.
+-r requirements.txt
+asf_search>=14,<15

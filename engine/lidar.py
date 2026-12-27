@@ -12,7 +12,12 @@ from sentinel_ndvi import geometry
 CMR="https://cmr.earthdata.nasa.gov/search/granules.json"
 PRODUCTS={"GEDI_L4A_V3":{"short_name":"GEDI_L4A_AGB_Density_V3_2508"},
           "GEDI_L4A_V2_1":{"short_name":"GEDI_L4A_AGB_Density_V2_1_2056"},
-          "ATL08_V7":{"short_name":"ATL08","version":"007"}}
+          "ATL08_V7":{"short_name":"ATL08","version":"007"},
+          "ATL03_V7":{"short_name":"ATL03","version":"007"},
+          "GEDI_L2A_V3":{"short_name":"GEDI02_A","version":"003"},
+          "GEDI_L2B_V3":{"short_name":"GEDI02_B","version":"003"},
+          "GEDI_L2A_V2":{"short_name":"GEDI02_A","version":"002"},
+          "GEDI_L2B_V2":{"short_name":"GEDI02_B","version":"002"}}
 def discover(aoi,start,end,product,limit=None,session=requests):
     if product not in PRODUCTS or (limit is not None and limit<1):raise ValueError("Invalid product or limit")
     if datetime.strptime(start,"%Y-%m-%d")>datetime.strptime(end,"%Y-%m-%d"):raise ValueError("Dates reversed")

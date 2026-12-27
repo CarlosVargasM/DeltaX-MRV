@@ -1,0 +1,148 @@
+[
+  {
+    "source": "s2_earthsearch",
+    "territory": "PA-BIOMUSEO-01",
+    "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+    "candidate": "S2B_T17PPK_20261224T154549_L2A",
+    "asset": "red",
+    "cells": 1232,
+    "valid": 1232,
+    "min_raw": 1186,
+    "max_raw": 15922,
+    "min_physical": 0.018600000000000005,
+    "max_physical": 1.4922,
+    "metadata": {
+      "scale": 0.0001,
+      "offset": -0.1,
+      "unit": "1",
+      "qa_asset": false,
+      "native_dtype": "uint16",
+      "nodata": "0.0",
+      "stac_raster_band": {
+        "nodata": 0,
+        "data_type": "uint16",
+        "spatial_resolution": 10,
+        "scale": 0.0001,
+        "offset": -0.1
+      }
+    },
+    "native_grid_id": "2726d36f84842fda504e083716568729caddd2d601cf9af1be916d4847db4a98",
+    "sha256": "16935ee1e3e7da49e1980e9e4b5a5ee974c835e210493a3d34808d01a6c056f5"
+  },
+  {
+    "source": "s2_earthsearch",
+    "territory": "PA-BIOMUSEO-01",
+    "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+    "candidate": "S2B_T17PPK_20261224T154549_L2A",
+    "asset": "scl",
+    "cells": 344,
+    "valid": 344,
+    "min_raw": 4,
+    "max_raw": 9,
+    "min_physical": null,
+    "max_physical": null,
+    "metadata": {
+      "scale": 1.0,
+      "offset": 0.0,
+      "unit": null,
+      "qa_asset": true,
+      "native_dtype": "uint8",
+      "nodata": "0.0",
+      "stac_raster_band": {
+        "nodata": 0,
+        "data_type": "uint8",
+        "spatial_resolution": 20
+      }
+    },
+    "native_grid_id": "7e4441fdd2096950cdc1d36c7989dbcde0e706d9b39c814fd82786d290ed0cfa",
+    "sha256": "e9867b4a3048d9d1e19bbce0786f8f40868670d4ac1da7f7db5fa69a0bced213"
+  },
+  {
+    "source": "landsat_mpc",
+    "territory": "PA-BIOMUSEO-01",
+    "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+    "candidate": "LC09_L2SP_012054_20261122_02_T1",
+    "asset": "red",
+    "cells": 170,
+    "valid": 170,
+    "min_raw": 7594,
+    "max_raw": 18624,
+    "min_physical": 0.00883500000000001,
+    "max_physical": 0.31216000000000005,
+    "metadata": {
+      "scale": 2.75e-05,
+      "offset": -0.2,
+      "unit": "1",
+      "qa_asset": false,
+      "native_dtype": "uint16",
+      "nodata": "0.0",
+      "stac_raster_band": {
+        "scale": 2.75e-05,
+        "nodata": 0,
+        "offset": -0.2,
+        "data_type": "uint16",
+        "spatial_resolution": 30
+      }
+    },
+    "native_grid_id": "2d62eb6e9039b9b39ac0d1854337ffb899e2e201956fd6123d6ca3387c41ea10",
+    "sha256": "5dd1d6e97ed64b29a19c09a6f2e4cc1556b26b4981181e8ebb2496baeecebb0f"
+  },
+  {
+    "source": "landsat_mpc",
+    "territory": "PA-BIOMUSEO-01",
+    "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+    "candidate": "LC09_L2SP_012054_20261122_02_T1",
+    "asset": "qa_pixel",
+    "cells": 170,
+    "valid": 170,
+    "min_raw": 21824,
+    "max_raw": 21824,
+    "min_physical": null,
+    "max_physical": null,
+    "metadata": {
+      "scale": 1.0,
+      "offset": 0.0,
+      "unit": "bit index",
+      "qa_asset": true,
+      "native_dtype": "uint16",
+      "nodata": "None",
+      "stac_raster_band": {
+        "unit": "bit index",
+        "nodata": 1,
+        "data_type": "uint16",
+        "spatial_resolution": 30
+      }
+    },
+    "native_grid_id": "2d62eb6e9039b9b39ac0d1854337ffb899e2e201956fd6123d6ca3387c41ea10",
+    "sha256": "f982c701755720fa5ed307c2479357d4e0b0647e8502880208041bad34c07119"
+  },
+  {
+    "source": "glo30_direct",
+    "territory": "PA-BIOMUSEO-01",
+    "geometry_sha256": "3f3f25d0dee8a0285e4a2d8018dbbe7bd72acab4b7252b0b2ce23a7a903c6977",
+    "candidate": "Copernicus_DSM_COG_10_N08_00_W080_00_DEM",
+    "asset": "data",
+    "cells": 160,
+    "valid": 160,
+    "min_raw": 0.0,
+    "max_raw": 24.812135696411133,
+    "min_physical": 0.0,
+    "max_physical": 24.812135696411133,
+    "metadata": {
+      "scale": 1.0,
+      "offset": 0.0,
+      "unit": "m",
+      "qa_asset": false,
+      "native_dtype": "float32",
+      "nodata": "None",
+      "stac_raster_band": {
+        "sampling": "point",
+        "data_type": "float32",
+        "spatial_resolution": 30,
+        "unit": "meter"
+      }
+    },
+    "native_grid_id": "1785fa9cbe275d8fc7184783e4eb08eacc5a1b725b515bc806a031e8b3ca7aae",
+    "sha256": "78536e137fd915dc65efa9561df753e161487e7b06839bdf7746f64fc2da6e2d"
+  }
+]

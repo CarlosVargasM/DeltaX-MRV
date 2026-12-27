@@ -1,0 +1,23 @@
+test_asf_product_selectors_and_exact_geometry (test_geospatial_adapters.AdapterTests.test_asf_product_selectors_and_exact_geometry) ... ok
+test_cmr_incomplete_errors (test_geospatial_adapters.AdapterTests.test_cmr_incomplete_errors) ... ok
+test_cmr_pages_version (test_geospatial_adapters.AdapterTests.test_cmr_pages_version) ... ok
+test_dedup_candidate_distinct_versions (test_geospatial_adapters.AdapterTests.test_dedup_candidate_distinct_versions) ... ok
+test_gcov_separate_complex (test_geospatial_adapters.AdapterTests.test_gcov_separate_complex) ... /tmp/deltax-integration/DeltaX-MRV/engine/geospatial_hdf5.py:128: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+  projected=transform(Transformer.from_crs(4326,epsg,always_xy=True).transform,geom)
+ok
+test_hdf_atl03_atl08 (test_geospatial_adapters.AdapterTests.test_hdf_atl03_atl08) ... ok
+test_hdf_gedi_version_and_fields (test_geospatial_adapters.AdapterTests.test_hdf_gedi_version_and_fields) ... ok
+test_missing_central_refused (test_geospatial_adapters.AdapterTests.test_missing_central_refused) ... ok
+test_native_raster_scale_flags_and_grid (test_geospatial_adapters.AdapterTests.test_native_raster_scale_flags_and_grid) ... ok
+test_range_no_full_response (test_geospatial_adapters.AdapterTests.test_range_no_full_response) ... ok
+test_range_seek (test_geospatial_adapters.AdapterTests.test_range_seek) ... ok
+test_registry_not_equivalent (test_geospatial_adapters.AdapterTests.test_registry_not_equivalent) ... ok
+test_static_and_stac_pagination (test_geospatial_adapters.AdapterTests.test_static_and_stac_pagination) ... ok
+test_window (test_geospatial_adapters.AdapterTests.test_window) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.395s
+
+OK
+19 assertions passed
+GEDI version default, historic selection and invalid version verified

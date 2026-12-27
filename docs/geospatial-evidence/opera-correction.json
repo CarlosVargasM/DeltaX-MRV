@@ -1,0 +1,18 @@
+[
+  {
+    "country": "SV",
+    "territory": "SV-01",
+    "cmr_hits": 9,
+    "cmr_id": "OPERA_L2_RTC-S1_T063-133250-IW1_20261119T000530Z_20261119T185526Z_S1D_30_v1.0",
+    "asf_found": true,
+    "asf_id": "OPERA_L2_RTC-S1_T063-133250-IW1_20261225T000529Z_20261225T181039Z_S1D_30_v1.0"
+  },
+  {
+    "country": "PA",
+    "territory": "PA-BIOMUSEO-01",
+    "cmr_hits": 8,
+    "cmr_id": "OPERA_L2_RTC-S1_T113-241592-IW2_20261110T110608Z_20261110T150434Z_S1D_30_v1.0",
+    "asf_found": true,
+    "asf_id": "OPERA_L2_RTC-S1_T121-257799-IW2_20261216T233110Z_20261217T062021Z_S1D_30_v1.0"
+  }
+]
