@@ -1,6 +1,7 @@
 """Batch spectral analysis of exact FTW candidate parcels, sharing raster reads by local cluster.
 No ownership, biomass or credits are inferred from spectral indicators."""
 import argparse, json, csv, math, hashlib
+from concurrent.futures import ThreadPoolExecutor,wait
 from datetime import datetime, timezone
 from pathlib import Path
 from collections import defaultdict
@@ -18,6 +19,10 @@ import coverage_gate
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 
+# Options of every remote reading. GDAL keeps them per thread, so each reader opens its own environment.
+REMOTE={"GDAL_HTTP_TIMEOUT":"45","GDAL_HTTP_MAX_RETRY":"2","GDAL_DISABLE_READDIR_ON_OPEN":"EMPTY_DIR"}
+READERS=ThreadPoolExecutor(12)  # Files read at the same time. The threads last, and so do their connections
+
 def clusters(features, cell=.04):
     groups=defaultdict(list)
     for f in features:
@@ -25,13 +30,14 @@ def clusters(features, cell=.04):
         groups[(math.floor(p.x/cell),math.floor(p.y/cell))].append(f)
     return sorted(groups.items())
 
-def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on_pixels=None):
+def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on_pixels=None, vegetation=True):
+    """Indices of a scene. Without vegetation, the reference maps, which no index uses, are not requested."""
     assets=item["assets"]; rows={str(f["id"]):{} for f in features}; errors=[]
     prior=prior or {}
     union=unary_union([shape(f["geometry"]) for f in features])
     for grid,names in [("red",["NDVI","EVI","SAVI"]),("rededge1",["NDRE","NDMI","NBR"])]:
         try:
-            with rasterio.Env(GDAL_HTTP_TIMEOUT="45",GDAL_HTTP_MAX_RETRY="2",GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+            with rasterio.Env(**REMOTE):
                 with rasterio.open(assets[grid]["href"]) as ref:
                     local=transform_geom("EPSG:4326",ref.crs,mapping(union))
                     win=geometry_window(ref,[local],boundless=True)
@@ -59,14 +65,20 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                                     "header_conversion_declared":meaningful_header,"collection":item.get("collection"),
                                     "metadata_conflict":conflict}
                         return converted
-                    scl=read("scl"); bands={};bad={}
+                    def remote(key):
+                        with rasterio.Env(**REMOTE):return read(key)
+                    keys=sorted({k for n in names for k in SPECS[n][2]})
+                    jobs={k:READERS.submit(remote,k) for k in ("scl",*keys)}
+                    wait(jobs.values())  # The reference file stays open until every reading ends
+                    scl=jobs["scl"].result(); bands={};bad={}
                     q,meta=cloud_scene.evaluate(item,ref.crs,tr,width,height) if cloud_scene.enabled() else (None,{"status":"not_evaluated","reason":"s2cloudless manifest not configured"})
-                    for k in sorted({k for n in names for k in SPECS[n][2]}):
-                        try:bands[k]=read(k)
+                    for k in keys:
+                        try:bands[k]=jobs[k].result()
                         except Exception as ex:bad[k]=str(ex)
                     year=int(item["properties"]["datetime"][:4])
-                    veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
-                    marn,marn_meta=marn_grid(ref.crs,tr,width,height)
+                    if vegetation:
+                        veg_refs,veg_meta=reference_grids(ref.crs,tr,width,height,year)
+                        marn,marn_meta=marn_grid(ref.crs,tr,width,height)
                     for f in features:
                         geom=transform_geom("EPSG:4326",ref.crs,f["geometry"])
                         # Crop each parcel's computation to its own grid window, retaining actual pixel centers.
@@ -79,13 +91,14 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                         cover,cover_blocked=coverage_gate.screen_grid(scl[sl],inside,q["valid"][sl] if q is not None else None)
                         cover_summary=coverage_gate.summary(cover,cover_blocked,inside,abs(pt.a))
                         cover_summary["cloud_qc_available"]=q is not None
-                        def vr(k):return veg_refs[k][sl] if k in veg_refs else None
-                        mixed=np.zeros(inside.shape,bool)
-                        for k in ("WC_mixed","IO_mixed"):
-                            if k in veg_refs:mixed |= veg_refs[k][sl]
-                        cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
-                        cover_summary["vegetation_type"]["source_status"]=veg_meta
-                        cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn[sl] if marn is not None else None,inside)}
+                        if vegetation:
+                            def vr(k):return veg_refs[k][sl] if k in veg_refs else None
+                            mixed=np.zeros(inside.shape,bool)
+                            for k in ("WC_mixed","IO_mixed"):
+                                if k in veg_refs:mixed |= veg_refs[k][sl]
+                            cover_summary["vegetation_type"]=type_summary(cover,inside,cover_blocked,vr("WC"),vr("IO"),veg_meta.get("IO",{}).get("year"),year,mixed)
+                            cover_summary["vegetation_type"]["source_status"]=veg_meta
+                            cover_summary["vegetation_type"]["marn_reference"]={**marn_meta,"original_label_counts":summarize_marn(marn[sl] if marn is not None else None,inside)}
                         for name in names:
                             keys=SPECS[name][2]
                             if any(k in bad for k in keys):continue

@@ -4,6 +4,7 @@ All scene observations, including rejected and overlapping-tile candidates, reta
 No inference of biomass or carbon from spectral indices."""
 import argparse,calendar,gzip,json,math,time
 from collections import defaultdict,Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from datetime import datetime,timezone
 import numpy as np,requests,h3,rasterio
@@ -14,6 +15,8 @@ from parcel_indices import clusters,analyse_scene
 from sentinel_indices import SPECS
 from sentinel_ndvi import STAC,COLLECTION
 from hexagon_indices import intersections,summarize
+
+SCENES=4  # Scenes measured at the same time; they are recorded in the order of the catalogue
 
 def request(method,url,waits=(3,10,30),**kw):
     """Temporary failures of the catalogue are repeated; any other answer is final."""
@@ -30,7 +33,7 @@ def read_scene(item,group,capture,commit,waits=(3,15)):
     """Observations of a scene. An incomplete reading is repeated and only the last one is recorded."""
     for wait in (*waits,None):
         pending=[]
-        _,err=analyse_scene(item,group,on_pixels=lambda *a:pending.append(capture(*a)))
+        _,err=analyse_scene(item,group,on_pixels=lambda *a:pending.append(capture(*a)),vegetation=False)
         if not err or wait is None:
             for o in pending:commit(o)
             return err
@@ -101,9 +104,12 @@ def run(fs,month,out,shard=0,shards=1):
             try:items=discover_all(aoi,start,end)
             except Exception as e:errors.append({"cluster":key,"catalog_error":str(e)});continue
             candidate_count+=len(items)
-            for item in items:
+            def measure(item):
+                found=[];return item,found,read_scene(item,group,capture,found.append)
+            with ThreadPoolExecutor(SCENES) as pool:measured=list(pool.map(measure,items))
+            for item,found,err in measured:
                 scene_ids.add(item["id"])
-                err=read_scene(item,group,capture,commit)
+                for o in found:commit(o)
                 if err:errors.append({"cluster":key,"scene":item["id"],"errors":err})
             print(json.dumps({"month":month,"cluster":key,"catalog_scenes":len(items),"observations":record_count,"errors":len(errors)}),flush=True)
     grouped=defaultdict(list)

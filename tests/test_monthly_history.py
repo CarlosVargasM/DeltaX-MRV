@@ -44,12 +44,42 @@ class MonthlyHistoryTests(unittest.TestCase):
 
     def test_a_repeated_scene_is_recorded_once(self):
         tries=[]
-        def analyse(item,group,on_pixels):
-            tries.append(1);on_pixels("NDVI")
+        def analyse(item,group,on_pixels,vegetation):
+            self.assertFalse(vegetation);tries.append(1);on_pixels("NDVI")
             if len(tries)>1:on_pixels("NDMI")
             return None,[] if len(tries)>1 else ["cut"]
         with mock.patch.object(monthly_h3,"analyse_scene",analyse),mock.patch.object(monthly_h3.time,"sleep"):
             saved=[];self.assertFalse(monthly_h3.read_scene({},[],lambda n:n,saved.append))
         self.assertEqual((len(tries),saved),(2,["NDVI","NDMI"]))
+
+    def test_scenes_measured_together_keep_the_catalogue_order(self):
+        import gzip,time
+        from master_aoi import parcel_collection
+        features=parcel_collection("SV-01")["features"][:1]
+        items=[{"id":f"S{i}","properties":{"datetime":f"2026-11-{i+1:02d}T16:00:00Z"}} for i in range(9)]
+        def read(item,group,capture,commit):
+            number=int(item["id"][1:]);time.sleep(.01*(9-number))
+            commit({"parcel_id":str(group[0]["id"]),"indicator":"NDVI","scene":item["id"],"datetime":item["properties"]["datetime"],"hexagons":{},
+                "parcel":{"quality":"insufficient","valid_pixels":0,"valid_fraction":0}})
+            return ["cut"] if number==4 else []
+        with tempfile.TemporaryDirectory() as folder,mock.patch.object(monthly_h3,"discover_all",return_value=items),mock.patch.object(monthly_h3,"read_scene",read):
+            with self.assertRaises(SystemExit):monthly_h3.run(features,"2026-11",Path(folder))
+            with gzip.open(Path(folder,"observations.jsonl.gz"),"rt") as log:self.assertEqual([json.loads(l)["scene"] for l in log],[i["id"] for i in items])
+            self.assertEqual([e["scene"] for e in json.loads(Path(folder,"month.json").read_text())["summary"]["errors"]],["S4"])
+
+    def test_publication_distinguishes_incomplete_months_from_failures(self):
+        import os,subprocess
+        text=(Path(__file__).resolve().parents[1]/".github/workflows/monthly-history.yml").read_text(encoding="utf-8")
+        block=text.split("        id: join\n        run: |\n")[1].split("      - name:")[0]
+        script="\n".join(line[10:] for line in block.splitlines())
+        for codes,failed in (({"A":0,"B":75,"C":0},""),({"A":1,"B":0,"C":75}," A")):
+            with tempfile.TemporaryDirectory() as folder:
+                root=Path(folder)
+                for t in codes:(root/"monthly"/t/"2026-11").mkdir(parents=True)
+                (root/"python").write_text("#!/bin/bash\n[[ $1 == *consolidate* ]] || exit 0\necho \"$3\" >> seen\ncase $3 in "+" ".join(f"monthly/{t}/) exit {c};;" for t,c in codes.items())+" esac\n")
+                (root/"python").chmod(0o755)
+                r=subprocess.run(["bash","--noprofile","--norc","-eo","pipefail","-c",script],cwd=root,env={**os.environ,"PATH":folder+":"+os.environ["PATH"],"GITHUB_OUTPUT":str(root/"out")},capture_output=True,text=True)
+                self.assertEqual(r.returncode,0,r.stderr);self.assertEqual((root/"out").read_text(),"failed="+failed+"\n")
+                self.assertEqual(len((root/"seen").read_text().split()),3)
 
 if __name__=="__main__":unittest.main()

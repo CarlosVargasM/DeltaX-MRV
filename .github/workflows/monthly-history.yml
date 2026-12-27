@@ -7,6 +7,7 @@ on:
     paths: ['.github/workflows/monthly-history.yml', 'engine/monthly_queue.py']
   schedule:
     - cron: '20 5 * * *'
+    - cron: '20 17 * * *'  # A run accepts 250 months: two a day until nothing is pending
   workflow_dispatch:
     inputs:
       territory:
@@ -98,12 +99,18 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt 'h3>=4.2,<5'
       - name: Join the new months with the published ones
+        id: join
         run: |
+          FAILED=
           for FOLDER in monthly/*/; do
-            T=$(basename "$FOLDER"); MONTHS=$(ls "$FOLDER" | sort)
-            python engine/master_aoi.py --territory "$T" --format parcels --out "input/$T.geojson"
-            python engine/consolidate_monthly.py --reports "$FOLDER" --parcels "input/$T.geojson" --out-dir "history/$T" --start "$(head -1 <<< "$MONTHS")" --end "$(tail -1 <<< "$MONTHS")" --publish data/history || true
+            T=$(basename "$FOLDER"); MONTHS=$(ls "$FOLDER" | sort); CODE=0
+            python engine/master_aoi.py --territory "$T" --format parcels --out "input/$T.geojson" &&
+              python engine/consolidate_monthly.py --reports "$FOLDER" --parcels "input/$T.geojson" --out-dir "history/$T" --start "$(head -1 <<< "$MONTHS")" --end "$(tail -1 <<< "$MONTHS")" --publish data/history || CODE=$?
+            # 75: some month of the interval is not complete in this run; the queue asks for it if it is still missing. Any other code is a failure of the territory.
+            if [ "$CODE" = 75 ]; then echo "::warning::$T: some months of the interval are incomplete or were not calculated in this run"
+            elif [ "$CODE" != 0 ]; then echo "::error::$T could not be joined"; FAILED="$FAILED $T"; git checkout -q -- "data/history/$T.json" || true; fi
           done
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
       - name: Publish only the histories
         run: |
           git diff --exit-code -- engine/
@@ -114,3 +121,8 @@ jobs:
           git commit -m "Update the monthly spectral history of the master territories"
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Fail when a territory could not be joined
+        if: steps.join.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.join.outputs.failed }}
+        run: echo "::error::Not published:$FAILED"; exit 1

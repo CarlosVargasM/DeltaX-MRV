@@ -9,6 +9,8 @@ from month_period import months
 from shapely.geometry import shape
 from shapely.ops import unary_union
 
+INCOMPLETE=75  # What was complete is published; some requested month is still missing
+
 def compact(archive,territory,reports,sha):
     """What the page reads: every monthly total and the H3 cells of the last complete month."""
     last=next((m["month"] for m in reversed(archive["monthly"]) if m["status"]=="complete"),None);cells=defaultdict(list)
@@ -72,5 +74,6 @@ def main():
         old=json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         path.write_text(json.dumps(merge(old,compact(result,ident,by_month,collection["metadata"]["geometry_sha256"])),allow_nan=False,separators=(",",":"))+"\n",encoding="utf-8")
         (a.publish/"index.json").write_text(json.dumps(sorted(p.stem for p in a.publish.glob("*.json") if p.stem!="index"))+"\n",encoding="utf-8")
-    if complete!=len(MONTHS):raise SystemExit("History incomplete; partial artifact retained")
+    if complete!=len(MONTHS):
+        print("History incomplete; partial artifact retained");raise SystemExit(INCOMPLETE)
 if __name__=="__main__":main()
