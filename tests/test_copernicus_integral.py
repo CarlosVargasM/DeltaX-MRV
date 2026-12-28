@@ -98,15 +98,17 @@ class EngineTests(unittest.TestCase):
     def test_a_copernicus_product_gives_every_variable_at_native_resolution(self):
         product={"name":NAME,"provider":"CDSE","path":SAFE_PATH};path,done,errors=self.delta("a",[product],safe(),ci.measure_sentinel)
         self.assertEqual((done,errors),([NAME],[]));rows=self.rows(path)
-        wanted={(k,int(v["resolution_m"])) for k,v in ci.registry().items() if v["product"]=="MSIL2A"};self.assertLessEqual(wanted,set(rows))
+        wanted={(k,int(v["resolution_m"])) for k,v in ci.registry().items() if v["product"]=="MSIL2A" and not ci.derived(v)};self.assertLessEqual(wanted,set(rows))
+        self.assertFalse({k for k,_ in rows}&set(INDICES),"the indices are not stored")
         read=lambda *k:ci.decode(rows[k]["payload_blob"],rows[k]["native_dtype"],rows[k]["encoding_json"])
         red,nir=(read(b,10)/1e4-.1 for b in ("B04","B08"))
-        np.testing.assert_allclose(read("NDVI",10),((nir-red)/(nir+red)).astype("float32"),rtol=1e-6)
+        with closing(sqlite3.connect(path)) as db:again=ci.recalculate(db,rows["B04",10]["acquisition_id"])
+        self.assertEqual(set(again),set(INDICES));np.testing.assert_allclose(again["NDVI"],((nir-red)/(nir+red)).astype("float32"),rtol=1e-6)
         self.assertTrue(np.isfinite(read("CCC",20)).all() and (read("CCC",20)>0).all())
         with closing(sqlite3.connect(path)) as db:
             db.row_factory=sqlite3.Row
             support=next(r for r in db.execute("SELECT * FROM pixel_supports") if r["resolution_m"]==20)
-            index,centre,members=ci.read_support(support);self.assertEqual(index.size,read("NDMI",20).size);self.assertEqual(centre.size,index.size)
+            index,centre,members=ci.read_support(support);self.assertEqual(index.size,again["NDMI"].size);self.assertEqual(centre.size,index.size)
             self.assertEqual({k:sorted(v) for k,v in members.items()},{self.a:["p1","p2"],self.b:["p3"]})
             self.assertEqual({r[0] for r in db.execute("SELECT DISTINCT territory_id FROM satellite_observation_territories")},{self.a,self.b})
         # The 10 m number of a 20 m pixel is the one that GDAL takes with its nearest rule.
@@ -116,8 +118,52 @@ class EngineTests(unittest.TestCase):
 
     def test_a_cloudy_product_is_recorded_as_missing_and_never_as_zero(self):
         path,done,_=self.delta("a",[{"name":NAME,"provider":"CDSE","path":SAFE_PATH}],safe(True),ci.measure_sentinel);rows=self.rows(path)
-        self.assertEqual(done,[NAME]);self.assertEqual({rows[k,int(v["resolution_m"])]["storage_kind"] for k,v in ci.registry().items() if v["product"]=="MSIL2A"},{"missing"})
-        self.assertIsNone(rows["NDVI",10]["payload_blob"]);self.assertEqual(rows["SCL",20]["storage_kind"],"block")
+        self.assertEqual(done,[NAME]);self.assertEqual({rows[k,int(v["resolution_m"])]["storage_kind"] for k,v in ci.registry().items() if v["product"]=="MSIL2A" and not ci.derived(v)},{"missing"})
+        with closing(sqlite3.connect(path)) as db:self.assertEqual(set(ci.recalculate(db,rows["SCL",20]["acquisition_id"]).values()),{None})
+        self.assertIsNone(rows["CCC",20]["payload_blob"]);self.assertEqual(rows["SCL",20]["storage_kind"],"block")
+
+    def old_partition(self,change=False,cloud=False):
+        """A partition as it was stored until 2026-12, with the 34 indices."""
+        from copernicus_native import vector_index
+        path,_,_=self.delta("old",[{"name":NAME,"provider":"CDSE","path":SAFE_PATH}],safe(cloud),ci.measure_sentinel);writer=ci.Writer(path,"0"*64,{"test":"old"})
+        writer.db.row_factory=None;aid,vid,start=writer.db.execute("SELECT a.id,a.product_version_id,a.observed_start FROM acquisitions a").fetchone()
+        uri=writer.db.execute("SELECT original_uri FROM acquisitions").fetchone()[0];writer.current=dict(aid=aid,vid=vid,source="CDSE",start=start,product=NAME,uri=uri)
+        engine=ci.Sentinel(writer,self.parcels,"0"*64,ci.S3(FakeS3(safe(cloud))));p=engine.open({"name":NAME,"provider":"CDSE","path":SAFE_PATH});grids=engine.grids("16PCV",p["source"])
+        for code,values in ci.recalculate(writer.db,aid).items():
+            v=ci.registry()[code];support=grids[0 if v["resolution_m"]==10 else 1]
+            if change and code=="NDVI":values=values.copy();values[np.flatnonzero(np.isfinite(values))[0]]+=1e-6
+            writer.store(code,np.empty(0,"float32") if values is None else values,support,v["unit"],0 if values is None else int(np.isfinite(values).sum()),v["family"],path=f"{code}@{v['version']}",missing="no pixel" if values is None else None)
+        writer.close([],{});return path
+
+    def test_stored_indices_are_removed_only_when_all_are_recalculated_exactly(self):
+        path=self.old_partition();before=ci.verify(path);self.assertLessEqual(set(INDICES),set(before["variables"]))
+        result=ci.drop_indices(path);after=ci.verify(path)
+        self.assertEqual((result["identical"],result["removed"]),(34,34))
+        self.assertEqual(after["variables"],{k:v for k,v in before["variables"].items() if k not in INDICES});self.assertEqual(after["products"],before["products"])
+
+    def test_one_different_number_stops_the_removal(self):
+        path=self.old_partition(change=True);before=ci.verify(path)
+        with self.assertRaisesRegex(RuntimeError,"nothing was removed"):ci.drop_indices(path)
+        self.assertEqual(ci.verify(path),before)
+
+    def test_a_cloudy_stored_product_is_also_reduced(self):
+        path=self.old_partition(cloud=True);self.assertEqual({k:v for k,v in ci.drop_indices(path).items() if v},{"without_valid_pixels":34,"removed":34})
+
+    def test_a_partition_is_compacted_without_asking_for_its_products_again(self):
+        release=self.root/"release";release.mkdir();group=self.root/"g";group.mkdir()
+        def gh(*a):
+            if a[1]=="upload":
+                for f in a[3:-1]:(release/Path(f).name).write_bytes(Path(f).read_bytes())
+            elif a[1]=="download":(Path(a[6])/a[4]).write_bytes((release/a[4]).read_bytes())
+            return ""
+        source=self.old_partition();source.parent.rename(group/"d")
+        with patch.object(ci,"gh",gh),patch.object(ci,"INDEX",self.root/"index"):
+            ci.publish(Namespace(partition="s2-2022-01",deltas=group,work=self.root));index=self.root/"index/s2-2022-01.json";old=json.loads(index.read_text())
+            old["registry"]=sorted(old["registry"]+[f"{k}:{ci.registry()[k]['version']}" for k in INDICES]);index.write_text(json.dumps(old))
+            self.assertEqual(ci.stored("s2-2022-01","0"*64),{NAME},"a month that still has its indices is complete")
+            ci.compact(Namespace(partition="s2-2022-01",work=self.root));new=json.loads(index.read_text())
+            self.assertEqual(ci.stored("s2-2022-01","0"*64),{NAME});self.assertFalse(set(INDICES)&set(new["variables"]));self.assertEqual(new["registry"],ci.required("s2-2022-01"))
+            self.assertNotEqual(new["asset"],old["asset"]);self.assertTrue((release/(old["asset"]+".sqlite.gz")).exists(),"the old file stays until clean")
 
     def test_clms_keeps_the_original_numbers_and_one_failure_does_not_stop_the_rest(self):
         good,files=clms();bad={**good,"name":good["name"].replace("RT6","RT2"),"path":"/eodata/CLMS/none/"}

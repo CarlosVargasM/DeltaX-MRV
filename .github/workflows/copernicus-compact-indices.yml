@@ -1,0 +1,65 @@
+name: Copernicus Compact Indices — MRV
+# Only by hand. Publishes every stored month without the 34 spectral indices, which recalculate() gives again from the
+# stored bands, and then removes the file that it replaces. A month where one number differs is left as it is.
+on:
+  workflow_dispatch:
+    inputs:
+      partition:
+        description: One month, for example s2-2024-06; every month when empty
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: copernicus-integral-download
+  cancel-in-progress: false
+jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      partitions: ${{ steps.list.outputs.partitions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          PARTITION: ${{ inputs.partition }}
+        run: echo "partitions=$(for F in data/copernicus/s2-*.json; do basename "$F" .json; done | jq -Rnc --arg one "$PARTITION" '[inputs | select($one == "" or . == $one)]')" >> "$GITHUB_OUTPUT"
+  compact:
+    needs: select
+    if: needs.select.outputs.partitions != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        partition: ${{ fromJSON(needs.select.outputs.partitions) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PARTITION: ${{ matrix.partition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Recalculate, compare, publish without the indices and read back
+        run: python -u engine/copernicus_integral.py compact --partition "$PARTITION"
+      - name: Publish only the index and then remove the replaced file
+        run: |
+          git diff --exit-code -- engine/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/copernicus
+          git diff --cached --quiet && exit 0
+          git commit -m "Compact the Copernicus partition $PARTITION"
+          for TRY in 1 2 3 4 5 6 7 8 9 10; do
+            git pull --rebase origin main && git push origin HEAD:main && exec python engine/copernicus_integral.py clean --partition "$PARTITION"
+            sleep $((RANDOM % 15 + 2))
+          done
+          exit 1

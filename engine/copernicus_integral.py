@@ -169,9 +169,13 @@ def clms_products(variables,start,end):
                 best[key]=(rank,{"name":p["Name"],"provider":"CDSE","path":p["S3Path"],"variable":code,"start":p["ContentDate"]["Start"],"end":p["ContentDate"]["End"],"published":p["PublicationDate"]})
     return [best[k][1] for k in sorted(best,key=lambda k:(k[1],k[0]),reverse=True)]
 
+def derived(variable):
+    """Spectral indices are not stored: recalculate() gives the same numbers from the stored bands and classification."""
+    return variable["family"]=="spectral_index"
+
 def required(partition):
-    """Variables that a complete product of the partition has, with their versions."""
-    return sorted(f"{k}:{v['version']}" for k,v in registry().items() if (v["family"]=="clms_product")==(partition=="clms"))
+    """Variables that a complete product of the partition stores, with their versions."""
+    return sorted(f"{k}:{v['version']}" for k,v in registry().items() if (v["family"]=="clms_product")==(partition=="clms") and not derived(v))
 
 def stored(partition,geometry_hash):
     """Products complete for the current geometries and registry; a change in either one asks for them again."""
@@ -383,10 +387,10 @@ def check(db):
 # ---------------------------------------------------------------- products
 
 class Sentinel:
-    """Reads the ten bands and the classification once and calculates every variable of the registry from them."""
+    """Reads the ten bands and the classification once and calculates every stored variable of the registry from them."""
     def __init__(self,writer,parcels,geometry_hash,store=None):
         self.w=writer;self.parcels=parcels;self.hash=geometry_hash;self.s3=store;self.supports={};self.lock=threading.Lock()
-        self.variables={k:v for k,v in registry().items() if v["product"]=="MSIL2A"}
+        self.variables={k:v for k,v in registry().items() if v["product"]=="MSIL2A" and not derived(v)}
     def open(self,product):
         """Files, radiometry and granule metadata of the product, from either provider."""
         import rasterio
@@ -418,7 +422,6 @@ class Sentinel:
             return self.supports[tile]
     def calculate(self,product,pool):
         """Every array of a product, without touching the database."""
-        from copernicus_native import vector_index
         name=product["name"];platform,_,baseline,_,tile=SAFE.fullmatch(name).groups();p=self.open(product);fine,coarse=self.grids(tile,p["source"])
         head={"product":product,"p":p,"platform":platform,"baseline":f"{int(baseline[:2]):02d}.{baseline[2:]}","rows":[]}
         if coarse is None:return head
@@ -428,7 +431,7 @@ class Sentinel:
         need10=np.union1d(fine["index"],inner);need20=np.union1d(coarse["index"],outer)
         def on(support,all_,values,sampled=None):return values[np.searchsorted(all_,support["index"] if sampled is None else sampled)]
         scl=read_pixels(p["source"]["SCL"],need20,coarse)[0];head["rows"].append(("SCL",on(coarse,need20,scl),coarse,None))
-        accepted=sorted({v for x in self.variables.values() for v in x["scl"]})
+        accepted=sorted({v for x in registry().values() if x["product"]=="MSIL2A" for v in x["scl"]})
         if not np.isin(scl,accepted).any():
             head["rows"]+=[(k,None,fine if v["resolution_m"]==10 else coarse,"no pixel of an accepted surface class") for k,v in self.variables.items()];return head
         jobs={b:pool.submit(read_pixels,p["source"][b],need10 if b in FINE else need20,fine if b in FINE else coarse) for b in ASSETS if b!="SCL"}
@@ -439,11 +442,9 @@ class Sentinel:
             for res,support,picked in ((10,fine,None),(20,coarse,inner)) if b in FINE else ((20,coarse,None),):
                 dn=on(support,need10 if b in FINE else need20,values,picked);head["rows"].append((b,dn,support,None))
                 layers[res][b]=np.where(dn==0,np.nan,dn.astype("float64")*k["scale"]+k["offset"])
-        classes={10:on(fine,need20,scl,outer),20:on(coarse,need20,scl)}
+        classes={20:on(coarse,need20,scl)}
         for code,v in self.variables.items():
-            res=int(v["resolution_m"]);support=fine if res==10 else coarse;bands=layers[res];inside=np.ones(support["index"].size,bool)
-            if v["family"]=="spectral_index":
-                values=vector_index(code,bands,classes[res],inside);head["rows"].append((code,values,support,None if np.isfinite(values).any() else "no valid pixel after the surface class and reflectance checks"));continue
+            res=int(v["resolution_m"]);support=fine if res==10 else coarse;bands=layers[res]
             good=np.isin(classes[20],v["scl"])
             for b in v["bands"]:good&=np.isfinite(bands[b])&(bands[b]>=0)
             values=np.full(good.size,np.nan,"float32");flags=np.zeros(good.size,"uint8")
@@ -465,8 +466,7 @@ class Sentinel:
             v=self.variables.get(code);res=int(support["resolution"])
             if v:
                 about={"title":v["name"],"version":v["version"],"bands":v["bands"],"scl":v["scl"],"reference":v["reference"]}
-                if v["family"]=="spectral_index":about["formula"]=f"({v['numerator']})/({v['denominator']})"
-                else:about["angles"]="mean of the bands of the 5 km grids of the granule, bilinear"
+                about["angles"]="mean of the bands of the 5 km grids of the granule, bilinear"
                 w.store(code,np.empty(0,"float32") if values is None else values,support,v["unit"],0 if values is None else int(np.isfinite(values).sum()),v["family"],path=f"{code}@{v['version']}",attributes=about,missing=missing)
             elif code.endswith("_FLAGS"):
                 import s2_biophysical
@@ -542,6 +542,82 @@ def measure(a):
         for e in errors[:3]:print("::error::"+canonical(e))
     if errors and not done:raise SystemExit(1)
 
+# ---------------------------------------------------------------- indices, from what is stored
+
+def blocks(db,acquisition):
+    """Observations of a product by variable and resolution, with the radiometry and the pixels that they use."""
+    cursor=db.execute("""SELECT o.id,o.indicator,CAST(o.resolution_m AS INTEGER),o.storage_kind,o.payload_blob,o.native_dtype,o.encoding_json,v.scale_factor,v.add_offset,
+        json_extract(o.source_selection_json,'$.pixel_support') FROM satellite_observations o JOIN product_variables v ON v.id=o.variable_id WHERE o.acquisition_id=?""",(acquisition,))
+    names=("id","code","resolution","kind","blob","dtype","encoding","scale","offset","support")
+    return {(r[1],r[2]):dict(zip(names,r)) for r in cursor}
+
+def recalculate(db,acquisition,codes=None,cache=None,border=None):
+    """Spectral indices of a stored product, {code: float32 values in the order of its pixels}. None when no pixel is valid.
+
+    They are the numbers that were stored until 2026-12: same bands, classification, radiometry and formula. A 10 m
+    pixel whose 20 m pixel has no stored classification (3 of 587,000, on the border of a parcel) has no index."""
+    from copernicus_native import vector_index
+    stored_=blocks(db,acquisition);cache={} if cache is None else cache;layers={10:{},20:{}};classes={};out={}
+    def pixels(resolution,name="B04"):
+        key=stored_[name,resolution]["support"]
+        if key not in cache:
+            found=db.execute("SELECT index_blob,width FROM pixel_supports WHERE id=?",(key,)).fetchone()
+            cache[key]=(np.cumsum(np.frombuffer(zlib.decompress(found[0]),"<i8")),found[1])
+        return cache[key]
+    def band(name,resolution):
+        if name not in layers[resolution]:
+            row=stored_[name,resolution];dn=decode(row["blob"],row["dtype"],row["encoding"])
+            layers[resolution][name]=np.where(dn==0,np.nan,dn.astype("float64")*row["scale"]+row["offset"])
+        return layers[resolution][name]
+    def parents():
+        """20 m pixel that contains each 10 m pixel, and its place among the stored ones."""
+        key=(stored_["B04",10]["support"],stored_["SCL",20]["support"])
+        if key not in cache:
+            (fine,w10),(coarse,w20)=pixels(10),pixels(20,"SCL");r,c=np.divmod(fine,w10);parent=(r//2)*w20+c//2;at=np.minimum(np.searchsorted(coarse,parent),coarse.size-1)
+            cache[key]=(coarse[at]!=parent,at)
+        return cache[key]
+    def scl(resolution):
+        if resolution not in classes:
+            row=stored_["SCL",20];values=decode(row["blob"],row["dtype"],row["encoding"])
+            if resolution==10:values=np.where(parents()[0],0,values[parents()[1]])  # Class 0, no data, is not accepted by any index
+            classes[resolution]=values
+        return classes[resolution]
+    for code,v in registry().items():
+        if not derived(v) or codes is not None and code not in codes:continue
+        if ("B04",20) not in stored_:out[code]=None;continue  # Only the classification: no pixel of an accepted surface class
+        res=int(v["resolution_m"]);bands={b:band(b,res) for b in v["bands"]};classes_=scl(res)
+        values=vector_index(code,bands,classes_,np.ones(classes_.size,bool));out[code]=values if np.isfinite(values).any() else None
+    if border is not None and ("B04",20) in stored_:border[10]=parents()[0]
+    return out
+
+def drop_indices(path):
+    """Removes the stored indices of a partition after checking that every one of them is recalculated bit by bit.
+
+    Nothing is removed when one number differs; only the border pixels without classification lose their index, and
+    they are counted. Bands, classification, CCC, CWC and flags are not touched."""
+    codes={k for k,v in registry().items() if derived(v)};marks=",".join("?"*len(codes));names=sorted(codes);checked=missing=lost=0;cache={}
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("PRAGMA foreign_keys=ON")
+        for (acquisition,) in db.execute(f"SELECT DISTINCT acquisition_id FROM satellite_observations WHERE indicator IN ({marks})",names).fetchall():
+            border={};again=recalculate(db,acquisition,codes,cache,border)
+            for (code,resolution),row in blocks(db,acquisition).items():
+                if code not in codes:continue
+                values=again[code]
+                if row["kind"]!="block":
+                    if values is not None:raise RuntimeError(f"{code} is stored as missing and now has values")
+                    missing+=1;continue
+                old=decode(row["blob"],row["dtype"],row["encoding"]);edge=np.isfinite(old)&border[resolution] if resolution in border else np.zeros(old.size,bool);lost+=int(edge.sum())
+                if values is None:values=np.full(old.size,np.nan,"float32")
+                if np.where(edge,np.float32(np.nan),old).astype("<f4").tobytes()!=values.astype("<f4").tobytes():raise RuntimeError(f"{code} of {acquisition} is not recalculated exactly: nothing was removed")
+                checked+=1
+        before=db.execute("SELECT count(*) FROM satellite_observations").fetchone()[0]
+        with db:
+            db.execute(f"DELETE FROM satellite_observation_territories WHERE observation_id IN (SELECT id FROM satellite_observations WHERE indicator IN ({marks}))",names)
+            removed=db.execute(f"DELETE FROM satellite_observations WHERE indicator IN ({marks})",names).rowcount
+        if removed!=checked+missing or db.execute("SELECT count(*) FROM satellite_observations").fetchone()[0]!=before-removed:raise RuntimeError("Unexpected number of removed observations")
+        db.execute("VACUUM");check(db)
+    return {"identical":checked,"without_valid_pixels":missing,"border_values_without_index":lost,"removed":removed}
+
 # ---------------------------------------------------------------- persistence
 
 def merge(delta,target):
@@ -596,6 +672,28 @@ def fetch(asset,sha,folder):
     if file_digest(path)!=sha:raise RuntimeError("The stored partition does not match its digest: "+asset)
     return path
 
+def upload(partition,path,facts,folder):
+    """Publishes a verified partition and reads it back. The previous file is not touched."""
+    sha=file_digest(path);asset=f"{partition}.{sha[:12]}"
+    packed=Path(folder)/(asset+".sqlite.gz");compress(path,packed);size=packed.stat().st_size;path.unlink()
+    if size>=2_000_000_000:raise RuntimeError("The partition is larger than a release file can be")
+    manifest=Path(folder)/(asset+".json");manifest.write_text(canonical({"sha256":sha,"records":facts["observations"],"partition":partition}))
+    gh("release","upload",RELEASE,str(packed),str(manifest),"--clobber");packed.unlink()
+    if verify(fetch(asset,sha,folder))!=facts:raise RuntimeError("The published partition differs from the verified one")  # What counts is what can be read back
+    return asset,sha,size
+
+def compact(a):
+    """Publishes a stored partition without its spectral indices. The old file stays until the new index is in the repository (clean)."""
+    index=INDEX/(a.partition+".json");old=json.loads(index.read_text(encoding="utf-8"));codes={k for k,v in registry().items() if derived(v)}
+    if not codes&set(old["variables"]):print(f"::notice::{a.partition}: no stored indices");return
+    with tempfile.TemporaryDirectory(dir=a.work,ignore_cleanup_errors=True) as d:
+        path=fetch(old["asset"],old["sha256"],d);before=verify(path);result=drop_indices(path);facts=verify(path)
+        if facts["variables"]!={k:v for k,v in before["variables"].items() if k not in codes} or any(facts[k]!=before[k] for k in ("products","territories","first","last")):raise RuntimeError("Something other than the indices would be lost")
+        asset,sha,size=upload(a.partition,path,facts,d)
+    facts["products"]=old["products"]
+    index.write_text(json.dumps({**old,"asset":asset,"sha256":sha,"bytes":size,"updated":utcnow(),"registry":[r for r in old["registry"] if r.split(":")[0] not in codes],**facts},indent=0,ensure_ascii=False)+"\n",encoding="utf-8")
+    print(f"::notice::{a.partition}: {canonical(result)}, {old['bytes']} -> {size} bytes, read back from the release")
+
 def publish(a):
     """The new file and its index; the previous file stays until the index is in the repository (clean)."""
     deltas=sorted(Path(a.deltas).glob("*/delta.sqlite"))
@@ -611,13 +709,9 @@ def publish(a):
         before=verify(path);added=sum(merge(x,path) for x in deltas)
         if old and not added and complete==stored(a.partition,geometry_hash):print(f"::notice::{a.partition}: nothing new");return
         with closing(sqlite3.connect(path)) as db:db.execute("VACUUM")
-        facts=verify(path);sha=file_digest(path);asset=f"{a.partition}.{sha[:12]}"
+        facts=verify(path)
         if not set(before["products"])|complete<=set(facts["products"]) or facts["observations"]!=before["observations"]+added:raise RuntimeError("Stored products would be lost")
-        packed=Path(d)/(asset+".sqlite.gz");compress(path,packed);size=packed.stat().st_size;path.unlink()
-        if size>=2_000_000_000:raise RuntimeError("The partition is larger than a release file can be")
-        manifest=Path(d)/(asset+".json");manifest.write_text(canonical({"sha256":sha,"records":facts["observations"],"partition":a.partition}))
-        gh("release","upload",RELEASE,str(packed),str(manifest),"--clobber");packed.unlink()
-        if verify(fetch(asset,sha,d))!=facts:raise RuntimeError("The published partition differs from the verified one")  # What counts is what can be read back
+        asset,sha,size=upload(a.partition,path,facts,d)
     facts["products"]=sorted(complete)
     index.write_text(json.dumps({"partition":a.partition,"release":RELEASE,"asset":asset,"sha256":sha,"bytes":size,"updated":utcnow(),"geometry_hash":geometry_hash,"registry":required(a.partition),**facts},indent=0,ensure_ascii=False)+"\n",encoding="utf-8")
     print(f"::notice::{a.partition}: {added} new observations, {facts['observations']} stored, {facts['valid_values']} valid values, {size} bytes, read back from the release")
@@ -644,6 +738,7 @@ def main():
     q=s.add_parser("queue");q.add_argument("--start");q.add_argument("--end");q.add_argument("--territory",nargs="*");q.add_argument("--variable",nargs="*");q.add_argument("--product",nargs="*");q.add_argument("--public-jobs",type=int,default=30);q.add_argument("--copernicus-jobs",type=int,default=4);q.add_argument("--out",default="queue.json");q.set_defaults(run=queue)
     m=s.add_parser("measure");m.add_argument("--queue",required=True);m.add_argument("--partition",required=True);m.add_argument("--provider",required=True,choices=("ELEMENT84","CDSE"));m.add_argument("--minutes",type=float,default=300);m.add_argument("--out",required=True);m.set_defaults(run=measure)
     b=s.add_parser("publish");b.add_argument("--partition",required=True);b.add_argument("--deltas",required=True);b.add_argument("--work",default=".");b.set_defaults(run=publish)
+    k=s.add_parser("compact");k.add_argument("--partition",required=True);k.add_argument("--work",default=".");k.set_defaults(run=compact)
     r=s.add_parser("prepare");r.add_argument("--create",action="store_true");r.set_defaults(run=prepare)
     c=s.add_parser("clean");c.add_argument("--partition",required=True);c.set_defaults(run=clean)
     a=p.parse_args();a.run(a)
