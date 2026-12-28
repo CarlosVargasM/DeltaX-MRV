@@ -248,9 +248,10 @@ class S3:
     def whole(self,key,meta):return self.read(key,0,meta["size"]-1,meta["etag"])
     def opener(self,files):
         """File objects for GDAL; each one keeps the blocks that it has read."""
-        store=self;block=262144
+        store=self
+        # JPEG 2000 is read by jumping from one internal tile to the next: small blocks, and none is read twice.
         class Remote(io.RawIOBase):
-            def __init__(self,key):super().__init__();self.key=key;self.meta=files[key];self.at=0;self.blocks={}
+            def __init__(self,key):super().__init__();self.key=key;self.meta=files[key];self.at=0;self.blocks={};self.block=32768 if key.endswith(".jp2") else 262144
             def readable(self):return True
             def seekable(self):return True
             def tell(self):return self.at
@@ -258,11 +259,10 @@ class S3:
             def read(self,n=-1):
                 end=self.meta["size"] if n is None or n<0 else min(self.meta["size"],self.at+n)
                 if end<=self.at:return b""
-                a,b=self.at//block,(end-1)//block;missing=[i for i in range(a,b+1) if i not in self.blocks]
+                block=self.block;a,b=self.at//block,(end-1)//block;missing=[i for i in range(a,b+1) if i not in self.blocks]
                 if missing:
                     first,last=missing[0]*block,min(self.meta["size"],(missing[-1]+1)*block)-1
                     data=store.read(self.key,first,last,self.meta["etag"])
-                    if len(self.blocks)>64:self.blocks={i:v for i,v in self.blocks.items() if a<=i<=b}
                     for i in range(missing[0],missing[-1]+1):self.blocks[i]=data[i*block-first:(i+1)*block-first]
                 data=b"".join(self.blocks[i] for i in range(a,b+1))
                 part=data[self.at-a*block:end-a*block];self.at=end;return part
@@ -641,7 +641,7 @@ def clean(a):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);s=p.add_subparsers(dest="command",required=True)
-    q=s.add_parser("queue");q.add_argument("--start");q.add_argument("--end");q.add_argument("--territory",nargs="*");q.add_argument("--variable",nargs="*");q.add_argument("--product",nargs="*");q.add_argument("--public-jobs",type=int,default=30);q.add_argument("--copernicus-jobs",type=int,default=2);q.add_argument("--out",default="queue.json");q.set_defaults(run=queue)
+    q=s.add_parser("queue");q.add_argument("--start");q.add_argument("--end");q.add_argument("--territory",nargs="*");q.add_argument("--variable",nargs="*");q.add_argument("--product",nargs="*");q.add_argument("--public-jobs",type=int,default=30);q.add_argument("--copernicus-jobs",type=int,default=4);q.add_argument("--out",default="queue.json");q.set_defaults(run=queue)
     m=s.add_parser("measure");m.add_argument("--queue",required=True);m.add_argument("--partition",required=True);m.add_argument("--provider",required=True,choices=("ELEMENT84","CDSE"));m.add_argument("--minutes",type=float,default=300);m.add_argument("--out",required=True);m.set_defaults(run=measure)
     b=s.add_parser("publish");b.add_argument("--partition",required=True);b.add_argument("--deltas",required=True);b.add_argument("--work",default=".");b.set_defaults(run=publish)
     r=s.add_parser("prepare");r.add_argument("--create",action="store_true");r.set_defaults(run=prepare)
