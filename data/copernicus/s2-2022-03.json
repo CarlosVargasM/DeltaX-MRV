@@ -1,0 +1,258 @@
+{
+"partition": "s2-2022-03",
+"release": "mrv-copernicus-integral",
+"asset": "s2-2022-03.b31e81183d3e",
+"sha256": "b31e81183d3edbc19b8f6f4f8711bb4f5d828d70d583ebc01ceadb1594bf453c",
+"bytes": 2806390,
+"updated": "2026-12-28T00:19:54.237946+00:00",
+"geometry_hash": "4a55a14fc8eab0f4ace31c15ac2f068ba54eddf85e1b73cc88580d013e973141",
+"registry": [
+"ARVI:deltax-spectral-catalog-v1",
+"AWEINSH:deltax-spectral-catalog-v1",
+"AWEISH:deltax-spectral-catalog-v1",
+"BNDVI:deltax-spectral-catalog-v1",
+"BSI:deltax-spectral-catalog-v1",
+"CCC:SL2P-SNAP-3.0",
+"CIRE:deltax-spectral-catalog-v1",
+"CWC:SL2P-SNAP-3.0",
+"DVI:deltax-spectral-catalog-v1",
+"EVI2:deltax-spectral-catalog-v1",
+"EVI:deltax-spectral-catalog-v1",
+"GCI:deltax-spectral-catalog-v1",
+"GLI:deltax-spectral-catalog-v1",
+"GNDVI:deltax-spectral-catalog-v1",
+"GVMI:deltax-spectral-catalog-v1",
+"MNDWI:deltax-spectral-catalog-v1",
+"MSAVI2:deltax-spectral-catalog-v1",
+"MSI:deltax-spectral-catalog-v1",
+"MTCI:deltax-spectral-catalog-v1",
+"NBR2:deltax-spectral-catalog-v1",
+"NBR:deltax-spectral-catalog-v1",
+"NDBI:deltax-spectral-catalog-v1",
+"NDMI:deltax-spectral-catalog-v1",
+"NDRE:deltax-spectral-catalog-v1",
+"NDSI_SNOW:deltax-spectral-catalog-v1",
+"NDVI:deltax-spectral-catalog-v1",
+"NDWI:deltax-spectral-catalog-v1",
+"NGRDI:deltax-spectral-catalog-v1",
+"NMDI:deltax-spectral-catalog-v1",
+"OSAVI:deltax-spectral-catalog-v1",
+"PSRI:deltax-spectral-catalog-v1",
+"RDVI:deltax-spectral-catalog-v1",
+"SAVI:deltax-spectral-catalog-v1",
+"SIPI:deltax-spectral-catalog-v1",
+"SR:deltax-spectral-catalog-v1",
+"VARI:deltax-spectral-catalog-v1"
+],
+"observations": 106,
+"valid_values": 1060806,
+"first": "2022-03-20",
+"last": "2022-03-20",
+"territories": [
+"PA-ANCON-01",
+"PA-BIOMUSEO-01",
+"PA-PNM-01"
+],
+"variables": {
+"ARVI": [
+2,
+28588
+],
+"AWEINSH": [
+2,
+7431
+],
+"AWEISH": [
+2,
+7431
+],
+"B02": [
+4,
+70381
+],
+"B03": [
+4,
+70381
+],
+"B04": [
+4,
+70381
+],
+"B05": [
+2,
+14549
+],
+"B06": [
+2,
+14549
+],
+"B07": [
+2,
+14549
+],
+"B08": [
+4,
+70381
+],
+"B11": [
+2,
+14549
+],
+"B12": [
+2,
+14549
+],
+"B8A": [
+2,
+14549
+],
+"BNDVI": [
+2,
+28588
+],
+"BSI": [
+2,
+7431
+],
+"CCC": [
+2,
+7431
+],
+"CCC_FLAGS": [
+2,
+14549
+],
+"CIRE": [
+2,
+7431
+],
+"CWC": [
+2,
+7431
+],
+"CWC_FLAGS": [
+2,
+14549
+],
+"DVI": [
+2,
+28588
+],
+"EVI": [
+2,
+28588
+],
+"EVI2": [
+2,
+28588
+],
+"GCI": [
+2,
+28588
+],
+"GLI": [
+2,
+28588
+],
+"GNDVI": [
+2,
+28588
+],
+"GVMI": [
+2,
+7431
+],
+"MNDWI": [
+2,
+7431
+],
+"MSAVI2": [
+2,
+28588
+],
+"MSI": [
+2,
+7431
+],
+"MTCI": [
+2,
+7430
+],
+"NBR": [
+2,
+7431
+],
+"NBR2": [
+2,
+7431
+],
+"NDBI": [
+2,
+7431
+],
+"NDMI": [
+2,
+7431
+],
+"NDRE": [
+2,
+7431
+],
+"NDSI_SNOW": [
+2,
+7431
+],
+"NDVI": [
+2,
+28588
+],
+"NDWI": [
+2,
+28588
+],
+"NGRDI": [
+2,
+28588
+],
+"NMDI": [
+2,
+7431
+],
+"OSAVI": [
+2,
+28588
+],
+"PSRI": [
+2,
+7431
+],
+"RDVI": [
+2,
+28588
+],
+"SAVI": [
+2,
+28588
+],
+"SCL": [
+2,
+14549
+],
+"SIPI": [
+2,
+28588
+],
+"SR": [
+2,
+28588
+],
+"VARI": [
+2,
+28588
+]
+},
+"products": [
+"S2B_MSIL2A_20220320T154549_N0510_R111_T17PPK_20240601T051758.SAFE",
+"S2B_MSIL2A_20220320T154549_N0510_R111_T17PPL_20240601T051758.SAFE"
+]
+}
