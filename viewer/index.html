@@ -1,6 +1,39 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeltaX | Resultados por parcela</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>body{font:15px system-ui;margin:0;color:#16392d;background:#f4f7f3}main{max-width:1200px;margin:auto;padding:18px}header{background:#12382c;color:white;padding:16px}a{color:inherit}section{background:white;border:1px solid #dce4dc;border-radius:10px;padding:14px;margin:12px 0}#map{height:460px}input,select,button{font:inherit;padding:7px;max-width:100%}label{display:block;margin:9px 0}small{color:#52685d}table{border-collapse:collapse;width:100%}th,td{padding:7px;border-bottom:1px solid #ddd;text-align:left}th{background:#eef3ed}.scroll{overflow:auto;max-height:440px}.warning{background:#faf5e6;padding:10px}.legend{display:flex;gap:16px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;background:var(--c)}@media(max-width:600px){#map{height:350px}}</style></head>
+<style>body{font:15px system-ui;margin:0;color:#16392d;background:#f4f7f3}main{max-width:1200px;margin:auto;padding:18px}header{background:#12382c;color:white;padding:16px}a{color:inherit}section{background:white;border:1px solid #dce4dc;border-radius:10px;padding:14px;margin:12px 0}#map{height:460px}input,select,button{font:inherit;padding:7px;max-width:100%}label{display:block;margin:9px 0}small{color:#52685d}table{border-collapse:collapse;width:100%}th,td{padding:7px;border-bottom:1px solid #ddd;text-align:left}th{background:#eef3ed}.scroll{overflow:auto;max-height:440px}.warning{background:#faf5e6;padding:10px}.legend{display:flex;gap:16px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;background:var(--c)}@media(max-width:600px){#map{height:350px}}</style>
+<style id="deltax-territorial-ui-v1">
+@media screen{
+
+/* DeltaX Territorial UI v1 — presentation only, no data or model changes. */
+:root{--dx-focus:#e0b64d;--dx-radius:16px}
+button:not(:disabled),a,input,select,textarea{transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--dx-focus);outline-offset:3px}
+button:disabled{cursor:not-allowed}
+button:not(:disabled):active{filter:brightness(.96)}
+table,.value,.metric strong,.metric b,#tiles strong,.answer{font-variant-numeric:tabular-nums}
+button:not(:disabled):hover{border-color:var(--dx-focus)}
+progress{accent-color:var(--dx-focus)}
+@media(prefers-reduced-motion:reduce){button,a,input,select,textarea{transition:none!important}}
+
+:root{--dx-focus:#9b7227;--dx-soft:#e6eee7}
+body{background:radial-gradient(ellipse at 75% 0,#ddebe3,transparent 48%),#f3f6ef}
+body>header{background:linear-gradient(110deg,#12382c,#215647);box-shadow:0 3px 18px #143e2922}
+main>section,.panel,.metric,.cards>div{border-radius:var(--dx-radius);box-shadow:0 7px 24px #24493810;border-color:#d5e1d8}
+main>section:focus-within,.panel:focus-within{border-color:#a7c2af}
+h1{letter-spacing:-.035em}
+h2{letter-spacing:-.02em}
+.metric{background:linear-gradient(145deg,#fff,#f4f8f2)}
+.metric strong,.cards strong{letter-spacing:-.04em}
+#map,.chart{border-radius:12px;overflow:hidden}
+button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{border-radius:10px}
+button.primary,#compare,#translate{background:#1d5945;color:#fff;border-color:#1d5945}
+tbody tr:hover{background:#eef5ee}
+tr.selected td{background:#e1eddf}
+@media(prefers-reduced-motion:no-preference){main>section,.metric{animation:dx-surface-enter .42s ease-out both}@keyframes dx-surface-enter{from{opacity:.18}to{opacity:1}}}
+main{max-width:1480px}.warning{border-left:4px solid #c29a48;border-radius:9px}#map{height:clamp(380px,57vh,650px);margin:12px 0;border:1px solid #c7dacb}#detail,#carbonSummary{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#detail{border-left:3px solid #3b8062;padding:10px 12px;background:#eef5ed;border-radius:0 10px 10px 0}.legend{font-size:12px;gap:10px}.legend span{display:flex;align-items:center}.legend span:before{border-radius:4px;flex:none}#enroll{background:#1d5945;color:white;border:1px solid #1d5945}@media(min-width:1060px){main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}main>h1,main>.warning,main>section:nth-of-type(6){grid-column:1/-1;margin:0}main>section{margin:0}main>section:nth-of-type(3){grid-column:1;grid-row:4 / span 2;align-self:stretch}main>section:nth-of-type(4),main>section:nth-of-type(5){grid-column:2}main>section:nth-of-type(4){grid-row:4}main>section:nth-of-type(5){grid-row:5}main>section:nth-of-type(6){grid-row:6}}@media(max-width:600px){#map{height:350px}main{padding:12px}}
+}
+</style>
+</head>
 <body><header><b>DeltaX MRV · Resultados por parcela</b> · <a href="../index.html">Inicio</a></header><main>
 <h1>Monitoreo de parcelas</h1><p class="warning">Los polígonos FTW son candidatos agrícolas, no propiedad ni inscripción acreditada. Los valores espectrales solo se presentan como aceptados cuando pasan el control de calidad preliminar. No constituyen créditos de carbono.</p>
 <section><h2>1. Ubicación y selección</h2><label>Territorio del maestro <select id="territory" disabled><option>Cargando maestro…</option></select></label><details><summary>Buscar alrededor de otro punto</summary><label>Latitud <input id="lat" type="number" step="any"></label><label>Longitud <input id="lon" type="number" step="any"></label><label>Radio (km) <input id="radius" type="number" min="1" max="50" value="30"></label><button id="nearby">Buscar parcelas</button> <button id="pickPoint">Elegir punto en mapa</button></details><p id="discoveryStatus" role="status"></p><button id="all">Marcar todas</button> <button id="clear">Desmarcar todas</button> <button id="enroll">Registrar seleccionadas para monitoreo</button><p id="selectionStatus"></p></section><section><h2>Datos de ejecución</h2><p>Las parcelas se leen del maestro. Los indicadores son la media del último mes completo de la serie Sentinel-2 publicada para el territorio; una parcela sin observación aceptada figura sin medición. La importación local es opcional para otros análisis.</p><details><summary>Importar archivos externos (opcional)</summary>
