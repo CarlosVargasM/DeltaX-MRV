@@ -4,17 +4,17 @@ const $=id=>document.getElementById(id),f=(x,d=4)=>Number.isFinite(x)?x.toLocale
 const colors={pass:'#278450',mixed:'#e3a346',missing:'#777f88'},charts={},cache=new Map();
 let master,esa=null,archive=null,id='',indicator='NDVI',map,layer=null,request=0;
 function el(tag,text){const a=document.createElement(tag);if(text!==undefined)a.textContent=text;return a}
-function chart(name,labels,series,axes){charts[name]?.setOption({animation:false,textStyle:{color:'#bbcad6',fontSize:10},legend:{textStyle:{color:'#bbcad6',fontSize:9}},tooltip:{trigger:'axis'},grid:{left:58,right:48,top:30,bottom:28},xAxis:{type:'category',data:labels},yAxis:axes,series},true)}
+function chart(name,labels,series,axes){charts[name]?.setOption({animation:false,textStyle:{color:'#585852',fontSize:10},legend:{textStyle:{color:'#585852',fontSize:9}},tooltip:{trigger:'axis'},grid:{left:58,right:48,top:30,bottom:28},xAxis:{type:'category',data:labels},yAxis:axes,series},true)}
 for(const k of indicators){const b=el('button',k);b.dataset.key=k;b.onclick=()=>{indicator=k;render(false)};$('indicators').append(b)}
 
 function trend(data){
-  chart('trend',data.map(r=>r.month),[{name:indicator+' (mes completo)',type:'line',connectNulls:false,showSymbol:false,data:data.map(r=>r.status==='complete'?r.mean:null)},{name:'Cobertura área %',type:'bar',yAxisIndex:1,data:data.map(r=>({value:r.coverage===null?null:100*r.coverage,itemStyle:{color:r.status==='complete'?'#456e83':'#e7a85d'}}))}],[{type:'value',name:indicator,scale:true},{type:'value',name:'%',min:0,max:100}]);
+  chart('trend',data.map(r=>r.month),[{name:indicator+' (mes completo)',type:'line',connectNulls:false,showSymbol:false,data:data.map(r=>r.status==='complete'?r.mean:null)},{name:'Cobertura área %',type:'bar',yAxisIndex:1,data:data.map(r=>({value:r.coverage===null?null:100*r.coverage,itemStyle:{color:r.status==='complete'?'#669DC6':'#F8CB5B'}}))}],[{type:'value',name:indicator,scale:true},{type:'value',name:'%',min:0,max:100}]);
   const missing=data.filter(r=>r.status!=='complete').length;
   $('focus').textContent=data.length?'Meses incompletos: '+missing+'. Su media se omite; no se imputan valores.':'La serie mensual de este territorio aún no está calculada con la geometría vigente.';
 }
 function biomass(){
   const t=esa?.territories?.[id],rows=(t?.years??[]).filter(r=>r.status==='calculated'),c=t?.change;
-  chart('carbon',rows.map(r=>String(r.year)),[{name:'CO₂ almacenado estimado t',type:'bar',data:rows.map(r=>r.co2_t),itemStyle:{color:'#55bfa6'}}],{type:'value',name:'t CO₂'});
+  chart('carbon',rows.map(r=>String(r.year)),[{name:'CO₂ almacenado estimado t',type:'bar',data:rows.map(r=>r.co2_t),itemStyle:{color:'#6F8F5E'}}],{type:'value',name:'t CO₂'});
   $('carbonNote').textContent=rows.length?'Mapa ESA de ~100 m, estimación y no medición. '+rows.at(-1).year+': '+f(rows.at(-1).biomass_t_ha,1)+' ± '+f(rows.at(-1).biomass_sd_t_ha,1)+' t/ha de biomasa leñosa aérea.'+(c?' Cambio '+c.from+'–'+c.to+': '+f(c.biomass_t_ha,1)+' t/ha, '+(c.distinguishable?'mayor':'menor')+' que la incertidumbre del mapa.':'')+' Existencias almacenadas, no captura anual.':'Sin estimación publicada.';
 }
 function cells(fit){
