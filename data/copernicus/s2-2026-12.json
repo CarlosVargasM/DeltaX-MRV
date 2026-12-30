@@ -1,53 +1,19 @@
 {
 "partition": "s2-2026-12",
 "release": "mrv-copernicus-integral",
-"asset": "s2-2026-12.4faf9c5a79bc",
-"sha256": "4faf9c5a79bc4b5b9928881af0d272255775c87c1ff54ea3634e27ae56c22819",
-"bytes": 304311560,
-"updated": "2026-12-27T23:59:03.635018+00:00",
+"asset": "s2-2026-12.0b57ba8dfff4",
+"sha256": "0b57ba8dfff4f3ac1aa0514fb67ebf6f87d356e2289171c32f4183a2d935e572",
+"bytes": 308763064,
+"updated": "2026-12-30T02:22:41.837733+00:00",
 "geometry_hash": "4a55a14fc8eab0f4ace31c15ac2f068ba54eddf85e1b73cc88580d013e973141",
 "registry": [
-"ARVI:deltax-spectral-catalog-v1",
-"AWEINSH:deltax-spectral-catalog-v1",
-"AWEISH:deltax-spectral-catalog-v1",
-"BNDVI:deltax-spectral-catalog-v1",
-"BSI:deltax-spectral-catalog-v1",
 "CCC:SL2P-SNAP-3.0",
-"CIRE:deltax-spectral-catalog-v1",
-"CWC:SL2P-SNAP-3.0",
-"DVI:deltax-spectral-catalog-v1",
-"EVI2:deltax-spectral-catalog-v1",
-"EVI:deltax-spectral-catalog-v1",
-"GCI:deltax-spectral-catalog-v1",
-"GLI:deltax-spectral-catalog-v1",
-"GNDVI:deltax-spectral-catalog-v1",
-"GVMI:deltax-spectral-catalog-v1",
-"MNDWI:deltax-spectral-catalog-v1",
-"MSAVI2:deltax-spectral-catalog-v1",
-"MSI:deltax-spectral-catalog-v1",
-"MTCI:deltax-spectral-catalog-v1",
-"NBR2:deltax-spectral-catalog-v1",
-"NBR:deltax-spectral-catalog-v1",
-"NDBI:deltax-spectral-catalog-v1",
-"NDMI:deltax-spectral-catalog-v1",
-"NDRE:deltax-spectral-catalog-v1",
-"NDSI_SNOW:deltax-spectral-catalog-v1",
-"NDVI:deltax-spectral-catalog-v1",
-"NDWI:deltax-spectral-catalog-v1",
-"NGRDI:deltax-spectral-catalog-v1",
-"NMDI:deltax-spectral-catalog-v1",
-"OSAVI:deltax-spectral-catalog-v1",
-"PSRI:deltax-spectral-catalog-v1",
-"RDVI:deltax-spectral-catalog-v1",
-"SAVI:deltax-spectral-catalog-v1",
-"SIPI:deltax-spectral-catalog-v1",
-"SR:deltax-spectral-catalog-v1",
-"VARI:deltax-spectral-catalog-v1"
+"CWC:SL2P-SNAP-3.0"
 ],
-"observations": 3079,
-"valid_values": 116886144,
+"observations": 3155,
+"valid_values": 120274709,
 "first": "2026-12-01",
-"last": "2026-12-26",
+"last": "2026-12-29",
 "territories": [
 "PA-ANCON-01",
 "PA-BIOMUSEO-01",
@@ -92,44 +58,44 @@
 1025452
 ],
 "B02": [
-112,
-5484162
+120,
+6015640
 ],
 "B03": [
-112,
-5484182
+120,
+6015660
 ],
 "B04": [
-112,
-5484182
+120,
+6015660
 ],
 "B05": [
-56,
-1215743
+60,
+1330644
 ],
 "B06": [
-56,
-1215743
+60,
+1330644
 ],
 "B07": [
-56,
-1215743
+60,
+1330644
 ],
 "B08": [
-112,
-5484182
+120,
+6015660
 ],
 "B11": [
-56,
-1215743
+60,
+1330644
 ],
 "B12": [
-56,
-1215743
+60,
+1330644
 ],
 "B8A": [
-56,
-1215743
+60,
+1330644
 ],
 "BNDVI": [
 59,
@@ -140,24 +106,24 @@
 1025383
 ],
 "CCC": [
-59,
-1025949
+63,
+1140221
 ],
 "CCC_FLAGS": [
-56,
-1572757
+60,
+1687658
 ],
 "CIRE": [
 59,
 1025959
 ],
 "CWC": [
-59,
-1025949
+63,
+1140221
 ],
 "CWC_FLAGS": [
-56,
-1572757
+60,
+1687658
 ],
 "DVI": [
 59,
@@ -260,8 +226,8 @@
 3601402
 ],
 "SCL": [
-59,
-1230475
+63,
+1345376
 ],
 "SIPI": [
 59,
@@ -318,6 +284,8 @@
 "S2B_MSIL2A_20261226T161709_N0513_R140_T16PCV_20261226T181846.SAFE",
 "S2B_MSIL2A_20261226T161709_N0513_R140_T16PDA_20261226T181846.SAFE",
 "S2B_MSIL2A_20261226T161709_N0513_R140_T16PDV_20261226T181846.SAFE",
+"S2B_MSIL2A_20261229T162709_N0513_R040_T15PZR_20261229T195345.SAFE",
+"S2B_MSIL2A_20261229T162709_N0513_R040_T16PBA_20261229T195345.SAFE",
 "S2C_MSIL2A_20261201T161631_N0513_R140_T16PBA_20261201T190014.SAFE",
 "S2C_MSIL2A_20261201T161631_N0513_R140_T16PCA_20261201T190014.SAFE",
 "S2C_MSIL2A_20261201T161631_N0513_R140_T16PCV_20261201T190014.SAFE",
@@ -343,6 +311,8 @@
 "S2C_MSIL2A_20261221T161701_N0513_R140_T16PDA_20261221T184726.SAFE",
 "S2C_MSIL2A_20261221T161701_N0513_R140_T16PDV_20261221T184726.SAFE",
 "S2C_MSIL2A_20261224T162711_N0513_R040_T15PZR_20261224T192226.SAFE",
-"S2C_MSIL2A_20261224T162711_N0513_R040_T16PBA_20261224T192226.SAFE"
+"S2C_MSIL2A_20261224T162711_N0513_R040_T16PBA_20261224T192226.SAFE",
+"S2C_MSIL2A_20261229T154551_N0513_R111_T17PPK_20261229T182552.SAFE",
+"S2C_MSIL2A_20261229T154551_N0513_R111_T17PPL_20261229T182552.SAFE"
 ]
 }
