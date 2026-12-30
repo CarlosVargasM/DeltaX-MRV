@@ -17,6 +17,164 @@
 @media(min-width:1121px) and (max-height:1100px){
 .topbar{height:70px}.workspace{padding-top:18px;padding-bottom:15px}.page-head{margin-bottom:14px}.top-metrics{margin-bottom:12px}.metric{min-height:100px;padding:11px 15px}.map-canvas{height:237px}.map-list{max-height:66px}.forecast-card{min-height:380px}.bottom-grid .card{min-height:144px}.bottom-grid{margin-top:12px}.card-title{margin-bottom:10px}.detail-top .map-canvas{height:258px}.chart{height:145px}.detail-grid{margin-top:12px}}
 .detail-map-footer{flex-wrap:wrap}.environment-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}.environment-table th{color:var(--muted);text-align:left;font-size:11px;font-weight:400;padding:7px 0}.environment-table td{border-top:1px solid var(--line);padding:10px 0}.environment-table tr[data-territory]{cursor:pointer}.environment-table tr[data-territory]:hover{background:var(--sage)}.environment-table td:nth-child(n+2){text-align:right;font-weight:700}.environment-table th:nth-child(n+2){text-align:right}.map-focus-controls{display:flex;gap:5px;align-items:center}
+/* DeltaX Innovatech · v1.1 approved identity. Palette roles, not alternative colours. */
+:root{--shadow:0 7px 22px rgba(1,27,23,.075);--focus-ring:0 0 0 3px var(--sand)}
+body{background:var(--sage);font-size:15px;color:var(--ink)}
+.topbar{background:var(--ink);color:var(--paper);border-bottom:3px solid var(--ochre);box-shadow:0 3px 16px rgba(1,27,23,.12)}
+.brand{gap:13px}
+.brand img{width:105px;height:56px;object-fit:contain;border-radius:11px;background:var(--paper);padding:2px 5px}
+.brand small{color:var(--sage);font-size:12px}
+.brand b{color:var(--paper);font-size:14px;font-family:Montserrat,Arial,sans-serif}
+.brand-divider{background:rgba(220,230,219,.38)}
+.nav{background:rgba(220,230,219,.09);border:1px solid rgba(220,230,219,.24);border-radius:14px;padding:4px}
+.nav button{font-size:13px;color:var(--paper);padding:10px 14px;min-height:40px}
+.nav button:hover{color:var(--ink);background:var(--sage)}
+.nav button.active{background:var(--paper)!important;border-color:var(--ochre);color:var(--ink);box-shadow:inset 0 -3px 0 var(--ochre)}
+.tools button{min-height:40px;font-size:12px;background:transparent;border-color:rgba(220,230,219,.55);color:var(--paper)}
+.tools button:hover{color:var(--ink);background:var(--sage)}
+.tools .primary{background:var(--sand);color:var(--gold);border-color:var(--sand)}
+.tools .primary:hover{background:var(--paper);color:var(--ink)}
+.topbar button:focus-visible{outline-color:var(--sand)}
+.workspace{padding-top:24px}
+.page-head{margin-bottom:20px}
+.page-head h1{font-size:clamp(26px,2.5vw,39px);color:var(--ink)}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1px}
+.page-head p{font-size:14px;color:var(--ink)}
+.context label{font-size:13px;color:var(--ink)}
+.context select,.context button{background:var(--paper);min-height:40px}
+.top-metrics{gap:14px;margin-bottom:16px}
+.metric{background:var(--paper);border-color:var(--line);box-shadow:var(--shadow);padding:15px 17px;min-height:112px}
+.metric .label{font-size:13px;font-weight:700;color:var(--muted)}
+.metric .value{color:var(--ink);font-size:clamp(25px,2.7vw,38px)}
+.metric .hint{font-size:12px;line-height:1.36}
+.metric.accent{background:var(--green);border-color:var(--green);box-shadow:var(--shadow)}
+.metric.accent :is(.value,.label,.hint,.value small){color:var(--white)}
+.metric:not(.accent):nth-child(2){background:var(--sand);border-color:var(--line)}
+.metric:not(.accent):nth-child(2) .value{color:var(--gold)}
+.card{background:var(--white);border-color:var(--line);box-shadow:var(--shadow);padding:17px 18px}
+.card .card-title h2{font-size:18px;color:var(--ink);line-height:1.24}
+.card-title p,.note{font-size:12px;line-height:1.43}
+.status{font-size:11px;background:var(--sage);color:var(--ink);padding:5px 9px;font-weight:700;white-space:normal;max-width:170px;text-align:center}
+.status.warn{background:var(--sand);color:var(--gold)}
+.status.missing{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.status.bad{background:#F8E3E1;color:var(--critical)}
+.grid-main{grid-template-columns:minmax(0,1.31fr) minmax(0,1fr);gap:16px}
+.map-card{padding:0;background:var(--white);border-color:var(--line)}
+.map-card .card-title{padding:16px 18px 0}
+.map-wrap,.map-canvas{background:var(--paper)}
+.map-wrap{margin:0 12px;border:1px solid var(--line);border-radius:13px}
+.map-canvas{height:320px}
+.map-label,.map-legend{background:var(--paper);border:1px solid var(--line);color:var(--ink);font-size:11px;box-shadow:0 2px 8px rgba(1,27,23,.065)}
+.map-label{max-width:58%;text-align:right}
+.map-toolbar{padding:10px 13px;border-top:none;gap:7px}
+.map-toolbar input,.map-toolbar select{font-size:13px;min-height:38px}
+.map-toolbar button{color:var(--green);font-size:13px;min-height:38px}
+.map-list{border-color:var(--line);padding:5px 12px 8px}
+.territory-row{font-size:12px;border-bottom-color:var(--line);padding:8px}
+.territory-row.selected{background:var(--sand);color:var(--gold);box-shadow:inset 3px 0 var(--ochre)}
+.territory-row:hover{background:var(--sage)}
+.forecast-card{background:var(--cream);border-color:var(--line);border-top:5px solid var(--ochre);position:relative;padding-top:13px}
+.forecast-card .card-title h2{color:var(--ink);font-size:21px}
+.forecast-card .card-title p{font-size:12px;line-height:1.4}
+.forecast-label,.controls label{font-size:12px;color:var(--muted);font-weight:700}
+.controls input,.controls select{font-size:13px;min-height:39px;color:var(--ink)}
+.forecast-hero{margin:12px 0 10px;padding:13px 14px;background:var(--sand);border-radius:12px;border-left:4px solid var(--ochre)}
+.forecast-hero .big{color:var(--gold);font-size:clamp(28px,3.45vw,50px);letter-spacing:-1.5px}
+.forecast-hero .big small,.forecast-hero .side{color:var(--gold)}
+.forecast-hero .side{font-size:12px;line-height:1.35}
+.forecast-hero .forecast-label{color:var(--gold)}
+.forecast-card:not(#forecast){border-top-color:var(--green)}
+.forecast-card:not(#forecast) .forecast-hero{background:var(--sage);border-left-color:var(--green)}
+.forecast-card:not(#forecast) .forecast-hero :is(.big,.side,.forecast-label){color:var(--ink)}
+.bar-row{font-size:12px;margin-bottom:9px;grid-template-columns:minmax(95px,31%) minmax(25px,1fr) 72px}
+.bar-track{height:15px;background:var(--sage)}
+.bar-fill{background:var(--green)}
+.bar-fill.alt{background:var(--ochre)}
+.boundary{border-top-color:var(--line);padding-top:12px;margin-top:12px}
+.estimate,.estimate b{color:var(--gold)}
+.bottom-grid .card,.detail-grid .card{border-top:3px solid var(--line)}
+.bottom-grid .card:first-child,.detail-grid .card:first-child{border-top-color:var(--green)}
+.bottom-grid .card:nth-child(2),.detail-grid .card:nth-child(2){border-top-color:var(--leaf)}
+.bottom-grid .card:nth-child(3),.detail-grid .card:nth-child(3){border-top-color:var(--ochre)}
+.bottom-grid .number,.kpi-mini .number{color:var(--ink)}
+.inline-data .label,.kpi-mini .label{font-size:12px}
+.detail-top{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:16px}
+.detail-top .map-canvas{height:330px}
+.detail-map-footer{font-size:12px;color:var(--muted);padding:13px}
+.empty{background:var(--paper);color:var(--ink);font-size:13px;border-color:var(--line)}
+.tabset button{font-size:12px;min-height:30px}
+.tabset button.active{background:var(--green)!important;color:var(--white);border-color:var(--green)}
+.source-foot{font-size:12px;color:var(--ink)}
+.source-foot b,.source-foot .textlink{color:var(--ink)}
+.links button,.textlink{font-size:12px;color:var(--green)}
+.passport-hero{background:var(--green);color:var(--white);border-color:var(--green);box-shadow:var(--shadow);padding:20px 23px}
+.passport-hero :is(.eyebrow,p){color:var(--white)}
+.passport-hero .eyebrow{letter-spacing:.7px}
+.passport-hero .status.warn{background:var(--sand);color:var(--gold)}
+.passport-hero h2{font-size:25px}
+.passport-grid{gap:16px}
+.passport-grid .card:nth-child(2){background:var(--cream);border-top:5px solid var(--ochre);padding-top:13px}
+.passport-grid .card:nth-child(1){border-top:5px solid var(--green);padding-top:13px}
+.evidence-row{font-size:13px;border-bottom-color:var(--line)}
+.evidence-row b{font-size:13px}
+.evidence-row span:nth-child(2){color:var(--ink)}
+.evidence-row .status{font-size:11px}
+.passport-actions button{min-height:42px}
+.drawer{background:var(--paper)}
+.module-card{background:var(--white)}
+.module-card p{font-size:13px}
+.motion-cover{background:var(--sage)}
+.motion-cover.black{background:#000}
+.rehearsal .progress div{background:var(--ochre)}
+@media(min-width:1121px) and (max-height:1100px){
+ .topbar{height:72px}.workspace{padding-top:19px}.page-head{margin-bottom:15px}
+ .metric{padding:12px 16px;min-height:104px}.top-metrics{margin-bottom:13px}
+ .map-canvas{height:258px}.detail-top .map-canvas{height:280px}
+ .forecast-card{min-height:380px}.bottom-grid .card{min-height:150px}
+ .forecast-hero{margin:9px 0 8px;padding:11px 12px}
+}
+@media(max-width:1120px){
+ .nav button{padding:9px 10px;font-size:12px}
+ .grid-main,.detail-top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ .metric .value{font-size:27px}
+ .forecast-hero .big{font-size:35px}
+}
+@media(max-width:780px){
+ .topbar{padding:8px 12px 10px;position:relative;gap:7px;min-height:0}
+ .brand img{width:87px;height:48px}
+ .tools button{font-size:11px;padding:8px;min-height:40px}
+ .nav{gap:2px;padding:3px;overflow:visible}
+ .nav button{font-size:11px;white-space:normal;line-height:1.22;min-height:44px;padding:6px 7px}
+ .workspace{padding:16px 12px 24px}
+ .page-head h1{font-size:26px}
+ .page-head p{font-size:14px}
+ .top-metrics{gap:9px;margin-bottom:12px}
+ .metric{padding:12px;min-height:108px}.metric .value{font-size:clamp(23px,6.5vw,29px)}
+ .metric .hint{font-size:11px}.metric .label{font-size:12px}
+ .grid-main,.detail-top,.passport-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .map-canvas,.detail-top .map-canvas{height:290px}
+ .map-wrap{margin:0 8px}
+ .card-title{gap:6px}.card .card-title h2{font-size:17px}.forecast-card .card-title h2{font-size:20px}
+ .map-card .card-title{padding:13px 13px 0}
+ .map-toolbar input,.map-toolbar select,.map-toolbar button,.controls input,.controls select,.context select,.context button{min-height:44px}
+ .forecast-card{padding:13px 15px}
+ .forecast-hero .big{font-size:36px}
+ .map-legend,.map-label{font-size:10px;max-width:74%}
+ .passport-hero{padding:16px}.passport-hero h2{font-size:22px}
+ .evidence-row{font-size:13px}.evidence-row .status{max-width:145px}
+}
+@media(max-width:360px){.brand img{width:73px;height:43px}.tools button{font-size:10px;padding:6px}.metric .value{font-size:23px}.metric .value small{font-size:13px}.map-legend{max-width:68%}}
+@media print{body{background:white}.passport-hero{background:var(--sage);color:var(--ink);box-shadow:none}.passport-hero :is(.eyebrow,p){color:var(--ink)}}
+
+
+/* Keep geographic titles and actual data points unobstructed. */
+.map-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.map-canvas{grid-column:1/-1}
+.map-legend,.map-label{position:static;box-shadow:none;border:0;border-radius:0;background:var(--paper);max-width:none;padding:7px 9px;font-size:11px;line-height:1.35}
+.map-legend{justify-self:start}.map-label{justify-self:end;white-space:nowrap}
+@media(min-width:1121px) and (max-height:1100px){.map-canvas{height:238px}.detail-top .map-canvas{height:260px}}
+@media(max-width:480px){.map-wrap{grid-template-columns:minmax(0,1fr)}.map-label{justify-self:start;color:var(--muted);padding-top:0;white-space:normal}.map-legend{max-width:100%;padding-bottom:4px}.map-canvas{height:270px}}
+
 </style>
 </head>
 <body>
@@ -163,10 +321,10 @@ function initCanvas(c){
  if(!c)return null;let w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return null;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const ctx=c.getContext("2d");ctx.scale(dpr,dpr);return {ctx,w,h};
 }
 function drawMap(){
- let c=$("map"),o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;MAP_HITS.length=0;ctx.fillStyle="#e5eee1";ctx.fillRect(0,0,w,h);
- const grid=(box)=>{ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();ctx.lineWidth=1;ctx.strokeStyle="#c6d7c7";for(let x=box.x+12;x<box.x+box.w;x+=40){ctx.beginPath();ctx.moveTo(x,box.y);ctx.lineTo(x,box.y+box.h);ctx.stroke()}for(let y=box.y+12;y<box.y+box.h;y+=40){ctx.beginPath();ctx.moveTo(box.x,y);ctx.lineTo(box.x+box.w,y);ctx.stroke()}ctx.restore();}
+ let c=$("map"),o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;MAP_HITS.length=0;ctx.fillStyle="#F8F5EA";ctx.fillRect(0,0,w,h);
+ const grid=(box)=>{ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();ctx.lineWidth=1;ctx.strokeStyle="#CDD6C8";for(let x=box.x+12;x<box.x+box.w;x+=40){ctx.beginPath();ctx.moveTo(x,box.y);ctx.lineTo(x,box.y+box.h);ctx.stroke()}for(let y=box.y+12;y<box.y+box.h;y+=40){ctx.beginPath();ctx.moveTo(box.x,y);ctx.lineTo(box.x+box.w,y);ctx.stroke()}ctx.restore();}
  if(level==="global"){
-   let v=visible();if(!v.length){grid({x:0,y:0,w,h});ctx.textAlign="center";ctx.fillStyle="#315442";ctx.font="700 16px Inter";ctx.fillText(L("No hay territorios en el maestro para este país","No master territories for this country"),w/2,h/2);return}
+   let v=visible();if(!v.length){grid({x:0,y:0,w,h});ctx.textAlign="center";ctx.fillStyle="#011B17";ctx.font="700 16px Inter";ctx.fillText(L("No hay territorios en el maestro para este país","No master territories for this country"),w/2,h/2);return}
    let groups=[...new Set(v.map(x=>x.country))], boxes=groups.map((g,i)=>({code:g,x:groups.length===1?0:(i===0?0:Math.round(w*.66)),y:0,w:groups.length===1?w:(i===0?Math.round(w*.66):w-Math.round(w*.66)),h}));
    for(let b of boxes){
     grid(b);
@@ -174,15 +332,15 @@ function drawMap(){
     let minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);let boxW=b.w-68,boxH=h-91, ratio=Math.cos((minY+maxY)/2*Math.PI/180),sp=Math.min(boxW/Math.max(.001,(maxX-minX)*ratio),boxH/Math.max(.001,maxY-minY));
     let centerX=(minX+maxX)/2,centerY=(minY+maxY)/2;
     const project=p=>[b.x+b.w/2+(p[0]-centerX)*ratio*sp,45+boxH/2-(p[1]-centerY)*sp];
-    ctx.fillStyle="#184b39";ctx.font="700 13px Montserrat";ctx.textAlign="left";ctx.fillText(countryLabel(b.code).toUpperCase(),b.x+15,25);
-    ctx.font="11px Inter";ctx.fillStyle="#5c7163";ctx.fillText(items.length+" "+L("territorios","territories"),b.x+15,40);
-    if(groups.length>1&&b.x){ctx.fillStyle="#9db7a1";ctx.fillRect(b.x,0,1,h)}
+    ctx.fillStyle="#011B17";ctx.font="700 13px Montserrat";ctx.textAlign="left";ctx.fillText(countryLabel(b.code).toUpperCase(),b.x+15,25);
+    ctx.font="11px Inter";ctx.fillStyle="#656D67";ctx.fillText(items.length+" "+L("territorios","territories"),b.x+15,40);
+    if(groups.length>1&&b.x){ctx.fillStyle="#CDD6C8";ctx.fillRect(b.x,0,1,h)}
     for(let i=0;i<items.length;i++){
       let x=items[i],p=project(pts[i]),latestData=latest(x.id),sel=x.id===selected,match=search?((x.id+" "+x.name+" "+x.location+" "+x.activity).toLowerCase().includes(search.toLowerCase())):true;
       MAP_HITS.push({id:x.id,x:p[0],y:p[1]});ctx.globalAlpha=match?1:.25;
-      if(sel){ctx.beginPath();ctx.arc(p[0],p[1],14,0,Math.PI*2);ctx.fillStyle="#9b6e1730";ctx.fill();ctx.strokeStyle="#9B6E17";ctx.lineWidth=1.5;ctx.stroke()}
-      ctx.beginPath();ctx.arc(p[0],p[1],sel?7:5.4,0,Math.PI*2);ctx.fillStyle=sel?"#9B6E17":latestData?"#037454":"#77877d";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fff";ctx.stroke();
-      if(sel||b.code==="PA"){let label=sel?x.name:x.name.replace("Parque Natural Metropolitano",L("Parque Metropolitano","Metropolitan Park")).replace("BioMuseo y Parque","BioMuseo");ctx.font=(sel?"700 ":"")+"10px Inter";let tw=ctx.measureText(label).width;let lx=Math.max(b.x+7,Math.min(b.x+b.w-tw-15,p[0]+9)),ly=p[1]-(i%2?9:-15);ctx.fillStyle="#fbf9ef";ctx.fillRect(lx-4,ly-11,tw+8,16);ctx.fillStyle="#123e2d";ctx.fillText(label,lx,ly)}
+      if(sel){ctx.beginPath();ctx.arc(p[0],p[1],16,0,Math.PI*2);ctx.fillStyle="#9B6E1740";ctx.fill();ctx.strokeStyle="#9B6E17";ctx.lineWidth=2;ctx.stroke()}
+      ctx.beginPath();ctx.arc(p[0],p[1],sel?8:6.3,0,Math.PI*2);ctx.fillStyle=sel?"#9B6E17":latestData?"#037454":"#656D67";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fff";ctx.stroke();
+      if(sel||b.code==="PA"){let label=sel?x.name:x.name.replace("Parque Natural Metropolitano",L("Parque Metropolitano","Metropolitan Park")).replace("BioMuseo y Parque","BioMuseo");ctx.font=(sel?"700 ":"")+"10px Inter";let tw=ctx.measureText(label).width;let lx=Math.max(b.x+7,Math.min(b.x+b.w-tw-15,p[0]+9)),ly=p[1]-(i%2?9:-15);ctx.fillStyle="#FDFAF3";ctx.fillRect(lx-4,ly-11,tw+8,16);ctx.fillStyle="#011B17";ctx.fillText(label,lx,ly)}
       ctx.globalAlpha=1;
     }
    }
@@ -195,18 +353,18 @@ function drawMap(){
    }
    let vx=(vbox[2]-vbox[0])*max/25000,vy=(vbox[3]-vbox[1])*max/25000,scale=Math.min((w-74)/(vx*ratio||.001),(h-69)/(vy||.001)),ox=w/2-vx*ratio*scale/2,oy=h/2-vy*scale/2-3;
    const p=(v)=>[ox+(v[0]-vbox[0])/25000*max*ratio*scale,oy+(v[1]-vbox[1])/25000*max*scale];
-   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.shadowColor="#0b3d2718";ctx.shadowBlur=3;ctx.lineWidth=.7;detailHits=[];
+   ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.shadowColor="#011B1718";ctx.shadowBlur=3;ctx.lineWidth=.7;detailHits=[];
    z.rings.forEach((polygon,i)=>{
      let a=polygon[0].map(p), xs=a.map(v=>v[0]),ys=a.map(v=>v[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),cx=(mnx+mxx)/2,cy=(mny+mxy)/2;
      if(mxx<0||mnx>w||mxy<0||mny>h)return;
      detailHits.push({i,x:cx,y:cy});
      if(!focus&&z.count!=null&&Math.max(mxx-mnx,mxy-mny)<7){ctx.beginPath();ctx.arc(cx,cy,2.5,0,Math.PI*2);ctx.fillStyle="#037454";ctx.fill();return}
      ctx.beginPath();for(let ring of polygon){ring.forEach((v,j)=>{let a=p(v);j?ctx.lineTo(...a):ctx.moveTo(...a)});ctx.closePath()}
-     ctx.fillStyle=focus&&mapFocus===i?"#9B6E17":"#3d7959";ctx.fill("evenodd");ctx.strokeStyle=focus&&mapFocus===i?"#79530D":"#fff6dd";ctx.lineWidth=focus&&mapFocus===i?2:0.7;ctx.stroke();
+     ctx.fillStyle=focus&&mapFocus===i?"#9B6E17":"#236E1A";ctx.fill("evenodd");ctx.strokeStyle=focus&&mapFocus===i?"#79530D":"#FDFAF3";ctx.lineWidth=focus&&mapFocus===i?2.2:1;ctx.stroke();
    });ctx.restore();
    ctx.shadowBlur=0;
-   const kmPerPx=111.2/scale;let mark=10**Math.floor(Math.log10(kmPerPx*80));if(mark/kmPerPx<30)mark*=2;let len=mark/kmPerPx;ctx.fillStyle="#fffdf5";ctx.fillRect(w-155,h-44,143,32);ctx.strokeStyle="#315442";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w-145,h-23);ctx.lineTo(w-145+len,h-23);ctx.moveTo(w-145,h-27);ctx.lineTo(w-145,h-19);ctx.moveTo(w-145+len,h-27);ctx.lineTo(w-145+len,h-19);ctx.stroke();ctx.font="10px Inter";ctx.fillStyle="#315442";ctx.textAlign="left";ctx.fillText(mark>=1?fmt(mark,1)+" km":fmt(mark*1000,0)+" m",w-145,h-30);
-   ctx.fillStyle="#184b39";ctx.font="700 13px Montserrat";ctx.fillText(byId(selected).id,14,24);ctx.font="11px Inter";ctx.fillText(z.count!=null?(focus?L("Parcela candidata seleccionada","Selected candidate parcel"):fmt(z.count)+" "+L("parcelas candidatas · puntos de referencia","candidate parcels · reference points")):L("Sitio de monitoreo","Monitoring site"),14,39);
+   const kmPerPx=111.2/scale;let mark=10**Math.floor(Math.log10(kmPerPx*80));if(mark/kmPerPx<30)mark*=2;let len=mark/kmPerPx;ctx.fillStyle="#FDFAF3";ctx.fillRect(w-155,h-44,143,32);ctx.strokeStyle="#011B17";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w-145,h-23);ctx.lineTo(w-145+len,h-23);ctx.moveTo(w-145,h-27);ctx.lineTo(w-145,h-19);ctx.moveTo(w-145+len,h-27);ctx.lineTo(w-145+len,h-19);ctx.stroke();ctx.font="10px Inter";ctx.fillStyle="#011B17";ctx.textAlign="left";ctx.fillText(mark>=1?fmt(mark,1)+" km":fmt(mark*1000,0)+" m",w-145,h-30);
+   ctx.fillStyle="#011B17";ctx.font="700 13px Montserrat";ctx.fillText(byId(selected).id,14,24);ctx.font="11px Inter";ctx.fillText(z.count!=null?(focus?L("Parcela candidata seleccionada","Selected candidate parcel"):fmt(z.count)+" "+L("parcelas candidatas · puntos de referencia","candidate parcels · reference points")):L("Sitio de monitoreo","Monitoring site"),14,39);
    ctx.textAlign="center";ctx.font="700 12px Inter";ctx.fillText("N",w-25,58);ctx.beginPath();ctx.moveTo(w-25,63);ctx.lineTo(w-31,76);ctx.lineTo(w-25,72);ctx.lineTo(w-19,76);ctx.closePath();ctx.fill();
  }
 }
@@ -214,7 +372,7 @@ function chartDraw(c,rows,kind,mini=false){
  let o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;let vals=rows.map(r=>r.status==="calculated"?(kind==="co2"?r.co2:r.ndvi):null);let v=vals.filter(x=>x!=null&&Number.isFinite(x));if(!v.length){ctx.font="12px Inter";ctx.fillStyle="#656D67";ctx.fillText(L("Sin observaciones","No observations"),10,h/2);return}
  let pad=mini?{x:0,y:1,b:2,r:0}:{x:kind==="co2"?54:38,y:14,b:28,r:9}, ymin=kind==="co2"?0:Math.min(0,...v),ymax=kind==="co2"?Math.max(1,...v)*1.08:1;
  const xp=i=>pad.x+i*(w-pad.x-pad.r)/Math.max(1,rows.length-1),yp=n=>h-pad.b-(n-ymin)/(ymax-ymin)*(h-pad.b-pad.y);
- if(!mini){ctx.font="10px Inter";ctx.fillStyle="#656D67";ctx.strokeStyle="#e0e7dc";ctx.lineWidth=1;ctx.textAlign="right";for(let j=0;j<4;j++){let a=ymin+j/3*(ymax-ymin),y=yp(a);ctx.beginPath();ctx.moveTo(pad.x,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(fmt(a,kind==="co2"?0:2),pad.x-5,y+3)}ctx.textAlign="center";[0,Math.floor((rows.length-1)/2),rows.length-1].forEach(i=>{ctx.textAlign=i===0?"left":i===rows.length-1?"right":"center";ctx.fillText(rows[i].month,xp(i),h-7)})}
+ if(!mini){ctx.font="10px Inter";ctx.fillStyle="#656D67";ctx.strokeStyle="#CDD6C8";ctx.lineWidth=1;ctx.textAlign="right";for(let j=0;j<4;j++){let a=ymin+j/3*(ymax-ymin),y=yp(a);ctx.beginPath();ctx.moveTo(pad.x,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText(fmt(a,kind==="co2"?0:2),pad.x-5,y+3)}ctx.textAlign="center";[0,Math.floor((rows.length-1)/2),rows.length-1].forEach(i=>{ctx.textAlign=i===0?"left":i===rows.length-1?"right":"center";ctx.fillText(rows[i].month,xp(i),h-7)})}
  ctx.lineWidth=mini?2:2.4;ctx.strokeStyle=kind==="co2"?"#9B6E17":"#037454";ctx.lineJoin="round";ctx.lineCap="round";let active=false;ctx.beginPath();for(let i=0;i<vals.length;i++){if(vals[i]==null){active=false;continue}let x=xp(i),y=yp(vals[i]);if(!active){ctx.moveTo(x,y);active=true}else ctx.lineTo(x,y)}ctx.stroke();
  if(!mini){let i=vals.length-1;while(i>=0&&vals[i]==null)i--;if(i>=0){ctx.beginPath();ctx.arc(xp(i),yp(vals[i]),4.5,0,Math.PI*2);ctx.fillStyle=ctx.strokeStyle;ctx.fill()}
  c.onmousemove=e=>{let rect=c.getBoundingClientRect(),i=Math.max(0,Math.min(rows.length-1,Math.round((e.clientX-rect.left-pad.x)/(w-pad.x-pad.r)*(rows.length-1)))),t=$("tooltip");if(!t)return;t.style.display="block";t.textContent=rows[i].month+" · "+(vals[i]==null?L("Sin dato","No data"):fmt(vals[i],kind==="co2"?1:3)+(kind==="co2"?" tCO₂":""));t.style.left=Math.min(w-140,Math.max(0,xp(i)))+"px";t.style.top="5px";};c.onmouseleave=()=>{$("tooltip").style.display="none"}}
