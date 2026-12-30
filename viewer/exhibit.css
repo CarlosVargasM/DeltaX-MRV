@@ -34,3 +34,8 @@ body.dx-exhibit-mode .leaflet-control-attribution a{color:#d7e8d8}
 body.dx-exhibit-mode .dx-exhibit-outline{filter:drop-shadow(0 0 5px #f7d98d);stroke-dasharray:7 4}
 @media(prefers-reduced-motion:no-preference){body.dx-exhibit-mode .dx-exhibit-outline{animation:dx-outline 1.7s ease-in-out infinite alternate}@keyframes dx-outline{from{stroke-opacity:.62}to{stroke-opacity:1}}}
 @media(max-width:760px){body.dx-exhibit-mode{overflow:auto;height:auto;min-height:100dvh}body.dx-exhibit-mode main{display:flex;flex-direction:column;height:auto;min-height:100dvh;padding:9px}#dx-exhibit-hud{flex-wrap:wrap;gap:10px}#dx-exhibit-map-panel{min-height:46dvh}body.dx-exhibit-mode #map{height:46dvh;flex:auto;min-height:46dvh}#dx-exhibit-sidebar{overflow:visible;padding:13px}.dx-exhibit-card{padding:11px}.dx-exhibit-card strong{font-size:23px}#dx-exhibit-footer{padding:5px 0}}
+
+/* Keep the actual map's quality legend in sight; increase contrast of its published vectors. */
+body.dx-exhibit-mode #dx-exhibit-map-panel>.legend{display:flex;order:2;padding:8px 10px;margin:0;gap:8px 12px;background:#102825;color:#e1ece5;font-size:11px;flex:none}
+body.dx-exhibit-mode #dx-exhibit-map-panel>.legend span:before{filter:brightness(1.4)}
+body.dx-exhibit-mode #map .leaflet-overlay-pane path:not(.dx-exhibit-outline){filter:brightness(1.4);stroke-opacity:.95;stroke-width:1.6}
