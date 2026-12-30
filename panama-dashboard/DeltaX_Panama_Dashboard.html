@@ -227,6 +227,148 @@ body{background:var(--sage);font-size:15px;color:var(--ink)}
  :is(.card,.map-card,.metric:not(.accent),.forecast-card,.passport-grid .card:nth-child(2),.drawer){background:#fff;backdrop-filter:none;box-shadow:none;border-color:var(--line)}
 }
 
+
+/* Innovatech composition: neutral main surface, restrained accents, actual shared map layer.
+   Glass is reserved for the floating forecast/evidence panel instead of every data card. */
+body{background:var(--paper);color:var(--ink)}
+.workspace{padding-top:22px}
+.topbar{border-bottom:2px solid var(--ochre)}
+.eyebrow{color:var(--green);font-weight:700}
+.page-head h1{letter-spacing:-.035em}
+:is(.metric,.metric:not(.accent),.metric:not(.accent):nth-child(2),.card,.passport-grid .card:nth-child(2)){
+ background:var(--white);border:1px solid var(--line);border-radius:18px;
+ box-shadow:0 4px 16px rgba(1,27,23,.055);backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.metric.accent{border-left:4px solid var(--green)}
+.metric.accent :is(.label,.hint,.value small){color:var(--muted)}
+.metric.accent .value{color:var(--green)}
+.metric:not(.accent):nth-child(2) .value{color:var(--ink)}
+.top-metrics .metric{min-height:98px}
+.metric .label{color:var(--muted);font-weight:700}
+.forecast-card .card-title h2{font-size:21px;letter-spacing:-.025em}
+.forecast-hero{background:rgba(255,255,255,.70);border:1px solid rgba(205,214,200,.90);border-left:3px solid var(--ochre);box-shadow:inset 0 1px 0 #fff,0 4px 15px rgba(1,27,23,.055)}
+.forecast-hero .big,.forecast-hero .big small{color:var(--ink)}
+.forecast-hero .forecast-label,.forecast-hero .side{color:var(--gold)}
+.forecast-card:not(#forecast) .forecast-hero{background:rgba(255,255,255,.68);border:1px solid var(--line);border-left:3px solid var(--green)}
+.forecast-card:not(#forecast) .forecast-hero :is(.big,.side,.forecast-label){color:var(--ink)}
+.status{background:var(--sage);color:var(--ink)}
+.status.warn,.passport-hero .status.warn{background:#fff;border:1px solid var(--ochre);color:var(--gold)}
+.territory-row.selected{background:rgba(255,255,255,.96);box-shadow:inset 3px 0 var(--ochre)}
+.map-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;padding:3px 10px}
+.map-meta :is(.map-label,.map-legend){position:static;background:transparent;box-shadow:none;border:none;padding:3px 0;white-space:normal;color:var(--ink);font-size:11px;max-width:100%}
+.map-wrap{border-color:var(--line)}
+.bottom-grid .card,.detail-grid .card{border-top:2px solid var(--line)}
+.bottom-grid .card:first-child,.detail-grid .card:first-child{border-top-color:var(--green)}
+.bottom-grid .card:nth-child(2),.detail-grid .card:nth-child(2){border-top-color:var(--leaf)}
+.bottom-grid .card:nth-child(3),.detail-grid .card:nth-child(3){border-top-color:var(--ochre)}
+.passport-grid .card:nth-child(1){border-top:3px solid var(--green)}
+.passport-grid .card:nth-child(2){border-top:3px solid var(--ochre)}
+.passport-hero{background:var(--white);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--green)}
+.passport-hero :is(.eyebrow,p){color:var(--ink)}
+/* A shared canvas under both columns gives the forecast a real backdrop without obscuring data. */
+@media(min-width:1000px){
+ .grid-main,.detail-top{grid-template-columns:minmax(0,1.38fr) minmax(360px,1fr);gap:0;position:relative;isolation:isolate;align-items:stretch;border-radius:24px;box-shadow:0 12px 34px rgba(1,27,23,.09)}
+ .grid-main>.map-card,.detail-top>.map-card{
+  grid-column:1/-1;grid-row:1;isolation:isolate;position:relative;display:grid;
+  grid-template-columns:minmax(0,1.38fr) minmax(360px,1fr);
+  grid-template-rows:auto minmax(230px,1fr) auto auto auto;
+  padding:16px;gap:0;min-height:540px;overflow:hidden;
+  border-radius:24px;border:1px solid var(--line);background:var(--sage);box-shadow:none;
+ }
+ .detail-top>.map-card{grid-template-rows:auto minmax(260px,1fr) auto auto;min-height:500px}
+ .grid-main>.map-card>.map-wrap,.detail-top>.map-card>.map-wrap{
+  position:absolute;inset:0;border:0;border-radius:0;margin:0;display:block;background:var(--sage);z-index:0
+ }
+ .grid-main>.map-card .map-canvas,.detail-top>.map-card .map-canvas{display:block;width:100%;height:100%;min-height:0}
+ .map-card>.card-title{grid-column:1;grid-row:1;z-index:1;padding:0 14px 0 4px;margin:0;align-self:start}
+ .map-card>.card-title h2{font-size:21px;letter-spacing:-.025em}
+ .map-card>.map-meta{grid-column:1;grid-row:3;z-index:1;padding:6px 16px 6px 4px}
+ .map-card>.map-toolbar{grid-column:1;grid-row:4;z-index:1;margin:0 16px 0 0;padding:8px;border-radius:14px;background:rgba(255,255,255,.83);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 16px #011B1711}
+ .map-card>.map-list{grid-column:1;grid-row:5;z-index:1;margin:7px 16px 0 0;border:1px solid rgba(255,255,255,.98);border-radius:12px;background:rgba(255,255,255,.83);max-height:100px;min-height:68px;padding:5px 7px;box-shadow:0 4px 16px #011B1711}
+ .map-card>.detail-map-footer{grid-column:1;grid-row:4;z-index:1;padding:8px;margin-right:16px;border-radius:14px;background:rgba(255,255,255,.83);border:1px solid rgba(255,255,255,.98)}
+ .grid-main>.forecast-card,.detail-top>.forecast-card{
+  grid-column:2;grid-row:1;align-self:stretch;z-index:2;margin:14px 16px 14px 0;
+  background:linear-gradient(152deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.73) 52%,rgba(255,255,255,.62) 100%);
+  border:1px solid rgba(255,255,255,.98);border-radius:20px;padding:17px 18px;min-width:0;
+  box-shadow:0 17px 38px rgba(1,27,23,.15),inset 0 1px 1px rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(18px) saturate(108%);backdrop-filter:blur(18px) saturate(108%);
+  position:relative;
+ }
+ .grid-main>.forecast-card:before,.detail-top>.forecast-card:before{content:"";position:absolute;top:0;left:18px;right:18px;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:2px;pointer-events:none}
+ .forecast-card .card-title{margin-bottom:13px}
+ .forecast-card .note,.forecast-card .forecast-label,.forecast-card .controls label{color:var(--ink)}
+ .forecast-card .boundary{border-color:rgba(1,27,23,.14)}
+ .forecast-card .status.warn{background:rgba(255,255,255,.83)}
+ .card.forecast-card .forecast-hero .forecast-label{color:var(--gold)}
+ .forecast-card:not(#forecast) .forecast-hero .forecast-label{color:var(--ink)}
+ .forecast-card .bar-track{background:rgba(3,116,84,.12)}
+}
+@media(max-width:999px){
+ .grid-main,.detail-top{gap:12px}
+ .map-wrap{margin:0 10px;border-radius:12px}
+ .map-meta{margin:0 10px;padding:6px 0}
+ .forecast-card{background:#fff;border-top:3px solid var(--ochre)}
+ .forecast-card:not(#forecast){border-top-color:var(--green)}
+}
+@media(prefers-contrast:more){
+ .grid-main>.forecast-card,.detail-top>.forecast-card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--line)}
+}
+@supports not ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+ .grid-main>.forecast-card,.detail-top>.forecast-card{background:rgba(255,255,255,.93)}
+}
+@media print{
+ body{background:#fff}
+ .grid-main,.detail-top{display:block;box-shadow:none}
+ .grid-main>.map-card,.detail-top>.map-card{display:flex;min-height:0;background:white;overflow:visible}
+ .grid-main>.map-card>.map-wrap,.detail-top>.map-card>.map-wrap{position:relative;inset:auto;height:250px}
+ .grid-main>.forecast-card,.detail-top>.forecast-card{background:#fff;margin:10px 0;backdrop-filter:none;box-shadow:none;border-color:var(--line)}
+}
+
+
+/* Final color priority: always render first KPI on the new white surface at full contrast. */
+.top-metrics .metric.accent{border-left:4px solid var(--green);background:var(--white)}
+.top-metrics .metric.accent .value{color:var(--green)}
+.top-metrics .metric.accent .value small{color:var(--muted)}
+#main .passport-hero{background:var(--white);border-color:var(--line);border-left:4px solid var(--green)}
+#main .passport-hero :is(.eyebrow,p,h2){color:var(--ink)}
+@media(min-width:1000px){
+ #main .grid-main>.forecast-card,#main .detail-top>.forecast-card{
+  background:linear-gradient(150deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.67) 48%,rgba(255,255,255,.48) 100%);
+  border:1px solid rgba(255,255,255,.98);backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);
+  box-shadow:0 15px 38px rgba(1,27,23,.16),inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.45);
+  padding:14px 17px;margin-top:12px;margin-bottom:12px
+ }
+ #main .forecast-card .forecast-hero{padding:10px 12px;margin:8px 0 9px}
+ #main .forecast-card .forecast-hero .big{font-size:clamp(30px,3.1vw,45px);line-height:1.05}
+ #main .forecast-card .forecast-hero .big small{display:block;margin-top:6px;font-size:15px;line-height:1.2}
+ #main .forecast-card .card-title{margin-bottom:10px}
+ #main .forecast-card .boundary{margin-top:10px;padding-top:10px}
+}
+@media(max-width:999px){
+ #main .grid-main,#main .detail-top{padding:10px;background:
+  radial-gradient(at 12% 0%,rgba(255,255,255,.78),transparent 64%),
+  radial-gradient(at 98% 96%,rgba(3,116,84,.14),transparent 60%),
+  var(--sage);border:1px solid var(--line);border-radius:20px}
+ #main .grid-main>.map-card,#main .detail-top>.map-card{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.94)}
+ #main .grid-main>.forecast-card,#main .detail-top>.forecast-card{
+  background:linear-gradient(140deg,rgba(255,255,255,.90),rgba(255,255,255,.65));
+  border:1px solid rgba(255,255,255,.99);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 10px 24px rgba(1,27,23,.11),inset 0 1px 0 #fff;
+ }
+ #main .grid-main>.forecast-card:before,#main .detail-top>.forecast-card:before{content:"";height:2px;background:linear-gradient(90deg,transparent,white,transparent);position:absolute;top:0;left:15px;right:15px}
+ #main .forecast-card :is(.note,.controls label,.forecast-label){color:var(--ink)}
+ #main .map-list{max-height:116px}
+}
+@media(prefers-contrast:more){
+ #main .grid-main>.forecast-card,#main .detail-top>.forecast-card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--line)}
+}
+@supports not ((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){
+ #main .grid-main>.forecast-card,#main .detail-top>.forecast-card{background:rgba(255,255,255,.94)}
+}
+@media print{
+ #main .grid-main>.forecast-card,#main .detail-top>.forecast-card{background:white;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+}
+
 </style>
 </head>
 <body>
@@ -272,17 +414,25 @@ function renderNav(){
 }
 function pageHead(k,title,sub,controls=""){return '<div class="page-head"><div><div class="eyebrow">'+esc(k)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div><div class="context">'+controls+'</div></div>'}
 function foot(){return '<div class="source-foot"><span><b>DeltaX</b> · '+L("Instantánea 30 dic 2026 · Sin descargas nuevas · Investigación no comercial","Snapshot 30 Dec 2026 · No new downloads · Non-commercial research")+'</span><span><button class="textlink" data-action="sources">'+L("Fuentes y alcance","Sources and scope")+' ↗</button> · <button class="textlink" data-action="modules">'+L("18 repositorios","18 repositories")+' ↗</button></span></div>'}
+let mapResizeObserver=null,mapFrame=0;
+function watchMapLayout(){
+ if(mapResizeObserver)mapResizeObserver.disconnect();
+ const canvas=$("map");if(!canvas||typeof ResizeObserver==="undefined")return;
+ mapResizeObserver=new ResizeObserver(()=>{cancelAnimationFrame(mapFrame);mapFrame=requestAnimationFrame(drawMap)});
+ const frame=canvas.closest(".map-card");const stage=frame?.parentElement;
+ [canvas.parentElement,frame?.querySelector(".map-meta"),frame?.querySelector(".card-title"),stage?.querySelector(".forecast-card")].filter(Boolean).forEach(el=>mapResizeObserver.observe(el));
+}
 function render(){
  if(!D)return;renderNav();const main=$("main");main.classList.remove("enter");
  main.innerHTML=level==="global"?globalView():level==="cooperative"?cooperativeView():passportView();void main.offsetWidth; main.classList.add("enter");
- requestAnimationFrame(()=>{drawMap();drawTrend();drawMini();if(level!=="institution")renderForecast();if(level==="global")renderList();});
+ requestAnimationFrame(()=>{if(level!=="institution")renderForecast();if(level==="global")renderList();drawMap();drawTrend();drawMini();watchMapLayout();});
 }
 function globalView(){
  const v=visible(),sv=v.filter(x=>x.country==="SV"),pa=v.filter(x=>x.country==="PA"),memberKnown=sv.filter(x=>x.members!=null),reported=sv.filter(x=>x.area!=null);
  const countrySelect='<label for="country">'+L("Territorio","Territory")+'</label><select id="country">'+["all","SV","PA","PE","DO"].map(x=>option(x,countryLabel(x),country)).join("")+'</select>';
  let h=pageHead(L("Inteligencia territorial","Territorial intelligence"),L("El futuro de nuestros campos","The future of our fields"),L("Producción, resiliencia y oportunidades de financiamiento.","Production, resilience and financing opportunities."),countrySelect);
  h+='<div class="top-metrics">'+metric(L("Territorios en el maestro","Master territories"),fmt(v.length),"",sv.length+" "+L("cooperativas","cooperatives")+" · "+pa.length+" "+L("territorios de Panamá","Panama sites"),true)+metric(L("Superficie reportada · El Salvador","Reported area · El Salvador"),reported.length?fmt(reported.reduce((s,x)=>s+x.area,0),2):"—",L("Hectáreas","Hectares"),L("No equivale a superficie cultivada","Not equivalent to cultivated area"))+metric(L("Socios reportados","Reported members"),memberKnown.length?fmt(memberKnown.reduce((s,x)=>s+x.members,0)):"—","",memberKnown.length+"/"+sv.length+" "+L("cooperativas con información","cooperatives reporting"))+metric(L("Cobertura de series","Series coverage"),v.length?fmt(v.filter(x=>D.stocks[x.id]).length)+"/"+v.length:"—","",L("Vigor Vegetación · 2023–2026","Vegetation vigor · 2023–2026"))+'</div>';
- h+='<div class="grid-main"><section class="card map-card">'+hcard(L("Mapa de territorios","Territory map"),L("Orden por información disponible · seleccione un territorio","Ordered by available information · select a territory"),tag(v.length+" "+L("sitios","sites")))+'<div class="map-wrap"><canvas id="map" class="map-canvas" aria-label="'+L("Mapa de referencias geográficas","Map of geographic reference locations")+'"></canvas><div class="map-legend"><b>●</b> '+L("Referencia de monitoreo","Monitoring reference")+' · '+L("no límite legal","not legal boundary")+'</div><div class="map-label">'+L("Coordenadas Geográficas","Geographic coordinates")+' · '+L("Datos numéricos","Numerical data")+'</div></div><div class="map-toolbar"><input id="search" type="search" placeholder="'+L("Buscar cooperativa o territorio…","Search cooperative or territory…")+'" value="'+esc(search)+'"><select id="territory-select" aria-label="'+L("Seleccionar territorio","Select territory")+'">'+option("",L("Abrir territorio","Open territory"),"")+v.map(x=>option(x.id,positionOf(x.id)+". "+x.name,"")).join("")+'</select><button class="mini" data-action="open-selected">'+L("Abrir","Open")+' →</button></div><div class="map-list" id="territory-list"></div></section>'+forecastShell(false)+'</div>';
+ h+='<div class="grid-main"><section class="card map-card">'+hcard(L("Mapa de territorios","Territory map"),L("Orden por información disponible · seleccione un territorio","Ordered by available information · select a territory"),tag(v.length+" "+L("sitios","sites")))+'<div class="map-wrap"><canvas id="map" class="map-canvas" aria-label="'+L("Mapa de referencias geográficas","Map of geographic reference locations")+'"></canvas></div><div class="map-meta"><div class="map-legend"><b>●</b> '+L("Referencia de monitoreo","Monitoring reference")+' · '+L("no límite legal","not legal boundary")+'</div><div class="map-label">'+L("Coordenadas Geográficas","Geographic coordinates")+' · '+L("Datos numéricos","Numerical data")+'</div></div><div class="map-toolbar"><input id="search" type="search" placeholder="'+L("Buscar cooperativa o territorio…","Search cooperative or territory…")+'" value="'+esc(search)+'"><select id="territory-select" aria-label="'+L("Seleccionar territorio","Select territory")+'">'+option("",L("Abrir territorio","Open territory"),"")+v.map(x=>option(x.id,positionOf(x.id)+". "+x.name,"")).join("")+'</select><button class="mini" data-action="open-selected">'+L("Abrir","Open")+' →</button></div><div class="map-list" id="territory-list"></div></section>'+forecastShell(false)+'</div>';
  const last=latest("SV-05"), obs=D.weather.observations, countries=new Set(obs.map(x=>x.country)), latestRain=D.rain.sites[0]?.series.at(-1);
  h+='<div class="bottom-grid"><section class="card">'+hcard(L("Vigor Vegetación","Vegetation vigor"),"San Carlos Dos · "+(last?.month||"—"),tag(L("Satélite","Satellite")))+'<div class="inline-data"><div><div class="number">'+fmt(last?.ndvi,3)+'</div><div class="label">'+L("Valor medio","Mean value")+'</div></div><div><div class="number">'+fmt(last?.coverage,1)+'%</div><div class="label">'+L("Cobertura válida","Valid coverage")+'</div></div></div><canvas id="mini" class="tinychart spark"></canvas><div class="links"><button class="textlink" data-territory="SV-05">'+L("Explorar territorio","Explore territory")+' ↗</button>'+linkBtn("EarthEngine")+'</div></section><section class="card">'+hcard(L("Clima y anticipación","Weather and anticipation"),L("Observaciones publicadas · no pronóstico","Published observations · not forecast"),tag(L("Estaciones","Stations")))+'<div class="inline-data"><div><div class="number">'+countries.size+'</div><div class="label">'+L("Países con observaciones","Countries with observations")+'</div></div><div><div class="number">'+fmt(new Set(obs.map(x=>x.country+"|"+x.site)).size)+'</div><div class="label">'+L("Estaciones","Stations")+'</div></div></div><p class="note">'+L("Lluvia estimada en Panamá","Estimated rain in Panama")+' · '+esc(latestRain?.time||"—")+'</p><div class="links">'+linkBtn("Meteorology")+'</div></section><section class="card">'+hcard(L("Acceso a financiamiento","Access to finance"),L("Evidencia productiva y territorial","Productive and territorial evidence"),tag(L("Prototipo","Prototype"),"warn"))+'<div class="number">'+L("Pasaporte","Passport")+'</div><p class="note">'+L("Historial y escenarios con procedencia. Sin calificación crediticia automática.","History and source-traceable scenarios. No automatic credit scoring.")+'</p><div class="scenario-actions"><button class="primary mini" data-level="institution">'+L("Abrir pasaporte","Open passport")+' →</button>'+linkBtn("SocialImpact")+'</div></section></div>';
  return h+foot();
@@ -335,7 +485,7 @@ function cooperativeView(){
  const sel='<select id="coop-select" aria-label="'+L("Territorio","Territory")+'">'+territoryOptions()+'</select><button class="mini" data-level="global">← '+L("Global","Overview")+'</button>';
  let h=pageHead(isPA?L("Monitoreo ambiental","Environmental monitoring"):L("Inteligencia de cooperativa","Cooperative intelligence"),x.name,x.id+" · "+x.location+" · "+activity(x.activity),sel);
  h+='<div class="top-metrics">'+metric(L("Superficie reportada","Reported area"),fmt(x.area,2),L("Hectáreas","Hectares"),(isPA?L("Área reportada del sitio","Reported site area"):L("Declarada · no cultivo confirmado","Reported · cropland unconfirmed")),true)+metric(isPA?L("Área de monitoreo","Monitoring area"):L("Parcelas candidatas","Candidate parcels"),isPA?fmt(g.area,2):fmt(g.count),isPA?L("Hectáreas","Hectares"):"",L("Geometría de referencia","Reference geometry"))+metric(L("Vigor Vegetación","Vegetation vigor"),fmt(l?.ndvi,3),"",l?.month||"—")+metric(isPA?L("Cobertura válida","Valid coverage"):L("Socios reportados","Reported members"),isPA?fmt(l?.coverage,1):fmt(x.members),isPA?"%":"",isPA?l?.month||"—":x.members==null?L("Sin información","No information"):L("Maestro de Medición, Reporte y Verificación","Measurement, reporting and verification master"))+'</div>';
- h+='<div class="detail-top"><section class="card map-card">'+hcard(L("Geometría de monitoreo","Monitoring geometry"),L("Coordenadas Geográficas · vista simplificada","Geographic coordinates · simplified view"),tag(g.stock_hash_match?L("Geometría coincidente","Geometry match"):L("Revisión pendiente","Review pending"),g.stock_hash_match?"":"warn"))+'<div class="map-wrap"><canvas id="map" class="map-canvas" aria-label="'+L("Geometría de monitoreo","Monitoring geometry")+'"></canvas><div class="map-legend">'+L("Geometría candidata / sitio de monitoreo · no catastro","Candidate geometry / monitoring site · not cadastre")+'</div><div class="map-label">'+L("Vista geoespacial","Geospatial view")+'</div></div><div class="detail-map-footer"><span>'+L("Fuente: Medición, Reporte y Verificación","Source: measurement, reporting and verification")+'</span><div class="map-focus-controls">'+(!isPA?'<button class="mini" data-action="focus-map">'+L("Acercar parcela","Zoom to parcel")+'</button><button class="mini" data-action="reset-map">'+L("Vista general","Overview")+'</button>':'')+'<button data-module="MRV" class="mini">'+L("Trazabilidad","Traceability")+' ↗</button></div></div></section>'+(isPA?environmentPanel(x):forecastShell(true))+'</div>';
+ h+='<div class="detail-top"><section class="card map-card">'+hcard(L("Geometría de monitoreo","Monitoring geometry"),L("Coordenadas Geográficas · vista simplificada","Geographic coordinates · simplified view"),tag(g.stock_hash_match?L("Geometría coincidente","Geometry match"):L("Revisión pendiente","Review pending"),g.stock_hash_match?"":"warn"))+'<div class="map-wrap"><canvas id="map" class="map-canvas" aria-label="'+L("Geometría de monitoreo","Monitoring geometry")+'"></canvas></div><div class="map-meta"><div class="map-legend">'+L("Geometría candidata / sitio de monitoreo · no catastro","Candidate geometry / monitoring site · not cadastre")+'</div><div class="map-label">'+L("Vista geoespacial","Geospatial view")+'</div></div><div class="detail-map-footer"><span>'+L("Fuente: Medición, Reporte y Verificación","Source: measurement, reporting and verification")+'</span><div class="map-focus-controls">'+(!isPA?'<button class="mini" data-action="focus-map">'+L("Acercar parcela","Zoom to parcel")+'</button><button class="mini" data-action="reset-map">'+L("Vista general","Overview")+'</button>':'')+'<button data-module="MRV" class="mini">'+L("Trazabilidad","Traceability")+' ↗</button></div></div></section>'+(isPA?environmentPanel(x):forecastShell(true))+'</div>';
  h+='<div class="detail-grid"><section class="card">'+hcard(L("Vigor Vegetación","Vegetation vigor"),L("Observaciones Sentinel-2 · meses completos","Sentinel-2 observations · complete months"),tag(l?.month||"—"))+'<div class="tabset"><button data-range="12" class="'+(yearRange===12?"active":"")+'">12 '+L("meses","months")+'</button><button data-range="48" class="'+(yearRange===48?"active":"")+'">48 '+L("meses","months")+'</button><button data-kind="ndvi" class="'+(metricKind==="ndvi"?"active":"")+'">'+L("Vigor Vegetación","Vegetation vigor")+'</button><button data-kind="co2" class="'+(metricKind==="co2"?"active":"")+'">'+L("Dióxido de Carbono","Carbon dioxide")+'</button></div><div class="chart-wrap"><canvas id="trend" class="chart"></canvas><div id="tooltip" class="chart-tooltip"></div></div><p class="note">'+(metricKind==="co2"?L("Stock exploratorio sin calibración local. No son remociones ni créditos.","Exploratory uncalibrated stock. Not removals or credits."):L("Los vacíos representan datos faltantes. Diciembre parcial excluido.","Gaps indicate missing data. Partial December excluded."))+'</p>'+linkBtn("EarthEngine")+'</section><section class="card" id="climate-card">'+hcard(L("Clima observado","Observed weather"),n?esc(n.station):L("Sin estación disponible","No station available"),tag(L("Estación","Station")))+'<div class="kpi-mini"><div><div class="number">'+fmt(ws(n,"temperature")?.value,1)+'</div><div class="label">'+L("Temperatura (Grados Celsius)","Temperature (Degrees Celsius)")+'</div></div><div><div class="number">'+(ws(n,"relative humidity")?.value==null?"—":fmt(ws(n,"relative humidity")?.value,0)+"%")+'</div><div class="label">'+L("Humedad","Humidity")+'</div></div><div><div class="number">'+fmt(windKmh(n),1)+'</div><div class="label">'+L("Viento (Kilómetros por Hora)","Wind (Kilometers per hour)")+'</div></div></div><p class="note">'+(n?fmt(n.distance,1)+" "+L("Kilómetros","Kilometers")+" · "+esc(n.time)+" · "+esc(sourceLabel(n.source)):L("Dato ausente","No data"))+'</p>'+(r?'<div class="boundary"><b>'+fmt(r.rate,2)+' '+L("Milímetros por Hora","Millimeters per hour")+'</b> '+L("lluvia estimada · Fuente Meteorológica","Estimated rain · weather source")+'<p class="note">'+esc(r.time)+' · '+L("Grilla 0,02° · no lluvia acumulada","0.02° grid · not accumulated rain")+'</p></div>':empty(L("Lluvia local no publicada en esta instantánea.","Local rain not published in this snapshot.")))+'<div class="links">'+linkBtn("Meteorology")+linkBtn("ClimateIntelligence",L("Riesgos y horizontes","Risks and horizons"))+'</div><p class="note">'+L("7 días / semanas: pronóstico local pendiente de fuente validada.","7 days / weeks: local forecast pending validated source.")+'</p></section><section class="card">'+hcard(isPA?L("Árboles y biodiversidad","Trees and biodiversity"):L("Inventario productivo","Productive inventory"),L("Monitoreo por especie y cobertura","Species and cover monitoring"),tag(L("Pendiente","Pending"),"warn"))+'<div class="kpi-mini"><div><div class="number">—</div><div class="label">'+(isPA?L("Árboles","Trees"):L("Cafetos","Coffee trees"))+'</div></div><div><div class="number">—</div><div class="label">'+L("Área validada","Validated area")+'</div></div><div><div class="number">—</div><div class="label">'+L("Altura media","Mean height")+'</div></div></div>'+empty(isPA?L("No hay inventario individual validado en esta instantánea.","No validated individual inventory in this snapshot."):L("No se deduce cantidad de plantas desde hectáreas reportadas ni probabilidad de café.","Plant count is not inferred from reported area or coffee probability."))+'<div class="links">'+linkBtn(isPA?"TreeIntelligence":"CoffeeProbability")+linkBtn("NatureIntelligence",L("Especies","Species"))+'</div><div class="boundary"><button class="primary mini" data-level="institution">'+L("Pasaporte del territorio","Territory passport")+' →</button></div></section></div>';
  return h+foot();
 }
@@ -376,10 +526,31 @@ function initCanvas(c){
  if(!c)return null;let w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return null;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);const ctx=c.getContext("2d");ctx.scale(dpr,dpr);return {ctx,w,h};
 }
 function drawMap(){
- let c=$("map"),o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;MAP_HITS.length=0;ctx.fillStyle="#F8F5EA";ctx.fillRect(0,0,w,h);
- const grid=(box)=>{ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();ctx.lineWidth=1;ctx.strokeStyle="#CDD6C8";for(let x=box.x+12;x<box.x+box.w;x+=40){ctx.beginPath();ctx.moveTo(x,box.y);ctx.lineTo(x,box.y+box.h);ctx.stroke()}for(let y=box.y+12;y<box.y+box.h;y+=40){ctx.beginPath();ctx.moveTo(box.x,y);ctx.lineTo(box.x+box.w,y);ctx.stroke()}ctx.restore();}
+ let c=$("map"),o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;MAP_HITS.length=0;detailHits=[];
+ const fullW=w,fullH=h,frame=c.closest(".map-card"),stage=frame?.parentElement,forecast=stage?.querySelector(".forecast-card");
+ const floating=frame&&forecast&&getComputedStyle(c.parentElement).position==="absolute";
+ let plotX=0,plotY=0;
+ // This is a design surface, not a satellite image or an inferred terrain layer.
+ const ground=ctx.createLinearGradient(0,0,fullW,fullH);
+ ground.addColorStop(0,"#F8F5EA");ground.addColorStop(.46,"#DCE6DB");ground.addColorStop(1,"#DCE6DB");
+ ctx.fillStyle=ground;ctx.fillRect(0,0,fullW,fullH);
+ if(floating){
+   // Localized soft light and cool green depth are visual only; cartographic references remain exact.
+   const light=ctx.createRadialGradient(fullW*.72,fullH*.12,0,fullW*.72,fullH*.12,fullW*.50);
+   light.addColorStop(0,"rgba(255,255,255,.88)");light.addColorStop(1,"rgba(255,255,255,0)");ctx.fillStyle=light;ctx.fillRect(0,0,fullW,fullH);
+   const shade=ctx.createRadialGradient(fullW*.93,fullH*.80,0,fullW*.93,fullH*.80,fullW*.45);
+   shade.addColorStop(0,"rgba(3,116,84,.22)");shade.addColorStop(1,"rgba(3,116,84,0)");ctx.fillStyle=shade;ctx.fillRect(0,0,fullW,fullH);
+   ctx.strokeStyle="rgba(35,110,26,.13)";ctx.lineWidth=1;
+   for(let x=12;x<fullW;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,fullH);ctx.stroke()}
+   for(let y=12;y<fullH;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(fullW,y);ctx.stroke()}
+   const r=c.getBoundingClientRect(), t=frame.querySelector(".card-title").getBoundingClientRect(), m=frame.querySelector(".map-meta").getBoundingClientRect(), f=forecast.getBoundingClientRect();
+   plotX=14;plotY=Math.max(8,t.bottom-r.top+3);
+   w=Math.max(120,Math.min(fullW-plotX,f.left-r.left-plotX-16));h=Math.max(110,m.top-r.top-plotY-5);
+   ctx.save();ctx.translate(plotX,plotY);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+ }
+ const grid=(box)=>{if(floating)return;ctx.save();ctx.beginPath();ctx.rect(box.x,box.y,box.w,box.h);ctx.clip();ctx.lineWidth=1;ctx.strokeStyle="#CDD6C8";for(let x=box.x+12;x<box.x+box.w;x+=40){ctx.beginPath();ctx.moveTo(x,box.y);ctx.lineTo(x,box.y+box.h);ctx.stroke()}for(let y=box.y+12;y<box.y+box.h;y+=40){ctx.beginPath();ctx.moveTo(box.x,y);ctx.lineTo(box.x+box.w,y);ctx.stroke()}ctx.restore();}
  if(level==="global"){
-   let v=visible();if(!v.length){grid({x:0,y:0,w,h});ctx.textAlign="center";ctx.fillStyle="#011B17";ctx.font="700 16px Inter";ctx.fillText(L("No hay territorios en el maestro para este país","No master territories for this country"),w/2,h/2);return}
+   let v=visible();if(!v.length){grid({x:0,y:0,w,h});ctx.textAlign="center";ctx.fillStyle="#011B17";ctx.font="700 16px Inter";ctx.fillText(L("No hay territorios en el maestro para este país","No master territories for this country"),w/2,h/2);if(floating)ctx.restore();return}
    let groups=[...new Set(v.map(x=>x.country))], boxes=groups.map((g,i)=>({code:g,x:groups.length===1?0:(i===0?0:Math.round(w*.66)),y:0,w:groups.length===1?w:(i===0?Math.round(w*.66):w-Math.round(w*.66)),h}));
    for(let b of boxes){
     grid(b);
@@ -392,7 +563,7 @@ function drawMap(){
     if(groups.length>1&&b.x){ctx.fillStyle="#CDD6C8";ctx.fillRect(b.x,0,1,h)}
     for(let i=0;i<items.length;i++){
       let x=items[i],p=project(pts[i]),latestData=latest(x.id),sel=x.id===selected,match=search?((x.id+" "+x.name+" "+x.location+" "+x.activity).toLowerCase().includes(search.toLowerCase())):true;
-      MAP_HITS.push({id:x.id,x:p[0],y:p[1]});ctx.globalAlpha=match?1:.25;
+      MAP_HITS.push({id:x.id,x:p[0]+plotX,y:p[1]+plotY});ctx.globalAlpha=match?1:.25;
       if(sel){ctx.beginPath();ctx.arc(p[0],p[1],16,0,Math.PI*2);ctx.fillStyle="#9B6E1740";ctx.fill();ctx.strokeStyle="#9B6E17";ctx.lineWidth=2;ctx.stroke()}
       ctx.beginPath();ctx.arc(p[0],p[1],sel?8:6.3,0,Math.PI*2);ctx.fillStyle=sel?"#9B6E17":latestData?"#037454":"#656D67";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle="#fff";ctx.stroke();
       if(sel||b.code==="PA"){let label=sel?x.name:x.name.replace("Parque Natural Metropolitano",L("Parque Metropolitano","Metropolitan Park")).replace("BioMuseo y Parque","BioMuseo");ctx.font=(sel?"700 ":"")+"10px Inter";let tw=ctx.measureText(label).width;let lx=Math.max(b.x+7,Math.min(b.x+b.w-tw-15,p[0]+9)),ly=p[1]-(i%2?9:-15);ctx.fillStyle="#FDFAF3";ctx.fillRect(lx-4,ly-11,tw+8,16);ctx.fillStyle="#011B17";ctx.fillText(label,lx,ly)}
@@ -412,7 +583,7 @@ function drawMap(){
    z.rings.forEach((polygon,i)=>{
      let a=polygon[0].map(p), xs=a.map(v=>v[0]),ys=a.map(v=>v[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),cx=(mnx+mxx)/2,cy=(mny+mxy)/2;
      if(mxx<0||mnx>w||mxy<0||mny>h)return;
-     detailHits.push({i,x:cx,y:cy});
+     detailHits.push({i,x:cx+plotX,y:cy+plotY});
      if(!focus&&z.count!=null&&Math.max(mxx-mnx,mxy-mny)<7){ctx.beginPath();ctx.arc(cx,cy,2.5,0,Math.PI*2);ctx.fillStyle="#037454";ctx.fill();return}
      ctx.beginPath();for(let ring of polygon){ring.forEach((v,j)=>{let a=p(v);j?ctx.lineTo(...a):ctx.moveTo(...a)});ctx.closePath()}
      ctx.fillStyle=focus&&mapFocus===i?"#9B6E17":"#236E1A";ctx.fill("evenodd");ctx.strokeStyle=focus&&mapFocus===i?"#79530D":"#FDFAF3";ctx.lineWidth=focus&&mapFocus===i?2.2:1;ctx.stroke();
@@ -422,6 +593,7 @@ function drawMap(){
    ctx.fillStyle="#011B17";ctx.font="700 13px Montserrat";ctx.fillText(byId(selected).id,14,24);ctx.font="11px Inter";ctx.fillText(z.count!=null?(focus?L("Parcela candidata seleccionada","Selected candidate parcel"):fmt(z.count)+" "+L("parcelas candidatas · puntos de referencia","candidate parcels · reference points")):L("Sitio de monitoreo","Monitoring site"),14,39);
    ctx.textAlign="center";ctx.font="700 12px Inter";ctx.fillText("N",w-25,58);ctx.beginPath();ctx.moveTo(w-25,63);ctx.lineTo(w-31,76);ctx.lineTo(w-25,72);ctx.lineTo(w-19,76);ctx.closePath();ctx.fill();
  }
+ if(floating)ctx.restore();
 }
 function chartDraw(c,rows,kind,mini=false){
  let o=initCanvas(c);if(!o)return;let{ctx,w,h}=o;let vals=rows.map(r=>r.status==="calculated"?(kind==="co2"?r.co2:r.ndvi):null);let v=vals.filter(x=>x!=null&&Number.isFinite(x));if(!v.length){ctx.font="12px Inter";ctx.fillStyle="#656D67";ctx.fillText(L("Sin observaciones","No observations"),10,h/2);return}
