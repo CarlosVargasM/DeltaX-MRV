@@ -185,6 +185,48 @@ body{background:var(--sage);font-size:15px;color:var(--ink)}
 @media(max-width:780px){.metric .value small{font-size:12px}.territory-row{grid-template-columns:26px minmax(0,1fr) minmax(106px,125px)}}
 @media(max-width:360px){.territory-row{grid-template-columns:24px minmax(0,1fr) 101px}.metric .value small{font-size:11px}}
 
+
+/* Neutral-white glass: keep Innovatech gold for accents, never as a glass tint.
+   Blur affects the background only; text and data keep full opacity. */
+:root{
+ --glass-surface:rgba(255,255,255,.79);
+ --glass-bright:rgba(255,255,255,.88);
+ --glass-edge:rgba(255,255,255,.95);
+ --glass-shadow:0 9px 26px rgba(1,27,23,.09),inset 0 1px 0 rgba(255,255,255,.94);
+}
+:is(.card,.map-card,.metric:not(.accent),.forecast-card,.passport-grid .card:nth-child(2)){
+ background:var(--glass-surface);border-color:var(--glass-edge);
+ box-shadow:var(--glass-shadow);
+ -webkit-backdrop-filter:blur(18px) saturate(105%);
+ backdrop-filter:blur(18px) saturate(105%);
+}
+.metric:not(.accent):nth-child(2){background:var(--glass-surface);border-color:var(--glass-edge)}
+.forecast-card#forecast,.passport-grid .card:nth-child(2){border-top-color:var(--ochre)}
+.forecast-card:not(#forecast),.passport-grid .card:nth-child(1){border-top-color:var(--green)}
+.bottom-grid .card:first-child,.detail-grid .card:first-child{border-top-color:var(--green)}
+.bottom-grid .card:nth-child(2),.detail-grid .card:nth-child(2){border-top-color:var(--leaf)}
+.bottom-grid .card:nth-child(3),.detail-grid .card:nth-child(3){border-top-color:var(--ochre)}
+.forecast-hero{background:var(--glass-bright);box-shadow:inset 0 1px 0 #fff,0 2px 12px rgba(1,27,23,.045)}
+.forecast-card:not(#forecast) .forecast-hero{background:rgba(220,230,219,.58);border-left-color:var(--green)}
+.context :is(select,button),.map-toolbar :is(input,select),.controls :is(input,select),
+.empty,.status.missing{background:rgba(255,255,255,.94)}
+.map-label,.map-legend{background:rgba(255,255,255,.88)}
+.map-wrap{background:#fff}
+.territory-row.selected{background:rgba(255,255,255,.91);box-shadow:inset 3px 0 var(--ochre)}
+.status.warn,.passport-hero .status.warn{background:rgba(255,255,255,.95);color:var(--gold);border:1px solid var(--ochre)}
+.tools .primary{background:rgba(255,255,255,.94);border-color:var(--glass-edge);color:var(--gold)}
+.nav button.active{background:var(--white)!important;border-color:var(--ochre)}
+.drawer{background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@supports not ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+ :is(.card,.map-card,.metric:not(.accent),.forecast-card,.passport-grid .card:nth-child(2),.drawer){background:#fff}
+}
+@media(prefers-contrast:more){
+ :is(.card,.map-card,.metric:not(.accent),.forecast-card,.passport-grid .card:nth-child(2),.drawer){background:#fff;border-color:var(--line)}
+}
+@media print{
+ :is(.card,.map-card,.metric:not(.accent),.forecast-card,.passport-grid .card:nth-child(2),.drawer){background:#fff;backdrop-filter:none;box-shadow:none;border-color:var(--line)}
+}
+
 </style>
 </head>
 <body>
