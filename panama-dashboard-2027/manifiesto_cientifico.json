@@ -1,8 +1,8 @@
 [
  {
   "archivo": "consumo/catalogo.json",
-  "bytes": 172053,
-  "sha256": "727ce351df6d3e3c5e7baf642cd727b432c05c39b502b4ca75a49d258a3655e3"
+  "bytes": 172146,
+  "sha256": "1c07a11b5b0e313d5af574d68d7e9e02aefb22b6920a95bc494d7caccdb1f5eb"
  },
  {
   "archivo": "consumo/leer.py",
