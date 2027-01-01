@@ -1,36 +1,62 @@
 {
  "commits_de_datos": {
-  "DeltaX-MRV": "ec8e0ce9b1582e708c8603a72412caf409333dc2",
-  "DeltaX-EarthEngine": "42b2a3484cad2e817594f2e08574eaa712b18f92",
-  "DeltaX-Meteorology": "397f1bb2d306330cce79eaaf8a4fcb3f01f428bc",
-  "DeltaX-NaturalResources": "19d0d5184ecd925607f9ed38e50f96c3a8ffc2a7",
-  "DeltaX-SocialImpact": "2149b01ae24fd564d40a0f8ed98106b14ab4f9e7",
-  "DeltaX-FinancialIntelligence": "aec02e1170fabbbdb6fed01a31b78679946dd691",
-  "DeltaX-AI": "78207ffdd9ebe896fe4e9fdeaca6aaa93e38d0e6",
-  "DeltaX-NatureIntelligence": "ab14930eba895a53ee651c94d90006d3ab6de2eb"
+  "DeltaX-MRV": "455cd56ebe8e1156ccb5ca4f00dea83eef901015",
+  "DeltaX-EarthEngine": "db6eaeccd67b57e9a8b7771786fbc11458a3e94d",
+  "DeltaX-Meteorology": "739ae4671a2f4173112374b55d387f2f3eaf0901",
+  "DeltaX-NaturalResources": "2bdea217f6c3120774d74dfe9957b692dc76a842",
+  "DeltaX-SocialImpact": "91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719",
+  "DeltaX-FinancialIntelligence": "db774371747e303504512624aead099093dc417c",
+  "DeltaX-AI": "fb10ebcf1017ebf29e2510a8541b0783d797c1b7",
+  "DeltaX-NatureIntelligence": "f058deddacdcd88afb5fb5b6ae8574a2d0768111"
  },
  "pruebas": [
   {
+   "prueba": "Historial desde 2020 en el modelo de café",
+   "motor": "DeltaX-CoffeeProbability central_archive.py",
+   "main": "f97507ea46",
+   "ok": true,
+   "detalle": {
+    "SV-05": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.58264
+    ],
+    "SV-07": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.72959
+    ],
+    "PA-PNM-01": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.80557
+    ]
+   }
+  },
+  {
    "prueba": "Historia satelital desde 2020 en el lector de MRV",
    "motor": "DeltaX-MRV shared/history.mjs",
-   "main": "5813263ab9",
+   "main": "455cd56ebe",
    "ok": true,
    "detalle": {
     "territorios": 28,
     "meses_por_territorio": [
-     84
+     83
     ],
     "primer_mes": "2020-01",
-    "con_dato": 2264
+    "con_dato": 2236
    }
   },
   {
    "prueba": "Índices y viento en el lector y los modelos de IA",
    "motor": "DeltaX-AI integrations/series_sources.py y models/forecasting/run.py",
-   "main": "9613501062",
+   "main": "fb10ebcf10",
    "ok": true,
    "detalle": {
-    "filas": 13587,
+    "filas": 13586,
     "historia": [
      "2020-01",
      "2026-12"
@@ -92,7 +118,7 @@
   {
    "prueba": "Clima diario en el pronóstico",
    "motor": "DeltaX-Meteorology timesfm_forecast.py",
-   "main": "b124271a1d",
+   "main": "739ae4671a",
    "ok": true,
    "detalle": {
     "dias": 2554,
@@ -112,7 +138,7 @@
   {
    "prueba": "Caudal y lluvia en el control de ríos",
    "motor": "DeltaX-NaturalResources streamflow_qc.py y trihydra_adapter.py",
-   "main": "0e85834e4b",
+   "main": "2bdea217f6",
    "ok": true,
    "detalle": {
     "dias": 90,
@@ -124,7 +150,7 @@
   {
    "prueba": "Celdas móviles e internet en el formato de conectividad",
    "motor": "DeltaX-SocialImpact connectivity/engine.py",
-   "main": "22bb54c0fe",
+   "main": "91ecdf7e63",
    "ok": true,
    "detalle": {
     "territorios": 28,
@@ -138,7 +164,7 @@
   {
    "prueba": "Camarón y tilapia en el lector de la terminal",
    "motor": "DeltaX-FinancialIntelligence docs/terminal/csv.mjs",
-   "main": "d96a1fa199",
+   "main": "db77437174",
    "ok": true,
    "detalle": {
     "filas": 55,
@@ -156,7 +182,7 @@
   {
    "prueba": "Especies en el lector de biodiversidad",
    "motor": "DeltaX-NatureIntelligence modules/biodiversity/csv.mjs",
-   "main": "e31421cb5b",
+   "main": "f058deddac",
    "ok": true,
    "detalle": {
     "filas": 7710,
