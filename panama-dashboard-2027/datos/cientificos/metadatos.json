@@ -27,6 +27,26 @@
     "LBEFORE y LAFTER": "días usados antes y después",
     "QFLAG": "código de calidad más frecuente"
    },
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+    "en_revision": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
    "licencia": "Copernicus, libre con cita",
    "programa": "revision_copernicus.py",
    "actualizacion": "Cada diez días; las versiones provisionales se reemplazan por la definitiva",
@@ -70,6 +90,26 @@
    },
    "control_de_calidad": "Probada escondiendo bloques de 1 km; no reemplaza la cifra oficial",
    "notas": null,
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+    "en_revision": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
    "licencia": "Copernicus, libre con cita",
    "programa": "co2_ponderado.py",
    "actualizacion": "Una vez, para decidir el método",
@@ -103,6 +143,26 @@
    },
    "control_de_calidad": "Margen de cada mapa y rango del factor de raíz; sin medición en terreno",
    "notas": null,
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+    "en_revision": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
    "licencia": "Fuentes abiertas con cita; cálculo de DeltaX",
    "programa": "brechas_calculo.py",
    "actualizacion": "Anual",

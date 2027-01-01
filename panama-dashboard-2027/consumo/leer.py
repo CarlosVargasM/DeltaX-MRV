@@ -57,11 +57,17 @@ def tabla(nombre,territorio=None):
     a=next((x for x in CAT['archivos'] if x.get('tabla')==nombre),None)
     if a is None: raise KeyError(nombre)
     b=archivo(a['repositorio'],a['ruta'])
+    q=a.get('alcance_territorial',{}).get('en_revision',[])
+    if territorio in q or (territorio is None and q): import warnings; warnings.warn('Asociación territorial en revisión: '+(territorio or ', '.join(q))+'. Las filas describen parcelas del maestro, no una finca confirmada. Vea alcance().',stacklevel=2)
     if a['ruta'].endswith(('.json','.geojson')): return json.loads(b)
     if a['ruta'].endswith('.parquet'):
         import pyarrow.parquet as pq; f=pq.read_table(io.BytesIO(b)).to_pylist()
     else: f=[{k:v or None for k,v in r.items()} for r in csv.DictReader(io.StringIO((gzip.decompress(b) if a['ruta'].endswith('.gz') else b).decode()))]
     return [r for r in f if territorio in(None,r.get('territorio'))]
+def alcance(territorio=None):
+    """Qué tan seguro es que las parcelas del maestro sean de cada cooperativa: distancia, altitud, parcelas repetidas y estado."""
+    d=json.loads((Path(__file__).resolve().parent/'alcance_territorial.json').read_text(encoding='utf-8'))
+    return d['cooperativas'].get(territorio) if territorio else d
 def tablas(): return [{k:x[k] for k in('tabla','repositorio','variables','filas','tipo','condiciones','actualizacion','lo_lee')} for x in CAT['archivos'] if 'tabla' in x]
 if __name__=='__main__':
     if len(sys.argv)<2: sys.exit(__doc__)
@@ -69,5 +75,5 @@ if __name__=='__main__':
     if c=='lista': print('\n'.join(f"{x['repositorio']}  {x['ruta']}  {x['bytes']}" for x in CAT['archivos']))
     elif c=='archivo': sys.stdout.buffer.write(archivo(*a))
     elif c=='pesca': q=pesca(*a); w=csv.DictWriter(sys.stdout,q[0].keys(),lineterminator='\n'); w.writeheader(); w.writerows(q)
-    elif c in('indice','serie','rio','clima','lluvia','viento','especies','proyeccion','historial','conectividad','tabla','tablas'): print(json.dumps(globals()[c](*a),ensure_ascii=False))
+    elif c in('indice','serie','rio','clima','lluvia','viento','especies','proyeccion','historial','conectividad','tabla','tablas','alcance'): print(json.dumps(globals()[c](*a),ensure_ascii=False))
     else: sys.exit(__doc__)
