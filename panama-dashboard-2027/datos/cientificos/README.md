@@ -33,7 +33,9 @@
 
 ## Alcance territorial
 
-Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.
+Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.
+
+Aviso rectificado el 1 de enero de 2027. El texto anterior se conserva en `consumo/alcance_territorial.json`, campo `rectificacion`.
 
 En revisión: SV-02, SV-04, SV-05, SV-06, SV-07, SV-08, SV-10, SV-17, SV-18, SV-20, SV-21, SV-23, SV-25.
 
