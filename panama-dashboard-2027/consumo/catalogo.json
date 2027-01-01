@@ -142,6 +142,7 @@
    "estado": "No aplica"
   }
  ],
+ "nota_lo_lee": "lo_lee nombra los repositorios y programas preparados para leer cada archivo; no siempre lo piden por sí solos. Detalle en README.md.",
  "archivos": [
   {
    "repositorio": "DeltaX-MRV",

@@ -18,6 +18,8 @@ python leer.py serie SV-07 PRECTOTCORR
 python leer.py rio SV-05 2026-06-01 2026-08-29
 ```
 
+**Quién lo lee:** incluye programas preparados para leer cada archivo. De las 22 tablas de `datos/cientificos`, las aplicaciones solo leen hoy `indicadores_circulos.csv`, y el proceso mensual lee `circulos_por_imagen.csv.gz`. Las otras 20 tienen lectura comprobada, pero ninguna aplicación las pide por sí sola.
+
 | Repositorio | Archivo | Variables | Cada cuánto | Tipo de dato | Condiciones | Quién lo lee |
 |---|---|---|---|---|---|---|
 | DeltaX-MRV | `consumo/indices_mensuales.csv` | NDVI, EVI, SAVI, NDRE, NDMI y NBR | mes, 2020-01 a 2026-12 | observación de satélite | Libre, con cita | DeltaX-AI integrations/series_sources.py y models/forecasting/run.py |
