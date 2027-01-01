@@ -36,6 +36,16 @@ La probabilidad de nube del producto no se usa: después de la SCL casi no queda
 - Los demás índices tampoco se corrigen por bruma. Un día con bruma también puede bajar el NDVI.
 - Son criterios técnicos propios, apoyados en la literatura que cita el SQL. No son una certificación.
 
+## Resultado sobre el historial, de enero de 2020 a diciembre de 2026
+
+- 2.352 medias mensuales en 28 territorios: 1.368 cambian y 84 cambian más de 0,01.
+- El control marca como no válido el 0,66 % de los píxeles: 1.118.006 de 170.216.918.
+- Después del control, ninguna media mensual queda fuera de −0,2 a 1. Antes había dos.
+- Un mes queda sin dato válido: PA-ANCON-01 en abril de 2024. Su valor original se conserva.
+- Mayor cambio mensual: SV-07 en mayo de 2024, de 1,357 a 0,462.
+
+`data/history` empieza ahora en enero de 2020. En los meses que ya estaban publicados solo cambia el EVI. En marzo de 2022 los tres parques tenían dos imágenes o menos por territorio; se completó el mes y lo anterior quedó en `replaced`. De enero a noviembre de 2022 las imágenes vienen de `sentinel-2-l2a`, indicado en `collection`. Su NDVI es 0,0065 menor que el de la colección actual.
+
 ## Recalcular
 
 ```bash
