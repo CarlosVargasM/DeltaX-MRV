@@ -35,7 +35,7 @@ python leer.py rio SV-05 2026-06-01 2026-08-29
 | DeltaX-MRV | `datos/por_imagen/` | NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos | cada imagen | observación de satélite | Libre, con cita | Consulta directa por celda e imagen |
 | DeltaX-MRV | `datos/relieve` | Altura y pendiente | fijo | observación de satélite | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-MRV | `datos/suelo_parcelas` | Acidez, carbono, textura y otras propiedades del suelo | fijo | estimación de un modelo | Libre, con cita | El tablero, con modelos/desde_github.py |
-| DeltaX-EarthEngine | `datos/copas_pnm` | Especie, superficie y contorno de 208 copas | 2025 | identificación en el lugar | Libre, con cita | El tablero, con modelos/desde_github.py |
+| DeltaX-EarthEngine | `datos/copas_pnm` | Especie, superficie y contorno de 208 copas | 2025 | identificación de un botánico, desde la grúa o con fotos cercanas | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-EarthEngine | `datos/hojas_pnm` | Posición de 582 copas en la foto | mayo de 2023 | observación aérea | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-EarthEngine | `datos/pnm_` | Foto aérea del Parque Natural Metropolitano | mayo de 2023 | observación aérea | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-EarthEngine | `datos/viento` | Velocidad y dirección del viento | ocho rumbos | simulación, no medición | Libre, con cita | DeltaX-AI integrations/series_sources.py; candidate_id une con el maestro; El tablero, con modelos/desde_github.py |
