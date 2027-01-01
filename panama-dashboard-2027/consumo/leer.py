@@ -57,15 +57,15 @@ def tabla(nombre,territorio=None):
     a=next((x for x in CAT['archivos'] if x.get('tabla')==nombre),None)
     if a is None: raise KeyError(nombre)
     b=archivo(a['repositorio'],a['ruta'])
-    q=a.get('alcance_territorial',{}).get('en_revision',[])
-    if territorio in q or (territorio is None and q): import warnings; warnings.warn('Asociación territorial en revisión: '+(territorio or ', '.join(q))+'. Las filas describen parcelas del maestro, no una finca confirmada. Vea alcance().',stacklevel=2)
+    q=a.get('alcance_territorial',{})
+    if q.get('aplica') and (territorio or 'SV').startswith('SV'): import warnings; warnings.warn(q['aviso']+' Vea alcance().',stacklevel=2)
     if a['ruta'].endswith(('.json','.geojson')): return json.loads(b)
     if a['ruta'].endswith('.parquet'):
         import pyarrow.parquet as pq; f=pq.read_table(io.BytesIO(b)).to_pylist()
     else: f=[{k:v or None for k,v in r.items()} for r in csv.DictReader(io.StringIO((gzip.decompress(b) if a['ruta'].endswith('.gz') else b).decode()))]
     return [r for r in f if territorio in(None,r.get('territorio'))]
 def alcance(territorio=None):
-    """Qué tan seguro es que las parcelas del maestro sean de cada cooperativa: distancia, altitud, parcelas repetidas y estado."""
+    """Describe las parcelas candidatas de cada cooperativa: distancia, altitud y parcelas compartidas. No es un límite ni señala un error."""
     d=json.loads((Path(__file__).resolve().parent/'alcance_territorial.json').read_text(encoding='utf-8'))
     return d['cooperativas'].get(territorio) if territorio else d
 def tablas(): return [{k:x[k] for k in('tabla','repositorio','variables','filas','tipo','condiciones','actualizacion','lo_lee')} for x in CAT['archivos'] if 'tabla' in x]

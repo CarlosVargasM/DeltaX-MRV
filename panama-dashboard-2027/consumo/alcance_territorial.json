@@ -1,11 +1,21 @@
 {
- "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+ "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+ "rectificacion": {
+  "fecha": "2027-01-01",
+  "motivo": "La distancia, la altitud y las parcelas compartidas ya están declaradas en el maestro y no demuestran un error. El aviso tampoco consideró los círculos de la Tarea 7.",
+  "aviso_anterior": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+  "version_anterior": {
+   "commit": "34c0c657",
+   "sha256": "93a45b9cf093ac38d351d24e9d49648cd3883cbb9289f3d14bff0408c812d647"
+  }
+ },
  "reglas": [
   "mediana por superficie a más de 5 km de la referencia",
   "altitud media a más de 300 m de la referencia",
   "más de la mitad de las parcelas repetidas en otra cooperativa",
   "superficie fuera de la tolerancia del maestro"
  ],
+ "lectura_de_las_reglas": "Describen las parcelas. No indican un error del maestro.",
  "fuentes": "Maestro de geometrías de DeltaX-MRV, sin cambios; altitud Copernicus GLO-30",
  "totales": {
   "cooperativas": 25,
@@ -44,7 +54,8 @@
     "maxima": 555
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-02": {
    "nombre": "Delicias del Común",
@@ -83,7 +94,8 @@
     "mediana a 16,4 km de la referencia",
     "altitud 980 m menor que la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-03": {
    "nombre": "Las Lajas",
@@ -116,7 +128,8 @@
     "maxima": 1008
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-04": {
    "nombre": "Los Pinos",
@@ -151,7 +164,8 @@
    "senales": [
     "altitud 405 m menor que la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-05": {
    "nombre": "San Carlos Dos",
@@ -190,7 +204,8 @@
     "mediana a 26,8 km de la referencia",
     "altitud 1239 m menor que la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-06": {
    "nombre": "El Grupo de los Orgánicos",
@@ -230,7 +245,8 @@
     "mediana a 7,0 km de la referencia",
     "altitud 643 m menor que la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-07": {
    "nombre": "Mujeres de Usulután",
@@ -269,7 +285,8 @@
    "senales": [
     "4 de 4 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-08": {
    "nombre": "Marías 93",
@@ -309,7 +326,8 @@
     "mediana a 14,6 km de la referencia",
     "222 de 306 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-09": {
    "nombre": "La Carranza",
@@ -342,7 +360,8 @@
     "maxima": 16
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-10": {
    "nombre": "La Salvadoreña",
@@ -381,7 +400,8 @@
    "senales": [
     "15 de 28 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-11": {
    "nombre": "Las Doce Playas",
@@ -418,7 +438,8 @@
     "maxima": 94
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-12": {
    "nombre": "Wilber Mendoza",
@@ -454,7 +475,8 @@
     "maxima": 5
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-13": {
    "nombre": "El Torno",
@@ -485,7 +507,8 @@
     "maxima": 13
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-14": {
    "nombre": "La Maroma",
@@ -516,7 +539,8 @@
     "maxima": 16
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-15": {
    "nombre": "El Sunza",
@@ -547,7 +571,8 @@
     "maxima": 702
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-16": {
    "nombre": "Nuevo Modelo de Esperanza",
@@ -578,7 +603,8 @@
     "maxima": 9
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-17": {
    "nombre": "Dios con Nosotros Vainilla",
@@ -614,7 +640,8 @@
     "mediana a 12,4 km de la referencia",
     "altitud 930 m menor que la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-18": {
    "nombre": "Ganaderos de Ciudad Barrios",
@@ -654,7 +681,8 @@
     "altitud 505 m menor que la referencia",
     "111 de 111 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-19": {
    "nombre": "El Jocotal",
@@ -685,7 +713,8 @@
     "maxima": 62
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-20": {
    "nombre": "Mujeres Guadalupanas",
@@ -724,7 +753,8 @@
     "mediana a 10,6 km de la referencia",
     "5 de 5 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-21": {
    "nombre": "Bosque Salado",
@@ -759,7 +789,8 @@
    "senales": [
     "4 de 5 parcelas también figuran en otra cooperativa"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-22": {
    "nombre": "El Varadero",
@@ -793,7 +824,8 @@
     "maxima": 4
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-23": {
    "nombre": "Puerto Flor",
@@ -826,7 +858,8 @@
    "senales": [
     "mediana a 8,2 km de la referencia"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   },
   "SV-24": {
    "nombre": "Los Manunes",
@@ -857,7 +890,8 @@
     "maxima": 45
    },
    "senales": [],
-   "estado": "sin señales de error; no confirmado en terreno"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "sin señales de error; no confirmado en terreno"
   },
   "SV-25": {
    "nombre": "Mazatepeque",
@@ -894,7 +928,8 @@
     "1 de 1 parcelas también figuran en otra cooperativa",
     "superficie fuera de la tolerancia del propio maestro"
    ],
-   "estado": "en revisión"
+   "estado": "parcelas candidatas; no es el límite de la cooperativa",
+   "estado_anterior": "en revisión"
   }
  }
 }

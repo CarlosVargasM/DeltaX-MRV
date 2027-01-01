@@ -3265,8 +3265,9 @@
    "tabla": "gedi_huellas",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3342,8 +3343,9 @@
    "tabla": "icesat2_tramos_100m",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3398,8 +3400,9 @@
    "tabla": "icesat2_tramos_20m",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3452,8 +3455,9 @@
    "tabla": "icesat2_fotones",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3504,8 +3508,9 @@
    "tabla": "icesat2_lineas",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3556,8 +3561,9 @@
    "tabla": "pasadas_leidas",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3605,8 +3611,9 @@
    "tabla": "alturas_con_calidad",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3661,8 +3668,9 @@
    "tabla": "indicadores_territorio",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3723,8 +3731,9 @@
    "tabla": "indicadores_por_punto",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3788,8 +3797,9 @@
    "tabla": "copernicus_decenal",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3853,8 +3863,9 @@
    "tabla": "co2_ponderado",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -3907,8 +3918,9 @@
    "tabla": "openlandmap_perfil",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -4057,8 +4069,9 @@
    "tabla": "embrapa_prueba_el_salvador",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -4154,8 +4167,9 @@
    "tabla": "cinco_reservas",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -4211,8 +4225,9 @@
    "tabla": "umbrales_clima",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",
@@ -4262,8 +4277,9 @@
    "tabla": "especies_por_registrar",
    "alcance_territorial": {
     "aplica": true,
-    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
-    "en_revision": [
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
      "SV-02",
      "SV-04",
      "SV-05",

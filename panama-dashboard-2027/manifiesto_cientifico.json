@@ -1,23 +1,23 @@
 [
  {
   "archivo": "consumo/alcance_territorial.json",
-  "bytes": 24287,
-  "sha256": "93a45b9cf093ac38d351d24e9d49648cd3883cbb9289f3d14bff0408c812d647"
+  "bytes": 26990,
+  "sha256": "2085826b838a08a5749bbf9c637becb4c6e8e21c0e8b887543ebbb9fc198a7b6"
  },
  {
   "archivo": "consumo/catalogo.json",
-  "bytes": 182218,
-  "sha256": "68762f2985e514fa7a3152a08cfa5c2d69939b993a29fa01d044bd651535995b"
+  "bytes": 183338,
+  "sha256": "ec07fe1c881a107c24c4df34b4e36515d2819188dd7c41978da7fd89eb18ce3e"
  },
  {
   "archivo": "consumo/leer.py",
-  "bytes": 6571,
-  "sha256": "c2358c6453131ffee43d36ce3af9a104660603bb425896b0cf1f3949cfcdff6a"
+  "bytes": 6446,
+  "sha256": "9bca0fac208c7ce82d6675e1f911dc5c151b5276a5e8bd9a00e05391e6e18942"
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 2016,
-  "sha256": "399968eff63ca553ca7eff33da60423654485d350095cd9851f6ba337d98d1f4"
+  "bytes": 2711,
+  "sha256": "9c3ce234834914ae60267269903005e3dfb9420bb38dad670039ff49a83ef56b"
  },
  {
   "archivo": "datos/cientificos/cinco_reservas.csv",
@@ -36,8 +36,8 @@
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 7549,
-  "sha256": "efbbd0b3f9f9fb02d11d8064c1bbc0406c46b801d7415c6ccb51fcc883b0b512"
+  "bytes": 7759,
+  "sha256": "08f40e97a5be01a0986e19056bf21e170584c5f8ffaae51fc28679cb8cda3277"
  },
  {
   "archivo": "programas/brechas_calculo.py",
