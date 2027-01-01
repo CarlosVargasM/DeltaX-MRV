@@ -126,3 +126,107 @@ jobs:
         env:
           FAILED: ${{ steps.join.outputs.failed }}
         run: echo "::error::Not published:$FAILED"; exit 1
+  # Whole declared area of the 25 cooperatives, apart from the parcels. It starts after them, so the two never publish at once,
+  # and only when the parcels of a complete run had nothing pending or were published; a failed or cancelled publication stops it.
+  # A finished month (day 6 of the next one, as the parcels) is added once its parcels are published for the 25; otherwise it ends at once.
+  # The Task 7 engine is read at a fixed commit and is not changed. Only the branch mrv-superficies-territoriales holds that commit: keep it.
+  whole-territory:
+    needs: [select, measure, publish]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main'
+      && !inputs.territory && !inputs.start && !inputs.end
+      && needs.select.result == 'success'
+      && ((needs.select.outputs.jobs == '[]' && needs.measure.result == 'skipped' && needs.publish.result == 'skipped')
+      || (needs.select.outputs.jobs != '[]' && needs.publish.result == 'success')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      PROGRAM: panama-dashboard-2027/programas/actualizar_circulos.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: pending
+        run: |
+          MONTH=$(python3 "$PROGRAM" pendientes)
+          echo "month=$MONTH" >> "$GITHUB_OUTPUT"
+          echo "::notice::Whole territory, month to add: ${MONTH:-none}"
+      - if: steps.pending.outputs.month != ''
+        uses: actions/checkout@v4
+        with:
+          ref: a73fb7017ef0917d665ac712264a12ab937782b0
+          path: task7
+      - if: steps.pending.outputs.month != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read only the missing images, only inside each circle
+        if: steps.pending.outputs.month != ''
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+          MONTH: ${{ steps.pending.outputs.month }}
+        run: |
+          pip install -q -r task7/requirements.txt
+          python "$PROGRAM" extraer task7/engine "$MONTH" circles
+          git -C task7 diff --exit-code
+      - name: Keep the pixels in a release, which does not expire
+        id: copy
+        if: steps.pending.outputs.month != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.pending.outputs.month }}
+          TAG: mrv-circulos-mensual
+        run: |
+          # Every run has its own file name and nothing is overwritten: an earlier copy of the same month stays
+          FILE="circulos-$MONTH-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip"
+          (cd circles && shopt -s nullglob && zip -q "../$FILE" SV-*.json SV-*.npz) && unzip -tq "$FILE"
+          releases() { gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id"; }
+          ID=$(releases)
+          if [ -z "$ID" ]; then
+            ID=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -F draft=true -f name='MRV circles, monthly pixels' -f body='Compact copy of the pixels of each new month of the 25 analysis circles. Not cadastral limits.' --jq .id)
+          fi
+          [ "$(wc -w <<< "$ID")" = 1 ] || { echo "::error::$TAG must be a single release: $ID"; exit 1; }
+          SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
+          ASSET=$(curl -sS --fail-with-body --retry 3 -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/zip' --data-binary "@$FILE" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$FILE" | jq -r .id)
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" > copy.zip
+          echo "$SHA  copy.zip" | sha256sum -c
+          echo "file=$TAG/$FILE" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Publish only the two tables and their catalogue
+        if: steps.pending.outputs.month != ''
+        env:
+          MONTH: ${{ steps.pending.outputs.month }}
+          FILE: ${{ steps.copy.outputs.file }}
+          SHA: ${{ steps.copy.outputs.sha }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # The catalogue names the commit of the tables, so a rebase would break it: if main moves, both commits are made again on top
+          for TRY in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python "$PROGRAM" unir circles "$MONTH" "$FILE" "$SHA"
+            git add panama-dashboard-2027/datos/cientificos
+            git commit -q -m "Add $MONTH to the whole-territory indicators"
+            python "$PROGRAM" catalogar "$(git rev-parse HEAD)"
+            git add panama-dashboard-2027/consumo/catalogo.json panama-dashboard-2027/manifiesto_cientifico.json
+            git commit -q -m "Point the catalogue to the whole-territory tables of $MONTH"
+            python "$PROGRAM" verificar
+            node --test shared/territorio-completo.test.mjs
+            git diff --exit-code
+            CHANGED=$(git diff --name-only origin/main HEAD | grep -vxE 'panama-dashboard-2027/(datos/cientificos/(indicadores_circulos\.csv|circulos_por_imagen\.csv\.gz|metadatos\.json)|consumo/catalogo\.json|manifiesto_cientifico\.json)' || true)
+            [ -z "$CHANGED" ] || { echo "::error::Unexpected files: $CHANGED"; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((TRY * 5))
+          done
+          echo "::error::$MONTH was not published; its pixels are kept in $FILE"
+          exit 1
+      - name: Download the published tables and compare their hashes
+        if: steps.pending.outputs.month != ''
+        run: python "$PROGRAM" verificar remoto

@@ -13,6 +13,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 GEOMETRY = {"DeltaX-Satellite": [""]}
+# Readers of the parcels and of the whole declared area, always apart
+SCOPES = {"DeltaX-ClimateIntelligence": ["docs"], "DeltaX-NaturalResources": [""], "DeltaX-NatureIntelligence": [""], "DeltaX-Satellite": [""], "DeltaX-Territory3D": [""]}
 CONTEXT = {
     "DeltaX-CO2": [""],
     "DeltaX-ClimateIntelligence": ["docs"],
@@ -30,7 +32,7 @@ CONTEXT = {
 
 def paths():
     return [(repo, "/".join(filter(None, (folder, name))), name)
-            for name, consumers in (("cooperative-context.mjs", CONTEXT), ("master-geometry.mjs", GEOMETRY))
+            for name, consumers in (("cooperative-context.mjs", CONTEXT), ("master-geometry.mjs", GEOMETRY), ("territorio-completo.mjs", SCOPES))
             for repo, folders in consumers.items() for folder in folders]
 
 

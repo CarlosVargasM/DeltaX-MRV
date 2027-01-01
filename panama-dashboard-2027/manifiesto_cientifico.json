@@ -6,8 +6,8 @@
  },
  {
   "archivo": "consumo/catalogo.json",
-  "bytes": 187012,
-  "sha256": "c7426c9639205e53a589d0bfaa8291763cc79abd87254b6b58bbc2eecc36cf89"
+  "bytes": 188016,
+  "sha256": "0fed37340b4ea9c2609478eef55d624b7ddd70a37b6d81a35cbeb1a4bfe513e3"
  },
  {
   "archivo": "consumo/leer.py",
@@ -16,8 +16,8 @@
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 4331,
-  "sha256": "2835cc06c2e64a5d098cf509e481e030de4f0c4fd0af45e8c91f15920b9e51ab"
+  "bytes": 4795,
+  "sha256": "65375315d1e6cdf782e1ded1e1402360000a8ce07e655906f89cd780c48034be"
  },
  {
   "archivo": "datos/cientificos/cinco_reservas.csv",
@@ -36,8 +36,8 @@
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 10332,
-  "sha256": "7b8f12f91beb04e9d35d772a50a18284724db7a2e3f3c24ff41e336eabefa0c4"
+  "bytes": 10889,
+  "sha256": "c63515a8c140ae36631304096be6e3300dd0182600ec58198e99219ab1dacb14"
  },
  {
   "archivo": "programas/brechas_calculo.py",

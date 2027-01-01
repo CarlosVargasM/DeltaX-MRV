@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: node --test shared/cooperative-context.test.mjs shared/master-geometry.test.mjs
+      - run: node --test shared/cooperative-context.test.mjs shared/master-geometry.test.mjs shared/territorio-completo.test.mjs
       - run: python shared/sync_adapter.py --check
   verify:
     runs-on: ubuntu-24.04

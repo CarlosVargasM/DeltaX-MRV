@@ -142,6 +142,7 @@
    "estado": "No aplica"
   }
  ],
+ "nota_lo_lee": "lo_lee nombra los repositorios y programas preparados para leer cada archivo; no siempre lo piden por sí solos. Detalle en README.md.",
  "archivos": [
   {
    "repositorio": "DeltaX-MRV",
@@ -4308,7 +4309,7 @@
    "unidades": "ver columnas",
    "periodo": "2024-12 a 2026-12",
    "control_de_calidad": "Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles",
-   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027. Diciembre de 2026 solo incluye imágenes hasta el día 9; lo completa la primera actualización",
    "programa": "integrar.py",
    "columnas": {
     "territorio": "código del maestro",
@@ -4326,8 +4327,16 @@
    "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
    "condiciones": "Libre, con cita de Copernicus",
    "tipo": "observación de satélite",
-   "actualizacion": "Manual",
-   "lo_lee": [],
+   "actualizacion": "Mensual, al cierre de cada mes, dentro de monthly-history.yml; programa programas/actualizar_circulos.py",
+   "lo_lee": [
+    "DeltaX-MRV: territorio-completo.mjs",
+    "DeltaX-Satellite: territorio-completo.mjs",
+    "DeltaX-Territory3D: territorio-completo.mjs",
+    "DeltaX-NatureIntelligence: territorio-completo.mjs",
+    "DeltaX-NaturalResources: territorio-completo.mjs",
+    "DeltaX-ClimateIntelligence: territorio-completo.mjs",
+    "El tablero, lámina «Toda la Superficie y sus Parcelas»"
+   ],
    "tabla": "indicadores_circulos",
    "ambito": "territorio completo",
    "alcance_territorial": {
@@ -4346,7 +4355,7 @@
    "unidades": "ver columnas",
    "periodo": "2024-12 a 2026-12",
    "control_de_calidad": "Valores originales de la Tarea 7, imagen por imagen, sin filtrar",
-   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027. Diciembre de 2026 solo incluye imágenes hasta el día 9; lo completa la primera actualización",
    "programa": "integrar.py",
    "columnas": {
     "territorio": "código del maestro",
@@ -4364,8 +4373,10 @@
    "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
    "condiciones": "Libre, con cita de Copernicus",
    "tipo": "observación de satélite",
-   "actualizacion": "Manual",
-   "lo_lee": [],
+   "actualizacion": "Mensual, al cierre de cada mes, dentro de monthly-history.yml; programa programas/actualizar_circulos.py",
+   "lo_lee": [
+    "DeltaX-MRV panama-dashboard-2027/programas/actualizar_circulos.py"
+   ],
    "tabla": "circulos_por_imagen",
    "ambito": "territorio completo",
    "alcance_territorial": {

@@ -1,11 +1,13 @@
 // Territory selector of the main page: names, areas and polygons come from the masters.
 import {bounds,latestStock,loadTerritories} from './shared/master-geometry.mjs';
+import {panel} from './shared/territorio-completo.mjs';
 const $=id=>document.getElementById(id),f=(x,n=2)=>Number.isFinite(x)?x.toLocaleString('es-CL',{maximumFractionDigits:n}):'—';
 let master,layer,request=0;
+const scopes=panel($('territoryStock').parentElement);
 async function select(id){
   const mine=++request,row=master.rows.find(r=>r.id===id);
   if(layer){layer.remove();layer=null}$('territoryStock').textContent='';
-  if(!row){$('territoryInfo').textContent='';return}
+  scopes.set(row?{id:row.id,label:row.name}:null);if(!row){$('territoryInfo').textContent='';return}
   const record=master.record(id),area=record?.union_area_ha??record?.area_ha;
   $('territoryInfo').textContent=[row.name,row.location,'superficie registrada: '+(row.reported_area_ha==null?'sin dato':f(row.reported_area_ha)+' ha'),'geometría del maestro: '+(area==null?'área no publicada':f(area)+' ha')].filter(Boolean).join(' · ');
   try{
