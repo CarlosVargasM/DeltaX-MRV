@@ -62,6 +62,7 @@ Resultados del tablero DeltaX para Panamá 2027. Son archivos nuevos: no cambian
 | datos/pixeles_10m/SV-23.npz | 42.958 | `fa6bf124cb3b277f25ea2c350689b0c614d2702ae1a4492c901dc2ffd86da953` |
 | datos/pixeles_10m/SV-24.npz | 8.319 | `e1b8d04c2e7db80d06c01258df8dbc1578c0512703e04042bcc4c836d9438a83` |
 | datos/pixeles_10m/SV-25.npz | 2.004 | `6cfba479e5330c324935f8bfda98900b30762fc808d38c6f9e6be074b74af4dc` |
+| datos/pixeles_10m/indice.json | 2.510 | `94c8b359b8c344d2c4ae8eeaeadff554c5ffc144ae80b9511e534ea60e7c3330` |
 | datos/imagenes_por_fecha.csv | 1.840.114 | `e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8` |
 | datos/celdas_historicas.csv.gz | 6.198.931 | `7ee0eb7a3a5023aaa5b73fc93c1f18fa8b313546b869a34bc916295300398a8c` |
 | datos/estados_de_dato.md | 2.790 | `eb1b0cc404f12b720cb59a9e9987fc4081b7fd9644dd0574c5f75f26cd685e54` |

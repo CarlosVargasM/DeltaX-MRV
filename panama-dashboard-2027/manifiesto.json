@@ -272,6 +272,11 @@
    "sha256": "6cfba479e5330c324935f8bfda98900b30762fc808d38c6f9e6be074b74af4dc"
   },
   {
+   "archivo": "datos/pixeles_10m/indice.json",
+   "bytes": 2510,
+   "sha256": "94c8b359b8c344d2c4ae8eeaeadff554c5ffc144ae80b9511e534ea60e7c3330"
+  },
+  {
    "archivo": "datos/imagenes_por_fecha.csv",
    "bytes": 1840114,
    "sha256": "e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8"
