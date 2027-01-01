@@ -688,13 +688,13 @@
   },
   {
    "archivo": "verificacion/desde_github.py",
-   "bytes": 3613,
-   "sha256": "516ca8128f9e0a4c4295585f862aa1d47b28a07896c42d7f2f9de0a8757ac8fb"
+   "bytes": 3747,
+   "sha256": "b1d2ebc2b0d2a14c7fe2445ae5296ff813a2c3135f1e65d1a902095a93260342"
   },
   {
    "archivo": "verificacion/fuentes_y_restricciones.md",
-   "bytes": 31918,
-   "sha256": "8eb72cd0b18a12e693901f620876f11e4925e57c0f3dc201524aa5187f5aa35c"
+   "bytes": 33198,
+   "sha256": "35a5ce12db31918fc06e87cc50d096712ee232bedb41897f595be7484ec5485f"
   },
   {
    "archivo": "verificacion/integracion_motores.json",

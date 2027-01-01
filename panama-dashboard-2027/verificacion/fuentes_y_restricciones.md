@@ -1,6 +1,6 @@
 # Fuentes: licencia, cobertura, disponibilidad y calidad
 
-33 fuentes. El uso actual es investigación, desarrollo tecnológico, pilotos y demostraciones.
+34 fuentes. El uso actual es investigación, desarrollo tecnológico, pilotos y demostraciones.
 
 ## Fuentes solo para uso no comercial
 
@@ -9,6 +9,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 | Fuente | Licencia | Dónde se ve |
 |---|---|---|
 | GEOGLOWS, crecidas | CC BY-NC-SA 4.0 | Agua en el Río de su Cuenca |
+| FAO GAEZ v5 | Condiciones generales de la FAO: uso no comercial con cita | Relieve, Árboles y Aptitud; Clima que Viene |
 | GBIF | CC0, CC BY 4.0 y CC BY-NC 4.0, según el registro | Especies Registradas en la Zona |
 | Speedtest by Ookla | CC BY-NC-SA 4.0 | Antenas y Conexión |
 | Embrapa, etapas del café | CC BY-NC 4.0 | Etapa del Café con Embrapa |
@@ -16,7 +17,6 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 
 ## Licencias por confirmar
 
-- Smithsonian ForestGEO
 
 ## Condiciones de cada fuente
 
@@ -53,7 +53,8 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 | Programa Mundial de Alimentos | CC BY 3.0 IGO | WFP | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | data.humdata.org, ficha del conjunto, CC BY 3.0 IGO | No usar el emblema del WFP |
 | UN Comtrade | Condiciones de UN Comtrade: hasta 100.000 registros, con cita | «Source: UN Comtrade» | Sí | Sí | Sí | Sí, con cita | Hasta 100.000 registros originales, gratis. Hay 55 | Sí, con menos de 100.000 registros originales. No como servicio de datos | Leída en el documento oficial o en el archivo | uncomtrade.org/docs, redistribución de datos | Nada mientras no se ofrezca como servicio de datos |
 | Control interno de las cooperativas | Privada | La cooperativa | Solo versión privada | Solo versión privada | Solo versión privada | No, sin permiso de la cooperativa | No: es privada | Con permiso de cada cooperativa | Leída en el documento oficial o en el archivo | Archivos de DeltaX | No publicar |
-| Smithsonian ForestGEO | Por confirmar | Smithsonian | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin licencia publicada | smithsonian.dataone.org abre, pero no muestra la licencia del conjunto | No incorporar las fotos hasta tener la licencia por escrito |
+| Smithsonian ForestGEO | CC BY 4.0 | Smithsonian ForestGEO, con el DOI y enlace a la licencia | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | Fichas DOI 10.60635/C34K82 y 10.60635/C3F593: CC BY 4.0 | Nada |
+| Smithsonian STRI, estación del parque | CC BY 4.0 | Smithsonian Tropical Research Institute, con enlace a la licencia | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | Fichas de viento, lluvia, temperatura y humedad de la grúa: CC BY 4.0 | Nada |
 | NASA ICESat-2 | Uso libre con cita | Se pide citar a NASA y NSIDC | Sí | Sí | Sí | Sí | Sí | Sí | Leída en otra página oficial; la del titular no abrió | Política de datos abiertos de NASA; sin restricción en los catálogos oficiales | Nada |
 
 ## Detalle
@@ -494,17 +495,31 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 
 ### Smithsonian ForestGEO
 
-- **Qué aporta:** Fotos aéreas del Parque Natural Metropolitano
-- **Cobertura y ubicación:** Solo ese parque
-- **Resolución original:** 6 centímetros
-- **Período:** 2023
-- **Licencia:** Por confirmar
-- **Comprobación de la licencia:** Sin licencia publicada
-- **Uso actual:** Sin confirmar
-- **Uso comercial:** Sin confirmar
-- **Disponibilidad:** El servidor no está permitido en este entorno
-- **Calidad y representatividad:** Cero especies anotadas
-- **Dónde se ve:** Aún no está; brechas 11 y 12
+- **Qué aporta:** Fotos aéreas y especie de cada copa
+- **Cobertura y ubicación:** Parque Natural Metropolitano: 21,1 hectáreas de foto y una con 208 copas identificadas
+- **Resolución original:** 6 centímetros; en el tablero, 20 y 30
+- **Período:** Foto de mayo de 2023; copas de 2025
+- **Licencia:** CC BY 4.0
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
+- **Uso actual:** Sí
+- **Uso comercial:** Sí
+- **Disponibilidad:** Abierta
+- **Calidad y representatividad:** Las especies valen para esa hectárea, no para todo el parque. Se corrigieron seis nombres mal escritos en la fuente
+- **Dónde se ve:** Especie de cada Copa en una Hectárea; Fotos de Avión
+
+### Smithsonian STRI, estación del parque
+
+- **Qué aporta:** Viento, lluvia, temperatura y humedad medidos
+- **Cobertura y ubicación:** Un punto del Parque Natural Metropolitano
+- **Resolución original:** Cada 15 minutos; en el tablero, por día
+- **Período:** Lluvia desde 1995; viento y temperatura desde 2022
+- **Licencia:** CC BY 4.0
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
+- **Uso actual:** Sí
+- **Uso comercial:** Sí
+- **Disponibilidad:** Abierta
+- **Calidad y representatividad:** Medición real. Desde julio de 2025 es preliminar. Los huecos que la fuente rellenó por estimación no se usan
+- **Dónde se ve:** Viento, Lluvia y Temperatura Medidos en el Parque
 
 ### NASA ICESat-2
 
