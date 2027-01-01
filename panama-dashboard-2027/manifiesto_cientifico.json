@@ -1,0 +1,72 @@
+[
+ {
+  "archivo": "consumo/alcance_territorial.json",
+  "bytes": 26990,
+  "sha256": "2085826b838a08a5749bbf9c637becb4c6e8e21c0e8b887543ebbb9fc198a7b6"
+ },
+ {
+  "archivo": "consumo/catalogo.json",
+  "bytes": 188016,
+  "sha256": "0fed37340b4ea9c2609478eef55d624b7ddd70a37b6d81a35cbeb1a4bfe513e3"
+ },
+ {
+  "archivo": "consumo/leer.py",
+  "bytes": 7151,
+  "sha256": "a60b1cf5813b85b8dacff198688f5a4952d040f3817b3b2b39b7001ab61601ee"
+ },
+ {
+  "archivo": "datos/cientificos/README.md",
+  "bytes": 4795,
+  "sha256": "65375315d1e6cdf782e1ded1e1402360000a8ce07e655906f89cd780c48034be"
+ },
+ {
+  "archivo": "datos/cientificos/cinco_reservas.csv",
+  "bytes": 2342,
+  "sha256": "fb9acdd2f822076303751ea07fcfe4decc709b981d29e0bbd9353071cb8b440e"
+ },
+ {
+  "archivo": "datos/cientificos/co2_ponderado.csv",
+  "bytes": 3304,
+  "sha256": "61bc8259bcf08ad794434da3a4f692c2efafe6b8cd5c8b737d6638bd165a923e"
+ },
+ {
+  "archivo": "datos/cientificos/copernicus_decenal.csv",
+  "bytes": 1078551,
+  "sha256": "98b8e482812be592d4638e7333a5648386eb37a2423cdfe061878d9d72a2c844"
+ },
+ {
+  "archivo": "datos/cientificos/metadatos.json",
+  "bytes": 10889,
+  "sha256": "c63515a8c140ae36631304096be6e3300dd0182600ec58198e99219ab1dacb14"
+ },
+ {
+  "archivo": "programas/brechas_calculo.py",
+  "bytes": 8423,
+  "sha256": "881b6da59891def6b41da8523ef133359a4389a7d716fa05daace36ee3852b75"
+ },
+ {
+  "archivo": "programas/co2_ponderado.py",
+  "bytes": 15732,
+  "sha256": "da30c2ceb8066973b87155e0b5e2d6b1fc6699db507f7d190ef779b47dc111e2"
+ },
+ {
+  "archivo": "programas/raices.py",
+  "bytes": 3074,
+  "sha256": "57c9c6436b2c5a892e362d63187bed6f821f9334b38a286797e238cad34f9529"
+ },
+ {
+  "archivo": "programas/revision_copernicus.py",
+  "bytes": 7692,
+  "sha256": "d2a0d86806b0a73fd27cf771708892eaafe58f0c5d875017cd72690168dd6350"
+ },
+ {
+  "archivo": "datos/cientificos/indicadores_circulos.csv",
+  "bytes": 527704,
+  "sha256": "dcc211f692046bbd4fb214adc32205405b5bd95aec950bba12acdc657836c832"
+ },
+ {
+  "archivo": "datos/cientificos/circulos_por_imagen.csv.gz",
+  "bytes": 337508,
+  "sha256": "b0d982ea6c609b453974734131dc819695528e2fd96a6bbc86bd5580b84bbc79"
+ }
+]

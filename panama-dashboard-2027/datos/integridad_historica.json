@@ -1,0 +1,231 @@
+{
+ "territorios": 28,
+ "meses": 84,
+ "archivos_esperados": 2352,
+ "archivos_presentes": 2352,
+ "faltan": [],
+ "observaciones": 12264834,
+ "repetidas": 0,
+ "contenidos_identicos_entre_archivos": 0,
+ "meses_sin_observaciones": [],
+ "imagenes_distintas": 4395,
+ "imagenes_fuera_del_catalogo": [],
+ "errores": {},
+ "calidad": {
+  "insufficient": 5661471,
+  "passes_coverage_screen": 6599671,
+  "radiometry_review_required": 3692
+ },
+ "medias_de_parcela_fuera_de_menos1_a_1": 470,
+ "parcelas": 2340,
+ "estado_mensual": {
+  "null": 2352
+ },
+ "por_ano": {
+  "2020": 1686570,
+  "2021": 1638324,
+  "2022": 1644432,
+  "2023": 1642002,
+  "2024": 1675494,
+  "2025": 1985166,
+  "2026": 1992846
+ },
+ "por_territorio": {
+  "PA-ANCON-01": {
+   "parcelas": 1,
+   "parcelas_vistas_min": 1,
+   "observaciones": 6492,
+   "imagenes": 1082,
+   "meses": 84
+  },
+  "PA-BIOMUSEO-01": {
+   "parcelas": 1,
+   "parcelas_vistas_min": 1,
+   "observaciones": 3246,
+   "imagenes": 541,
+   "meses": 84
+  },
+  "PA-PNM-01": {
+   "parcelas": 1,
+   "parcelas_vistas_min": 1,
+   "observaciones": 6492,
+   "imagenes": 1082,
+   "meses": 84
+  },
+  "SV-01": {
+   "parcelas": 139,
+   "parcelas_vistas_min": 139,
+   "observaciones": 912396,
+   "imagenes": 1094,
+   "meses": 84
+  },
+  "SV-02": {
+   "parcelas": 150,
+   "parcelas_vistas_min": 150,
+   "observaciones": 816834,
+   "imagenes": 1090,
+   "meses": 84
+  },
+  "SV-03": {
+   "parcelas": 173,
+   "parcelas_vistas_min": 173,
+   "observaciones": 1138200,
+   "imagenes": 1100,
+   "meses": 84
+  },
+  "SV-04": {
+   "parcelas": 223,
+   "parcelas_vistas_min": 223,
+   "observaciones": 1462752,
+   "imagenes": 1094,
+   "meses": 84
+  },
+  "SV-05": {
+   "parcelas": 645,
+   "parcelas_vistas_min": 645,
+   "observaciones": 3060606,
+   "imagenes": 1646,
+   "meses": 84
+  },
+  "SV-06": {
+   "parcelas": 143,
+   "parcelas_vistas_min": 143,
+   "observaciones": 803892,
+   "imagenes": 1097,
+   "meses": 84
+  },
+  "SV-07": {
+   "parcelas": 4,
+   "parcelas_vistas_min": 4,
+   "observaciones": 26232,
+   "imagenes": 1093,
+   "meses": 84
+  },
+  "SV-08": {
+   "parcelas": 306,
+   "parcelas_vistas_min": 306,
+   "observaciones": 1653672,
+   "imagenes": 1103,
+   "meses": 84
+  },
+  "SV-09": {
+   "parcelas": 80,
+   "parcelas_vistas_min": 80,
+   "observaciones": 263520,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-10": {
+   "parcelas": 28,
+   "parcelas_vistas_min": 28,
+   "observaciones": 92142,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-11": {
+   "parcelas": 51,
+   "parcelas_vistas_min": 51,
+   "observaciones": 167814,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-12": {
+   "parcelas": 20,
+   "parcelas_vistas_min": 20,
+   "observaciones": 65760,
+   "imagenes": 548,
+   "meses": 84
+  },
+  "SV-13": {
+   "parcelas": 2,
+   "parcelas_vistas_min": 2,
+   "observaciones": 6588,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-14": {
+   "parcelas": 32,
+   "parcelas_vistas_min": 32,
+   "observaciones": 104880,
+   "imagenes": 547,
+   "meses": 84
+  },
+  "SV-15": {
+   "parcelas": 133,
+   "parcelas_vistas_min": 133,
+   "observaciones": 876834,
+   "imagenes": 1100,
+   "meses": 84
+  },
+  "SV-16": {
+   "parcelas": 11,
+   "parcelas_vistas_min": 11,
+   "observaciones": 36234,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-17": {
+   "parcelas": 36,
+   "parcelas_vistas_min": 36,
+   "observaciones": 234192,
+   "imagenes": 1088,
+   "meses": 84
+  },
+  "SV-18": {
+   "parcelas": 111,
+   "parcelas_vistas_min": 111,
+   "observaciones": 361902,
+   "imagenes": 546,
+   "meses": 84
+  },
+  "SV-19": {
+   "parcelas": 12,
+   "parcelas_vistas_min": 12,
+   "observaciones": 39312,
+   "imagenes": 547,
+   "meses": 84
+  },
+  "SV-20": {
+   "parcelas": 5,
+   "parcelas_vistas_min": 5,
+   "observaciones": 16236,
+   "imagenes": 542,
+   "meses": 84
+  },
+  "SV-21": {
+   "parcelas": 5,
+   "parcelas_vistas_min": 5,
+   "observaciones": 16470,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-22": {
+   "parcelas": 3,
+   "parcelas_vistas_min": 3,
+   "observaciones": 9846,
+   "imagenes": 547,
+   "meses": 84
+  },
+  "SV-23": {
+   "parcelas": 21,
+   "parcelas_vistas_min": 21,
+   "observaciones": 69144,
+   "imagenes": 551,
+   "meses": 84
+  },
+  "SV-24": {
+   "parcelas": 3,
+   "parcelas_vistas_min": 3,
+   "observaciones": 9882,
+   "imagenes": 549,
+   "meses": 84
+  },
+  "SV-25": {
+   "parcelas": 1,
+   "parcelas_vistas_min": 1,
+   "observaciones": 3264,
+   "imagenes": 544,
+   "meses": 84
+  }
+ }
+}

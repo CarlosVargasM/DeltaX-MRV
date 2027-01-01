@@ -1,0 +1,204 @@
+{
+ "commits_de_datos": {
+  "DeltaX-MRV": "fd7999630dec26d7bc93e77f704b1e8221eac6c9",
+  "DeltaX-EarthEngine": "6a9fa240b0065ceb3c17ef410f2115ca05df07fb",
+  "DeltaX-Meteorology": "f42852265d9377d1af5c9e56c474b2eff1aede46",
+  "DeltaX-NaturalResources": "2bdea217f6c3120774d74dfe9957b692dc76a842",
+  "DeltaX-SocialImpact": "91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719",
+  "DeltaX-FinancialIntelligence": "3bc2677a5e8dd427ac21d16562cb8d2c1702197b",
+  "DeltaX-AI": "fb10ebcf1017ebf29e2510a8541b0783d797c1b7",
+  "DeltaX-NatureIntelligence": "f058deddacdcd88afb5fb5b6ae8574a2d0768111"
+ },
+ "pruebas": [
+  {
+   "prueba": "Historial desde 2020 en el modelo de café",
+   "motor": "DeltaX-CoffeeProbability central_archive.py",
+   "main": "f97507ea46",
+   "ok": true,
+   "detalle": {
+    "SV-05": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.58264
+    ],
+    "SV-07": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.72959
+    ],
+    "PA-PNM-01": [
+     83,
+     "2020-01",
+     "2026-11",
+     0.80557
+    ]
+   }
+  },
+  {
+   "prueba": "Historia satelital desde 2020 en el lector de MRV",
+   "motor": "DeltaX-MRV shared/history.mjs",
+   "main": "1d8a808864",
+   "ok": true,
+   "detalle": {
+    "territorios": 28,
+    "meses_por_territorio": [
+     83
+    ],
+    "primer_mes": "2020-01",
+    "con_dato": 2236
+   }
+  },
+  {
+   "prueba": "Índices y viento en el lector y los modelos de IA",
+   "motor": "DeltaX-AI integrations/series_sources.py y models/forecasting/run.py",
+   "main": "fb10ebcf10",
+   "ok": true,
+   "detalle": {
+    "filas": 13586,
+    "historia": [
+     "2020-01",
+     "2026-12"
+    ],
+    "modelos": {
+     "persistence": [
+      "executed",
+      null,
+      {
+       "2027-01": 0.523,
+       "2027-02": 0.523,
+       "2027-03": 0.523,
+       "2027-04": 0.523,
+       "2027-05": 0.523,
+       "2027-06": 0.523
+      }
+     ],
+     "seasonal_naive": [
+      "executed",
+      null,
+      {
+       "2027-01": 0.449,
+       "2027-02": 0.378,
+       "2027-03": 0.348,
+       "2027-04": 0.388,
+       "2027-05": 0.495,
+       "2027-06": 0.668
+      }
+     ],
+     "TimesFM 2.5": [
+      "executed",
+      null,
+      {
+       "2027-01": 0.433,
+       "2027-02": 0.354,
+       "2027-03": 0.304,
+       "2027-04": 0.317,
+       "2027-05": 0.452,
+       "2027-06": 0.606
+      }
+     ],
+     "Chronos 3 tiny": [
+      "executed",
+      null,
+      {
+       "2027-01": 0.438,
+       "2027-02": 0.367,
+       "2027-03": 0.329,
+       "2027-04": 0.348,
+       "2027-05": 0.476,
+       "2027-06": 0.626
+      }
+     ]
+    },
+    "viento_filas": 645,
+    "parcelas_unidas_al_maestro": 645
+   }
+  },
+  {
+   "prueba": "Clima diario en el pronóstico",
+   "motor": "DeltaX-Meteorology timesfm_forecast.py",
+   "main": "f42852265d",
+   "ok": true,
+   "detalle": {
+    "dias": 2554,
+    "error_modelo": 0.756,
+    "error_repetir_ultimo_dia": 0.871,
+    "pronostico_c": [
+     27.2,
+     27.4,
+     27.4,
+     27.5,
+     27.5,
+     27.5,
+     27.6
+    ]
+   }
+  },
+  {
+   "prueba": "Caudal y lluvia en el control de ríos",
+   "motor": "DeltaX-NaturalResources streamflow_qc.py y trihydra_adapter.py",
+   "main": "2bdea217f6",
+   "ok": true,
+   "detalle": {
+    "dias": 90,
+    "dias_con_lluvia": 90,
+    "por_revisar": 31,
+    "trihydra_acepta": 90
+   }
+  },
+  {
+   "prueba": "Celdas móviles e internet en el formato de conectividad",
+   "motor": "DeltaX-SocialImpact connectivity/engine.py",
+   "main": "91ecdf7e63",
+   "ok": true,
+   "detalle": {
+    "territorios": 28,
+    "mismos_que_main": true,
+    "celdas_antes": 0,
+    "celdas_ahora": 26,
+    "con_pruebas_movil": 19,
+    "con_pruebas_fija": 20
+   }
+  },
+  {
+   "prueba": "Camarón y tilapia en el lector de la terminal",
+   "motor": "DeltaX-FinancialIntelligence docs/terminal/csv.mjs",
+   "main": "3bc2677a5e",
+   "ok": true,
+   "detalle": {
+    "filas": 55,
+    "primera": {
+     "pais": "SV",
+     "partida": "0306",
+     "flujo": "importacion",
+     "ano": "2020",
+     "valor_usd": "3942420",
+     "peso_kg": "689219",
+     "usd_por_kg": "5.72"
+    }
+   }
+  },
+  {
+   "prueba": "Especies en el lector de biodiversidad",
+   "motor": "DeltaX-NatureIntelligence modules/biodiversity/csv.mjs",
+   "main": "f058deddac",
+   "ok": true,
+   "detalle": {
+    "filas": 7710,
+    "primera": {
+     "territorio": "PA-ANCON-01",
+     "radio_km": "1",
+     "clave_gbif": "5219520",
+     "especie": "Choloepus hoffmanni",
+     "nombre_es": "Camaleón",
+     "reino": "Animalia",
+     "clase": "Mammalia",
+     "registros": "13",
+     "ultimo_ano": "2026",
+     "lista_roja": "LC"
+    }
+   }
+  }
+ ]
+}

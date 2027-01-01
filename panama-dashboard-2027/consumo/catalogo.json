@@ -1,0 +1,4388 @@
+{
+ "esquema": "deltax.catalogo-tablero/2",
+ "fecha": "2027-01-01",
+ "commits": {
+  "DeltaX-MRV": "fd7999630dec26d7bc93e77f704b1e8221eac6c9",
+  "DeltaX-EarthEngine": "6a9fa240b0065ceb3c17ef410f2115ca05df07fb",
+  "DeltaX-Meteorology": "f42852265d9377d1af5c9e56c474b2eff1aede46",
+  "DeltaX-NaturalResources": "2bdea217f6c3120774d74dfe9957b692dc76a842",
+  "DeltaX-SocialImpact": "91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719",
+  "DeltaX-FinancialIntelligence": "3bc2677a5e8dd427ac21d16562cb8d2c1702197b",
+  "DeltaX-AI": "fb10ebcf1017ebf29e2510a8541b0783d797c1b7",
+  "DeltaX-NatureIntelligence": "f058deddacdcd88afb5fb5b6ae8574a2d0768111"
+ },
+ "ubicacion": {
+  "DeltaX-MRV": "main",
+  "DeltaX-EarthEngine": "main",
+  "DeltaX-Meteorology": "main",
+  "DeltaX-NaturalResources": "main",
+  "DeltaX-SocialImpact": "main",
+  "DeltaX-FinancialIntelligence": "main",
+  "DeltaX-AI": "main",
+  "DeltaX-NatureIntelligence": "main"
+ },
+ "consumidores": [
+  {
+   "repositorio": "DeltaX-MRV",
+   "aplicacion": "Visor territorial",
+   "modulo": "shared/history.mjs",
+   "datos": "data/history",
+   "estado": "Ya los lee de main"
+  },
+  {
+   "repositorio": "DeltaX-CoffeeProbability",
+   "aplicacion": "Modelo de probabilidad de café",
+   "modulo": "central_archive.py",
+   "datos": "data/history",
+   "estado": "Ya los lee de main"
+  },
+  {
+   "repositorio": "DeltaX-AI",
+   "aplicacion": "Modelos predictivos: Chronos, TimesFM y estacional",
+   "modulo": "integrations/territorial_forecast.py y models/forecasting/run.py",
+   "datos": "índices mensuales, clima y viento",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "aplicacion": "Pronóstico de clima",
+   "modulo": "timesfm_forecast.py",
+   "datos": "clima diario",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-NaturalResources",
+   "aplicacion": "Control de caudal y datos para TriHydra",
+   "modulo": "streamflow_qc.py y trihydra_adapter.py",
+   "datos": "caudal y lluvia",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-SocialImpact",
+   "aplicacion": "Motor de conectividad",
+   "modulo": "connectivity/engine.py",
+   "datos": "conectividad",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "aplicacion": "Terminal económica",
+   "modulo": "docs/terminal/csv.mjs",
+   "datos": "precio en aduana",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-NatureIntelligence",
+   "aplicacion": "Biodiversidad",
+   "modulo": "modules/biodiversity/csv.mjs",
+   "datos": "especies",
+   "estado": "Probado con leer.py"
+  },
+  {
+   "repositorio": "DeltaX-ClimateIntelligence",
+   "aplicacion": "Evaluación de riesgo",
+   "modulo": "docs/hazard-screening.mjs",
+   "datos": "caudal, lluvia y clima",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-PeopleOps",
+   "aplicacion": "Gemelo digital",
+   "modulo": "docs/peopleops/spatial-environment.mjs",
+   "datos": "índices por celda e imagen",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-Territory3D",
+   "aplicacion": "Gemelo digital del terreno y viento",
+   "modulo": "cfd-archive.mjs y terminal.mjs",
+   "datos": "viento simulado",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-TreeIntelligence",
+   "aplicacion": "Contexto de especies",
+   "modulo": "species/context.py",
+   "datos": "especies",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-ImpactModels",
+   "aplicacion": "Calculadora de influencia",
+   "modulo": "territorial_influence.py",
+   "datos": "conectividad, caudal y especies",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-Chat",
+   "aplicacion": "Asistente",
+   "modulo": "knowledge-engine.mjs",
+   "datos": "resúmenes por territorio",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-Satellite",
+   "aplicacion": "Terminal satelital",
+   "modulo": "terminal.mjs",
+   "datos": "imágenes por fecha",
+   "estado": "Tiene el módulo; falta enlazarlo"
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "aplicacion": "Archivo satelital independiente",
+   "modulo": "—",
+   "datos": "Ninguno: su base no se mezcla con la de DeltaX-MRV",
+   "estado": "No se conecta, por diseño"
+  },
+  {
+   "repositorio": "DeltaX-CO2, DeltaX-GenomeIntelligence, DeltaX-InvisibleUniverse, DeltaX-Translator y DeltaX-Expert",
+   "aplicacion": "Sensor de aire, genomas, sonido espacial, traducción y consultas",
+   "modulo": "—",
+   "datos": "Ninguno de estos datos corresponde a su función",
+   "estado": "No aplica"
+  }
+ ],
+ "nota_lo_lee": "lo_lee nombra los repositorios y programas preparados para leer cada archivo; no siempre lo piden por sí solos. Detalle en README.md.",
+ "archivos": [
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "consumo/indices_mensuales.csv",
+   "rama": "main",
+   "bytes": 948982,
+   "sha256": "fa4dc73247012f2fd0d2789996a5e563a4d4dba2dcfcf1b983702c0786805861",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/consumo/indices_mensuales.csv",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, 2020-01 a 2026-12",
+   "resolucion_espacial": "territorio",
+   "depende_de": "los mismos meses que data/history, con el EVI original al lado",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-AI integrations/series_sources.py y models/forecasting/run.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/absorcion_diaria.json",
+   "rama": "main",
+   "bytes": 406822,
+   "sha256": "41e1877fde284983858bc294955f20b462978d47481cf4efa52e9315b4752357",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/absorcion_diaria.json",
+   "variables": "Absorción bruta de CO₂",
+   "unidades": "kg CO₂/ha al día",
+   "resolucion_temporal": "día, 2020 a 2026",
+   "resolucion_espacial": "territorio",
+   "depende_de": "EVI y NDMI de DeltaX-MRV; luz y temperatura de NASA POWER; engine/daily_gpp.py",
+   "condiciones": "Libre, con cita",
+   "tipo": "estimación de un modelo; no es un crédito certificado",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/absorcion_diaria_original.json",
+   "rama": "main",
+   "bytes": 406975,
+   "sha256": "cde038df819ae9fb4fa27f27609c102c10a90ca557657c92686b8b70d7b3c45f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/absorcion_diaria_original.json",
+   "variables": "Absorción bruta de CO₂",
+   "unidades": "kg CO₂/ha al día",
+   "resolucion_temporal": "día, 2020 a 2026",
+   "resolucion_espacial": "territorio",
+   "depende_de": "EVI y NDMI de DeltaX-MRV; luz y temperatura de NASA POWER; engine/daily_gpp.py",
+   "condiciones": "Libre, con cita",
+   "tipo": "estimación de un modelo; no es un crédito certificado",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/celdas_historicas.csv.gz",
+   "rama": "main",
+   "bytes": 6198931,
+   "sha256": "7ee0eb7a3a5023aaa5b73fc93c1f18fa8b313546b869a34bc916295300398a8c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/celdas_historicas.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, 2020-01 a 2026-12",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py",
+    "Consulta directa"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/co2_cambios_por_evi.csv",
+   "rama": "main",
+   "bytes": 13745,
+   "sha256": "b2ce5baf173746cc6f07efe046648e5c26d8a37cf88f369275b46d07fa1a8d4f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/co2_cambios_por_evi.csv",
+   "variables": "Absorción bruta de CO₂ antes y después del control del EVI",
+   "unidades": "t CO₂/ha",
+   "resolucion_temporal": "año",
+   "resolucion_espacial": "territorio",
+   "depende_de": "datos/absorcion_diaria.json y su original",
+   "condiciones": "Libre, con cita",
+   "tipo": "cálculo",
+   "lo_lee": [
+    "Consulta y auditoría"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/co2_corregido.json",
+   "rama": "main",
+   "bytes": 55253,
+   "sha256": "10452f8f06ce0b269f1c53800c7f1db81a22bc7364fb429cdb04e8bed464db51",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/co2_corregido.json",
+   "variables": "Absorción bruta mensual, su ajuste con Copernicus GDMP y su proyección a 2027",
+   "unidades": "t CO₂/ha",
+   "resolucion_temporal": "mes, 2020-01 a 2027-12",
+   "resolucion_espacial": "territorio",
+   "depende_de": "datos/absorcion_diaria.json; Copernicus GDMP; Chronos y TimesFM, Apache 2.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "estimación y proyección de un modelo; no es un crédito certificado",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/dosel_sv.json",
+   "rama": "main",
+   "bytes": 4551,
+   "sha256": "9ab3e2c4238e1b560216cf227ab172e58c42f0c679f4a474c39773baa5450f6b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/dosel_sv.json",
+   "variables": "Altura del dosel",
+   "unidades": "m",
+   "resolucion_temporal": "una sola fecha, según la imagen",
+   "resolucion_espacial": "territorio; píxel de 1 m",
+   "depende_de": "Meta y WRI, CHMv2, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "estimación de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/estados_de_dato.md",
+   "rama": "main",
+   "bytes": 2790,
+   "sha256": "eb1b0cc404f12b720cb59a9e9987fc4081b7fd9644dd0574c5f75f26cd685e54",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/estados_de_dato.md",
+   "variables": "Comprobaciones y notas",
+   "unidades": "—",
+   "resolucion_temporal": "—",
+   "resolucion_espacial": "—",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "documentación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_alcance.json",
+   "rama": "main",
+   "bytes": 7838,
+   "sha256": "c7a5f96a98cb7cb12341679009755cf68892418f4283a9993d20bc74469386d5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_alcance.json",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_cambios_mensuales.csv",
+   "rama": "main",
+   "bytes": 174021,
+   "sha256": "8d3fd339e62ba47f813ae4db58ec5ba702aa444d75aafb8af6d8d73b7ad80326",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_cambios_mensuales.csv",
+   "variables": "EVI mensual y absorción de CO₂, antes y después del control",
+   "unidades": "sin unidad; t CO₂/ha",
+   "resolucion_temporal": "mes y año",
+   "resolucion_espacial": "territorio",
+   "depende_de": "engine/evi_quality.py de DeltaX-MRV",
+   "condiciones": "Libre, con cita",
+   "tipo": "cálculo",
+   "lo_lee": [
+    "Consulta y auditoría"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_control_por_ano.csv",
+   "rama": "main",
+   "bytes": 16328,
+   "sha256": "39a177d041d0174a1ba2213148489fb069dee433c0fb31c8e2bb6b385ce26536",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_control_por_ano.csv",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_corregido.json",
+   "rama": "main",
+   "bytes": 1167592,
+   "sha256": "641185d29c042dc3dd28c385f7c09c51b6a5f6ea0b6ee8e2a30d5c2ce4ad2ad2",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_corregido.json",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_efecto.json",
+   "rama": "main",
+   "bytes": 9823,
+   "sha256": "8cca850d7ad880e63442b44a94fd88698347822bfb2b256c4e7c2b7a91adc994",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_efecto.json",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_observaciones_fuera_de_rango.csv",
+   "rama": "main",
+   "bytes": 56272,
+   "sha256": "28021bcda7481748ebea608ea0da77c74e9900e09064d82eb4e014e6176498da",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_observaciones_fuera_de_rango.csv",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_revision.csv",
+   "rama": "main",
+   "bytes": 45063,
+   "sha256": "aea07946c5a5ba90f8ea62f0c4a3f2a3c7524902ed932da9bf13025245aec624",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_revision.csv",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_revision.json",
+   "rama": "main",
+   "bytes": 68531,
+   "sha256": "48b958497a287a278d6f09bf838daace33bcaa40f2f9f299360c9573ba980f2e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_revision.json",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_revision.md",
+   "rama": "main",
+   "bytes": 15469,
+   "sha256": "0804fa3ab4d85193be3d424c9cc3014874707aee378475c5323e7898a7b3850e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_revision.md",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/evi_revision_pixeles.csv",
+   "rama": "main",
+   "bytes": 365579,
+   "sha256": "962f397253ee8c05cd5a723f019ff5dcc362a9c1905a43c40d50e584735f2440",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/evi_revision_pixeles.csv",
+   "variables": "EVI fuera de rango, causa y efecto",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen y mes",
+   "resolucion_espacial": "celda H3 y territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "revisión técnica",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/gaez_sv.json",
+   "rama": "main",
+   "bytes": 5405,
+   "sha256": "1c47ef9ca0e31c80b9bb313796c198e7d25044792a5234094332cb9e6a29be47",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/gaez_sv.json",
+   "variables": "Aptitud y rendimiento posible de siete cultivos",
+   "unidades": "índice y kg/ha",
+   "resolucion_temporal": "período histórico y futuro",
+   "resolucion_espacial": "territorio, parcelas de monitoreo",
+   "depende_de": "FAO GAEZ v5",
+   "condiciones": "Sin uso comercial; con cita",
+   "tipo": "estimación de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/imagenes_por_fecha.csv",
+   "rama": "main",
+   "bytes": 1840114,
+   "sha256": "e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/imagenes_por_fecha.csv",
+   "variables": "Imágenes, nubes y píxeles válidos",
+   "unidades": "número y %",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "territorio",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "inventario",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/integridad_fuente.json",
+   "rama": "main",
+   "bytes": 14946,
+   "sha256": "5d21d0a2b1a415b0df226d15c134aaa42a75aa597d50f75c60af23b1903fc1d6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/integridad_fuente.json",
+   "variables": "Comprobaciones y notas",
+   "unidades": "—",
+   "resolucion_temporal": "—",
+   "resolucion_espacial": "—",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "documentación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/integridad_historica.json",
+   "rama": "main",
+   "bytes": 4360,
+   "sha256": "0bffeabb2a5374f947fe4ce782e66837872b215bd43a1e02f3fff05e2a1b0e86",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/integridad_historica.json",
+   "variables": "Comprobaciones y notas",
+   "unidades": "—",
+   "resolucion_temporal": "—",
+   "resolucion_espacial": "—",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "documentación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/integridad_historica_archivos.csv",
+   "rama": "main",
+   "bytes": 412173,
+   "sha256": "d7a32b5f1c337df2dfa37ae30b88d67a3c5f6159a6c28a545f9459331f4b5373",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/integridad_historica_archivos.csv",
+   "variables": "Comprobaciones y notas",
+   "unidades": "—",
+   "resolucion_temporal": "—",
+   "resolucion_espacial": "—",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "documentación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/PA-ANCON-01.npz",
+   "rama": "main",
+   "bytes": 40204,
+   "sha256": "fcb0235a4b1ee84968c20d4e29720dbe24c173e3938a68d0bfb67d46d58a5693",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/PA-ANCON-01.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/PA-BIOMUSEO-01.npz",
+   "rama": "main",
+   "bytes": 9616,
+   "sha256": "13f276e72d8abfa1283746c9c6b321edd552b7812fff628b885be8d69e33eaeb",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/PA-BIOMUSEO-01.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/PA-PNM-01.npz",
+   "rama": "main",
+   "bytes": 103762,
+   "sha256": "7c259e97a715b2141ca41e3a563a87d785e14b9e842438d0eb16af67099d5716",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/PA-PNM-01.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-01.npz",
+   "rama": "main",
+   "bytes": 109774,
+   "sha256": "882b361565dd2d2e4d14ce770ab922689183b46a0a1cd0d7b0ef82713a426d7d",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-01.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-02.npz",
+   "rama": "main",
+   "bytes": 168469,
+   "sha256": "4df10cf067def32fce68263001467791c3147b937e60a6c8a8c765437422efc1",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-02.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-03.npz",
+   "rama": "main",
+   "bytes": 427210,
+   "sha256": "f95ba0fdcd1898dfb33b518acf44b3c78502ffe020a48cae44b1cabd802dd440",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-03.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-04.npz",
+   "rama": "main",
+   "bytes": 319839,
+   "sha256": "3a2768e6b3cdf78d7202eb257822d6bec9a8a7c6e399f537baf65b1495edcf7e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-04.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-05.npz",
+   "rama": "main",
+   "bytes": 1021219,
+   "sha256": "d9f863dd13b858b94bd078039a9a4e288528a8effd7d662c545b04c82bbc9782",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-05.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-06.npz",
+   "rama": "main",
+   "bytes": 161873,
+   "sha256": "4595241f6fcc693f2b7f49575ae98cde51f6f9722f3784c4d703183a4a29a41e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-06.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-07.npz",
+   "rama": "main",
+   "bytes": 4277,
+   "sha256": "280a4f313b292197b5b12670dcef5a0b83551a311294e79401279b32c1a1078e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-07.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-08.npz",
+   "rama": "main",
+   "bytes": 376418,
+   "sha256": "9b581f3f1c3fa66e6ffe9d222e2f01c9d5a82d649ef5f4d500e2b8c7f8aee5f6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-08.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-09.npz",
+   "rama": "main",
+   "bytes": 47565,
+   "sha256": "a090455686a09ae133f24e2875ab5a4446e0daf8a686463f94e915b61ba1a1b2",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-09.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-10.npz",
+   "rama": "main",
+   "bytes": 54524,
+   "sha256": "1d30f99524fb1ebe7928b021c46b975ecc927535c9ae86445cd4143622120205",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-10.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-11.npz",
+   "rama": "main",
+   "bytes": 78473,
+   "sha256": "ac42e6ac48828fb58cdb8d7297e2ec06b097570082de314d6a4662dc3ffa859b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-11.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-12.npz",
+   "rama": "main",
+   "bytes": 18061,
+   "sha256": "530e47bdd2b3c41ae5d2840e14db896775e81e62ba5ee641e805c80472fc166f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-12.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-13.npz",
+   "rama": "main",
+   "bytes": 11751,
+   "sha256": "1b589cea7bb52809cfb74e061d4be8131ae5311ac3edd47f7a12d4f3ea670ed6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-13.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-14.npz",
+   "rama": "main",
+   "bytes": 69223,
+   "sha256": "ddf397688dab7a728b346792be17cf023016f2041a89c86c977b3e4d7a5fed81",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-14.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-15.npz",
+   "rama": "main",
+   "bytes": 332865,
+   "sha256": "c8cf90e1e577faa28ebb6737c1db30e06eb4d12c4cf86470482f4c42222429fa",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-15.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-16.npz",
+   "rama": "main",
+   "bytes": 31335,
+   "sha256": "d5a0311fcb82ba82637724aa96401dbf87462a5b931cbba4b557d1d70b0213f5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-16.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-17.npz",
+   "rama": "main",
+   "bytes": 56380,
+   "sha256": "2d46f5ea8f750a318aa13abc9b9050cdffb72b789d08e2e60feca6cca6bc45cf",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-17.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-18.npz",
+   "rama": "main",
+   "bytes": 211205,
+   "sha256": "8de2dfc92d1954922d3b21a96b25e162c7a37a79bff1c96a169389cd908137b0",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-18.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-19.npz",
+   "rama": "main",
+   "bytes": 34089,
+   "sha256": "f6b0c47c5e6e2f308566d345094c7d60c327d84b92ae22ee6f5daa5c52330ba5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-19.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-20.npz",
+   "rama": "main",
+   "bytes": 25944,
+   "sha256": "9beffe69ebe9d0d762544d04e216a11b7aee3537c2535dcce066a5e76cc33f58",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-20.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-21.npz",
+   "rama": "main",
+   "bytes": 20174,
+   "sha256": "3edb0f8a4c4690c38e9654dc320f5588ed79e9dc5a7d530968933f886632b074",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-21.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-22.npz",
+   "rama": "main",
+   "bytes": 2922,
+   "sha256": "28ca386f5db071cc8a4e19370c529a02f44d5338dbb79fbe0e751f1ab2686571",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-22.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-23.npz",
+   "rama": "main",
+   "bytes": 42958,
+   "sha256": "fa6bf124cb3b277f25ea2c350689b0c614d2702ae1a4492c901dc2ffd86da953",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-23.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-24.npz",
+   "rama": "main",
+   "bytes": 8319,
+   "sha256": "e1b8d04c2e7db80d06c01258df8dbc1578c0512703e04042bcc4c836d9438a83",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-24.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/SV-25.npz",
+   "rama": "main",
+   "bytes": 2004,
+   "sha256": "6cfba479e5330c324935f8bfda98900b30762fc808d38c6f9e6be074b74af4dc",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/SV-25.npz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/pixeles_10m/indice.json",
+   "rama": "main",
+   "bytes": 2510,
+   "sha256": "94c8b359b8c344d2c4ae8eeaeadff554c5ffc144ae80b9511e534ea60e7c3330",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/pixeles_10m/indice.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "imagen más clara de cada trimestre",
+   "resolucion_espacial": "píxel de 10 m",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_PA-ANCON-01.csv.gz",
+   "rama": "main",
+   "bytes": 702482,
+   "sha256": "a0998a2e977c6480ca4a513dd6edd9cf6756c6339c48f9db26d9d5886c1e55b1",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_PA-ANCON-01.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_PA-BIOMUSEO-01.csv.gz",
+   "rama": "main",
+   "bytes": 91107,
+   "sha256": "f0966db92f2701d851366da5ae960a471bec793013118ebdd961d9dda95ce681",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_PA-BIOMUSEO-01.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_PA-PNM-01.csv.gz",
+   "rama": "main",
+   "bytes": 1592457,
+   "sha256": "5e780825e11235791af101c850c4fa8d6a0d9b9a302c617bb4e4429ccd9aca84",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_PA-PNM-01.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-01.csv.gz",
+   "rama": "main",
+   "bytes": 3261239,
+   "sha256": "de6a4b32ecce665557005f49cf9b6050a5d50b541e62fd40b5c8237c8340fb79",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-01.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-02.csv.gz",
+   "rama": "main",
+   "bytes": 4703132,
+   "sha256": "3e810e6870d100b0413bcdfca5cc430d608b84d0dd36092c361b675f242d7024",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-02.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2020.csv.gz",
+   "rama": "main",
+   "bytes": 1552558,
+   "sha256": "d6fcaa675aa7f296ec11583c5c365998c84d4f3e47b1c44cd50406fd279bc2be",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2020.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2021.csv.gz",
+   "rama": "main",
+   "bytes": 1636032,
+   "sha256": "0f0b2eba7f35aee39a2095c0a53ac1d913985c143647e5c6ceae07acce0e685c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2021.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2022.csv.gz",
+   "rama": "main",
+   "bytes": 1516884,
+   "sha256": "10373ea5589da297e5ecb78537eea3a559261330c955029440b4c8714289fc30",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2022.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2023.csv.gz",
+   "rama": "main",
+   "bytes": 1540811,
+   "sha256": "cc5e18dc4b1101d0d31b965d03e2c885063332f76eb21c40764b7e65fd5c1228",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2023.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2024.csv.gz",
+   "rama": "main",
+   "bytes": 1501763,
+   "sha256": "9884355d4105604bc9eeaf84b7cf10dba570882f5caeed725cbf260803f52a49",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2024.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2025.csv.gz",
+   "rama": "main",
+   "bytes": 1848444,
+   "sha256": "9ddeaed30eb460521bbd5258c199ebe87e51b826e6b8a696a451685a68acd79f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2025.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-03_2026.csv.gz",
+   "rama": "main",
+   "bytes": 2030661,
+   "sha256": "c9cf70a38bf64983f6568d81f4806df27b2d1853f280b77f3033309df2647d0b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-03_2026.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2020.csv.gz",
+   "rama": "main",
+   "bytes": 1109889,
+   "sha256": "730213c33e87a414eb9fed1db8c93f7102206bb9245feeb6b714be8ece20c826",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2020.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2021.csv.gz",
+   "rama": "main",
+   "bytes": 1151047,
+   "sha256": "8737c22001a2320374cd7c5f6a0afc8c17a0d91202f0b9dc699c25a67cbdf2af",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2021.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2022.csv.gz",
+   "rama": "main",
+   "bytes": 1083538,
+   "sha256": "1b9706d95db9bbccf935f9d9341ee5b5d6f463a9a6b47d072d7df49d2f270281",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2022.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2023.csv.gz",
+   "rama": "main",
+   "bytes": 1189602,
+   "sha256": "3b134ebc257701a3d849e2b23aba8aecc053ad714f1c58e25f3e8a0be994d94c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2023.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2024.csv.gz",
+   "rama": "main",
+   "bytes": 1046789,
+   "sha256": "a20c145af298857fba3fef8140670b1506e4a3ce845f664479212b11d6c1c6c2",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2024.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2025.csv.gz",
+   "rama": "main",
+   "bytes": 1386345,
+   "sha256": "c8c03330e9a9d6e5fb7f70ac80c9346a004ad2dcf252321a637a3fc268a51da0",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2025.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-04_2026.csv.gz",
+   "rama": "main",
+   "bytes": 1473618,
+   "sha256": "156bc6e2041bb28afdbedee8d947f94051e497d4d5d2acfa9bc377f04272a6a5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-04_2026.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2020.csv.gz",
+   "rama": "main",
+   "bytes": 2044030,
+   "sha256": "51d8cd2b8d725c0cc1bc9ab4a4c20e7c99cb1cfc5921aa0b51272f9d9c62f20c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2020.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2021.csv.gz",
+   "rama": "main",
+   "bytes": 2046550,
+   "sha256": "54e667cbf79c6401c8d3e4b8e41ca64da4827e4998d2d7b848537e45a1b2dd67",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2021.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2022.csv.gz",
+   "rama": "main",
+   "bytes": 1913523,
+   "sha256": "f5160d6dc566369696b014c5e245029e88b7a5f26ac81a4d1928f8d38040c838",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2022.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2023.csv.gz",
+   "rama": "main",
+   "bytes": 2091985,
+   "sha256": "a9d5ab1080d6d50720e304b911e39f340d9847c5f63a4df8a03487d1e17a346b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2023.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2024.csv.gz",
+   "rama": "main",
+   "bytes": 2017527,
+   "sha256": "6939f61ac01fc52d24cd95c8c352ab4bf86d03d7a4f9f6ef9d1f187bc75e2e56",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2024.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2025.csv.gz",
+   "rama": "main",
+   "bytes": 2451937,
+   "sha256": "b64c087b453c9ec12431889a6e59955c4c9ed701bd9e58ddfca076443e026893",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2025.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-05_2026.csv.gz",
+   "rama": "main",
+   "bytes": 2424998,
+   "sha256": "d353a71e07939771681514e4b80fd6b677a36abab940d844787864e826393d06",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-05_2026.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-06.csv.gz",
+   "rama": "main",
+   "bytes": 3532439,
+   "sha256": "f6976f338b1d04ab42c102fc41e7a6e970486b0fb22d42f9a5de299d703041e7",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-06.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-07.csv.gz",
+   "rama": "main",
+   "bytes": 91199,
+   "sha256": "517b81ab483620a839249db211cca7544397219e18c773a57fec47ed8b3df634",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-07.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2020.csv.gz",
+   "rama": "main",
+   "bytes": 878093,
+   "sha256": "26c19966b0cd51bd65d4103ef64924db77504f5eefa7c2d61fedadbdbb2325d0",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2020.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2021.csv.gz",
+   "rama": "main",
+   "bytes": 909837,
+   "sha256": "4c19367ef8645281dec71c3edf8655ae64781185258cffea6b6001974ff5d42c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2021.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2022.csv.gz",
+   "rama": "main",
+   "bytes": 816318,
+   "sha256": "5aa2036f7e2709a337c51274c1ed4f3c53fa0fd1b498a815436c7bd057e6e8d3",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2022.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2023.csv.gz",
+   "rama": "main",
+   "bytes": 908415,
+   "sha256": "d1ea82765639c51b6ad506870a1479a1e48688fa71b2c30e5dfeefcbbaa6381e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2023.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2024.csv.gz",
+   "rama": "main",
+   "bytes": 880911,
+   "sha256": "d9a75014421321a97a4c6b5a15abb4ec71ce937aeea24d6ecd299a6c1351fa18",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2024.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2025.csv.gz",
+   "rama": "main",
+   "bytes": 1068231,
+   "sha256": "f525e099eebd72d45ae55824e90e499e47d255f87d6137f24fd7c5a6b4b7d28d",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2025.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-08_2026.csv.gz",
+   "rama": "main",
+   "bytes": 1079799,
+   "sha256": "cede74c33a2d57f52dc0a73bb85210221f65b92929e78bd9b7ba298a8c6f8467",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-08_2026.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-09.csv.gz",
+   "rama": "main",
+   "bytes": 730002,
+   "sha256": "57c6ab107f0cdc67ac9b5147095a546e38946dd19fa7a64d0b1b8bed13d4056f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-09.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-10.csv.gz",
+   "rama": "main",
+   "bytes": 842922,
+   "sha256": "40416facd6df2d7c31b3e484397f27d31aa46de86a6e5a8f48c66349a22acb2f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-10.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-11.csv.gz",
+   "rama": "main",
+   "bytes": 1191701,
+   "sha256": "838621f64aa48c17fe293df8da2099331e17f335bfd94c24519171e67ccf3112",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-11.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-12.csv.gz",
+   "rama": "main",
+   "bytes": 273452,
+   "sha256": "8b6116ed7dd374cf03c43d91b538e9e81872f42d8481b6750ad19eccf896d111",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-12.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-13.csv.gz",
+   "rama": "main",
+   "bytes": 184003,
+   "sha256": "a35ed6df16882dc5c2fdcb617b8f474bc8a40a075e92e193dd5f640a3cab9869",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-13.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-14.csv.gz",
+   "rama": "main",
+   "bytes": 1042330,
+   "sha256": "c304ab03de7f5fac9bfde421ea469db3c53814e90b8a59ecab11199485ed918e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-14.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2020.csv.gz",
+   "rama": "main",
+   "bytes": 1204193,
+   "sha256": "fc99c46d7ad64acab239b59ba80652929e74e3f2245411e3c5dedc0412ebea90",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2020.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2021.csv.gz",
+   "rama": "main",
+   "bytes": 1279084,
+   "sha256": "3f1fd9e85c1d567e6a78d516d97b65cc2c34e0e31fef0c2f874aab9cad53988a",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2021.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2022.csv.gz",
+   "rama": "main",
+   "bytes": 1171964,
+   "sha256": "2f37414cd29d6454d54a4382cc2a520335d82759d7947d689d7a8e748d0fbaa9",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2022.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2023.csv.gz",
+   "rama": "main",
+   "bytes": 1252859,
+   "sha256": "93c02e420d4d35808e176a502c55d7de142961f76a364fe77797554fb3923040",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2023.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2024.csv.gz",
+   "rama": "main",
+   "bytes": 1183900,
+   "sha256": "dbd32a97c49d3269462b0a6fb2de9647474705e0590e387cd1003e8b258d81b0",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2024.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2025.csv.gz",
+   "rama": "main",
+   "bytes": 1419109,
+   "sha256": "b009db8347295c8d289c99a01427ad66040df7253dd5df7a54b9fe2a0deea412",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2025.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-15_2026.csv.gz",
+   "rama": "main",
+   "bytes": 1564386,
+   "sha256": "147a03f0af986ba1f1308330ea7955eefcb791d3fa99211805ce5dc1207907dc",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-15_2026.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-16.csv.gz",
+   "rama": "main",
+   "bytes": 515246,
+   "sha256": "6b6f628327f606e895f4ac6238a30fb4a1bbbfff20e0bdf120bd1e96d08fb495",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-16.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-17.csv.gz",
+   "rama": "main",
+   "bytes": 1232709,
+   "sha256": "70f84f5cc29f68f1e830301c2ff2285255cef42d6aa8b93003b393ff8025f9fe",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-17.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-18.csv.gz",
+   "rama": "main",
+   "bytes": 1935007,
+   "sha256": "38e52248fc2ff132492eb8e6729d51a769ef622251c1c1fb416bd2bd83faf197",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-18.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-19.csv.gz",
+   "rama": "main",
+   "bytes": 511283,
+   "sha256": "c99b128beb08a3141971a064ed67dfb2d8fccc85a690ba6dbc9ccf0a86a421f7",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-19.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-20.csv.gz",
+   "rama": "main",
+   "bytes": 134688,
+   "sha256": "3c0dc3f1e01f71301b81c6b5f8e4064ed7b5bc19ef2975a9e448a6faf62587d7",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-20.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-21.csv.gz",
+   "rama": "main",
+   "bytes": 298840,
+   "sha256": "cd9aead842f87c11ddd2c902184441b042c8a6983aebef04bdd2976511840515",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-21.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-22.csv.gz",
+   "rama": "main",
+   "bytes": 45081,
+   "sha256": "eb8893fec52263f789416adb0b4f02d4671d487441dc86709ec3cfe4c2ea93ac",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-22.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-23.csv.gz",
+   "rama": "main",
+   "bytes": 398273,
+   "sha256": "5aad62663192205713b726cadcef5ec07357ec89c0d9964bef83494203e871a5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-23.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-24.csv.gz",
+   "rama": "main",
+   "bytes": 140419,
+   "sha256": "1d8ad67df8885fc0ae5573d0de97bec1bc7aaccb8ee8f29edf2417b44274d217",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-24.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/por_imagen/celdas_por_imagen_SV-25.csv.gz",
+   "rama": "main",
+   "bytes": 27288,
+   "sha256": "8978e2598afed448de87c74fab671d0c5b8f0fee3e42461a137a90a6c001f049",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/por_imagen/celdas_por_imagen_SV-25.csv.gz",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "cada imagen",
+   "resolucion_espacial": "celda H3",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "Consulta directa por celda e imagen"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/relieve_sv.json",
+   "rama": "main",
+   "bytes": 2957,
+   "sha256": "54f10b78f8e9f9419f83032b08104a9b8134876ceeaecb20b0968d6297a2449e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/relieve_sv.json",
+   "variables": "Altura y pendiente",
+   "unidades": "m y grados",
+   "resolucion_temporal": "fijo",
+   "resolucion_espacial": "territorio; píxel de 30 m",
+   "depende_de": "Copernicus GLO-30",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/suelo_parcelas.json",
+   "rama": "main",
+   "bytes": 15498,
+   "sha256": "678e22cf0399121f5052b900fd182d0d3691253c234b7b8227b387e282e88992",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/suelo_parcelas.json",
+   "variables": "Acidez, carbono, textura y otras propiedades del suelo",
+   "unidades": "pH, g/kg y %",
+   "resolucion_temporal": "fijo",
+   "resolucion_espacial": "territorio; celda de 250 m",
+   "depende_de": "ISRIC SoilGrids 2.0, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "estimación de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/teselas_s2.json",
+   "rama": "main",
+   "bytes": 678,
+   "sha256": "ae030f5c918f8862a22f3e5a96b58ab0bb4f6203cf6ecf838d9b632bf6937829",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/fd7999630dec26d7bc93e77f704b1e8221eac6c9/panama-dashboard-2027/datos/teselas_s2.json",
+   "variables": "Comprobaciones y notas",
+   "unidades": "—",
+   "resolucion_temporal": "—",
+   "resolucion_espacial": "—",
+   "depende_de": "Copernicus Sentinel-2 L2A",
+   "condiciones": "Libre, con cita",
+   "tipo": "documentación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/copas_pnm.json",
+   "rama": "main",
+   "bytes": 67412,
+   "sha256": "b86fee6b3a86df23b2448b45c17e34346b7a575db320db6095b5596e8cbf66cb",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/copas_pnm.json",
+   "variables": "Especie, superficie y contorno de 208 copas",
+   "unidades": "especie y m²",
+   "resolucion_temporal": "2025",
+   "resolucion_espacial": "copa, una hectárea",
+   "depende_de": "Smithsonian ForestGEO, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "identificación de un botánico, desde la grúa o con fotos cercanas",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/hojas_pnm.json",
+   "rama": "main",
+   "bytes": 6390,
+   "sha256": "6b5cdde0f8eb0cd39f558d06fb544eb9b8374a39a7cf80cdfb8d5fa44841a3d1",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/hojas_pnm.json",
+   "variables": "Posición de 582 copas en la foto",
+   "unidades": "píxel",
+   "resolucion_temporal": "mayo de 2023",
+   "resolucion_espacial": "21 hectáreas",
+   "depende_de": "Smithsonian ForestGEO, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación aérea",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/pnm_hectarea_2023.webp",
+   "rama": "main",
+   "bytes": 89120,
+   "sha256": "51ebcf4cc5947a79dd9694bf0209994b91c32f90aaf3ec5db01ebb381d03ad56",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/pnm_hectarea_2023.webp",
+   "variables": "Foto aérea del Parque Natural Metropolitano",
+   "unidades": "color",
+   "resolucion_temporal": "mayo de 2023",
+   "resolucion_espacial": "0,2 y 0,3 m",
+   "depende_de": "Smithsonian ForestGEO, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación aérea",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/pnm_hojas_2023.webp",
+   "rama": "main",
+   "bytes": 238898,
+   "sha256": "4adc38ce62925dc0bd38724b066b4416bf5a25f65bd7f9dc0fbdd8d7fafa217d",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/pnm_hojas_2023.webp",
+   "variables": "Foto aérea del Parque Natural Metropolitano",
+   "unidades": "color",
+   "resolucion_temporal": "mayo de 2023",
+   "resolucion_espacial": "0,2 y 0,3 m",
+   "depende_de": "Smithsonian ForestGEO, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación aérea",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/viento_parcelas.json",
+   "rama": "main",
+   "bytes": 85480,
+   "sha256": "2186ce78104770233c788f6877c9fabdb6893c666dbc49cdc62d34b5e127dd27",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/viento_parcelas.json",
+   "variables": "Velocidad y dirección del viento",
+   "unidades": "m/s y grados",
+   "resolucion_temporal": "ocho rumbos",
+   "resolucion_espacial": "100 m; 645 parcelas",
+   "depende_de": "USDA WindNinja, Copernicus GLO-30, NASA POWER y maestro de DeltaX-MRV",
+   "condiciones": "Libre, con cita",
+   "tipo": "simulación, no medición",
+   "lo_lee": [
+    "DeltaX-AI integrations/series_sources.py; candidate_id une con el maestro",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/viento_san_carlos_dos.csv",
+   "rama": "main",
+   "bytes": 69031,
+   "sha256": "54768b78ae60890acb6cef4148328d5a7b6407f746e0cad8b7fdcc74737360a4",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/6a9fa240b0065ceb3c17ef410f2115ca05df07fb/panama-dashboard-2027/datos/viento_san_carlos_dos.csv",
+   "variables": "Velocidad y dirección del viento",
+   "unidades": "m/s y grados",
+   "resolucion_temporal": "ocho rumbos",
+   "resolucion_espacial": "100 m; 645 parcelas",
+   "depende_de": "USDA WindNinja, Copernicus GLO-30, NASA POWER y maestro de DeltaX-MRV",
+   "condiciones": "Libre, con cita",
+   "tipo": "simulación, no medición",
+   "lo_lee": [
+    "DeltaX-AI integrations/series_sources.py; candidate_id une con el maestro",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "ruta": "datos/clima_diario.json",
+   "rama": "main",
+   "bytes": 1003348,
+   "sha256": "11c3b7619369c1e469824ebd663b75a01524f5821ae6afaa9fb4c00c2c1ee850",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-Meteorology/f42852265d9377d1af5c9e56c474b2eff1aede46/panama-dashboard-2027/datos/clima_diario.json",
+   "variables": "Lluvia, temperatura, humedad, viento, radiación y suelo: nueve variables",
+   "unidades": "mm, °C, %, m/s, MJ/m² y fracción",
+   "resolucion_temporal": "día, 2020-01-01 a 2026-12",
+   "resolucion_espacial": "celda de unos 50 km",
+   "depende_de": "NASA POWER",
+   "condiciones": "Libre, con cita",
+   "tipo": "reanálisis y satélite",
+   "lo_lee": [
+    "DeltaX-Meteorology timesfm_forecast.py, con leer.py serie",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "ruta": "datos/clima_futuro.json",
+   "rama": "main",
+   "bytes": 30077,
+   "sha256": "f900f0a416bc3de26eef7053ea8d46bdda21f70d749e82841edb835b2af4beb6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-Meteorology/f42852265d9377d1af5c9e56c474b2eff1aede46/panama-dashboard-2027/datos/clima_futuro.json",
+   "variables": "Temperatura y lluvia proyectadas",
+   "unidades": "°C y mm",
+   "resolucion_temporal": "períodos de 20 años hasta 2060",
+   "resolucion_espacial": "territorio",
+   "depende_de": "FAO GAEZ v5, cinco modelos climáticos",
+   "condiciones": "Sin uso comercial; con cita",
+   "tipo": "proyección de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "ruta": "datos/estacion_pnm.json",
+   "rama": "main",
+   "bytes": 87702,
+   "sha256": "277e5797eb49b93f5d7e33db833e0455d6e0455767c81e48df680fabdeeec803",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-Meteorology/f42852265d9377d1af5c9e56c474b2eff1aede46/panama-dashboard-2027/datos/estacion_pnm.json",
+   "variables": "Viento, lluvia, temperatura y humedad medidos",
+   "unidades": "m/s, mm, °C y %",
+   "resolucion_temporal": "día, desde 2020; lluvia por mes desde 1995",
+   "resolucion_espacial": "un punto del Parque Natural Metropolitano",
+   "depende_de": "Smithsonian STRI, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "medición en el lugar",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "ruta": "datos/lluvia_gpm.json",
+   "rama": "main",
+   "bytes": 184569,
+   "sha256": "a5788004e623206bb805e0d7b7ca815fade178f9ae19e335f0c95f63042d8b68",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-Meteorology/f42852265d9377d1af5c9e56c474b2eff1aede46/panama-dashboard-2027/datos/lluvia_gpm.json",
+   "variables": "Lluvia",
+   "unidades": "mm",
+   "resolucion_temporal": "día, 2020-01-01 a 2026-12",
+   "resolucion_espacial": "celda de unos 10 km",
+   "depende_de": "NASA GPM IMERG",
+   "condiciones": "Libre, con cita",
+   "tipo": "satélite",
+   "lo_lee": [
+    "DeltaX-NaturalResources streamflow_qc.py, con leer.py rio",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-NaturalResources",
+   "ruta": "datos/caudal.json",
+   "rama": "main",
+   "bytes": 352094,
+   "sha256": "00a2de3027bd7d1e4699665ad066f09abbf5cd5ec345f7e6665a8fd7bcf45148",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NaturalResources/2bdea217f6c3120774d74dfe9957b692dc76a842/panama-dashboard-2027/datos/caudal.json",
+   "variables": "Caudal diario",
+   "unidades": "m³/s",
+   "resolucion_temporal": "día, 2020-01-01 a 2026-12",
+   "resolucion_espacial": "25 tramos de río",
+   "depende_de": "GEOGLOWS v2, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "simulación, no aforo",
+   "lo_lee": [
+    "DeltaX-NaturalResources streamflow_qc.py y trihydra_adapter.py, con leer.py rio",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-NaturalResources",
+   "ruta": "datos/rio_tramos.json",
+   "rama": "main",
+   "bytes": 12768,
+   "sha256": "e3195a15a37cb38cdca2414cfc50f89ef31cc2e81bdf44962eafe9f9d6055277",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NaturalResources/2bdea217f6c3120774d74dfe9957b692dc76a842/panama-dashboard-2027/datos/rio_tramos.json",
+   "variables": "Tramo de río de cada territorio",
+   "unidades": "identificador y km",
+   "resolucion_temporal": "fijo",
+   "resolucion_espacial": "tramo de río",
+   "depende_de": "GEOGLOWS v2, CC BY 4.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "inventario",
+   "lo_lee": [
+    "leer.py rio",
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-SocialImpact",
+   "ruta": "consumo/conectividad_fija.json",
+   "rama": "main",
+   "bytes": 21150,
+   "sha256": "f899091e8dbe49828b0900d6d77f52a388a977a163277d8e1dd78bc23ae81d2e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-SocialImpact/91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719/panama-dashboard-2027/consumo/conectividad_fija.json",
+   "variables": "Celdas móviles, velocidad y demora",
+   "unidades": "número, kb/s y ms",
+   "resolucion_temporal": "trimestre",
+   "resolucion_espacial": "territorio",
+   "depende_de": "OpenCelliD y Speedtest by Ookla",
+   "condiciones": "Sin uso comercial; con cita y la misma licencia",
+   "tipo": "registro y mediciones de usuarios",
+   "lo_lee": [
+    "DeltaX-SocialImpact connectivity/engine.py: formato deltax.connectivity.v1"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-SocialImpact",
+   "ruta": "consumo/conectividad_movil.json",
+   "rama": "main",
+   "bytes": 21098,
+   "sha256": "b0462068212d73250cb79b2b050d1afba194f40e9831e31510848fae7749a98e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-SocialImpact/91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719/panama-dashboard-2027/consumo/conectividad_movil.json",
+   "variables": "Celdas móviles, velocidad y demora",
+   "unidades": "número, kb/s y ms",
+   "resolucion_temporal": "trimestre",
+   "resolucion_espacial": "territorio",
+   "depende_de": "OpenCelliD y Speedtest by Ookla",
+   "condiciones": "Sin uso comercial; con cita y la misma licencia",
+   "tipo": "registro y mediciones de usuarios",
+   "lo_lee": [
+    "DeltaX-SocialImpact connectivity/engine.py: formato deltax.connectivity.v1"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-SocialImpact",
+   "ruta": "datos/antenas.json",
+   "rama": "main",
+   "bytes": 3437,
+   "sha256": "ed09db682275038e81e43e404010c0bbdf1588f7168744172586df4efafb4b29",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-SocialImpact/91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719/panama-dashboard-2027/datos/antenas.json",
+   "variables": "Celdas móviles registradas",
+   "unidades": "número",
+   "resolucion_temporal": "consulta de 2026-12",
+   "resolucion_espacial": "5 km alrededor",
+   "depende_de": "OpenCelliD, CC BY-SA 4.0",
+   "condiciones": "Libre, con cita y la misma licencia",
+   "tipo": "registro colaborativo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-SocialImpact",
+   "ruta": "datos/internet_ookla.json",
+   "rama": "main",
+   "bytes": 39496,
+   "sha256": "e3bd5513257c699dfba2c0be06f666fa8811f2ea06099a335926d14d9457c36a",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-SocialImpact/91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719/panama-dashboard-2027/datos/internet_ookla.json",
+   "variables": "Velocidad y demora de internet",
+   "unidades": "Mb/s y ms",
+   "resolucion_temporal": "trimestre",
+   "resolucion_espacial": "cuadro de unos 600 m",
+   "depende_de": "Speedtest by Ookla, CC BY-NC-SA 4.0",
+   "condiciones": "Sin uso comercial; con cita y la misma licencia",
+   "tipo": "mediciones de usuarios",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "ruta": "consumo/precio_pesca.csv",
+   "rama": "main",
+   "bytes": 2544,
+   "sha256": "f11410d04d5426a94633b49966e57f1d345af0fa08b80a87454892a0102044a6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-FinancialIntelligence/3bc2677a5e8dd427ac21d16562cb8d2c1702197b/panama-dashboard-2027/consumo/precio_pesca.csv",
+   "variables": "Valor, peso y valor por kilo en aduana",
+   "unidades": "USD, kg y USD/kg",
+   "resolucion_temporal": "año, 2020 a 2025",
+   "resolucion_espacial": "país",
+   "depende_de": "UN Comtrade",
+   "condiciones": "Hasta 100.000 registros; no como servicio de datos",
+   "tipo": "estadística oficial",
+   "lo_lee": [
+    "DeltaX-FinancialIntelligence docs/terminal/csv.mjs"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "ruta": "datos/arancel_eeuu.json",
+   "rama": "main",
+   "bytes": 1224,
+   "sha256": "ebd54d85b2f289768884423c8fe3cf7e2d1ef7e392b6539c5b7b1013ffbedcdb",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-FinancialIntelligence/3bc2677a5e8dd427ac21d16562cb8d2c1702197b/panama-dashboard-2027/datos/arancel_eeuu.json",
+   "variables": "Arancel del café en Estados Unidos",
+   "unidades": "%",
+   "resolucion_temporal": "consulta de 2026-12-31",
+   "resolucion_espacial": "país",
+   "depende_de": "USITC y Federal Register",
+   "condiciones": "Libre, con cita",
+   "tipo": "documento oficial",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "ruta": "datos/flete_eeuu.json",
+   "rama": "main",
+   "bytes": 734,
+   "sha256": "28f3ec87de5c45437c19e06b245fe38f495e63b1c551683bedc0c9bc13c8ddc9",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-FinancialIntelligence/3bc2677a5e8dd427ac21d16562cb8d2c1702197b/panama-dashboard-2027/datos/flete_eeuu.json",
+   "variables": "Flete y seguro medios a Estados Unidos",
+   "unidades": "USD/kg",
+   "resolucion_temporal": "año",
+   "resolucion_espacial": "país",
+   "depende_de": "UN Comtrade, CIF menos FOB",
+   "condiciones": "Con cita; no como servicio de datos",
+   "tipo": "cálculo sobre estadística oficial",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "ruta": "datos/precio_pesca.json",
+   "rama": "main",
+   "bytes": 1763,
+   "sha256": "58e976aff4580eb47417d0e5ed3aa604824ae0436309186bd46b2d224abe5f69",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-FinancialIntelligence/3bc2677a5e8dd427ac21d16562cb8d2c1702197b/panama-dashboard-2027/datos/precio_pesca.json",
+   "variables": "Valor por kilo en aduana",
+   "unidades": "USD/kg",
+   "resolucion_temporal": "año, 2020 a 2025",
+   "resolucion_espacial": "país",
+   "depende_de": "UN Comtrade",
+   "condiciones": "Hasta 100.000 registros; no como servicio de datos",
+   "tipo": "estadística oficial",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-FinancialIntelligence",
+   "ruta": "datos/precios_mercado.json",
+   "rama": "main",
+   "bytes": 102343,
+   "sha256": "3420d57012049b674260ab10693895625d54b6715f32f195761f11cf994cc4b3",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-FinancialIntelligence/3bc2677a5e8dd427ac21d16562cb8d2c1702197b/panama-dashboard-2027/datos/precios_mercado.json",
+   "variables": "Precio de alimentos por mercado",
+   "unidades": "moneda local y USD",
+   "resolucion_temporal": "mes",
+   "resolucion_espacial": "mercado, cuatro países",
+   "depende_de": "Programa Mundial de Alimentos, CC BY 3.0 IGO",
+   "condiciones": "Libre, con cita; sin usar su emblema",
+   "tipo": "registro oficial",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-AI",
+   "ruta": "datos/vigor_84.json",
+   "rama": "main",
+   "bytes": 22621,
+   "sha256": "51233b3a526753a579d391f4aaea66fd9382aa6f0f5ef69fd039102fa43bbefe",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-AI/fb10ebcf1017ebf29e2510a8541b0783d797c1b7/panama-dashboard-2027/datos/vigor_84.json",
+   "variables": "NDVI proyectado y su error",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, seis meses",
+   "resolucion_espacial": "territorio",
+   "depende_de": "consumo/indices_mensuales.csv; Chronos y TimesFM, Apache 2.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "proyección de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-AI",
+   "ruta": "datos/vigor_moirai.json",
+   "rama": "main",
+   "bytes": 3775,
+   "sha256": "2af05735aacea657eddc98153cc84dfb10700d78fb92459dfcd8999502f87418",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-AI/fb10ebcf1017ebf29e2510a8541b0783d797c1b7/panama-dashboard-2027/datos/vigor_moirai.json",
+   "variables": "NDVI proyectado y su error",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, seis meses",
+   "resolucion_espacial": "territorio",
+   "depende_de": "consumo/indices_mensuales.csv; Moirai 2.0, CC BY-NC 4.0",
+   "condiciones": "Sin uso comercial; con cita",
+   "tipo": "proyección de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-AI",
+   "ruta": "datos/vigor_parques.json",
+   "rama": "main",
+   "bytes": 5001,
+   "sha256": "58f45452878362aa337017014197e32b4068d731da661d257779a3a2287915f0",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-AI/fb10ebcf1017ebf29e2510a8541b0783d797c1b7/panama-dashboard-2027/datos/vigor_parques.json",
+   "variables": "NDVI proyectado y su error",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, seis meses",
+   "resolucion_espacial": "territorio",
+   "depende_de": "consumo/indices_mensuales.csv; Chronos y TimesFM, Apache 2.0",
+   "condiciones": "Libre, con cita",
+   "tipo": "proyección de un modelo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-NatureIntelligence",
+   "ruta": "consumo/especies.csv",
+   "rama": "main",
+   "bytes": 612720,
+   "sha256": "23acaa381f5d7e6ecc0c379192a0afdd37393db44ad9046c3eaafb6d50178eca",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NatureIntelligence/f058deddacdcd88afb5fb5b6ae8574a2d0768111/panama-dashboard-2027/consumo/especies.csv",
+   "variables": "Especies, registros y último año",
+   "unidades": "número",
+   "resolucion_temporal": "1900 a 2026",
+   "resolucion_espacial": "1 a 5 km alrededor",
+   "depende_de": "GBIF, 74 conjuntos",
+   "condiciones": "Según el conjunto; 23 sin uso comercial",
+   "tipo": "registros públicos, no un censo",
+   "lo_lee": [
+    "DeltaX-NatureIntelligence modules/biodiversity/csv.mjs"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-NatureIntelligence",
+   "ruta": "datos/especies_gbif.json",
+   "rama": "main",
+   "bytes": 736843,
+   "sha256": "89758779019118394ab91ef94da561b2f99938b5e4cb3280a758c04080713429",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NatureIntelligence/f058deddacdcd88afb5fb5b6ae8574a2d0768111/panama-dashboard-2027/datos/especies_gbif.json",
+   "variables": "Especies, registros y último año",
+   "unidades": "número",
+   "resolucion_temporal": "1900 a 2026",
+   "resolucion_espacial": "1 a 5 km alrededor",
+   "depende_de": "GBIF, 74 conjuntos",
+   "condiciones": "Según el conjunto; 23 sin uso comercial",
+   "tipo": "registros públicos, no un censo",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-NaturalResources",
+   "ruta": "datos/caudal_crecidas.json",
+   "rama": "panama-caudales-2020-2026",
+   "bytes": 13291,
+   "sha256": "ad77a5573bc4260d68facfa2e4c1965bd03eb762289d64e7f29d91b5368a590d",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NaturalResources/19d0d5184ecd925607f9ed38e50f96c3a8ffc2a7/panama-dashboard-2027/datos/caudal_crecidas.json",
+   "variables": "Caudal de crecida",
+   "unidades": "m³/s",
+   "resolucion_temporal": "períodos de retorno",
+   "resolucion_espacial": "tramo de río",
+   "depende_de": "GEOGLOWS v2",
+   "condiciones": "Licencia por aclarar: sin uso comercial ni copia en main",
+   "tipo": "simulación",
+   "lo_lee": [
+    "El tablero, con modelos/desde_github.py"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/PA-ANCON-01.json",
+   "rama": "main",
+   "bytes": 107327,
+   "sha256": "a915e7eb94670b5f3b1859c33feb9ecd3c68ffae8c1475ce4ae0c147f4b1a9ba",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/PA-ANCON-01.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/PA-BIOMUSEO-01.json",
+   "rama": "main",
+   "bytes": 94831,
+   "sha256": "3548792cb1e91499d0de3e92efb62035664bae08b36fc968b2afc9c7f07df971",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/PA-BIOMUSEO-01.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/PA-PNM-01.json",
+   "rama": "main",
+   "bytes": 127283,
+   "sha256": "cca9044a6f4831a0449d7959e3da4139d461efc7637e6c1e1c9e77b99a090f72",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/PA-PNM-01.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-01.json",
+   "rama": "main",
+   "bytes": 189118,
+   "sha256": "a252005f4d5cf067868468ca7481845ec8daf2db60fdc004161703d3b2d88f82",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-01.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-02.json",
+   "rama": "main",
+   "bytes": 217370,
+   "sha256": "be15c638b815c2bc7cbc16c49a62961c42d5d30f92ab79ac93010d1839e0d632",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-02.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-03.json",
+   "rama": "main",
+   "bytes": 368603,
+   "sha256": "18d81c8c4e1479dbae0da500f08e4408ab2301927695cdd98a658443ac0e69b5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-03.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-04.json",
+   "rama": "main",
+   "bytes": 327089,
+   "sha256": "dc4f796fcf6cbf8d8cb04a4d1f32fbf84de435aa63100a5859d7335d4f98939e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-04.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-05.json",
+   "rama": "main",
+   "bytes": 558576,
+   "sha256": "ba539c898810a364550ad7eb0421f87e714b38b651db72f33a39114ccd007eac",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-05.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-06.json",
+   "rama": "main",
+   "bytes": 184949,
+   "sha256": "08dd541aed45241a41713929b326d6e523d2c98d7cd0ed4bf535c56fd0451d3e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-06.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-07.json",
+   "rama": "main",
+   "bytes": 95004,
+   "sha256": "5bdd61e47d16d9cd6f0b5f7ac2201cb93e4a62b6292a09a79762fd9f8854bbd1",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-07.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-08.json",
+   "rama": "main",
+   "bytes": 299963,
+   "sha256": "8b8b01b8f7bce5f6ef08e77b4ddee47a9ae0249c58196a6b735dab8bce130de7",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-08.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-09.json",
+   "rama": "main",
+   "bytes": 138559,
+   "sha256": "d754ea87ffec1a775c31961cd8acf33e5dad1ecd568c9d1bf01f301dba0dedaa",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-09.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-10.json",
+   "rama": "main",
+   "bytes": 126411,
+   "sha256": "66fb16889c173734a29c3a385fe46e64344414d295666f08fdf8dedfb20fdd1b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-10.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-11.json",
+   "rama": "main",
+   "bytes": 139626,
+   "sha256": "e3c827964016a978a813f1451f9105d2ee73eabfc0511e450bb1d198679489b9",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-11.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-12.json",
+   "rama": "main",
+   "bytes": 108124,
+   "sha256": "59e15031ff57c59bf3d62c10b94f9424286058a5273d1106bd31e2fa84d44100",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-12.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-13.json",
+   "rama": "main",
+   "bytes": 97563,
+   "sha256": "e0a029eda05687445b26c19776bdf8628ba06e8a294c3d1516f8e7eb948e5daa",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-13.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-14.json",
+   "rama": "main",
+   "bytes": 136162,
+   "sha256": "e3188f7c0a1b296be6926d54380151ad53e0e9499a8ca65e0bc34190447c3cb4",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-14.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-15.json",
+   "rama": "main",
+   "bytes": 303312,
+   "sha256": "d21f34387b30a38dd1d095963acd3365adf6d79379c93515eba989e462920bcc",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-15.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-16.json",
+   "rama": "main",
+   "bytes": 111038,
+   "sha256": "62e70b83491f143ca973fee41a27423bd7efdf140703913bb444618c06e28fd9",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-16.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-17.json",
+   "rama": "main",
+   "bytes": 121360,
+   "sha256": "ddf396abeca058366e5a10d8a633c5245ceed731a26a2af96f4fec894629660c",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-17.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-18.json",
+   "rama": "main",
+   "bytes": 176707,
+   "sha256": "bf49e306d60b709a701c1d778c183c79c9512dad44ca009fcae3956088e93615",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-18.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-19.json",
+   "rama": "main",
+   "bytes": 110896,
+   "sha256": "3cfb102a035eb2dc4168a1395b16fbb872fe1e39c783e274a4324f3a520af7cb",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-19.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-20.json",
+   "rama": "main",
+   "bytes": 96647,
+   "sha256": "0dbc8492d428867d3e967d1275b846f2676894a635549601e4fb85daa222ed35",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-20.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-21.json",
+   "rama": "main",
+   "bytes": 102857,
+   "sha256": "69e0b4750ef1ebcaee3c2875eafe545ed538dab18c9db1292a2a840d3b54749f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-21.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-22.json",
+   "rama": "main",
+   "bytes": 93520,
+   "sha256": "f8bbde9e7a498306255f4e4a557839f5a5eeffbb7c1f0c8268a5e4c21dcecf5b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-22.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-23.json",
+   "rama": "main",
+   "bytes": 110486,
+   "sha256": "ce1fdacc396e0cc14f951b42891a826af9804ba50ffdab6e32f96e8ef4a3e50a",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-23.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-24.json",
+   "rama": "main",
+   "bytes": 96150,
+   "sha256": "7a3870fb29ddfd616c95f29cb1026bf11f8bddfb5573d3f56473668a1dff3383",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-24.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "data/history/SV-25.json",
+   "rama": "main",
+   "bytes": 92342,
+   "sha256": "e110bcafb179edbaed3c58d92823fb50097427f3cd9cd626544da074543dbea1",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/9cd377d5cef51f1ebd60d33d0c066fef72bb67d3/data/history/SV-25.json",
+   "variables": "NDVI, EVI, SAVI, NDRE, NDMI y NBR, por territorio, parcela y celda",
+   "unidades": "sin unidad",
+   "resolucion_temporal": "mes, desde 2020-01; lo actualiza su propio motor",
+   "resolucion_espacial": "territorio, parcela y celda H3; píxel de 10 y 20 m",
+   "depende_de": "Copernicus Sentinel-2 L2A; engine/monthly_h3.py y consolidate_monthly.py de DeltaX-MRV; maestro de geometrías",
+   "condiciones": "Libre, con cita",
+   "tipo": "observación de satélite",
+   "lo_lee": [
+    "DeltaX-MRV shared/history.mjs: loadHistory y monthSeries",
+    "DeltaX-CoffeeProbability central_archive.py: mismo formato que data/history"
+   ]
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/gedi_huellas.csv.gz",
+   "rama": "main",
+   "bytes": 607871,
+   "sha256": "22940b6a59b9811ad0b9b29ba173354dcbf42b0f20089941dd3b667c13142caa",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/gedi_huellas.csv.gz",
+   "variables": "GEDI: una fila por punto de 25 metros dentro de una parcela del maestro",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-11 a 2025-06-29",
+   "control_de_calidad": "Marcas de calidad y degradación de la NASA, distancia al modelo de terreno de 30 m o menos; releída por una segunda vía",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "territorio": "código del maestro; un punto en parcelas compartidas sale una vez por cooperativa",
+    "fecha": "día de la pasada",
+    "disparo": "número único del disparo; texto, para no perder cifras",
+    "haz": "haz del instrumento",
+    "fila_original": "fila dentro del archivo de la NASA",
+    "latitud": "grados WGS84",
+    "longitud": "grados WGS84",
+    "cumple_calidad": "1 si quality_flag = 1, degrade_flag = 0, el suelo dista 30 m o menos del modelo de terreno y el primer eco no pasa de 50 m sobre él",
+    "cumple_calidad_cobertura": "1 si además l2b_quality_flag = 1",
+    "tiene_biomasa": "1 si el mismo disparo tiene biomasa L4A de calidad",
+    "quality_flag": "marca de la NASA",
+    "degrade_flag": "marca de la NASA; distinta de 0 es posición menos precisa",
+    "sensibilidad": "de 0 a 1",
+    "altura_del_sol": "grados; negativo es noche",
+    "suelo_m": "metros sobre el elipsoide WGS84",
+    "primer_eco_m": "metros sobre el elipsoide WGS84",
+    "modelo_terreno_m": "metros sobre el elipsoide WGS84; TanDEM-X",
+    "rh_*": "altura bajo la cual vuelve ese porcentaje de la señal, metros sobre el suelo",
+    "cobertura": "fracción de suelo cubierta por copas, 0 a 1",
+    "pai": "área de hojas y ramas, m² por m² de suelo",
+    "fhd": "diversidad de alturas del follaje",
+    "omega": "índice de agrupamiento",
+    "l2b_quality_flag": "marca de la NASA",
+    "cobertura_*": "cobertura por encima de esa altura",
+    "pai_*": "pai por encima de esa altura",
+    "pavd_*": "densidad de hojas y ramas en esa capa, m² por m³",
+    "biomasa_t_ha": "biomasa aérea, toneladas por hectárea; estimación de un modelo",
+    "biomasa_error_t_ha": "error estándar de la predicción",
+    "archivo_nasa": "archivo de origen",
+    "lectura": "cuándo y quién la leyó"
+   },
+   "filas": 5219,
+   "depende_de": "NASA GEDI L2A y L2B versión 2; biomasa, L4A versión 2.1 leída por DeltaX-MRV",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual. NASA_TOKEN ya configurado en DeltaX-EarthEngine y DeltaX-MRV. Mensual: lista de pasadas nuevas, lectura de los trozos sobre las parcelas y agregado de filas",
+   "lo_lee": [
+    "DeltaX-MRV",
+    "DeltaX-TreeIntelligence",
+    "DeltaX-Territory3D",
+    "DeltaX-NatureIntelligence",
+    "DeltaX-CoffeeProbability",
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-ImpactModels",
+    "DeltaX-AI"
+   ],
+   "tabla": "gedi_huellas",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/icesat2_tramos_100m.csv",
+   "rama": "main",
+   "bytes": 741338,
+   "sha256": "0499f4ac7b07f0eb678222fb253ab958108cbf47f9023f9ff866c3c14a7017af",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/icesat2_tramos_100m.csv",
+   "variables": "ICESat-2 ATL08: tramos de 100 metros que tocan una parcela",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-17 a 2026-09-01",
+   "control_de_calidad": "Sin nubes ni dispersión, notas de la NASA, distancia al modelo de terreno de 30 m o menos",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "tramo": "clave para unir con los tramos de 20 m",
+    "territorio": "código del maestro",
+    "fecha": "día de la pasada",
+    "haz": "haz del instrumento",
+    "fila_original": "fila dentro del archivo de la NASA",
+    "latitud": "grados WGS84",
+    "longitud": "grados WGS84",
+    "centro_dentro": "1 si el centro cae dentro de la parcela",
+    "sin_nubes_ni_dispersion": "1 si msw_flag = 0, layer_flag = 0, hay notas de calidad y el suelo dista 30 m o menos del modelo de terreno",
+    "altura_vegetacion_m": "percentil 98 de los fotones de copa, metros sobre el suelo",
+    "altura_media_m": "metros",
+    "altura_maxima_m": "metros",
+    "altura_incertidumbre_m": "metros; incluye la pendiente del terreno",
+    "altura_p*": "percentil de altura de copa, metros",
+    "apertura_copas_m": "desviación estándar de las alturas de copa",
+    "fotones_copa": "número",
+    "fotones_suelo": "número",
+    "suelo_m": "metros sobre el elipsoide WGS84",
+    "suelo_incertidumbre_m": "metros",
+    "pendiente": "metros por metro a lo largo de la línea",
+    "nota_copa": "0 a 100",
+    "nota_suelo": "0 a 100",
+    "msw_flag": "dispersión por nubes; 0 es despejado",
+    "layer_flag": "capas de nubes; 0 es despejado",
+    "noche": "1 de noche",
+    "cobertura_suelo_copernicus": "código de Copernicus Land Cover 100 m",
+    "modelo_terreno_m": "metros sobre el elipsoide WGS84",
+    "archivo_nasa": "archivo de origen",
+    "lectura": "cuándo y quién la leyó"
+   },
+   "filas": 2335,
+   "depende_de": "NASA ICESat-2 ATL08 versión 7",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual",
+   "lo_lee": [
+    "DeltaX-MRV",
+    "DeltaX-Territory3D",
+    "DeltaX-TreeIntelligence",
+    "DeltaX-AI"
+   ],
+   "tabla": "icesat2_tramos_100m",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/icesat2_tramos_20m.csv",
+   "rama": "main",
+   "bytes": 585821,
+   "sha256": "405fc30e9d2c1f9f864afe29a56f505b0595683780f8c81494d64c83faa94131",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/icesat2_tramos_20m.csv",
+   "variables": "ICESat-2 ATL08: tramos de 20 metros con el centro dentro de una parcela",
+   "unidades": "ver columnas",
+   "periodo": "2020 a 2026",
+   "control_de_calidad": "Reglas de DeltaX-MRV, 022_atl08_geosegments.sql",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "tramo": "clave del tramo de 100 m",
+    "territorio": "código del maestro",
+    "fecha": "día de la pasada",
+    "haz": "haz del instrumento",
+    "orden": "posición en la línea",
+    "latitud": "grados WGS84",
+    "longitud": "grados WGS84",
+    "altura_vegetacion_m": "metros sobre el suelo",
+    "suelo_m": "metros sobre el elipsoide WGS84",
+    "cumple_calidad": "1 con las reglas de DeltaX-MRV, 022_atl08_geosegments.sql"
+   },
+   "filas": 6892,
+   "depende_de": "NASA ICESat-2 ATL08 versión 7",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual",
+   "lo_lee": [
+    "DeltaX-MRV",
+    "DeltaX-Territory3D"
+   ],
+   "tabla": "icesat2_tramos_20m",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/icesat2_fotones.parquet",
+   "rama": "main",
+   "bytes": 950587,
+   "sha256": "8405205a885eca30fc09b5adb85f05ddfab119ec09096eeffeef94c259e0ac35",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/icesat2_fotones.parquet",
+   "variables": "ICESat-2 ATL03: fotones con señal dentro de las parcelas, confianza 2, 3 o 4",
+   "unidades": "ver columnas",
+   "periodo": "2020 a 2026",
+   "control_de_calidad": "Solo fotones de confianza 2 a 4; el tablero usa 3 y 4",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "fecha": "día",
+    "haz": "haz",
+    "archivo_nasa": "archivo de origen",
+    "latitud": "grados WGS84",
+    "longitud": "grados WGS84",
+    "altura_elipsoide_m": "metros sobre el elipsoide WGS84",
+    "confianza": "2 baja, 3 media, 4 alta; el tablero usa 3 y 4"
+   },
+   "filas": 232277,
+   "depende_de": "NASA ICESat-2 ATL03 versión 7",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual",
+   "lo_lee": [
+    "DeltaX-Territory3D",
+    "DeltaX-TreeIntelligence"
+   ],
+   "tabla": "icesat2_fotones",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/icesat2_lineas.csv",
+   "rama": "main",
+   "bytes": 77407,
+   "sha256": "4b42ef23bab1ff17ba8356bc064808b262ce4a5065abb069a074e103ed6560a6",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/icesat2_lineas.csv",
+   "variables": "ICESat-2 ATL03: cuántos fotones dejó cada haz",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-17 a 2026-09-10",
+   "control_de_calidad": "Cuenta de fotones leídos y guardados por línea",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "fecha": "día",
+    "haz": "haz",
+    "fotones": "todos los que cayeron dentro",
+    "fotones_confianza_3_4": "con señal media o alta",
+    "fotones_guardados": "los de la tabla de fotones, confianza 2 a 4",
+    "archivo_nasa": "archivo de origen"
+   },
+   "filas": 1065,
+   "depende_de": "NASA ICESat-2 ATL03 versión 7",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual",
+   "lo_lee": [
+    "DeltaX-Territory3D"
+   ],
+   "tabla": "icesat2_lineas",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/pasadas_leidas.csv",
+   "rama": "main",
+   "bytes": 105479,
+   "sha256": "aad5d3db677eb836fe8608b279c79d4575ca3b98bee523a56477b675c28b97e4",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/pasadas_leidas.csv",
+   "variables": "Todas las pasadas consultadas, también las que no dejaron datos",
+   "unidades": "ver columnas",
+   "periodo": "2020 a 2026",
+   "control_de_calidad": "Incluye las pasadas sin datos sobre las parcelas",
+   "notas": null,
+   "programa": "nasa_laser.py",
+   "columnas": {
+    "producto": "producto de la NASA",
+    "archivo_nasa": "archivo",
+    "inicio_utc": "comienzo",
+    "archivo_MB": "tamaño completo",
+    "leido_MB": "parte leída",
+    "territorios_con_datos": "códigos del maestro",
+    "filas": "puntos, tramos o haces encontrados"
+   },
+   "filas": 1013,
+   "depende_de": "NASA Earthdata",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Mensual",
+   "lo_lee": [
+    "DeltaX-MRV"
+   ],
+   "tabla": "pasadas_leidas",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/alturas_con_calidad.geojson",
+   "rama": "main",
+   "bytes": 622172,
+   "sha256": "73aba90973cced6b784aa6f02392ac99f51cd3b640436ae49c1983557ae3642e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/alturas_con_calidad.geojson",
+   "variables": "Puntos y tramos que cumplen la calidad, para abrir en un mapa",
+   "unidades": "ver columnas",
+   "periodo": "2020 a 2026",
+   "control_de_calidad": "Solo puntos y tramos que cumplen la calidad",
+   "notas": null,
+   "programa": "datos_recuperados.py",
+   "columnas": {
+    "altura_m": "metros sobre el suelo",
+    "cobertura": "0 a 1",
+    "biomasa_t_ha": "estimación de un modelo"
+   },
+   "filas": 3166,
+   "depende_de": "las tablas anteriores",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Con las tablas láser",
+   "lo_lee": [
+    "DeltaX-Territory3D",
+    "DeltaX-Satellite"
+   ],
+   "tabla": "alturas_con_calidad",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/indicadores_territorio.csv",
+   "rama": "main",
+   "bytes": 10112,
+   "sha256": "20edbe24037b9e503ae3aba1617b4cf81d93513322ffc726e179e365c0d42a58",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/indicadores_territorio.csv",
+   "variables": "Indicadores de estructura de la vegetación por territorio",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-11 a 2025-04-13",
+   "control_de_calidad": "Solo puntos de calidad; margen del 95 % por pasada",
+   "notas": null,
+   "programa": "laser_indicadores.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "indicador": "altura_m; cobertura 0 a 1; hojas en m² por m²; luz bajo sombra 0 a 1; capas; biomasa y CO₂ en t/ha",
+    "media": "promedio de los puntos",
+    "margen_95": "margen del 95 %, calculado por pasada; vacío con una sola pasada",
+    "puntos": "puntos usados",
+    "pasadas": "pasadas del satélite"
+   },
+   "filas": 260,
+   "depende_de": "GEDI L2A, L2B y L4A, puntos de calidad; modelos/laser_indicadores.py",
+   "condiciones": "NASA Earthdata, datos abiertos con cita",
+   "tipo": "estimación",
+   "actualizacion": "Con las tablas láser",
+   "lo_lee": [
+    "DeltaX-NatureIntelligence",
+    "DeltaX-CoffeeProbability",
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-ImpactModels",
+    "DeltaX-AI",
+    "DeltaX-TreeIntelligence"
+   ],
+   "tabla": "indicadores_territorio",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/indicadores_por_punto.csv",
+   "rama": "main",
+   "bytes": 152466,
+   "sha256": "326124eebd88c8de5271b813db89cc39f1d026802aca09a3f125204bce109817",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/indicadores_por_punto.csv",
+   "variables": "Los mismos indicadores en cada punto láser",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-11 a 2025-04-13",
+   "control_de_calidad": "Solo puntos de calidad",
+   "notas": null,
+   "programa": "laser_indicadores.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "fecha": "día",
+    "disparo": "número de la NASA",
+    "latitud": "WGS84",
+    "longitud": "WGS84",
+    "altura_m": "percentil 98",
+    "cobertura": "0 a 1",
+    "hojas_bajo_5m": "m² por m²",
+    "hojas_sobre_5m": "m² por m²",
+    "luz_bajo_sombra": "0 a 1, ley de Beer con coeficiente 0,5",
+    "capas": "0 a 4 estratos con 0,3 m²/m² o más",
+    "sombra_y_arbusto": "verdadero si hay arbusto denso bajo copas abiertas; describe estructura, no identifica café",
+    "glo30_m": "altitud del modelo GLO-30",
+    "suelo_m": "suelo medido por el láser"
+   },
+   "filas": 1451,
+   "depende_de": "GEDI L2A y L2B; Copernicus GLO-30",
+   "condiciones": "NASA Earthdata y Copernicus, con cita",
+   "tipo": "medición y cálculo",
+   "actualizacion": "Con las tablas láser",
+   "lo_lee": [
+    "DeltaX-TreeIntelligence",
+    "DeltaX-CoffeeProbability",
+    "DeltaX-NatureIntelligence",
+    "DeltaX-AI"
+   ],
+   "tabla": "indicadores_por_punto",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/copernicus_decenal.csv",
+   "rama": "main",
+   "bytes": 1078551,
+   "sha256": "98b8e482812be592d4638e7333a5648386eb37a2423cdfe061878d9d72a2c844",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/e60335aa2579450e9b2b2e55d50ddee9c9d20187/panama-dashboard-2027/datos/cientificos/copernicus_decenal.csv",
+   "variables": "Copernicus cada diez días, 22 variables y 251 fechas por territorio",
+   "unidades": "ver columnas",
+   "periodo": "2020-01-01 a 2026-12-11",
+   "control_de_calidad": "Calidad y número de observaciones por fecha; RT6 es la versión definitiva",
+   "notas": {
+    "media_simple": "todos los cuadros que tocan las parcelas pesan igual; es lo que publica DeltaX-MRV",
+    "media_ponderada": "cada cuadro pesa según la superficie de parcela que contiene; es lo que muestra el tablero",
+    "RMSE": "error del ajuste",
+    "NOBS": "observaciones usadas",
+    "LBEFORE y LAFTER": "días usados antes y después",
+    "QFLAG": "código de calidad más frecuente"
+   },
+   "programa": "revision_copernicus.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "fecha_inicio": "primer día de la decena",
+    "version": "RT6 definitiva; RT0, RT1 y RT2 provisionales",
+    "LAI_*": "área de hojas, m² por m²",
+    "FAPAR_*": "fracción de luz absorbida, 0 a 1",
+    "FCover_*": "fracción de suelo con vegetación verde, 0 a 1",
+    "DMP_*": "materia seca neta, kg por hectárea y día",
+    "GDMP_*": "materia seca bruta, kg por hectárea y día"
+   },
+   "filas": 7028,
+   "depende_de": "Copernicus Land Monitoring Service, 300 m, versión 2; DeltaX-MRV, clms.794b70b45333",
+   "condiciones": "Copernicus, libre con cita",
+   "tipo": "medición por satélite",
+   "actualizacion": "Cada diez días; las versiones provisionales se reemplazan por la definitiva",
+   "lo_lee": [
+    "DeltaX-CoffeeProbability",
+    "DeltaX-NatureIntelligence",
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-AI",
+    "DeltaX-NaturalResources",
+    "DeltaX-EarthEngine"
+   ],
+   "tabla": "copernicus_decenal",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/co2_ponderado.csv",
+   "rama": "main",
+   "bytes": 3304,
+   "sha256": "61bc8259bcf08ad794434da3a4f692c2efafe6b8cd5c8b737d6638bd165a923e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/e60335aa2579450e9b2b2e55d50ddee9c9d20187/panama-dashboard-2027/datos/cientificos/co2_ponderado.csv",
+   "variables": "Estudio de la absorción bruta de CO₂ con cuatro formas de ajuste. No reemplaza la cifra oficial",
+   "unidades": "ver columnas",
+   "periodo": "2023 a 2026",
+   "control_de_calidad": "Probada escondiendo bloques de 1 km; no reemplaza la cifra oficial",
+   "notas": null,
+   "programa": "co2_ponderado.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "hectareas": "superficie en el maestro",
+    "cuadros": "cuadros de 300 m de Copernicus que tocan las parcelas",
+    "parcela_en_cuadros_pct": "Método propuesto, por verdor: parte del cuadro que es parcela, %",
+    "oficial_factor": "Cifra oficial: factor, 0 a 2",
+    "oficial_t_ha_ano": "Cifra oficial: t CO₂ por hectárea y año",
+    "oficial_t_ano": "Cifra oficial: t CO₂ por año",
+    "ponderada_factor": "Cada cuadro según la parcela que contiene: factor, 0 a 2",
+    "ponderada_t_ha_ano": "Cada cuadro según la parcela que contiene: t CO₂ por hectárea y año",
+    "ponderada_t_ano": "Cada cuadro según la parcela que contiene: t CO₂ por año",
+    "ponderada_cambio_pct": "Cada cuadro según la parcela que contiene: cambio respecto de la oficial, %",
+    "proporcional_t_ha_ano": "Proporcional al verdor: t CO₂ por hectárea y año",
+    "proporcional_cambio_pct": "Proporcional al verdor: cambio respecto de la oficial, %",
+    "parcela_factor": "Método propuesto, por verdor: factor, 0 a 2",
+    "parcela_t_ha_ano": "Método propuesto, por verdor: t CO₂ por hectárea y año",
+    "parcela_bajo": "Método propuesto, por verdor: límite del 95 %, t CO₂ por ha y año",
+    "parcela_alto": "Método propuesto, por verdor: límite del 95 %, t CO₂ por ha y año",
+    "parcela_t_ano": "Método propuesto, por verdor: t CO₂ por año",
+    "parcela_cambio_pct": "Método propuesto, por verdor: cambio respecto de la oficial, %"
+   },
+   "filas": 28,
+   "depende_de": "Copernicus GDMP 300 m, Sentinel-2 y DeltaX-MRV; modelos/co2_ponderado.py",
+   "condiciones": "Copernicus, libre con cita",
+   "tipo": "estimación",
+   "actualizacion": "Una vez, para decidir el método",
+   "lo_lee": [
+    "DeltaX-ImpactModels",
+    "DeltaX-AI"
+   ],
+   "tabla": "co2_ponderado",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-NaturalResources",
+   "ruta": "datos/cientificos/openlandmap_perfil.csv",
+   "rama": "main",
+   "bytes": 33050,
+   "sha256": "75326036cafdbacf54fd53fb31f9178faed1cde289bd98490de2a2f7de12d263",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NaturalResources/ca658d79ebaaba5369f02aacec59a0c191d58fa3/panama-dashboard-2027/datos/cientificos/openlandmap_perfil.csv",
+   "variables": "Suelo a 250 metros en seis profundidades",
+   "unidades": "ver columnas",
+   "periodo": "Mapa único, sin fecha",
+   "control_de_calidad": "Mínimo, máximo y número de píxeles; no hay análisis de suelo que lo confirme",
+   "notas": null,
+   "programa": "datos_recuperados.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "variable": "sand y clay %, fc % de agua a capacidad de campo, density g/cm³, ph en agua, soc g/kg",
+    "profundidad_cm": "capa según OpenLandMap",
+    "media": "media de los píxeles",
+    "minimo": "menor",
+    "maximo": "mayor",
+    "pixeles": "píxeles con valor"
+   },
+   "filas": 1008,
+   "depende_de": "OpenLandMap; DeltaX-EarthEngine, resultado 17985705025",
+   "condiciones": "CC BY-SA 4.0",
+   "tipo": "mapa global",
+   "actualizacion": "Cuando OpenLandMap publique versión",
+   "lo_lee": [
+    "DeltaX-AI",
+    "DeltaX-CoffeeProbability",
+    "DeltaX-ImpactModels"
+   ],
+   "tabla": "openlandmap_perfil",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/viento_parques.csv.gz",
+   "rama": "main",
+   "bytes": 434743,
+   "sha256": "c58d0c736cfbd03999489f066b9024ccaf7f6f1245fbd3b25c7d87bb5a5e830a",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/viento_parques.csv.gz",
+   "variables": "Viento simulado en Cerro Ancón y el Parque Natural Metropolitano",
+   "unidades": "ver columnas",
+   "periodo": "Simulación, sin fecha",
+   "control_de_calidad": "Cambio entre mallas de 1,3 % y 0,5 % a 60 m; sin anemómetro",
+   "notas": null,
+   "programa": "datos_recuperados.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "altura_m": "sobre el terreno",
+    "este_utm17n": "metros, centro del cuadro",
+    "norte_utm17n": "metros, centro del cuadro",
+    "u_m_s": "hacia el este",
+    "v_m_s": "hacia el norte"
+   },
+   "filas": 80586,
+   "depende_de": "Simulación de DeltaX-EarthEngine, resultados 17307226752 y 17311713773. No es una medición",
+   "condiciones": "DeltaX",
+   "tipo": "simulación",
+   "actualizacion": "Al repetir la simulación",
+   "lo_lee": [
+    "DeltaX-Meteorology",
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-Territory3D"
+   ],
+   "tabla": "viento_parques",
+   "alcance_territorial": {
+    "aplica": false
+   }
+  },
+  {
+   "repositorio": "DeltaX-EarthEngine",
+   "ruta": "datos/cientificos/lluvia_biomuseo.csv",
+   "rama": "main",
+   "bytes": 35726,
+   "sha256": "35c6d98eddb25eb821be04a196bc3118d1487281015c523161c12aaa86b58eb5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-EarthEngine/a360f9e70a996452bae6d4a0ff22504dc21bdcfe/panama-dashboard-2027/datos/cientificos/lluvia_biomuseo.csv",
+   "variables": "Lluvia continua simulada en el Biomuseo, al cabo de un minuto",
+   "unidades": "ver columnas",
+   "periodo": "Un minuto simulado",
+   "control_de_calidad": "Malla de 0,94 m. Cambio respecto de la malla anterior: lluvia 0,5 %, agua sobre el suelo 0,4 %; sin medición en el lugar",
+   "notas": null,
+   "programa": "datos_recuperados.py",
+   "columnas": {
+    "este_utm17n": "metros, centro del cuadro",
+    "norte_utm17n": "metros, centro del cuadro",
+    "lluvia_mm_h": "lluvia que llega al suelo",
+    "agua_mm": "capa de agua sobre el suelo"
+   },
+   "filas": 1089,
+   "depende_de": "Motor de DeltaX-ClimateIntelligence sin cambios, sobre el escenario 17982525912 de DeltaX-EarthEngine, 30 de noviembre de 2026. No es una medición ni indica inundación",
+   "condiciones": "DeltaX",
+   "tipo": "simulación",
+   "actualizacion": "Al repetir la simulación",
+   "lo_lee": [
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-Meteorology"
+   ],
+   "tabla": "lluvia_biomuseo",
+   "alcance_territorial": {
+    "aplica": false
+   }
+  },
+  {
+   "repositorio": "DeltaX-CoffeeProbability",
+   "ruta": "datos/cientificos/embrapa_48_modelos.csv",
+   "rama": "main",
+   "bytes": 1550,
+   "sha256": "733411fe18cc857b7e9dc353ff2e4111f48a4707525da6ba72f5ca45fc229792",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-CoffeeProbability/519c6b7a8d4b8600f502740096da8a41e04fa64e/panama-dashboard-2027/datos/cientificos/embrapa_48_modelos.csv",
+   "variables": "Los 48 modelos brasileños, ejecutados por DeltaX sobre sus propias muestras",
+   "unidades": "ver columnas",
+   "periodo": "Publicación de Embrapa, entrenada en Brasil",
+   "control_de_calidad": "Errores iguales a los declarados en los 48 modelos",
+   "notas": null,
+   "programa": "embrapa_adaptacion.py",
+   "columnas": {
+    "nivel": "1 uso humano o natural; 2 pasto, permanente o temporal; 3 café o forestal",
+    "modelo": "variables y parte usada para entrenar",
+    "acierto": "0 a 1, en Brasil",
+    "errores_en_su_prueba": "número",
+    "errores_en_todas_las_muestras": "número",
+    "variables": "cuántas usa de verdad"
+   },
+   "filas": 48,
+   "depende_de": "Embrapa, doi 10.48432/4HRRJQ; DeltaX-CoffeeProbability",
+   "condiciones": "Métricas de DeltaX. Los modelos y muestras son CC BY-NC 4.0 y no se copian aquí",
+   "tipo": "cálculo",
+   "actualizacion": "No cambia",
+   "lo_lee": [
+    "DeltaX-AI"
+   ],
+   "tabla": "embrapa_48_modelos",
+   "alcance_territorial": {
+    "aplica": false
+   }
+  },
+  {
+   "repositorio": "DeltaX-CoffeeProbability",
+   "ruta": "datos/cientificos/embrapa_prueba_el_salvador.json",
+   "rama": "main",
+   "bytes": 38699,
+   "sha256": "aa81890228ffceaf65681569d4ced8bd470272c19563ddb907b7f2ca18b0009f",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-CoffeeProbability/519c6b7a8d4b8600f502740096da8a41e04fa64e/panama-dashboard-2027/datos/cientificos/embrapa_prueba_el_salvador.json",
+   "variables": "Prueba de aplicabilidad en los 28 territorios: parecido con las muestras de Brasil, ritmo del año y muestras necesarias",
+   "unidades": "ver columnas",
+   "periodo": "Un año de satélite",
+   "control_de_calidad": "Sin validación en El Salvador: no es un mapa de café",
+   "notas": null,
+   "programa": "embrapa_adaptacion.py",
+   "columnas": {
+    "dentro": "parte de las celdas que se parece a lo que el modelo aprendió",
+    "clases": "qué respondería el modelo; no es un mapa validado"
+   },
+   "filas": 3,
+   "depende_de": "modelos/embrapa_adaptacion.py",
+   "condiciones": "Cálculo de DeltaX",
+   "tipo": "cálculo",
+   "actualizacion": "Al tener parcelas de campo",
+   "lo_lee": [
+    "DeltaX-AI"
+   ],
+   "tabla": "embrapa_prueba_el_salvador",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-CoffeeProbability",
+   "ruta": "datos/cientificos/embrapa_originales_en_deltax.csv",
+   "rama": "main",
+   "bytes": 122034,
+   "sha256": "caf09aae29f8e94f624918f7c07dbf6a40ff9ac69bbac8731ba97d85c06303b5",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-CoffeeProbability/519c6b7a8d4b8600f502740096da8a41e04fa64e/panama-dashboard-2027/datos/cientificos/embrapa_originales_en_deltax.csv",
+   "variables": "Respuesta de los 12 modelos de bandas originales a las series de DeltaX",
+   "unidades": "ver columnas",
+   "periodo": "Un año de satélite",
+   "control_de_calidad": "Sin validación en El Salvador: no es un mapa de café",
+   "notas": null,
+   "programa": "embrapa_en_salvador.R",
+   "columnas": {
+    "nivel": "1 a 3",
+    "entrenado_con": "parte de las muestras",
+    "giro_meses": "meses que se corrió el calendario",
+    "banda_infrarroja_corta": "B11 o B12 de Sentinel-2",
+    "lugar": "territorio o Brasil, control",
+    "clase_real": "solo en Brasil",
+    "series": "número",
+    "clase_respondida": "lo que dice el modelo",
+    "parte": "0 a 1",
+    "votos": "seguridad del modelo, 0 a 1"
+   },
+   "filas": 3204,
+   "depende_de": "modelos/embrapa_en_salvador.R",
+   "condiciones": "Cálculo de DeltaX",
+   "tipo": "cálculo",
+   "actualizacion": "No cambia",
+   "lo_lee": [
+    "DeltaX-AI"
+   ],
+   "tabla": "embrapa_originales_en_deltax",
+   "alcance_territorial": {
+    "aplica": false
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/cinco_reservas.csv",
+   "rama": "main",
+   "bytes": 2342,
+   "sha256": "fb9acdd2f822076303751ea07fcfe4decc709b981d29e0bbd9353071cb8b440e",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/e60335aa2579450e9b2b2e55d50ddee9c9d20187/panama-dashboard-2027/datos/cientificos/cinco_reservas.csv",
+   "variables": "Cinco reservas de carbono por hectárea, en las parcelas de monitoreo",
+   "unidades": "ver columnas",
+   "periodo": "Mapa de madera de 2024",
+   "control_de_calidad": "Margen de cada mapa y rango del factor de raíz; sin medición en terreno",
+   "notas": null,
+   "programa": "brechas_calculo.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "zona": "zona ecológica de la FAO; dos zonas se pesan por superficie",
+    "rango_biomasa": "hasta 125 o más de 125 toneladas de madera viva por hectárea, las dos clases del IPCC",
+    "raiz_factor": "raíz dividida por madera viva, IPCC 2019, tabla 4.4, vegetación natural; con café se mezcla con la medida en Costa Rica",
+    "viva": "toneladas de carbono por hectárea",
+    "raiz": "toneladas de carbono por hectárea",
+    "raiz_min": "toneladas de carbono por hectárea",
+    "raiz_max": "toneladas de carbono por hectárea",
+    "muerta": "toneladas de carbono por hectárea",
+    "hojarasca": "toneladas de carbono por hectárea",
+    "suelo": "toneladas de carbono por hectárea",
+    "total": "toneladas de carbono por hectárea",
+    "margen": "toneladas de carbono por hectárea"
+   },
+   "filas": 28,
+   "depende_de": "ESA CCI 2024, SoilGrids, IPCC 2019 y AR-TOOL12",
+   "condiciones": "Fuentes abiertas con cita; cálculo de DeltaX",
+   "tipo": "estimación",
+   "actualizacion": "Anual",
+   "lo_lee": [
+    "DeltaX-ImpactModels",
+    "DeltaX-AI"
+   ],
+   "tabla": "cinco_reservas",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-Meteorology",
+   "ruta": "datos/cientificos/umbrales_clima.csv",
+   "rama": "main",
+   "bytes": 1675,
+   "sha256": "c1188a33d41736ce523eae230505adec69f698d80efb3211e5d03e3a2858a32b",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-Meteorology/981bdda4530dcc88377675dae184def080ed5c14/panama-dashboard-2027/datos/cientificos/umbrales_clima.csv",
+   "variables": "Valores de clima que se superan una vez al año (_1) y una vez cada dos años (_2)",
+   "unidades": "ver columnas",
+   "periodo": "2020 a 2026",
+   "control_de_calidad": "Dos registros comparados, no coinciden; propuestas sin aprobar",
+   "notas": null,
+   "programa": "brechas_calculo.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "lluvia_dia_1": "mm, satélite IMERG",
+    "lluvia_dia_2": "mm, satélite IMERG",
+    "modelo_dia_1": "mm, NASA POWER; suele dar más en El Salvador",
+    "modelo_dia_2": "mm, NASA POWER; suele dar más en El Salvador",
+    "lluvia_3dias_1": "mm",
+    "lluvia_3dias_2": "mm",
+    "calor_1": "°C, máxima del día",
+    "calor_2": "°C, máxima del día",
+    "racha_seca_1": "días seguidos con menos de 1 mm",
+    "racha_seca_2": "días seguidos con menos de 1 mm"
+   },
+   "filas": 28,
+   "depende_de": "Lluvia: satélite IMERG, 10 km, 2020 a septiembre de 2026. Calor, racha seca y modelo_dia: NASA POWER, 50 km, 2020 a 2026",
+   "condiciones": "NASA, datos abiertos con cita",
+   "tipo": "estimación",
+   "actualizacion": "Anual",
+   "lo_lee": [
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-AI"
+   ],
+   "tabla": "umbrales_clima",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-NatureIntelligence",
+   "ruta": "datos/cientificos/especies_por_registrar.csv",
+   "rama": "main",
+   "bytes": 2397,
+   "sha256": "1c7ebeae6189d1af5a163d059b7e5bea9353917f999ad944e37d2d81491be496",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NatureIntelligence/58317691e2ab31e0342aeef3d5140680a0f91cb6/panama-dashboard-2027/datos/cientificos/especies_por_registrar.csv",
+   "variables": "Especies que faltan por registrar, estimador Chao1",
+   "unidades": "ver columnas",
+   "periodo": "Registros hasta 2026; consulta del 1 de enero de 2027",
+   "control_de_calidad": "Intervalo del 95 % del estimador Chao1",
+   "notas": null,
+   "programa": "brechas_calculo.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "grupo": "aves, plantas, mamíferos o insectos",
+    "registros": "número",
+    "vistas": "especies distintas",
+    "estimadas_minimo": "mínimo esperado",
+    "bajo": "límite del 95 %",
+    "alto": "límite del 95 %",
+    "completo_pct": "% ya registrado"
+   },
+   "filas": 66,
+   "depende_de": "GBIF, consulta del 1 de enero de 2027",
+   "condiciones": "Cálculo de DeltaX sobre registros CC0, CC BY y CC BY-NC",
+   "tipo": "estimación",
+   "actualizacion": "Semestral",
+   "lo_lee": [],
+   "tabla": "especies_por_registrar",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/indicadores_circulos.csv",
+   "rama": "main",
+   "bytes": 527704,
+   "sha256": "dcc211f692046bbd4fb214adc32205405b5bd95aec950bba12acdc657836c832",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/20ff9140c2269b345691189f012b3181e212bdfd/panama-dashboard-2027/datos/cientificos/indicadores_circulos.csv",
+   "variables": "Círculos de las 25 cooperativas: indicadores por mes",
+   "unidades": "ver columnas",
+   "periodo": "2024-12 a 2026-12",
+   "control_de_calidad": "Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027. Diciembre de 2026 solo incluye imágenes hasta el día 9; lo completa la primera actualización",
+   "programa": "integrar.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "ambito": "siempre \"territorio completo\"",
+    "variable": "índice o parte de la superficie",
+    "valor": "vacío si no hay dato",
+    "unidad": "índice, o % de lo observado",
+    "superficie_ha": "superficie declarada",
+    "pixeles_usados": "los índices promedian solo píxeles de vegetación",
+    "fechas": "días con imagen útil en el mes",
+    "estado": "calculado, nubes, sin vegetación despejada o falta recuperar"
+   },
+   "filas": 5625,
+   "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "condiciones": "Libre, con cita de Copernicus",
+   "tipo": "observación de satélite",
+   "actualizacion": "Mensual, al cierre de cada mes, dentro de monthly-history.yml; programa programas/actualizar_circulos.py",
+   "lo_lee": [
+    "DeltaX-MRV: territorio-completo.mjs",
+    "DeltaX-Satellite: territorio-completo.mjs",
+    "DeltaX-Territory3D: territorio-completo.mjs",
+    "DeltaX-NatureIntelligence: territorio-completo.mjs",
+    "DeltaX-NaturalResources: territorio-completo.mjs",
+    "DeltaX-ClimateIntelligence: territorio-completo.mjs",
+    "El tablero, lámina «Toda la Superficie y sus Parcelas»"
+   ],
+   "tabla": "indicadores_circulos",
+   "ambito": "territorio completo",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/circulos_por_imagen.csv.gz",
+   "rama": "main",
+   "bytes": 337508,
+   "sha256": "b0d982ea6c609b453974734131dc819695528e2fd96a6bbc86bd5580b84bbc79",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/20ff9140c2269b345691189f012b3181e212bdfd/panama-dashboard-2027/datos/cientificos/circulos_por_imagen.csv.gz",
+   "variables": "Círculos de las 25 cooperativas: indicadores por imagen",
+   "unidades": "ver columnas",
+   "periodo": "2024-12 a 2026-12",
+   "control_de_calidad": "Valores originales de la Tarea 7, imagen por imagen, sin filtrar",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027. Diciembre de 2026 solo incluye imágenes hasta el día 9; lo completa la primera actualización",
+   "programa": "integrar.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "fecha": "hora de la toma",
+    "producto": "imagen de Copernicus",
+    "resolucion_m": "10 o 20",
+    "despejado_pct": "% visto sin nubes ni sombra",
+    "vegetacion_ha": "ha",
+    "suelo_sin_vegetacion_ha": "ha",
+    "agua_ha": "ha",
+    "indices": "promedio y número de píxeles por índice"
+   },
+   "filas": 11740,
+   "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "condiciones": "Libre, con cita de Copernicus",
+   "tipo": "observación de satélite",
+   "actualizacion": "Mensual, al cierre de cada mes, dentro de monthly-history.yml; programa programas/actualizar_circulos.py",
+   "lo_lee": [
+    "DeltaX-MRV panama-dashboard-2027/programas/actualizar_circulos.py"
+   ],
+   "tabla": "circulos_por_imagen",
+   "ambito": "territorio completo",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  }
+ ]
+}

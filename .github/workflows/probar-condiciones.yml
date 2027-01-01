@@ -1,0 +1,457 @@
+name: Probar las condiciones de la actualización territorial
+'on':
+  push:
+    branches:
+    - claude/probar-actualizacion-circulos
+permissions:
+  contents: read
+jobs:
+  select-1:
+    name: sin-pendientes · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=[]' >> "$GITHUB_OUTPUT"
+  measure-1:
+    name: sin-pendientes · measure
+    needs: select-1
+    if: needs.select-1.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-1.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-1:
+    name: sin-pendientes · publish
+    needs:
+    - select-1
+    - measure-1
+    if: ${{ !cancelled() && needs.measure-1.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-1:
+    name: sin-pendientes · territorio
+    needs:
+    - select-1
+    - measure-1
+    - publish-1
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-1.result == 'success' && ((needs.select-1.outputs.jobs == '[]' && needs.measure-1.result == 'skipped' && needs.publish-1.result == 'skipped') || (needs.select-1.outputs.jobs != '[]' && needs.publish-1.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-2:
+    name: todo-bien · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=["a"]' >> "$GITHUB_OUTPUT"
+  measure-2:
+    name: todo-bien · measure
+    needs: select-2
+    if: needs.select-2.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-2.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-2:
+    name: todo-bien · publish
+    needs:
+    - select-2
+    - measure-2
+    if: ${{ !cancelled() && needs.measure-2.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-2:
+    name: todo-bien · territorio
+    needs:
+    - select-2
+    - measure-2
+    - publish-2
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-2.result == 'success' && ((needs.select-2.outputs.jobs == '[]' && needs.measure-2.result == 'skipped' && needs.publish-2.result == 'skipped') || (needs.select-2.outputs.jobs != '[]' && needs.publish-2.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-3:
+    name: una-medicion-falla · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=["a","falla"]' >> "$GITHUB_OUTPUT"
+  measure-3:
+    name: una-medicion-falla · measure
+    needs: select-3
+    if: needs.select-3.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-3.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-3:
+    name: una-medicion-falla · publish
+    needs:
+    - select-3
+    - measure-3
+    if: ${{ !cancelled() && needs.measure-3.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-3:
+    name: una-medicion-falla · territorio
+    needs:
+    - select-3
+    - measure-3
+    - publish-3
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-3.result == 'success' && ((needs.select-3.outputs.jobs == '[]' && needs.measure-3.result == 'skipped' && needs.publish-3.result == 'skipped') || (needs.select-3.outputs.jobs != '[]' && needs.publish-3.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-4:
+    name: publicacion-falla · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=["a"]' >> "$GITHUB_OUTPUT"
+  measure-4:
+    name: publicacion-falla · measure
+    needs: select-4
+    if: needs.select-4.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-4.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-4:
+    name: publicacion-falla · publish
+    needs:
+    - select-4
+    - measure-4
+    if: ${{ !cancelled() && needs.measure-4.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: exit 1
+  whole-4:
+    name: publicacion-falla · territorio
+    needs:
+    - select-4
+    - measure-4
+    - publish-4
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-4.result == 'success' && ((needs.select-4.outputs.jobs == '[]' && needs.measure-4.result == 'skipped' && needs.publish-4.result == 'skipped') || (needs.select-4.outputs.jobs != '[]' && needs.publish-4.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-5:
+    name: seleccion-falla · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: 'echo ''jobs=["a"]'' >> "$GITHUB_OUTPUT"
+
+        exit 1'
+  measure-5:
+    name: seleccion-falla · measure
+    needs: select-5
+    if: needs.select-5.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-5.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-5:
+    name: seleccion-falla · publish
+    needs:
+    - select-5
+    - measure-5
+    if: ${{ !cancelled() && needs.measure-5.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-5:
+    name: seleccion-falla · territorio
+    needs:
+    - select-5
+    - measure-5
+    - publish-5
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-5.result == 'success' && ((needs.select-5.outputs.jobs == '[]' && needs.measure-5.result == 'skipped' && needs.publish-5.result == 'skipped') || (needs.select-5.outputs.jobs != '[]' && needs.publish-5.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-6:
+    name: publicacion-omitida · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=["a"]' >> "$GITHUB_OUTPUT"
+  measure-6:
+    name: publicacion-omitida · measure
+    needs: select-6
+    if: needs.select-6.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-6.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-6:
+    name: publicacion-omitida · publish
+    needs:
+    - select-6
+    - measure-6
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-6:
+    name: publicacion-omitida · territorio
+    needs:
+    - select-6
+    - measure-6
+    - publish-6
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-6.result == 'success' && ((needs.select-6.outputs.jobs == '[]' && needs.measure-6.result == 'skipped' && needs.publish-6.result == 'skipped') || (needs.select-6.outputs.jobs != '[]' && needs.publish-6.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-7:
+    name: manual-un-territorio · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=[]' >> "$GITHUB_OUTPUT"
+  measure-7:
+    name: manual-un-territorio · measure
+    needs: select-7
+    if: needs.select-7.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-7.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-7:
+    name: manual-un-territorio · publish
+    needs:
+    - select-7
+    - measure-7
+    if: ${{ !cancelled() && needs.measure-7.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-7:
+    name: manual-un-territorio · territorio
+    needs:
+    - select-7
+    - measure-7
+    - publish-7
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !'SV-01' && !inputs.start && !inputs.end && needs.select-7.result == 'success' && ((needs.select-7.outputs.jobs == '[]' && needs.measure-7.result == 'skipped' && needs.publish-7.result == 'skipped') || (needs.select-7.outputs.jobs != '[]' && needs.publish-7.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-8:
+    name: otra-rama · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=[]' >> "$GITHUB_OUTPUT"
+  measure-8:
+    name: otra-rama · measure
+    needs: select-8
+    if: needs.select-8.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-8.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-8:
+    name: otra-rama · publish
+    needs:
+    - select-8
+    - measure-8
+    if: ${{ !cancelled() && needs.measure-8.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  whole-8:
+    name: otra-rama · territorio
+    needs:
+    - select-8
+    - measure-8
+    - publish-8
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && !inputs.territory && !inputs.start && !inputs.end && needs.select-8.result == 'success' && ((needs.select-8.outputs.jobs == '[]' && needs.measure-8.result == 'skipped' && needs.publish-8.result == 'skipped') || (needs.select-8.outputs.jobs != '[]' && needs.publish-8.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  select-9:
+    name: publicacion-vence · select
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.q.outputs.jobs }}
+    steps:
+    - id: q
+      run: echo 'jobs=["a"]' >> "$GITHUB_OUTPUT"
+  measure-9:
+    name: publicacion-vence · measure
+    needs: select-9
+    if: needs.select-9.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.select-9.outputs.jobs) }}
+    steps:
+    - run: '[ "${{ matrix.job }}" != falla ]'
+  publish-9:
+    name: publicacion-vence · publish
+    needs:
+    - select-9
+    - measure-9
+    if: ${{ !cancelled() && needs.measure-9.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: sleep 300
+    timeout-minutes: 1
+  whole-9:
+    name: publicacion-vence · territorio
+    needs:
+    - select-9
+    - measure-9
+    - publish-9
+    if: ${{ !cancelled() && github.ref == 'refs/heads/claude/probar-actualizacion-circulos' && !inputs.territory && !inputs.start && !inputs.end && needs.select-9.result == 'success' && ((needs.select-9.outputs.jobs == '[]' && needs.measure-9.result == 'skipped' && needs.publish-9.result == 'skipped') || (needs.select-9.outputs.jobs != '[]' && needs.publish-9.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+    - run: 'true'
+  condiciones:
+    name: RESULTADO condiciones
+    needs:
+    - whole-1
+    - whole-2
+    - whole-3
+    - whole-4
+    - whole-5
+    - whole-6
+    - whole-7
+    - whole-8
+    - whole-9
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    env:
+      N: ${{ toJSON(needs) }}
+      E: '{"whole-1": "success", "whole-2": "success", "whole-3": "success", "whole-4": "skipped", "whole-5": "skipped", "whole-6": "skipped", "whole-7": "skipped", "whole-8": "skipped", "whole-9": "skipped"}'
+      D: '{"whole-1": "sin-pendientes", "whole-2": "todo-bien", "whole-3": "una-medicion-falla", "whole-4": "publicacion-falla", "whole-5": "seleccion-falla", "whole-6": "publicacion-omitida", "whole-7": "manual-un-territorio", "whole-8": "otra-rama", "whole-9": "publicacion-vence"}'
+    steps:
+    - run: 'python3 - <<''P''
+
+        import os,json
+
+        N,E,D=[json.loads(os.environ[k]) for k in ''NED'']; m=0
+
+        for k in E: b=N[k][''result'']==E[k]; m+=not b; print(''pasa '' if b else ''FALLA'',D[k],''→'',N[k][''result''])
+
+        raise SystemExit(m)
+
+        P'
+  respaldo:
+    name: RESULTADO respaldo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults: &id001
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MONTH: 2026-12
+      TAG: mrv-circulos-ensayo
+    steps:
+    - run: mkdir circles; echo '{"prueba":1}' > circles/SV-01.json; echo pixeles > circles/SV-01.npz
+    - name: Primera copia
+      run: "# Every run has its own file name and nothing is overwritten: an earlier copy of the same month stays\nFILE=\"circulos-$MONTH-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip\"\n(cd circles && shopt -s nullglob && zip -q \"../$FILE\" SV-*.json SV-*.npz) && unzip -tq \"$FILE\"\nreleases() { gh api --paginate \"repos/$GITHUB_REPOSITORY/releases?per_page=100\" --jq \".[] | select(.tag_name == \\\"$TAG\\\") | .id\"; }\nID=$(releases)\nif [ -z \"$ID\" ]; then\n  ID=$(gh api -X POST \"repos/$GITHUB_REPOSITORY/releases\" -f tag_name=\"$TAG\" -F draft=true -f name='MRV circles, monthly pixels' -f body='Compact copy of the pixels of each new month of the 25 analysis circles. Not cadastral limits.' --jq .id)\nfi\n[ \"$(wc -w <<< \"$ID\")\" = 1 ] || { echo \"::error::$TAG must be a single release: $ID\"; exit 1; }\nSHA=$(sha256sum \"$FILE\" | cut -d' ' -f1)\nASSET=$(curl -sS --fail-with-body --retry 3 -X POST -H \"Authorization: Bearer $GH_TOKEN\" -H 'Content-Type: application/zip' --data-binary\
+        \ \"@$FILE\" \"https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$FILE\" | jq -r .id)\ngh api -H 'Accept: application/octet-stream' \"repos/$GITHUB_REPOSITORY/releases/assets/$ASSET\" > copy.zip\necho \"$SHA  copy.zip\" | sha256sum -c\necho \"file=$TAG/$FILE\" >> \"$GITHUB_OUTPUT\"\necho \"sha=$SHA\" >> \"$GITHUB_OUTPUT\"\n"
+    - name: Segunda copia del mismo mes, con otro contenido
+      run: "export GITHUB_RUN_ATTEMPT=2; echo otro > circles/SV-01.npz\n# Every run has its own file name and nothing is overwritten: an earlier copy of the same month stays\nFILE=\"circulos-$MONTH-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip\"\n(cd circles && shopt -s nullglob && zip -q \"../$FILE\" SV-*.json SV-*.npz) && unzip -tq \"$FILE\"\nreleases() { gh api --paginate \"repos/$GITHUB_REPOSITORY/releases?per_page=100\" --jq \".[] | select(.tag_name == \\\"$TAG\\\") | .id\"; }\nID=$(releases)\nif [ -z \"$ID\" ]; then\n  ID=$(gh api -X POST \"repos/$GITHUB_REPOSITORY/releases\" -f tag_name=\"$TAG\" -F draft=true -f name='MRV circles, monthly pixels' -f body='Compact copy of the pixels of each new month of the 25 analysis circles. Not cadastral limits.' --jq .id)\nfi\n[ \"$(wc -w <<< \"$ID\")\" = 1 ] || { echo \"::error::$TAG must be a single release: $ID\"; exit 1; }\nSHA=$(sha256sum \"$FILE\" | cut -d' ' -f1)\nASSET=$(curl -sS --fail-with-body --retry 3 -X POST -H \"Authorization: Bearer $GH_TOKEN\"\
+        \ -H 'Content-Type: application/zip' --data-binary \"@$FILE\" \"https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$FILE\" | jq -r .id)\ngh api -H 'Accept: application/octet-stream' \"repos/$GITHUB_REPOSITORY/releases/assets/$ASSET\" > copy.zip\necho \"$SHA  copy.zip\" | sha256sum -c\necho \"file=$TAG/$FILE\" >> \"$GITHUB_OUTPUT\"\necho \"sha=$SHA\" >> \"$GITHUB_OUTPUT\"\n"
+    - name: Repetir el mismo nombre debe rechazarse
+      run: "if ( export GITHUB_RUN_ATTEMPT=2; rm -f \"circulos-$MONTH-$GITHUB_RUN_ID-2.zip\"\n# Every run has its own file name and nothing is overwritten: an earlier copy of the same month stays\nFILE=\"circulos-$MONTH-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip\"\n(cd circles && shopt -s nullglob && zip -q \"../$FILE\" SV-*.json SV-*.npz) && unzip -tq \"$FILE\"\nreleases() { gh api --paginate \"repos/$GITHUB_REPOSITORY/releases?per_page=100\" --jq \".[] | select(.tag_name == \\\"$TAG\\\") | .id\"; }\nID=$(releases)\nif [ -z \"$ID\" ]; then\n  ID=$(gh api -X POST \"repos/$GITHUB_REPOSITORY/releases\" -f tag_name=\"$TAG\" -F draft=true -f name='MRV circles, monthly pixels' -f body='Compact copy of the pixels of each new month of the 25 analysis circles. Not cadastral limits.' --jq .id)\nfi\n[ \"$(wc -w <<< \"$ID\")\" = 1 ] || { echo \"::error::$TAG must be a single release: $ID\"; exit 1; }\nSHA=$(sha256sum \"$FILE\" | cut -d' ' -f1)\nASSET=$(curl -sS --fail-with-body --retry 3 -X POST -H \"\
+        Authorization: Bearer $GH_TOKEN\" -H 'Content-Type: application/zip' --data-binary \"@$FILE\" \"https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$FILE\" | jq -r .id)\ngh api -H 'Accept: application/octet-stream' \"repos/$GITHUB_REPOSITORY/releases/assets/$ASSET\" > copy.zip\necho \"$SHA  copy.zip\" | sha256sum -c\necho \"file=$TAG/$FILE\" >> \"$GITHUB_OUTPUT\"\necho \"sha=$SHA\" >> \"$GITHUB_OUTPUT\"\n\n); then echo \"::error::sobrescribió\"; exit 1; fi"
+    - name: Las dos copias siguen y son distintas
+      run: 'ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | .id")
+
+        [ "$(wc -w <<< "$ID")" = 1 ]
+
+        gh api "repos/$GITHUB_REPOSITORY/releases/$ID/assets" --jq ''.[]|[.name,.digest,.state]|@tsv'' | tee a.txt
+
+        [ "$(grep -c uploaded a.txt)" = 2 ]
+
+        [ "$(cut -f2 a.txt | sort -u | wc -l)" = 2 ]
+
+        '
+    - name: Quitar solo el borrador de esta prueba
+      if: ${{ always() }}
+      run: 'for ID in $(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name == \"mrv-circulos-ensayo\" and .draft) | .id"); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$ID"; done
+
+        gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ''.[]|[.tag_name,(.assets|length)]|@tsv'''
+  motor:
+    name: RESULTADO motor
+    runs-on: ubuntu-latest
+    defaults: *id001
+    env:
+      PROGRAM: panama-dashboard-2027/programas/actualizar_circulos.py
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/checkout@v4
+      with:
+        ref: a73fb7017ef0917d665ac712264a12ab937782b0
+        path: task7
+    - name: Motor fijado
+      run: '[ "$(git -C task7 rev-parse HEAD)" = a73fb7017ef0917d665ac712264a12ab937782b0 ]
+
+        [ "$(git -C task7 rev-parse HEAD:engine/task7_cdse_extract.py | cut -c1-12)" = 96138d3607de ]
+
+        git -C task7 log -1 --format="%H %cI %s"'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Read only the missing images, only inside each circle
+      env:
+        COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+        COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+        MONTH: 2026-12
+      run: 'pip install -q -r task7/requirements.txt
+
+        python "$PROGRAM" extraer task7/engine "$MONTH" circles SV-25 SV-07
+
+        git -C task7 diff --exit-code
+
+        '
+    - run: jq -c '[.territorio,.mes,(.catalogo|length),(.acquisitions|length),(.sin_datos|length)]' circles/SV-*.json

@@ -1,0 +1,36 @@
+{
+ "schema": "deltax.lidar-biomass/1",
+ "territories": {
+  "PA-PNM-01": {
+   "geometry_sha256": "439cbcdfafe1bfcd10628d37cfcdbc24a106a2a766482da623e258492dad3537",
+   "kind": "modelled_estimate",
+   "heights": {
+    "provider": "Smithsonian ForestGEO",
+    "doi": "10.60635/C3F593",
+    "acquisition": "2023-05-26",
+    "credit": "2023 high-resolution airborne LiDAR data, Smithsonian ForestGEO, doi:10.60635/C3F593. Funded by Smithsonian ForestGEO."
+   },
+   "measured_pct_of_territory": 7.88,
+   "equation": {
+    "doi": "10.1371/journal.pone.0126748",
+    "fitted_in": "Osa Peninsula, Costa Rica",
+    "form": "ACD=3.8358*TCH^0.2807*(0.6767*TCH)^0.9721*(0.56-0.0008*TCH)^1.3763"
+   },
+   "lidar": {
+    "hectares_used": 16,
+    "measured_ha": 14.795,
+    "mean_canopy_m": 19.34,
+    "biomass_t_ha": 99.3,
+    "plot_rmse_t_ha": 35.5,
+    "co2_t_ha": 171.2
+   },
+   "esa_same_land": {
+    "year": 2023,
+    "biomass_t_ha": 137.8,
+    "biomass_sd_t_ha": 105.0,
+    "doi": "https://doi.org/10.5285/6429d1aafe1e43b9b414e4a5a7f8b903"
+   },
+   "warning": "Only the measured part of the territory. The equation belongs to another tropical forest; no local field calibration."
+  }
+ }
+}
