@@ -1,0 +1,232 @@
+{
+ "esquema": "deltax.tabla-cientifica.v1",
+ "fecha": "2027-01-01",
+ "tablas": {
+  "copernicus_decenal.csv": {
+   "titulo": "Copernicus cada diez días, 22 variables y 251 fechas por territorio",
+   "tipo": "medición por satélite",
+   "filas": 7028,
+   "fuente": "Copernicus Land Monitoring Service, 300 m, versión 2; DeltaX-MRV, clms.794b70b45333",
+   "periodo": "2020-01-01 a 2026-12-11",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "fecha_inicio": "primer día de la decena",
+    "version": "RT6 definitiva; RT0, RT1 y RT2 provisionales",
+    "LAI_*": "área de hojas, m² por m²",
+    "FAPAR_*": "fracción de luz absorbida, 0 a 1",
+    "FCover_*": "fracción de suelo con vegetación verde, 0 a 1",
+    "DMP_*": "materia seca neta, kg por hectárea y día",
+    "GDMP_*": "materia seca bruta, kg por hectárea y día"
+   },
+   "control_de_calidad": "Calidad y número de observaciones por fecha; RT6 es la versión definitiva",
+   "notas": {
+    "media_simple": "todos los cuadros que tocan las parcelas pesan igual; es lo que publica DeltaX-MRV",
+    "media_ponderada": "cada cuadro pesa según la superficie de parcela que contiene; es lo que muestra el tablero",
+    "RMSE": "error del ajuste",
+    "NOBS": "observaciones usadas",
+    "LBEFORE y LAFTER": "días usados antes y después",
+    "QFLAG": "código de calidad más frecuente"
+   },
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
+   "licencia": "Copernicus, libre con cita",
+   "programa": "revision_copernicus.py",
+   "actualizacion": "Cada diez días; las versiones provisionales se reemplazan por la definitiva",
+   "la_pueden_leer": [
+    "DeltaX-CoffeeProbability",
+    "DeltaX-NatureIntelligence",
+    "DeltaX-ClimateIntelligence",
+    "DeltaX-AI",
+    "DeltaX-NaturalResources",
+    "DeltaX-EarthEngine"
+   ],
+   "bytes": 1078551,
+   "sha256": "98b8e482812be592d4638e7333a5648386eb37a2423cdfe061878d9d72a2c844"
+  },
+  "co2_ponderado.csv": {
+   "titulo": "Estudio de la absorción bruta de CO₂ con cuatro formas de ajuste. No reemplaza la cifra oficial",
+   "tipo": "estimación",
+   "filas": 28,
+   "fuente": "Copernicus GDMP 300 m, Sentinel-2 y DeltaX-MRV; modelos/co2_ponderado.py",
+   "periodo": "2023 a 2026",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "hectareas": "superficie en el maestro",
+    "cuadros": "cuadros de 300 m de Copernicus que tocan las parcelas",
+    "parcela_en_cuadros_pct": "Método propuesto, por verdor: parte del cuadro que es parcela, %",
+    "oficial_factor": "Cifra oficial: factor, 0 a 2",
+    "oficial_t_ha_ano": "Cifra oficial: t CO₂ por hectárea y año",
+    "oficial_t_ano": "Cifra oficial: t CO₂ por año",
+    "ponderada_factor": "Cada cuadro según la parcela que contiene: factor, 0 a 2",
+    "ponderada_t_ha_ano": "Cada cuadro según la parcela que contiene: t CO₂ por hectárea y año",
+    "ponderada_t_ano": "Cada cuadro según la parcela que contiene: t CO₂ por año",
+    "ponderada_cambio_pct": "Cada cuadro según la parcela que contiene: cambio respecto de la oficial, %",
+    "proporcional_t_ha_ano": "Proporcional al verdor: t CO₂ por hectárea y año",
+    "proporcional_cambio_pct": "Proporcional al verdor: cambio respecto de la oficial, %",
+    "parcela_factor": "Método propuesto, por verdor: factor, 0 a 2",
+    "parcela_t_ha_ano": "Método propuesto, por verdor: t CO₂ por hectárea y año",
+    "parcela_bajo": "Método propuesto, por verdor: límite del 95 %, t CO₂ por ha y año",
+    "parcela_alto": "Método propuesto, por verdor: límite del 95 %, t CO₂ por ha y año",
+    "parcela_t_ano": "Método propuesto, por verdor: t CO₂ por año",
+    "parcela_cambio_pct": "Método propuesto, por verdor: cambio respecto de la oficial, %"
+   },
+   "control_de_calidad": "Probada escondiendo bloques de 1 km; no reemplaza la cifra oficial",
+   "notas": null,
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
+   "licencia": "Copernicus, libre con cita",
+   "programa": "co2_ponderado.py",
+   "actualizacion": "Una vez, para decidir el método",
+   "la_pueden_leer": [
+    "DeltaX-ImpactModels",
+    "DeltaX-AI"
+   ],
+   "bytes": 3304,
+   "sha256": "61bc8259bcf08ad794434da3a4f692c2efafe6b8cd5c8b737d6638bd165a923e"
+  },
+  "cinco_reservas.csv": {
+   "titulo": "Cinco reservas de carbono por hectárea, en las parcelas de monitoreo",
+   "tipo": "estimación",
+   "filas": 28,
+   "fuente": "ESA CCI 2024, SoilGrids, IPCC 2019 y AR-TOOL12",
+   "periodo": "Mapa de madera de 2024",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "zona": "zona ecológica de la FAO; dos zonas se pesan por superficie",
+    "rango_biomasa": "hasta 125 o más de 125 toneladas de madera viva por hectárea, las dos clases del IPCC",
+    "raiz_factor": "raíz dividida por madera viva, IPCC 2019, tabla 4.4, vegetación natural; con café se mezcla con la medida en Costa Rica",
+    "viva": "toneladas de carbono por hectárea",
+    "raiz": "toneladas de carbono por hectárea",
+    "raiz_min": "toneladas de carbono por hectárea",
+    "raiz_max": "toneladas de carbono por hectárea",
+    "muerta": "toneladas de carbono por hectárea",
+    "hojarasca": "toneladas de carbono por hectárea",
+    "suelo": "toneladas de carbono por hectárea",
+    "total": "toneladas de carbono por hectárea",
+    "margen": "toneladas de carbono por hectárea"
+   },
+   "control_de_calidad": "Margen de cada mapa y rango del factor de raíz; sin medición en terreno",
+   "notas": null,
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.",
+    "rectificacion": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json, campo rectificacion",
+    "en_revision_anterior": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
+   "licencia": "Fuentes abiertas con cita; cálculo de DeltaX",
+   "programa": "brechas_calculo.py",
+   "actualizacion": "Anual",
+   "la_pueden_leer": [
+    "DeltaX-ImpactModels",
+    "DeltaX-AI"
+   ],
+   "bytes": 2342,
+   "sha256": "fb9acdd2f822076303751ea07fcfe4decc709b981d29e0bbd9353071cb8b440e"
+  },
+  "indicadores_circulos.csv": {
+   "titulo": "Círculos de las 25 cooperativas: indicadores por mes",
+   "tipo": "observación de satélite",
+   "ambito": "territorio completo",
+   "filas": 5625,
+   "fuente": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "periodo": "2024-12 a 2026-12",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "ambito": "siempre \"territorio completo\"",
+    "variable": "índice o parte de la superficie",
+    "valor": "vacío si no hay dato",
+    "unidad": "índice, o % de lo observado",
+    "superficie_ha": "superficie declarada",
+    "pixeles_usados": "los índices promedian solo píxeles de vegetación",
+    "fechas": "días con imagen útil en el mes",
+    "estado": "calculado, nubes, sin vegetación despejada o falta recuperar"
+   },
+   "control_de_calidad": "Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  },
+  "circulos_por_imagen.csv.gz": {
+   "titulo": "Círculos de las 25 cooperativas: indicadores por imagen",
+   "tipo": "observación de satélite",
+   "ambito": "territorio completo",
+   "filas": 11740,
+   "fuente": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "periodo": "2024-12 a 2026-12",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "fecha": "hora de la toma",
+    "producto": "imagen de Copernicus",
+    "resolucion_m": "10 o 20",
+    "despejado_pct": "% visto sin nubes ni sombra",
+    "vegetacion_ha": "ha",
+    "suelo_sin_vegetacion_ha": "ha",
+    "agua_ha": "ha",
+    "indices": "promedio y número de píxeles por índice"
+   },
+   "control_de_calidad": "Valores originales de la Tarea 7, imagen por imagen, sin filtrar",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  }
+ }
+}

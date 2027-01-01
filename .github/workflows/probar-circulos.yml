@@ -1,0 +1,48 @@
+name: Probar la actualizacion de los circulos
+on:
+  push:
+    branches: [claude/probar-actualizacion-circulos]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROGRAMA: panama-dashboard-2027/programas/actualizar_circulos.py
+      COOPERATIVAS: SV-25 SV-07 SV-20 SV-13 SV-08 SV-15
+      COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+      COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: a73fb7017ef0917d665ac712264a12ab937782b0
+          path: task7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r task7/requirements.txt
+      - name: Noviembre desde cero, sin las filas ya publicadas
+        run: |
+          cp -r panama-dashboard-2027 original
+          python - <<'P'
+          import sys; sys.path.insert(0,'panama-dashboard-2027/programas'); import actualizar_circulos as A
+          c,I=A.leer(A.IMG); A.escribir(A.IMG,c,[r for r in I if r['mes']!='2026-11'])
+          P
+          python $PROGRAMA extraer task7/engine 2026-11 nov $COOPERATIVAS
+          rm -r panama-dashboard-2027; mv original panama-dashboard-2027
+          python probar.py nov $COOPERATIVAS
+      - name: Diciembre, solo las imagenes que faltan
+        run: python $PROGRAMA extraer task7/engine 2026-12 dic $COOPERATIVAS
+      - name: El motor no cambio
+        run: git -C task7 diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-circulos
+          retention-days: 30
+          path: |
+            nov/*.json
+            dic/*.json
+            dic/*.npz
