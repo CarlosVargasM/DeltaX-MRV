@@ -668,13 +668,13 @@
   },
   {
    "archivo": "verificacion/integracion_motores.json",
-   "bytes": 4125,
-   "sha256": "fd52f9d09823d7faa72bc8d83f737bdda39dab337c958d1da217ad374a2925d4"
+   "bytes": 4544,
+   "sha256": "1db305a6609be687eae842e8f46c82a8c2fb899a0056a761c66f204d8264c2e6"
   },
   {
    "archivo": "verificacion/integracion_tablero.json",
-   "bytes": 2685,
-   "sha256": "8ad1722441dbe25c37b56f42c91f9edb872952df054cc3aff63ff93216e324cb"
+   "bytes": 3959,
+   "sha256": "5abc7cb63ba071fd25e7ca6e50002eac55c8db532a45c9d9074b59a8f9af1771"
   },
   {
    "archivo": "verificacion/integridad_historica.md",
