@@ -16,8 +16,8 @@
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 4597,
-  "sha256": "0269bb55e45fabd31330cc20781bbfa59b3db6fdb1a56e2644dae6320152531c"
+  "bytes": 4795,
+  "sha256": "65375315d1e6cdf782e1ded1e1402360000a8ce07e655906f89cd780c48034be"
  },
  {
   "archivo": "datos/cientificos/cinco_reservas.csv",
@@ -36,8 +36,8 @@
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 10844,
-  "sha256": "1d9a3e7e74d744708899b6a14789130a178126634a18a802186c7ad414977822"
+  "bytes": 10889,
+  "sha256": "c63515a8c140ae36631304096be6e3300dd0182600ec58198e99219ab1dacb14"
  },
  {
   "archivo": "programas/brechas_calculo.py",
