@@ -3,8 +3,8 @@
  "archivos": [
   {
    "archivo": "LICENCIA-DATOS.md",
-   "bytes": 657,
-   "sha256": "08e826dde57086bb630488de298686b518ad78c18c9636df163a92771386b958"
+   "bytes": 1207,
+   "sha256": "ec11407ab7adf903cf5d63157433d534b715da19f1a98cead670a0d7134202d2"
   },
   {
    "archivo": "consumo/indices_mensuales.csv",
@@ -35,6 +35,11 @@
    "archivo": "datos/co2_corregido.json",
    "bytes": 55253,
    "sha256": "10452f8f06ce0b269f1c53800c7f1db81a22bc7364fb429cdb04e8bed464db51"
+  },
+  {
+   "archivo": "datos/dosel_sv.json",
+   "bytes": 4551,
+   "sha256": "9ab3e2c4238e1b560216cf227ab172e58c42f0c679f4a474c39773baa5450f6b"
   },
   {
    "archivo": "datos/estados_de_dato.md",
@@ -90,6 +95,11 @@
    "archivo": "datos/evi_revision_pixeles.csv",
    "bytes": 365579,
    "sha256": "962f397253ee8c05cd5a723f019ff5dcc362a9c1905a43c40d50e584735f2440"
+  },
+  {
+   "archivo": "datos/gaez_sv.json",
+   "bytes": 5405,
+   "sha256": "1c47ef9ca0e31c80b9bb313796c198e7d25044792a5234094332cb9e6a29be47"
   },
   {
    "archivo": "datos/imagenes_por_fecha.csv",
@@ -547,6 +557,16 @@
    "sha256": "8978e2598afed448de87c74fab671d0c5b8f0fee3e42461a137a90a6c001f049"
   },
   {
+   "archivo": "datos/relieve_sv.json",
+   "bytes": 2957,
+   "sha256": "54f10b78f8e9f9419f83032b08104a9b8134876ceeaecb20b0968d6297a2449e"
+  },
+  {
+   "archivo": "datos/suelo_parcelas.json",
+   "bytes": 15498,
+   "sha256": "678e22cf0399121f5052b900fd182d0d3691253c234b7b8227b387e282e88992"
+  },
+  {
    "archivo": "datos/teselas_s2.json",
    "bytes": 678,
    "sha256": "ae030f5c918f8862a22f3e5a96b58ab0bb4f6203cf6ecf838d9b632bf6937829"
@@ -632,6 +652,11 @@
    "sha256": "d29973542cdc532ab38214beb2b1683ed1279aadd58494bb9316ecc52d4de06e"
   },
   {
+   "archivo": "programas/gaez_sv.py",
+   "bytes": 2552,
+   "sha256": "4a9af6e36d1417c5582163912f4a21d6e633667feb3e655c6db7da180ab1a8f6"
+  },
+  {
    "archivo": "programas/historial_main.py",
    "bytes": 1368,
    "sha256": "023e6239b82d7694a7ba02b47ed51846c54910a6300196a89310057ddd0cfc89"
@@ -645,6 +670,11 @@
    "archivo": "programas/observaciones_s2.py",
    "bytes": 1880,
    "sha256": "6acf9c06b171f2e08e92f630edcbb1ea1442d067c5efcdffb1e0c333ca76ca90"
+  },
+  {
+   "archivo": "programas/suelo_y_especies.py",
+   "bytes": 10124,
+   "sha256": "3d5c3a436d3ff22f30c18c05b46e1c76de9af599e986ad656293d8b19fc60894"
   },
   {
    "archivo": "verificacion/README.md",

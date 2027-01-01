@@ -14,15 +14,18 @@ La serie mensual por territorio, parcela y celda está en `data/history`, el arc
 
 Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 menor. Condiciones de uso: `LICENCIA-DATOS.md`. Cómo leer los datos: `consumo/`. Nada de esta carpeta cambia maestros, bases SQL ni programaciones.
 
+**Relieve, dosel, suelo y aptitud de las 25 cooperativas.** Promedios por territorio en las parcelas de monitoreo. No trae datos declarados.
+
 | Archivo | Bytes | SHA-256 |
 |---|---:|---|
-| LICENCIA-DATOS.md | 657 | `08e826dde57086bb630488de298686b518ad78c18c9636df163a92771386b958` |
+| LICENCIA-DATOS.md | 1.207 | `ec11407ab7adf903cf5d63157433d534b715da19f1a98cead670a0d7134202d2` |
 | consumo/indices_mensuales.csv | 948.982 | `fa4dc73247012f2fd0d2789996a5e563a4d4dba2dcfcf1b983702c0786805861` |
 | datos/absorcion_diaria.json | 406.822 | `41e1877fde284983858bc294955f20b462978d47481cf4efa52e9315b4752357` |
 | datos/absorcion_diaria_original.json | 406.975 | `cde038df819ae9fb4fa27f27609c102c10a90ca557657c92686b8b70d7b3c45f` |
 | datos/celdas_historicas.csv.gz | 6.198.931 | `7ee0eb7a3a5023aaa5b73fc93c1f18fa8b313546b869a34bc916295300398a8c` |
 | datos/co2_cambios_por_evi.csv | 13.745 | `b2ce5baf173746cc6f07efe046648e5c26d8a37cf88f369275b46d07fa1a8d4f` |
 | datos/co2_corregido.json | 55.253 | `10452f8f06ce0b269f1c53800c7f1db81a22bc7364fb429cdb04e8bed464db51` |
+| datos/dosel_sv.json | 4.551 | `9ab3e2c4238e1b560216cf227ab172e58c42f0c679f4a474c39773baa5450f6b` |
 | datos/estados_de_dato.md | 2.790 | `eb1b0cc404f12b720cb59a9e9987fc4081b7fd9644dd0574c5f75f26cd685e54` |
 | datos/evi_alcance.json | 7.838 | `c7a5f96a98cb7cb12341679009755cf68892418f4283a9993d20bc74469386d5` |
 | datos/evi_cambios_mensuales.csv | 174.021 | `8d3fd339e62ba47f813ae4db58ec5ba702aa444d75aafb8af6d8d73b7ad80326` |
@@ -34,6 +37,7 @@ Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 me
 | datos/evi_revision.json | 68.531 | `48b958497a287a278d6f09bf838daace33bcaa40f2f9f299360c9573ba980f2e` |
 | datos/evi_revision.md | 15.469 | `0804fa3ab4d85193be3d424c9cc3014874707aee378475c5323e7898a7b3850e` |
 | datos/evi_revision_pixeles.csv | 365.579 | `962f397253ee8c05cd5a723f019ff5dcc362a9c1905a43c40d50e584735f2440` |
+| datos/gaez_sv.json | 5.405 | `1c47ef9ca0e31c80b9bb313796c198e7d25044792a5234094332cb9e6a29be47` |
 | datos/imagenes_por_fecha.csv | 1.840.114 | `e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8` |
 | datos/integridad_fuente.json | 14.946 | `5d21d0a2b1a415b0df226d15c134aaa42a75aa597d50f75c60af23b1903fc1d6` |
 | datos/integridad_historica.json | 4.360 | `0bffeabb2a5374f947fe4ce782e66837872b215bd43a1e02f3fff05e2a1b0e86` |
@@ -125,6 +129,8 @@ Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 me
 | datos/por_imagen/celdas_por_imagen_SV-23.csv.gz | 398.273 | `5aad62663192205713b726cadcef5ec07357ec89c0d9964bef83494203e871a5` |
 | datos/por_imagen/celdas_por_imagen_SV-24.csv.gz | 140.419 | `1d8ad67df8885fc0ae5573d0de97bec1bc7aaccb8ee8f29edf2417b44274d217` |
 | datos/por_imagen/celdas_por_imagen_SV-25.csv.gz | 27.288 | `8978e2598afed448de87c74fab671d0c5b8f0fee3e42461a137a90a6c001f049` |
+| datos/relieve_sv.json | 2.957 | `54f10b78f8e9f9419f83032b08104a9b8134876ceeaecb20b0968d6297a2449e` |
+| datos/suelo_parcelas.json | 15.498 | `678e22cf0399121f5052b900fd182d0d3691253c234b7b8227b387e282e88992` |
 | datos/teselas_s2.json | 678 | `ae030f5c918f8862a22f3e5a96b58ab0bb4f6203cf6ecf838d9b632bf6937829` |
 | programas/absorcion_diaria.py | 5.631 | `6c5a8e630e523d264839c1fcf05578ce7b0dd4faae95cba985bf20702679d089` |
 | programas/celdas_csv.py | 1.224 | `fd9210dac197837cbf63d3f11f00ce43fb593d618fbaeb0258abfaea0adf7aff` |
@@ -142,9 +148,11 @@ Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 me
 | programas/evi_informe.py | 5.739 | `e85cd3e85dc78010490a95a4c7552a832c219ccee0bc43335fc1c80f5a0ce75c` |
 | programas/evi_recalcula.py | 2.714 | `a150ae13a87dc3aa1a7b333b6c46d384c3e73e6017dc51e22b5f225aa3b19576` |
 | programas/evi_revision.py | 7.667 | `d29973542cdc532ab38214beb2b1683ed1279aadd58494bb9316ecc52d4de06e` |
+| programas/gaez_sv.py | 2.552 | `4a9af6e36d1417c5582163912f4a21d6e633667feb3e655c6db7da180ab1a8f6` |
 | programas/historial_main.py | 1.368 | `023e6239b82d7694a7ba02b47ed51846c54910a6300196a89310057ddd0cfc89` |
 | programas/historial_nativo.py | 1.492 | `153fa382ca43299f21fe916aec946675b58302796a90199a460a687b4d5a996f` |
 | programas/observaciones_s2.py | 1.880 | `6acf9c06b171f2e08e92f630edcbb1ea1442d067c5efcdffb1e0c333ca76ca90` |
+| programas/suelo_y_especies.py | 10.124 | `3d5c3a436d3ff22f30c18c05b46e1c76de9af599e986ad656293d8b19fc60894` |
 | verificacion/README.md | 720 | `23312dd8bde108a37c543e7ea2ba3522ef8e75768340ae93825dfc38d7136ede` |
 | verificacion/consumo.py | 9.728 | `96ee18281428d47a91847fb8c57e9d60abc5539c299a9195c3ca64c9b39462a7` |
 | verificacion/desde_github.py | 3.613 | `516ca8128f9e0a4c4295585f862aa1d47b28a07896c42d7f2f9de0a8757ac8fb` |
