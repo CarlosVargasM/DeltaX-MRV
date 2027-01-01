@@ -8,6 +8,7 @@ from collections import defaultdict
 from datetime import date,timedelta
 import requests,numpy as np,h3
 from hexagon_indices import intersections
+from evi_quality import controlled
 START=date(2021,11,1);END=date(2026,10,31)
 DATES=[START+timedelta(days=i) for i in range((END-START).days+1)]
 MONTHS=sorted({d.isoformat()[:7] for d in DATES})
@@ -41,6 +42,7 @@ def read(root,units):
                 o=json.loads(line);raw+=1;n=o["indicator"]
                 if n not in ("EVI","NDMI"):continue
                 for c,r in o["hexagons"].items():
+                    r=controlled(n,r)
                     k=(o["parcel_id"],c)
                     if k not in units or r["quality"]!="passes_coverage_screen" or r["mean"] is None:continue
                     key=(k,o["datetime"][:10],o["scene"])

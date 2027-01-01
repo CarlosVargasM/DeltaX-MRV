@@ -16,6 +16,7 @@ from sentinel_ndvi import discover, physical, STAC, COLLECTION
 from sentinel_indices import SPECS, calculate, SCL_ALLOWED
 import cloud_scene
 import coverage_gate
+import evi_quality
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 
@@ -113,7 +114,9 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                             suspect=any(v["metadata_conflict"] or (v["negative_fraction"] is not None and v["negative_fraction"]>.2) for v in checks.values())
                             r["radiometry_audit"]=checks
                             r["radiometry_status"]="review_required" if suspect else "no_screen_alert"
-                            if suspect:r["quality"]="radiometry_review_required"
+                            if suspect:
+                                r["quality"]="radiometry_review_required"
+                                if "evi_quality" in r:r["evi_quality"]["quality"]=r["quality"]
                             # Require at least 5 native pixels, a preliminary QC threshold.
                             if r["valid_pixels"]<5 and not suspect:r["quality"]="insufficient"
                             pid=str(f["id"])
@@ -128,7 +131,7 @@ def analyse_scene(item, features, min_coverage=.70, map_dir=None, prior=None, on
                                     dst.update_tags(parcel_id=pid,indicator=name,scene=item["id"],
                                         date=item["properties"]["datetime"],quality=r["quality"],formula=r["formula"])
                                 r["raster_file"]=basename
-                            if on_pixels is not None:on_pixels(f,name,r,pixels,inside,pt,ref.crs,item)
+                            if on_pixels is not None:on_pixels(f,name,r if name!="EVI" else {**r,"evi_flags":evi_quality.flags({k:bands[k][sl] for k in keys},pixels)},pixels,inside,pt,ref.crs,item)
                             rows[pid][name]=r
                     if bad:errors.append({"grid":grid,"bands":bad})
         except Exception as ex:errors.append({"grid":grid,"error":str(ex)})

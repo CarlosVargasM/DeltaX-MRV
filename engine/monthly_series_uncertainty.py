@@ -8,6 +8,7 @@ import numpy as np
 from shapely.geometry import shape
 from hexagon_indices import area
 from monthly_h3 import obs_rank
+from evi_quality import controlled
 START="2025-09";END="2026-10"
 NAMES=("NDVI","EVI","SAVI","NDRE","NDMI","NBR")
 N=5000
@@ -27,10 +28,11 @@ def main():
                 o=json.loads(line);d=o["datetime"][:10];m=d[:7]
                 if not START<=m<=END:continue
                 raw+=1;k=(m,o["indicator"],str(o["parcel_id"]),d)
-                if k not in best or obs_rank(o)>obs_rank(best[k]):best[k]=o
+                if k not in best or obs_rank(o,True)>obs_rank(best[k],True):best[k]=o
     groups=defaultdict(dict)
     for (m,n,p,d),o in best.items():
-        if o["parcel"]["quality"]=="passes_coverage_screen":groups[m,n][p,d]=o["parcel"]["mean"]
+        r=controlled(n,o["parcel"])
+        if r["quality"]=="passes_coverage_screen":groups[m,n][p,d]=r["mean"]
     months=sorted({m for m,n in groups});rng=np.random.default_rng(20261130);draws=[];rows=[]
     for m in months:
         v=groups[m,"NDVI"];dates=sorted({d for p,d in v});ps=sorted({p for p,d in v});pi={p:i for i,p in enumerate(ps)};di={d:i for i,d in enumerate(dates)}
