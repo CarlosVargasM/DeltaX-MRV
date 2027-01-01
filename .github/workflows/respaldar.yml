@@ -1,0 +1,52 @@
+name: Respaldar las bases recuperadas
+on:
+  push:
+    branches: [claude/respaldar-bases-circulos]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: respaldar-bases-circulos
+  cancel-in-progress: false
+jobs:
+  respaldar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: mrv-circulos-recuperacion-2027-01
+    steps:
+      - name: Programa de restauracion existente, desde main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: deploy
+      - name: Bajar los artefactos dentro de GitHub
+        run: gh run download 53206091671 --repo "$REPO" --dir arte && ls -lR arte
+      - name: Comprobar y comprimir sin cambiar las bases
+        run: |
+          mkdir -p listo
+          python - <<'P'
+          import hashlib,json,sqlite3,subprocess,shutil,pathlib
+          for c,esperadas in (('SV-15',797881),('SV-08',4701345)):
+              p,=pathlib.Path(f'arte/recuperacion-{c}-sql').glob('**/*.sqlite')
+              h=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+              d=sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True)
+              assert d.execute('pragma integrity_check').fetchall()==[('ok',)]
+              n,i=d.execute('select count(*),count(distinct product_id) from task7_pixels').fetchone(); d.close(); assert n==esperadas,(c,n)
+              with open(f'listo/{c}.sqlite.gz','wb') as s: subprocess.run(['gzip','-6','-n','-c',str(p)],stdout=s,check=True)
+              m=dict(TERRITORY=c,SHA=h,PIXELS=str(n),IMAGES=str(i),BYTES=str(p.stat().st_size),RUN='53206091671',ENGINE='a73fb7017ef0917d665ac712264a12ab937782b0')
+              pathlib.Path(f'listo/{c}.json').write_text(json.dumps(m)); print(m)
+              shutil.make_archive(f'listo/{c}-informes','zip',f'arte/recuperacion-{c}')
+          P
+          ls -l listo
+      - name: Crear la version, sin tocar las anteriores
+        run: |
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && { echo "::error::ya existe"; exit 1; }
+          gh release create "$TAG" --repo "$REPO" --draft --title 'MRV circles recovery 2027-01' --notes 'Permanent copy of the two SQL databases recovered on 1 January 2027 for SV-08 and SV-15 (run 53206091671). Separate databases: earlier versions are retained and unchanged. Analysis circles, not cadastral limits.' listo/*
+      - name: Restaurar desde la version y comparar
+        run: |
+          rm -rf listo
+          python deploy/restore_recovered_sql.py --repo "$REPO" --tag "$TAG" --dest "$RUNNER_TEMP/restaurado"
+          sha256sum "$RUNNER_TEMP"/restaurado/*.sqlite arte/*-sql/*.sqlite arte/*-sql/**/*.sqlite 2>/dev/null | sort -u
