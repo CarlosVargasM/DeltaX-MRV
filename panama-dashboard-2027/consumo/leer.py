@@ -7,6 +7,8 @@ Cada archivo se descarga del commit que fija catalogo.json y se compara con su S
   python leer.py rio SV-05 2026-06-01 2026-08-29   filas date, flow_m3_s, rain_mm: DeltaX-NaturalResources streamflow_qc.py y trihydra_adapter.py
   python leer.py conectividad fija            deltax.connectivity.v1, el formato de DeltaX-SocialImpact
   python leer.py pesca SV                     CSV: DeltaX-FinancialIntelligence docs/terminal/csv.mjs
+  python leer.py tablas                       las tablas científicas: laser, vegetación, suelo, viento, modelos
+  python leer.py tabla indicadores_territorio SV-05
   python leer.py archivo <repositorio> <ruta> el archivo original, comprobado"""
 import csv,gzip,hashlib,io,json,sys
 from datetime import date,timedelta
@@ -50,11 +52,28 @@ def conectividad(red='movil'): return datos('DeltaX-SocialImpact',f'consumo/cone
 def especies(territorio): return [r for r in csv.DictReader(io.StringIO(archivo('DeltaX-NatureIntelligence','consumo/especies.csv').decode())) if r['territorio']==territorio]
 def proyeccion(territorio):
     p=datos('DeltaX-AI','datos/vigor_parques.json' if territorio.startswith('PA') else 'datos/vigor_84.json'); return p['f'].get(territorio)
+def tabla(nombre,territorio=None):
+    """Tablas científicas: laser, vegetación, suelo, viento, modelos y estimaciones. Una fila por diccionario; el hueco es None. tablas() dice cuáles hay."""
+    a=next((x for x in CAT['archivos'] if x.get('tabla')==nombre),None)
+    if a is None: raise KeyError(nombre)
+    b=archivo(a['repositorio'],a['ruta'])
+    q=a.get('alcance_territorial',{}).get('en_revision',[])
+    if territorio in q or (territorio is None and q): import warnings; warnings.warn('Asociación territorial en revisión: '+(territorio or ', '.join(q))+'. Las filas describen parcelas del maestro, no una finca confirmada. Vea alcance().',stacklevel=2)
+    if a['ruta'].endswith(('.json','.geojson')): return json.loads(b)
+    if a['ruta'].endswith('.parquet'):
+        import pyarrow.parquet as pq; f=pq.read_table(io.BytesIO(b)).to_pylist()
+    else: f=[{k:v or None for k,v in r.items()} for r in csv.DictReader(io.StringIO((gzip.decompress(b) if a['ruta'].endswith('.gz') else b).decode()))]
+    return [r for r in f if territorio in(None,r.get('territorio'))]
+def alcance(territorio=None):
+    """Qué tan seguro es que las parcelas del maestro sean de cada cooperativa: distancia, altitud, parcelas repetidas y estado."""
+    d=json.loads((Path(__file__).resolve().parent/'alcance_territorial.json').read_text(encoding='utf-8'))
+    return d['cooperativas'].get(territorio) if territorio else d
+def tablas(): return [{k:x[k] for k in('tabla','repositorio','variables','filas','tipo','condiciones','actualizacion','lo_lee')} for x in CAT['archivos'] if 'tabla' in x]
 if __name__=='__main__':
     if len(sys.argv)<2: sys.exit(__doc__)
     c,*a=sys.argv[1:]
     if c=='lista': print('\n'.join(f"{x['repositorio']}  {x['ruta']}  {x['bytes']}" for x in CAT['archivos']))
     elif c=='archivo': sys.stdout.buffer.write(archivo(*a))
     elif c=='pesca': q=pesca(*a); w=csv.DictWriter(sys.stdout,q[0].keys(),lineterminator='\n'); w.writeheader(); w.writerows(q)
-    elif c in('indice','serie','rio','clima','lluvia','viento','especies','proyeccion','historial','conectividad'): print(json.dumps(globals()[c](*a),ensure_ascii=False))
+    elif c in('indice','serie','rio','clima','lluvia','viento','especies','proyeccion','historial','conectividad','tabla','tablas','alcance'): print(json.dumps(globals()[c](*a),ensure_ascii=False))
     else: sys.exit(__doc__)

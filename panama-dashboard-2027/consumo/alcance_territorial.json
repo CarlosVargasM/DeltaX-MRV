@@ -1,0 +1,900 @@
+{
+ "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+ "reglas": [
+  "mediana por superficie a más de 5 km de la referencia",
+  "altitud media a más de 300 m de la referencia",
+  "más de la mitad de las parcelas repetidas en otra cooperativa",
+  "superficie fuera de la tolerancia del maestro"
+ ],
+ "fuentes": "Maestro de geometrías de DeltaX-MRV, sin cambios; altitud Copernicus GLO-30",
+ "totales": {
+  "cooperativas": 25,
+  "parcelas": 2337,
+  "parcelas_distintas": 1952,
+  "en_mas_de_una": 376
+ },
+ "maestro_sha256": "e42492d132a7d593822e8fe5ce8d9ac6b4bfd29306005da61795e397996b5d43",
+ "cooperativas": {
+  "SV-01": {
+   "nombre": "Siglo XXI",
+   "lugar": "Santa Tecla, La Libertad",
+   "actividad": "Café",
+   "lat": 13.821688,
+   "lon": -89.447913,
+   "referencia": "Fuente de agua",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 98,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 98.22,
+   "parcelas": 139,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.86,
+    "media": 1.68,
+    "mediana_por_superficie": 1.78,
+    "maxima": 2.18
+   },
+   "a_menos_de_2km_pct": 77.4,
+   "altitud_referencia_m": 497,
+   "altitud_parcelas_m": {
+    "minima": 471,
+    "media": 516,
+    "maxima": 555
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-02": {
+   "nombre": "Delicias del Común",
+   "lugar": "Dulce Nombre de María, Chalatenango",
+   "actividad": "Café",
+   "lat": 14.21777,
+   "lon": -89.01822,
+   "referencia": "Cantón El Común, referencia de localidad; padrón histórico 3445-139",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/19518798",
+    "https://es.scribd.com/document/852926720/Base-Datos-Cooperativas-y-Asociaciones-a-Jul-6-de-2020vp"
+   ],
+   "reportada_ha": 140,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 139.91,
+   "parcelas": 150,
+   "parcelas_compartidas": 13,
+   "comparte_con": {
+    "SV-17": 13
+   },
+   "distancia_km": {
+    "minima": 8.15,
+    "media": 15.87,
+    "mediana_por_superficie": 16.43,
+    "maxima": 16.66
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1393,
+   "altitud_parcelas_m": {
+    "minima": 238,
+    "media": 414,
+    "maxima": 2079
+   },
+   "senales": [
+    "mediana a 16,4 km de la referencia",
+    "altitud 980 m menor que la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-03": {
+   "nombre": "Las Lajas",
+   "lugar": "Izalco, Sonsonate",
+   "actividad": "Café",
+   "lat": 13.816688,
+   "lon": -89.578391,
+   "referencia": "Plus Code RC8C+MJH",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 595,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 595.28,
+   "parcelas": 173,
+   "parcelas_compartidas": 10,
+   "comparte_con": {
+    "SV-04": 10
+   },
+   "distancia_km": {
+    "minima": 1.0,
+    "media": 3.75,
+    "mediana_por_superficie": 3.83,
+    "maxima": 5.35
+   },
+   "a_menos_de_2km_pct": 12.8,
+   "altitud_referencia_m": 1010,
+   "altitud_parcelas_m": {
+    "minima": 673,
+    "media": 780,
+    "maxima": 1008
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-04": {
+   "nombre": "Los Pinos",
+   "lugar": "El Congo, Santa Ana",
+   "actividad": "Café",
+   "lat": 13.854338,
+   "lon": -89.520763,
+   "referencia": "Oficina",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 388,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 389.76,
+   "parcelas": 223,
+   "parcelas_compartidas": 10,
+   "comparte_con": {
+    "SV-03": 10
+   },
+   "distancia_km": {
+    "minima": 2.71,
+    "media": 4.6,
+    "mediana_por_superficie": 4.72,
+    "maxima": 5.69
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1087,
+   "altitud_parcelas_m": {
+    "minima": 570,
+    "media": 682,
+    "maxima": 1008
+   },
+   "senales": [
+    "altitud 405 m menor que la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-05": {
+   "nombre": "San Carlos Dos",
+   "lugar": "Osicala, Morazán",
+   "actividad": "Café, cacao",
+   "lat": 13.77175,
+   "lon": -88.198333,
+   "referencia": "Caserío El Tablón; ficha de referencia, 1425 m; ficha de 15 manzanas, no total cooperativa",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 490,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 488.68,
+   "parcelas": 645,
+   "parcelas_compartidas": 257,
+   "comparte_con": {
+    "SV-08": 148,
+    "SV-18": 111,
+    "SV-20": 5,
+    "SV-25": 1
+   },
+   "distancia_km": {
+    "minima": 5.23,
+    "media": 26.25,
+    "mediana_por_superficie": 26.8,
+    "maxima": 36.32
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1481,
+   "altitud_parcelas_m": {
+    "minima": 50,
+    "media": 242,
+    "maxima": 1027
+   },
+   "senales": [
+    "mediana a 26,8 km de la referencia",
+    "altitud 1239 m menor que la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-06": {
+   "nombre": "El Grupo de los Orgánicos",
+   "lugar": "Berlín, Usulután",
+   "actividad": "Café, cacao",
+   "lat": 13.4971,
+   "lon": -88.5303,
+   "referencia": "Berlín, cabecera distrital; APAOSIETE opera en varios municipios",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/Berl%C3%ADn_%28El_Salvador%29",
+    "https://www.acicafoc.org/2022/08/17/conservacion-de-la-biodiversidad-en-la-sierra-tecapa-con-sistemas-productivos-agroecologicos-y-organicos/"
+   ],
+   "reportada_ha": 84,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 83.83,
+   "parcelas": 143,
+   "parcelas_compartidas": 64,
+   "comparte_con": {
+    "SV-08": 61,
+    "SV-07": 4
+   },
+   "distancia_km": {
+    "minima": 2.71,
+    "media": 6.79,
+    "mediana_por_superficie": 6.96,
+    "maxima": 10.15
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1011,
+   "altitud_parcelas_m": {
+    "minima": 30,
+    "media": 368,
+    "maxima": 952
+   },
+   "senales": [
+    "mediana a 7,0 km de la referencia",
+    "altitud 643 m menor que la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-07": {
+   "nombre": "Mujeres de Usulután",
+   "lugar": "Berlín, Usulután",
+   "actividad": "Café, cacao, frutales, hortalizas",
+   "lat": 13.4971,
+   "lon": -88.5303,
+   "referencia": "Berlín, referencia urbana (no sede exacta ni parcelas de ACOMUDT); asociación de 23 comunidades",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/Berl%C3%ADn_%28El_Salvador%29",
+    "https://storymaps.arcgis.com/stories/a53d0c73f26f485e80df315659fcf0ee"
+   ],
+   "reportada_ha": 1,
+   "estado_superficie": "provisional_not_verified",
+   "monitoreada_ha": 1.0,
+   "parcelas": 4,
+   "parcelas_compartidas": 4,
+   "comparte_con": {
+    "SV-06": 4,
+    "SV-08": 1
+   },
+   "distancia_km": {
+    "minima": 2.71,
+    "media": 3.2,
+    "mediana_por_superficie": 2.89,
+    "maxima": 3.67
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1011,
+   "altitud_parcelas_m": {
+    "minima": 494,
+    "media": 763,
+    "maxima": 952
+   },
+   "senales": [
+    "4 de 4 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-08": {
+   "nombre": "Marías 93",
+   "lugar": "Chinameca, San Miguel",
+   "actividad": "Café, maíz, frijol",
+   "lat": 13.46923,
+   "lon": -88.38074,
+   "referencia": "Instalación",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 228,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 228.33,
+   "parcelas": 306,
+   "parcelas_compartidas": 222,
+   "comparte_con": {
+    "SV-05": 148,
+    "SV-06": 61,
+    "SV-11": 13,
+    "SV-18": 3,
+    "SV-07": 1
+   },
+   "distancia_km": {
+    "minima": 0.27,
+    "media": 9.54,
+    "mediana_por_superficie": 14.59,
+    "maxima": 16.07
+   },
+   "a_menos_de_2km_pct": 0.5,
+   "altitud_referencia_m": 505,
+   "altitud_parcelas_m": {
+    "minima": 61,
+    "media": 300,
+    "maxima": 952
+   },
+   "senales": [
+    "mediana a 14,6 km de la referencia",
+    "222 de 306 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-09": {
+   "nombre": "La Carranza",
+   "lugar": "Tierra Blanca, Jiquilisco, Usulután",
+   "actividad": "Camarón",
+   "lat": 13.312222,
+   "lon": -88.643742,
+   "referencia": "Granja camaronera, ITCA-FEPADE",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 32,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 32.27,
+   "parcelas": 80,
+   "parcelas_compartidas": 5,
+   "comparte_con": {
+    "SV-10": 5
+   },
+   "distancia_km": {
+    "minima": 1.59,
+    "media": 2.32,
+    "mediana_por_superficie": 2.51,
+    "maxima": 2.76
+   },
+   "a_menos_de_2km_pct": 20.3,
+   "altitud_referencia_m": 1,
+   "altitud_parcelas_m": {
+    "minima": 3,
+    "media": 9,
+    "maxima": 16
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-10": {
+   "nombre": "La Salvadoreña",
+   "lugar": "Salinas del Potrero, Jiquilisco, Usulután",
+   "actividad": "Camarón",
+   "lat": 13.3,
+   "lon": -88.66667,
+   "referencia": "Salinas El Potrero, localidad; no centroide de la camaronera",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/19513512",
+    "https://sea.ambiente.gob.sv/Home/Getproyectos?page=2195"
+   ],
+   "reportada_ha": 71,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 70.84,
+   "parcelas": 28,
+   "parcelas_compartidas": 15,
+   "comparte_con": {
+    "SV-12": 10,
+    "SV-09": 5
+   },
+   "distancia_km": {
+    "minima": 0.77,
+    "media": 1.91,
+    "mediana_por_superficie": 2.24,
+    "maxima": 2.36
+   },
+   "a_menos_de_2km_pct": 23.8,
+   "altitud_referencia_m": 3,
+   "altitud_parcelas_m": {
+    "minima": 3,
+    "media": 4,
+    "maxima": 8
+   },
+   "senales": [
+    "15 de 28 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-11": {
+   "nombre": "Las Doce Playas",
+   "lugar": "Cantón Manuel Rafael Lazo, Jiquilisco, Usulután",
+   "actividad": "Camarón",
+   "lat": 13.315,
+   "lon": -88.39624,
+   "referencia": "Obrajuelo, referencia regional; expediente DGA19113-2013 y caserío Santa Rosa; discrepancia con localidad del padrón",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/19514160",
+    "https://sea.ambiente.gob.sv/Home/Getproyectos?page=2265"
+   ],
+   "reportada_ha": 61,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 60.59,
+   "parcelas": 51,
+   "parcelas_compartidas": 17,
+   "comparte_con": {
+    "SV-08": 13,
+    "SV-21": 4
+   },
+   "distancia_km": {
+    "minima": 0.45,
+    "media": 3.13,
+    "mediana_por_superficie": 4.01,
+    "maxima": 4.39
+   },
+   "a_menos_de_2km_pct": 9.5,
+   "altitud_referencia_m": 39,
+   "altitud_parcelas_m": {
+    "minima": 14,
+    "media": 54,
+    "maxima": 94
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-12": {
+   "nombre": "Wilber Mendoza",
+   "lugar": "Salinas de Sisiguayo, Jiquilisco, Usulután",
+   "actividad": "Camarón",
+   "lat": 13.28636,
+   "lon": -88.6823,
+   "referencia": "Salinas de Sisiguayo, localidad; no centroide de camaronera",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapcarta.com/es/19513516",
+    "https://www.mag.gob.sv/2022/12/20/cooperativa-camaronera-incrementa-su-productividad-con-apoyo-del-programa-rural-adelante/"
+   ],
+   "reportada_ha": 16.76,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 16.77,
+   "parcelas": 20,
+   "parcelas_compartidas": 10,
+   "comparte_con": {
+    "SV-10": 10
+   },
+   "distancia_km": {
+    "minima": 0.16,
+    "media": 0.42,
+    "mediana_por_superficie": 0.48,
+    "maxima": 0.68
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 5,
+   "altitud_parcelas_m": {
+    "minima": 2,
+    "media": 3,
+    "maxima": 5
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-13": {
+   "nombre": "El Torno",
+   "lugar": "El Zamorán, Jiquilisco, Usulután",
+   "actividad": "Camarón",
+   "lat": 13.333738,
+   "lon": -88.651172,
+   "referencia": "Referencia de mapa",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 15,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 15.08,
+   "parcelas": 2,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 1.04,
+    "media": 1.13,
+    "mediana_por_superficie": 1.22,
+    "maxima": 1.22
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 15,
+   "altitud_parcelas_m": {
+    "minima": 9,
+    "media": 11,
+    "maxima": 13
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-14": {
+   "nombre": "La Maroma",
+   "lugar": "San Marcos Lempa, Usulután",
+   "actividad": "Caña",
+   "lat": 13.4076,
+   "lon": -88.710969,
+   "referencia": "Instalación de acopio, San Marcos Lempa; antecedente de investigación 2026-12-07",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 81,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 81.04,
+   "parcelas": 32,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.53,
+    "media": 1.37,
+    "mediana_por_superficie": 1.5,
+    "maxima": 2.2
+   },
+   "a_menos_de_2km_pct": 82.5,
+   "altitud_referencia_m": 12,
+   "altitud_parcelas_m": {
+    "minima": 12,
+    "media": 14,
+    "maxima": 16
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-15": {
+   "nombre": "El Sunza",
+   "lugar": "Cantón El Sunza, Izalco, Sonsonate",
+   "actividad": "Caña, café",
+   "lat": 13.750163,
+   "lon": -89.551672,
+   "referencia": "Plus Code QC2X+388",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 455,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 455.38,
+   "parcelas": 133,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.13,
+    "media": 1.3,
+    "mediana_por_superficie": 1.36,
+    "maxima": 1.9
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 589,
+   "altitud_parcelas_m": {
+    "minima": 546,
+    "media": 617,
+    "maxima": 702
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-16": {
+   "nombre": "Nuevo Modelo de Esperanza",
+   "lugar": "Cantón Nueva Esperanza, Jiquilisco, Usulután",
+   "actividad": "Caña, frijol blanco",
+   "lat": 13.330363,
+   "lon": -88.687516,
+   "referencia": "Referencia de mapa",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 36,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 36.0,
+   "parcelas": 11,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.36,
+    "media": 1.14,
+    "mediana_por_superficie": 1.48,
+    "maxima": 1.81
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 7,
+   "altitud_parcelas_m": {
+    "minima": 4,
+    "media": 7,
+    "maxima": 9
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-17": {
+   "nombre": "Dios con Nosotros Vainilla",
+   "lugar": "El Carrizal, Chalatenango",
+   "actividad": "Bosque, maíz",
+   "lat": 14.149766667,
+   "lon": -88.905,
+   "referencia": "Entrada brecha cortafuegos colindante con cooperativa Vainillas, plan de manejo La Montañona 2006; límite histórico, no centro de parcela",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 25,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 24.84,
+   "parcelas": 36,
+   "parcelas_compartidas": 13,
+   "comparte_con": {
+    "SV-02": 13
+   },
+   "distancia_km": {
+    "minima": 3.35,
+    "media": 11.35,
+    "mediana_por_superficie": 12.37,
+    "maxima": 12.62
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 1326,
+   "altitud_parcelas_m": {
+    "minima": 281,
+    "media": 396,
+    "maxima": 574
+   },
+   "senales": [
+    "mediana a 12,4 km de la referencia",
+    "altitud 930 m menor que la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-18": {
+   "nombre": "Ganaderos de Ciudad Barrios",
+   "lugar": "Ciudad Barrios, San Miguel",
+   "actividad": "Ganadería, maíz",
+   "lat": 13.767263,
+   "lon": -88.272984,
+   "referencia": "Plus Code QP8G+WR2",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 84,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 83.97,
+   "parcelas": 111,
+   "parcelas_compartidas": 111,
+   "comparte_con": {
+    "SV-05": 111,
+    "SV-20": 4,
+    "SV-08": 3,
+    "SV-25": 1
+   },
+   "distancia_km": {
+    "minima": 1.36,
+    "media": 14.93,
+    "mediana_por_superficie": 17.02,
+    "maxima": 19.15
+   },
+   "a_menos_de_2km_pct": 3.8,
+   "altitud_referencia_m": 853,
+   "altitud_parcelas_m": {
+    "minima": 139,
+    "media": 348,
+    "maxima": 1027
+   },
+   "senales": [
+    "mediana a 17,0 km de la referencia",
+    "altitud 505 m menor que la referencia",
+    "111 de 111 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-19": {
+   "nombre": "El Jocotal",
+   "lugar": "El Tránsito, San Miguel",
+   "actividad": "Hortalizas, tilapia",
+   "lat": 13.349337,
+   "lon": -88.244141,
+   "referencia": "Referencia cartográfica Plus Code 8QX4+P8Q, recuperada del chat anterior; alcance productivo no comprobado",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 32,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 31.99,
+   "parcelas": 12,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.47,
+    "media": 2.02,
+    "mediana_por_superficie": 2.51,
+    "maxima": 2.89
+   },
+   "a_menos_de_2km_pct": 25.8,
+   "altitud_referencia_m": 32,
+   "altitud_parcelas_m": {
+    "minima": 28,
+    "media": 38,
+    "maxima": 62
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-20": {
+   "nombre": "Mujeres Guadalupanas",
+   "lugar": "Agua Blanca, Cacaopera, Morazán",
+   "actividad": "Miel, café",
+   "lat": 13.8167,
+   "lon": -88.05,
+   "referencia": "Agua Blanca, Cacaopera, referencia de localidad según padrón interno; vínculo productivo específico pendiente",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://mapasamerica.dices.net/elsalvador/mapa.php?id=2169&nombre=Agua-Blanca"
+   ],
+   "reportada_ha": 5,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 5.03,
+   "parcelas": 5,
+   "parcelas_compartidas": 5,
+   "comparte_con": {
+    "SV-05": 5,
+    "SV-18": 4
+   },
+   "distancia_km": {
+    "minima": 9.25,
+    "media": 10.21,
+    "mediana_por_superficie": 10.56,
+    "maxima": 10.89
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 724,
+   "altitud_parcelas_m": {
+    "minima": 352,
+    "media": 527,
+    "maxima": 832
+   },
+   "senales": [
+    "mediana a 10,6 km de la referencia",
+    "5 de 5 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-21": {
+   "nombre": "Bosque Salado",
+   "lugar": "Puerto Parada, Usulután",
+   "actividad": "Pesca",
+   "lat": 13.337188,
+   "lon": -88.430297,
+   "referencia": "Referencia de mapa",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 25,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 25.02,
+   "parcelas": 5,
+   "parcelas_compartidas": 4,
+   "comparte_con": {
+    "SV-11": 4
+   },
+   "distancia_km": {
+    "minima": 0.92,
+    "media": 1.55,
+    "mediana_por_superficie": 1.98,
+    "maxima": 1.98
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 74,
+   "altitud_parcelas_m": {
+    "minima": 50,
+    "media": 54,
+    "maxima": 61
+   },
+   "senales": [
+    "4 de 5 parcelas también figuran en otra cooperativa"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-22": {
+   "nombre": "El Varadero",
+   "lugar": "Puerto El Triunfo, Usulután",
+   "actividad": "Pesca",
+   "lat": 13.20555,
+   "lon": -88.53444,
+   "referencia": "Corral de Mulas II, referencia de localidad según registro pesquero histórico; no zona de pesca ni acopio delimitado",
+   "tipo_referencia": "solo localidad",
+   "fuentes_referencia": [
+    "https://el-salvador.worldplaces.me/es/view-place/72971475-corral-de-mulas-ii-pto-el-triunfo.html",
+    "https://es.scribd.com/document/392264714/COOP-en-Registro-Nac-de-Pesca-y-Acuic-Oct-2016"
+   ],
+   "reportada_ha": 1,
+   "estado_superficie": "provisional_not_verified",
+   "monitoreada_ha": 1.0,
+   "parcelas": 3,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 1.32,
+    "media": 1.41,
+    "mediana_por_superficie": 1.41,
+    "maxima": 1.5
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 6,
+   "altitud_parcelas_m": {
+    "minima": 3,
+    "media": 4,
+    "maxima": 4
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-23": {
+   "nombre": "Puerto Flor",
+   "lugar": "Jucuarán, Usulután",
+   "actividad": "Pesca",
+   "lat": 13.176438,
+   "lon": -88.293078,
+   "referencia": "Camaronera Santa Fe",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 18,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 17.99,
+   "parcelas": 21,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.95,
+    "media": 7.1,
+    "mediana_por_superficie": 8.24,
+    "maxima": 11.24
+   },
+   "a_menos_de_2km_pct": 28.4,
+   "altitud_referencia_m": 4,
+   "altitud_parcelas_m": {
+    "minima": 3,
+    "media": 195,
+    "maxima": 586
+   },
+   "senales": [
+    "mediana a 8,2 km de la referencia"
+   ],
+   "estado": "en revisión"
+  },
+  "SV-24": {
+   "nombre": "Los Manunes",
+   "lugar": "Jiquilisco, Usulután",
+   "actividad": "Plátano, papaya, caña",
+   "lat": 13.351313,
+   "lon": -88.601188,
+   "referencia": "Referencia de mapa",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 8,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 8.03,
+   "parcelas": 3,
+   "parcelas_compartidas": 0,
+   "comparte_con": {},
+   "distancia_km": {
+    "minima": 0.62,
+    "media": 0.94,
+    "mediana_por_superficie": 0.98,
+    "maxima": 1.23
+   },
+   "a_menos_de_2km_pct": 100.0,
+   "altitud_referencia_m": 58,
+   "altitud_parcelas_m": {
+    "minima": 45,
+    "media": 45,
+    "maxima": 45
+   },
+   "senales": [],
+   "estado": "sin señales de error; no confirmado en terreno"
+  },
+  "SV-25": {
+   "nombre": "Mazatepeque",
+   "lugar": "Sesori, San Miguel",
+   "actividad": "Yuca, pepino, elote",
+   "lat": 13.678667,
+   "lon": -88.368194,
+   "referencia": "Parcela experimental UES 2022, 0,05 ha, 450 m; no extensión de ACOPAM",
+   "tipo_referencia": "punto de referencia",
+   "fuentes_referencia": [],
+   "reportada_ha": 0.05,
+   "estado_superficie": "reported_not_delimited",
+   "monitoreada_ha": 0.52,
+   "parcelas": 1,
+   "parcelas_compartidas": 1,
+   "comparte_con": {
+    "SV-05": 1,
+    "SV-18": 1
+   },
+   "distancia_km": {
+    "minima": 4.85,
+    "media": 4.85,
+    "mediana_por_superficie": 4.85,
+    "maxima": 4.85
+   },
+   "a_menos_de_2km_pct": 0.0,
+   "altitud_referencia_m": 438,
+   "altitud_parcelas_m": {
+    "minima": 240,
+    "media": 240,
+    "maxima": 240
+   },
+   "senales": [
+    "1 de 1 parcelas también figuran en otra cooperativa",
+    "superficie fuera de la tolerancia del propio maestro"
+   ],
+   "estado": "en revisión"
+  }
+ }
+}
