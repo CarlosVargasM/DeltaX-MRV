@@ -35,9 +35,13 @@ python leer.py rio SV-05 2026-06-01 2026-08-29
 | DeltaX-MRV | `datos/por_imagen/` | NDVI, EVI, SAVI, NDRE, NDMI y NBR y píxeles válidos | cada imagen | observación de satélite | Libre, con cita | Consulta directa por celda e imagen |
 | DeltaX-MRV | `datos/relieve` | Altura y pendiente | fijo | observación de satélite | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-MRV | `datos/suelo_parcelas` | Acidez, carbono, textura y otras propiedades del suelo | fijo | estimación de un modelo | Libre, con cita | El tablero, con modelos/desde_github.py |
+| DeltaX-EarthEngine | `datos/copas_pnm` | Especie, superficie y contorno de 208 copas | 2025 | identificación en el lugar | Libre, con cita | El tablero, con modelos/desde_github.py |
+| DeltaX-EarthEngine | `datos/hojas_pnm` | Posición de 582 copas en la foto | mayo de 2023 | observación aérea | Libre, con cita | El tablero, con modelos/desde_github.py |
+| DeltaX-EarthEngine | `datos/pnm_` | Foto aérea del Parque Natural Metropolitano | mayo de 2023 | observación aérea | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-EarthEngine | `datos/viento` | Velocidad y dirección del viento | ocho rumbos | simulación, no medición | Libre, con cita | DeltaX-AI integrations/series_sources.py; candidate_id une con el maestro; El tablero, con modelos/desde_github.py |
 | DeltaX-Meteorology | `datos/clima_diario` | Lluvia, temperatura, humedad, viento, radiación y suelo: nueve variables | día, 2020-01-01 a 2026-12 | reanálisis y satélite | Libre, con cita | DeltaX-Meteorology timesfm_forecast.py, con leer.py serie; El tablero, con modelos/desde_github.py |
 | DeltaX-Meteorology | `datos/clima_futuro` | Temperatura y lluvia proyectadas | períodos de 20 años hasta 2060 | proyección de un modelo | Sin uso comercial; con cita | El tablero, con modelos/desde_github.py |
+| DeltaX-Meteorology | `datos/estacion_pnm` | Viento, lluvia, temperatura y humedad medidos | día, desde 2020; lluvia por mes desde 1995 | medición en el lugar | Libre, con cita | El tablero, con modelos/desde_github.py |
 | DeltaX-Meteorology | `datos/lluvia_gpm` | Lluvia | día, 2020-01-01 a 2026-12 | satélite | Libre, con cita | DeltaX-NaturalResources streamflow_qc.py, con leer.py rio; El tablero, con modelos/desde_github.py |
 | DeltaX-NaturalResources | `datos/caudal` | Caudal diario | día, 2020-01-01 a 2026-12 | simulación, no aforo | Libre, con cita | DeltaX-NaturalResources streamflow_qc.py y trihydra_adapter.py, con leer.py rio; El tablero, con modelos/desde_github.py |
 | DeltaX-NaturalResources | `datos/rio_tramos` | Tramo de río de cada territorio | fijo | inventario | Libre, con cita | leer.py rio; El tablero, con modelos/desde_github.py |

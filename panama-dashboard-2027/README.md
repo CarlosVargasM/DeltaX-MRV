@@ -157,6 +157,6 @@ Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 me
 | verificacion/consumo.py | 9.728 | `96ee18281428d47a91847fb8c57e9d60abc5539c299a9195c3ca64c9b39462a7` |
 | verificacion/desde_github.py | 3.613 | `516ca8128f9e0a4c4295585f862aa1d47b28a07896c42d7f2f9de0a8757ac8fb` |
 | verificacion/fuentes_y_restricciones.md | 31.918 | `8eb72cd0b18a12e693901f620876f11e4925e57c0f3dc201524aa5187f5aa35c` |
-| verificacion/integracion_motores.json | 4.544 | `36b3954138040c018e8f18ae230284b83639fee0de0458465ab2eae505b2ec1f` |
-| verificacion/integracion_tablero.json | 4.333 | `251baca4313df5feffa038016e02bacaed90138fa0c5ab21e8ea149b2b8129ac` |
+| verificacion/integracion_motores.json | 4.544 | `c2048d63d35959f860d46f1cd38a39a81a9943e8c7663b0f6f304c89d4741df7` |
+| verificacion/integracion_tablero.json | 4.574 | `363c2a3964ef92ac880ab468b681680a2a1bf17c0c5f7073b9dae4ae73ccb5ca` |
 | verificacion/integridad_historica.md | 3.370 | `ff1065ce5e5cb9f6b15d43105ad9958cdf324d9a66a827696a4335ece809ce33` |

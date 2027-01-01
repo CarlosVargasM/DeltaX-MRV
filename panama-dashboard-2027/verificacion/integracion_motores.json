@@ -1,8 +1,8 @@
 {
  "commits_de_datos": {
   "DeltaX-MRV": "fd7999630dec26d7bc93e77f704b1e8221eac6c9",
-  "DeltaX-EarthEngine": "db6eaeccd67b57e9a8b7771786fbc11458a3e94d",
-  "DeltaX-Meteorology": "046cea22339e4f2bdb3e8e569ada925e011255ab",
+  "DeltaX-EarthEngine": "6a9fa240b0065ceb3c17ef410f2115ca05df07fb",
+  "DeltaX-Meteorology": "f42852265d9377d1af5c9e56c474b2eff1aede46",
   "DeltaX-NaturalResources": "2bdea217f6c3120774d74dfe9957b692dc76a842",
   "DeltaX-SocialImpact": "91ecdf7e63ed12ce0bf6b4c1ba02db9e1826e719",
   "DeltaX-FinancialIntelligence": "3bc2677a5e8dd427ac21d16562cb8d2c1702197b",
@@ -39,7 +39,7 @@
   {
    "prueba": "Historia satelital desde 2020 en el lector de MRV",
    "motor": "DeltaX-MRV shared/history.mjs",
-   "main": "fd7999630d",
+   "main": "1d8a808864",
    "ok": true,
    "detalle": {
     "territorios": 28,
@@ -118,7 +118,7 @@
   {
    "prueba": "Clima diario en el pronóstico",
    "motor": "DeltaX-Meteorology timesfm_forecast.py",
-   "main": "ca28a54dbd",
+   "main": "f42852265d",
    "ok": true,
    "detalle": {
     "dias": 2554,
