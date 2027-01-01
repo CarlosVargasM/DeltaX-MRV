@@ -175,6 +175,58 @@
    ],
    "bytes": 2342,
    "sha256": "fb9acdd2f822076303751ea07fcfe4decc709b981d29e0bbd9353071cb8b440e"
+  },
+  "indicadores_circulos.csv": {
+   "titulo": "Círculos de las 25 cooperativas: indicadores por mes",
+   "tipo": "observación de satélite",
+   "ambito": "territorio completo",
+   "filas": 5625,
+   "fuente": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "periodo": "2024-12 a 2026-12",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "ambito": "siempre \"territorio completo\"",
+    "variable": "índice o parte de la superficie",
+    "valor": "vacío si no hay dato",
+    "unidad": "índice, o % de lo observado",
+    "superficie_ha": "superficie declarada",
+    "pixeles_usados": "los índices promedian solo píxeles de vegetación",
+    "fechas": "días con imagen útil en el mes",
+    "estado": "calculado, nubes, sin vegetación despejada o falta recuperar"
+   },
+   "control_de_calidad": "Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  },
+  "circulos_por_imagen.csv.gz": {
+   "titulo": "Círculos de las 25 cooperativas: indicadores por imagen",
+   "tipo": "observación de satélite",
+   "ambito": "territorio completo",
+   "filas": 11740,
+   "fuente": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "periodo": "2024-12 a 2026-12",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "fecha": "hora de la toma",
+    "producto": "imagen de Copernicus",
+    "resolucion_m": "10 o 20",
+    "despejado_pct": "% visto sin nubes ni sombra",
+    "vegetacion_ha": "ha",
+    "suelo_sin_vegetacion_ha": "ha",
+    "agua_ha": "ha",
+    "indices": "promedio y número de píxeles por índice"
+   },
+   "control_de_calidad": "Valores originales de la Tarea 7, imagen por imagen, sin filtrar",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
   }
  }
 }

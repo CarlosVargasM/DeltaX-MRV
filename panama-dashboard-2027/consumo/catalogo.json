@@ -4296,6 +4296,82 @@
     ],
     "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
    }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/indicadores_circulos.csv",
+   "rama": "main",
+   "bytes": 527704,
+   "sha256": "dcc211f692046bbd4fb214adc32205405b5bd95aec950bba12acdc657836c832",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/20ff9140c2269b345691189f012b3181e212bdfd/panama-dashboard-2027/datos/cientificos/indicadores_circulos.csv",
+   "variables": "Círculos de las 25 cooperativas: indicadores por mes",
+   "unidades": "ver columnas",
+   "periodo": "2024-12 a 2026-12",
+   "control_de_calidad": "Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "programa": "integrar.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "ambito": "siempre \"territorio completo\"",
+    "variable": "índice o parte de la superficie",
+    "valor": "vacío si no hay dato",
+    "unidad": "índice, o % de lo observado",
+    "superficie_ha": "superficie declarada",
+    "pixeles_usados": "los índices promedian solo píxeles de vegetación",
+    "fechas": "días con imagen útil en el mes",
+    "estado": "calculado, nubes, sin vegetación despejada o falta recuperar"
+   },
+   "filas": 5625,
+   "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "condiciones": "Libre, con cita de Copernicus",
+   "tipo": "observación de satélite",
+   "actualizacion": "Manual",
+   "lo_lee": [],
+   "tabla": "indicadores_circulos",
+   "ambito": "territorio completo",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
+  },
+  {
+   "repositorio": "DeltaX-MRV",
+   "ruta": "datos/cientificos/circulos_por_imagen.csv.gz",
+   "rama": "main",
+   "bytes": 337508,
+   "sha256": "b0d982ea6c609b453974734131dc819695528e2fd96a6bbc86bd5580b84bbc79",
+   "url": "https://raw.githubusercontent.com/CarlosVargasM/DeltaX-MRV/20ff9140c2269b345691189f012b3181e212bdfd/panama-dashboard-2027/datos/cientificos/circulos_por_imagen.csv.gz",
+   "variables": "Círculos de las 25 cooperativas: indicadores por imagen",
+   "unidades": "ver columnas",
+   "periodo": "2024-12 a 2026-12",
+   "control_de_calidad": "Valores originales de la Tarea 7, imagen por imagen, sin filtrar",
+   "notas": "Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027",
+   "programa": "integrar.py",
+   "columnas": {
+    "territorio": "código del maestro",
+    "mes": "AAAA-MM",
+    "fecha": "hora de la toma",
+    "producto": "imagen de Copernicus",
+    "resolucion_m": "10 o 20",
+    "despejado_pct": "% visto sin nubes ni sombra",
+    "vegetacion_ha": "ha",
+    "suelo_sin_vegetacion_ha": "ha",
+    "agua_ha": "ha",
+    "indices": "promedio y número de píxeles por índice"
+   },
+   "filas": 11740,
+   "depende_de": "Sentinel-2 L2A, Copernicus; informes de la Tarea 7",
+   "condiciones": "Libre, con cita de Copernicus",
+   "tipo": "observación de satélite",
+   "actualizacion": "Manual",
+   "lo_lee": [],
+   "tabla": "circulos_por_imagen",
+   "ambito": "territorio completo",
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe el círculo completo con la superficie que declara la cooperativa: cultivos, bosque, agua, caminos y demás. Es un ámbito de análisis, no un límite catastral, y no reemplaza los indicadores de las parcelas."
+   }
   }
  ]
 }
