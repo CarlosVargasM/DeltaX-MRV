@@ -20,6 +20,7 @@ with ThreadPoolExecutor(8) as e:
         elif a['ruta'].endswith('celdas_historicas.csv.gz'): cel=b
         elif '/pixeles_10m/' in a['ruta']: (T/'pix'/d.name).write_bytes(b); usados.append(f"{a['repositorio']}/{a['ruta']}")
         elif d.name=='imagenes_por_fecha.csv': (T/d.name).write_bytes(b); usados.append(f"{a['repositorio']}/{a['ruta']}")
+        elif d.suffix=='.webp': d=W/'recursos'/d.name; d.unlink(); d.write_bytes(b); usados.append(f"{a['repositorio']}/{a['ruta']}")
         elif d.exists(): d.unlink(); d.write_bytes(b); usados.append(f"{a['repositorio']}/{a['ruta']}")
 # Las celdas mensuales se rehacen desde el CSV de la rama; el archivo interno se borra antes
 O=json.loads(gzip.decompress((L/'celdas_hist.json.gz').read_bytes())); (L/'celdas_hist.json.gz').unlink(); K=O['indices']; I={t:{c:i for i,c in enumerate(v)} for t,v in O['celdas'].items()}; M=set(O['meses']); N={t:{} for t in O['t']}

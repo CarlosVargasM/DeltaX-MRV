@@ -688,23 +688,23 @@
   },
   {
    "archivo": "verificacion/desde_github.py",
-   "bytes": 3613,
-   "sha256": "516ca8128f9e0a4c4295585f862aa1d47b28a07896c42d7f2f9de0a8757ac8fb"
+   "bytes": 3747,
+   "sha256": "b1d2ebc2b0d2a14c7fe2445ae5296ff813a2c3135f1e65d1a902095a93260342"
   },
   {
    "archivo": "verificacion/fuentes_y_restricciones.md",
-   "bytes": 31918,
-   "sha256": "8eb72cd0b18a12e693901f620876f11e4925e57c0f3dc201524aa5187f5aa35c"
+   "bytes": 33198,
+   "sha256": "35a5ce12db31918fc06e87cc50d096712ee232bedb41897f595be7484ec5485f"
   },
   {
    "archivo": "verificacion/integracion_motores.json",
    "bytes": 4544,
-   "sha256": "36b3954138040c018e8f18ae230284b83639fee0de0458465ab2eae505b2ec1f"
+   "sha256": "c2048d63d35959f860d46f1cd38a39a81a9943e8c7663b0f6f304c89d4741df7"
   },
   {
    "archivo": "verificacion/integracion_tablero.json",
-   "bytes": 4333,
-   "sha256": "251baca4313df5feffa038016e02bacaed90138fa0c5ab21e8ea149b2b8129ac"
+   "bytes": 4574,
+   "sha256": "363c2a3964ef92ac880ab468b681680a2a1bf17c0c5f7073b9dae4ae73ccb5ca"
   },
   {
    "archivo": "verificacion/integridad_historica.md",
