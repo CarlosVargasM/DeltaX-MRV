@@ -64,6 +64,10 @@ def tabla(nombre,territorio=None):
         import pyarrow.parquet as pq; f=pq.read_table(io.BytesIO(b)).to_pylist()
     else: f=[{k:v or None for k,v in r.items()} for r in csv.DictReader(io.StringIO((gzip.decompress(b) if a['ruta'].endswith('.gz') else b).decode()))]
     return [r for r in f if territorio in(None,r.get('territorio'))]
+def ambitos(territorio,mes=None):
+    """Los dos ámbitos por separado: parcelas (indicador agrícola) y territorio completo (círculo declarado). No se suman ni se reemplazan; cada uno promedia píxeles distintos."""
+    p=[r for r in csv.DictReader(io.StringIO(archivo('DeltaX-MRV','consumo/indices_mensuales.csv').decode())) if r['territorio']==territorio and mes in(None,r['mes'])]
+    return {'parcelas':{'uso':'indicador agrícola','pixeles_usados':'vegetación y suelo desnudo','filas':p},'territorio_completo':{'uso':'superficie declarada, todos los usos','pixeles_usados':'solo vegetación en los índices','filas':[r for r in tabla('indicadores_circulos',territorio) if mes in(None,r['mes'])]}}
 def alcance(territorio=None):
     """Describe las parcelas candidatas de cada cooperativa: distancia, altitud y parcelas compartidas. No es un límite ni señala un error."""
     d=json.loads((Path(__file__).resolve().parent/'alcance_territorial.json').read_text(encoding='utf-8'))

@@ -6,18 +6,18 @@
  },
  {
   "archivo": "consumo/catalogo.json",
-  "bytes": 183338,
-  "sha256": "ec07fe1c881a107c24c4df34b4e36515d2819188dd7c41978da7fd89eb18ce3e"
+  "bytes": 187012,
+  "sha256": "0f7ffef92d5706aaad127e1de5c87b05a871db6b6a3f54621d5a759ae58a0bcf"
  },
  {
   "archivo": "consumo/leer.py",
-  "bytes": 6446,
-  "sha256": "9bca0fac208c7ce82d6675e1f911dc5c151b5276a5e8bd9a00e05391e6e18942"
+  "bytes": 7151,
+  "sha256": "a60b1cf5813b85b8dacff198688f5a4952d040f3817b3b2b39b7001ab61601ee"
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 2711,
-  "sha256": "9c3ce234834914ae60267269903005e3dfb9420bb38dad670039ff49a83ef56b"
+  "bytes": 4331,
+  "sha256": "2835cc06c2e64a5d098cf509e481e030de4f0c4fd0af45e8c91f15920b9e51ab"
  },
  {
   "archivo": "datos/cientificos/cinco_reservas.csv",
@@ -36,8 +36,8 @@
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 7759,
-  "sha256": "08f40e97a5be01a0986e19056bf21e170584c5f8ffaae51fc28679cb8cda3277"
+  "bytes": 10332,
+  "sha256": "7b8f12f91beb04e9d35d772a50a18284724db7a2e3f3c24ff41e336eabefa0c4"
  },
  {
   "archivo": "programas/brechas_calculo.py",
@@ -58,5 +58,15 @@
   "archivo": "programas/revision_copernicus.py",
   "bytes": 7692,
   "sha256": "d2a0d86806b0a73fd27cf771708892eaafe58f0c5d875017cd72690168dd6350"
+ },
+ {
+  "archivo": "datos/cientificos/indicadores_circulos.csv",
+  "bytes": 527704,
+  "sha256": "dcc211f692046bbd4fb214adc32205405b5bd95aec950bba12acdc657836c832"
+ },
+ {
+  "archivo": "datos/cientificos/circulos_por_imagen.csv.gz",
+  "bytes": 337508,
+  "sha256": "b0d982ea6c609b453974734131dc819695528e2fd96a6bbc86bd5580b84bbc79"
  }
 ]

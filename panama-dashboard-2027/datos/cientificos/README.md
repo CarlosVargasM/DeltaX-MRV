@@ -27,11 +27,42 @@
 - Licencia: Fuentes abiertas con cita; cálculo de DeltaX.
 - Actualización: Anual.
 
+**`indicadores_circulos.csv`** Círculos de las 25 cooperativas: indicadores por mes. Ámbito: territorio completo.
+
+- Tipo: observación de satélite. 5625 filas.
+- Período: 2024-12 a 2026-12.
+- Fuente: Sentinel-2 L2A, Copernicus; informes de la Tarea 7.
+- Calidad: Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles.
+- Notas: Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027.
+- Licencia: Libre, con cita de Copernicus.
+- Actualización: Manual.
+
+**`circulos_por_imagen.csv.gz`** Círculos de las 25 cooperativas: indicadores por imagen. Ámbito: territorio completo.
+
+- Tipo: observación de satélite. 11740 filas.
+- Período: 2024-12 a 2026-12.
+- Fuente: Sentinel-2 L2A, Copernicus; informes de la Tarea 7.
+- Calidad: Valores originales de la Tarea 7, imagen por imagen, sin filtrar.
+- Notas: Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027.
+- Licencia: Libre, con cita de Copernicus.
+- Actualización: Manual.
+
 ## Cómo se usan
 
-`consumo/leer.py tabla NOMBRE` lee cualquiera de las 20 tablas desde cualquier repositorio y comprueba su SHA-256.
+`consumo/leer.py tabla NOMBRE` lee cualquiera de las 22 tablas desde cualquier repositorio y comprueba su SHA-256.
 
-## Alcance territorial
+## Dos ámbitos separados
+
+| | Parcelas | Territorio completo |
+|---|---|---|
+| Tablas | `consumo/indices_mensuales.csv` y las demás | `indicadores_circulos.csv` y `circulos_por_imagen.csv.gz` |
+| Qué describe | Campos asignados por el maestro | Círculo con toda la superficie declarada |
+| Uso | Indicador agrícola | Contexto territorial |
+| Píxeles de los índices | Vegetación y suelo desnudo | Solo vegetación |
+
+No se restan, no se suman y ninguno reemplaza al otro. `ambitos('SV-05')`, en `consumo/leer.py`, los entrega por separado.
+
+## Alcance territorial de las parcelas
 
 Cada fila describe las parcelas candidatas que el maestro asigna al territorio, no la finca ni su límite legal. Los bosques y demás usos del suelo se registran aparte, en los círculos de la Tarea 7.
 
