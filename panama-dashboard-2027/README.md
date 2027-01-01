@@ -1,38 +1,42 @@
 # Índices de vigor y humedad desde enero de 2020
 
-Seis índices por celda y por imagen en 28 territorios, con el motor de este repositorio sin cambios.
+Seis índices por celda, por píxel y por imagen en 28 territorios, con el motor de este repositorio.
 
-**Licencia y uso.** Sentinel-2, Copernicus. Datos abiertos, con cita. Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 menor.
+**El EVI tiene control de calidad** desde enero de 2027 ([docs/evi-quality.md](../docs/evi-quality.md)). Cambia en 1.368 de 2.352 medias mensuales. El valor original se conserva siempre:
 
-Resultados del tablero DeltaX para Panamá 2027. Son archivos nuevos: no cambian maestros, motores, SQL, workflows ni configuración. Los programas citan rutas del paquete del tablero. La carpeta `consumo/` trae los formatos que leen los motores de DeltaX y el lector `leer.py`.
+- `datos/celdas_historicas.csv.gz` y `datos/por_imagen/`: valores originales, sin tocar.
+- `datos/evi_corregido.json`: original y corregido, por territorio, mes y celda.
+- `datos/evi_cambios_mensuales.csv` y `datos/evi_control_por_ano.csv`: cuánto cambia cada mes y cada año.
+- `datos/co2_cambios_por_evi.csv`: cuánto cambia la absorción de CO₂ por año.
+- `datos/absorcion_diaria.json` usa el EVI corregido; `datos/absorcion_diaria_original.json`, el original.
+
+La serie mensual por territorio, parcela y celda está en `data/history`, el archivo que leen las aplicaciones. Ahora empieza en enero de 2020. Diciembre de 2026 entrará cuando el motor lo cierre; mientras tanto está aquí como provisional.
+
+Enero a noviembre de 2022 viene de una colección anterior: su NDVI es 0,0065 menor. Condiciones de uso: `LICENCIA-DATOS.md`. Cómo leer los datos: `consumo/`. Nada de esta carpeta cambia maestros, bases SQL ni programaciones.
 
 | Archivo | Bytes | SHA-256 |
 |---|---:|---|
-| datos/absorcion_diaria.json | 406.945 | `27f37997b6625ffc4d039bd77c2328bbe4fe0505cf5bc0d453226638b458c931` |
-| datos/teselas_s2.json | 678 | `ae030f5c918f8862a22f3e5a96b58ab0bb4f6203cf6ecf838d9b632bf6937829` |
-| datos/evi_revision.json | 68.531 | `48b958497a287a278d6f09bf838daace33bcaa40f2f9f299360c9573ba980f2e` |
+| LICENCIA-DATOS.md | 657 | `08e826dde57086bb630488de298686b518ad78c18c9636df163a92771386b958` |
+| consumo/indices_mensuales.csv | 948.982 | `fa4dc73247012f2fd0d2789996a5e563a4d4dba2dcfcf1b983702c0786805861` |
+| datos/absorcion_diaria.json | 406.822 | `41e1877fde284983858bc294955f20b462978d47481cf4efa52e9315b4752357` |
+| datos/absorcion_diaria_original.json | 406.975 | `cde038df819ae9fb4fa27f27609c102c10a90ca557657c92686b8b70d7b3c45f` |
+| datos/celdas_historicas.csv.gz | 6.198.931 | `7ee0eb7a3a5023aaa5b73fc93c1f18fa8b313546b869a34bc916295300398a8c` |
+| datos/co2_cambios_por_evi.csv | 13.745 | `b2ce5baf173746cc6f07efe046648e5c26d8a37cf88f369275b46d07fa1a8d4f` |
+| datos/co2_corregido.json | 55.253 | `10452f8f06ce0b269f1c53800c7f1db81a22bc7364fb429cdb04e8bed464db51` |
+| datos/estados_de_dato.md | 2.790 | `eb1b0cc404f12b720cb59a9e9987fc4081b7fd9644dd0574c5f75f26cd685e54` |
 | datos/evi_alcance.json | 7.838 | `c7a5f96a98cb7cb12341679009755cf68892418f4283a9993d20bc74469386d5` |
+| datos/evi_cambios_mensuales.csv | 174.021 | `8d3fd339e62ba47f813ae4db58ec5ba702aa444d75aafb8af6d8d73b7ad80326` |
+| datos/evi_control_por_ano.csv | 16.328 | `39a177d041d0174a1ba2213148489fb069dee433c0fb31c8e2bb6b385ce26536` |
+| datos/evi_corregido.json | 1.167.592 | `641185d29c042dc3dd28c385f7c09c51b6a5f6ea0b6ee8e2a30d5c2ce4ad2ad2` |
 | datos/evi_efecto.json | 9.823 | `8cca850d7ad880e63442b44a94fd88698347822bfb2b256c4e7c2b7a91adc994` |
-| programas/celdas_s2.py | 2.758 | `9974be88e909122a4feda34904440a67afee10aeef8b95d1b347106e09325932` |
-| programas/celdas_s2_2022.py | 2.241 | `82529e3d13bce988207dbf1c18231f28f58a50ab8cf14690edd18345232d637b` |
-| programas/celdas_hist.py | 3.352 | `0fb4687a30ff5b21086ed523bc1f043074e506a02f538e79e6495c85d383410c` |
-| programas/celdas_csv.py | 1.224 | `fd9210dac197837cbf63d3f11f00ce43fb593d618fbaeb0258abfaea0adf7aff` |
-| programas/celdas_fecha.py | 2.359 | `306f4d2df2c038f9d7b212298f7b431bfe75444be8f2cd63a723b3abb02dbf49` |
-| programas/observaciones_s2.py | 1.880 | `6acf9c06b171f2e08e92f630edcbb1ea1442d067c5efcdffb1e0c333ca76ca90` |
-| programas/absorcion_diaria.py | 5.339 | `cd233adb051c6543d96b7d9ccd79d91693dc2f92b31e34571e065793cbc4fc53` |
-| programas/evi_revision.py | 7.667 | `d29973542cdc532ab38214beb2b1683ed1279aadd58494bb9316ecc52d4de06e` |
-| programas/evi_alcance.py | 2.895 | `8274625c8631bac47cd425c1a0cf14c7d7d0a6e71ef5ec24bddcb3e4805d5381` |
-| programas/evi_efecto.py | 2.974 | `ab07afcfaf707667a65cf653ed691548593c0e9ae92641d28ea24bf434c28ce9` |
-| programas/evi_informe.py | 5.739 | `e85cd3e85dc78010490a95a4c7552a832c219ccee0bc43335fc1c80f5a0ce75c` |
-| programas/certifica_historia.py | 4.435 | `3654e1d936a5969cf0fec4339dd8678ff83837a454ba23aa9fdc0751ef00f3c4` |
-| programas/certifica_fuente.py | 2.303 | `77a96f81e7bdbed108d4c838b6b64e19f3bcd9f18998b083c05081dddce9d3c2` |
-| programas/historial_nativo.py | 1.947 | `f3eea0435a2d2c14b562c3a8427e49b60ca454bab27001820ab26d410eeab0cb` |
-| datos/evi_revision.csv | 45.063 | `aea07946c5a5ba90f8ea62f0c4a3f2a3c7524902ed932da9bf13025245aec624` |
 | datos/evi_observaciones_fuera_de_rango.csv | 56.272 | `28021bcda7481748ebea608ea0da77c74e9900e09064d82eb4e014e6176498da` |
-| datos/evi_revision_pixeles.csv | 365.579 | `962f397253ee8c05cd5a723f019ff5dcc362a9c1905a43c40d50e584735f2440` |
+| datos/evi_revision.csv | 45.063 | `aea07946c5a5ba90f8ea62f0c4a3f2a3c7524902ed932da9bf13025245aec624` |
+| datos/evi_revision.json | 68.531 | `48b958497a287a278d6f09bf838daace33bcaa40f2f9f299360c9573ba980f2e` |
 | datos/evi_revision.md | 15.469 | `0804fa3ab4d85193be3d424c9cc3014874707aee378475c5323e7898a7b3850e` |
-| datos/integridad_historica.json | 4.360 | `0bffeabb2a5374f947fe4ce782e66837872b215bd43a1e02f3fff05e2a1b0e86` |
+| datos/evi_revision_pixeles.csv | 365.579 | `962f397253ee8c05cd5a723f019ff5dcc362a9c1905a43c40d50e584735f2440` |
+| datos/imagenes_por_fecha.csv | 1.840.114 | `e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8` |
 | datos/integridad_fuente.json | 14.946 | `5d21d0a2b1a415b0df226d15c134aaa42a75aa597d50f75c60af23b1903fc1d6` |
+| datos/integridad_historica.json | 4.360 | `0bffeabb2a5374f947fe4ce782e66837872b215bd43a1e02f3fff05e2a1b0e86` |
 | datos/integridad_historica_archivos.csv | 412.173 | `d7a32b5f1c337df2dfa37ae30b88d67a3c5f6159a6c28a545f9459331f4b5373` |
 | datos/pixeles_10m/PA-ANCON-01.npz | 40.204 | `fcb0235a4b1ee84968c20d4e29720dbe24c173e3938a68d0bfb67d46d58a5693` |
 | datos/pixeles_10m/PA-BIOMUSEO-01.npz | 9.616 | `13f276e72d8abfa1283746c9c6b321edd552b7812fff628b885be8d69e33eaeb` |
@@ -63,9 +67,6 @@ Resultados del tablero DeltaX para Panamá 2027. Son archivos nuevos: no cambian
 | datos/pixeles_10m/SV-24.npz | 8.319 | `e1b8d04c2e7db80d06c01258df8dbc1578c0512703e04042bcc4c836d9438a83` |
 | datos/pixeles_10m/SV-25.npz | 2.004 | `6cfba479e5330c324935f8bfda98900b30762fc808d38c6f9e6be074b74af4dc` |
 | datos/pixeles_10m/indice.json | 2.510 | `94c8b359b8c344d2c4ae8eeaeadff554c5ffc144ae80b9511e534ea60e7c3330` |
-| datos/imagenes_por_fecha.csv | 1.840.114 | `e90eb9e0600bcbd58a5d015d5f0fbf43d3617c2ca96a0758e6346e8db00b9bc8` |
-| datos/celdas_historicas.csv.gz | 6.198.931 | `7ee0eb7a3a5023aaa5b73fc93c1f18fa8b313546b869a34bc916295300398a8c` |
-| datos/estados_de_dato.md | 2.790 | `eb1b0cc404f12b720cb59a9e9987fc4081b7fd9644dd0574c5f75f26cd685e54` |
 | datos/por_imagen/celdas_por_imagen_PA-ANCON-01.csv.gz | 702.482 | `a0998a2e977c6480ca4a513dd6edd9cf6756c6339c48f9db26d9d5886c1e55b1` |
 | datos/por_imagen/celdas_por_imagen_PA-BIOMUSEO-01.csv.gz | 91.107 | `f0966db92f2701d851366da5ae960a471bec793013118ebdd961d9dda95ce681` |
 | datos/por_imagen/celdas_por_imagen_PA-PNM-01.csv.gz | 1.592.457 | `5e780825e11235791af101c850c4fa8d6a0d9b9a302c617bb4e4429ccd9aca84` |
@@ -124,32 +125,30 @@ Resultados del tablero DeltaX para Panamá 2027. Son archivos nuevos: no cambian
 | datos/por_imagen/celdas_por_imagen_SV-23.csv.gz | 398.273 | `5aad62663192205713b726cadcef5ec07357ec89c0d9964bef83494203e871a5` |
 | datos/por_imagen/celdas_por_imagen_SV-24.csv.gz | 140.419 | `1d8ad67df8885fc0ae5573d0de97bec1bc7aaccb8ee8f29edf2417b44274d217` |
 | datos/por_imagen/celdas_por_imagen_SV-25.csv.gz | 27.288 | `8978e2598afed448de87c74fab671d0c5b8f0fee3e42461a137a90a6c001f049` |
-| consumo/history/PA-ANCON-01.json | 96.275 | `2613d6128ad5c020dbc03046c86519dfc9d96ee8caa131d62c2d4761fee6ad17` |
-| consumo/history/PA-BIOMUSEO-01.json | 85.399 | `ce37700749adec59e057cd769ff1c12c9f064bc83611b20e5f718830e9741056` |
-| consumo/history/PA-PNM-01.json | 113.780 | `0b5cbdb6e7ec26e8834260de7f018f14d0b4fc1c85c76d8d61c934ab13389d48` |
-| consumo/history/SV-01.json | 189.668 | `b45471244fca4cf18351e06891c53df074e845275b6270f57f21f0412c81f756` |
-| consumo/history/SV-02.json | 216.689 | `63d283733234ddb0ba341730655bdb64de9d0be00dad2836c4970fb3b15ed838` |
-| consumo/history/SV-03.json | 353.573 | `ac523b5ad3b727c59e526a460284caed2b79f4cceb94006f1073d025f716243b` |
-| consumo/history/SV-04.json | 324.127 | `031b56bd21041a9ba1acc35ac8bc61cd16651a83b79fbbd995ea4402338ab8a9` |
-| consumo/history/SV-05.json | 591.292 | `a7c37998f30ac813aad6a6b79d212a13b893bd573632a634c8f19aabd9049cd0` |
-| consumo/history/SV-06.json | 186.413 | `7e0d6704fdb2eec594ebdd141170918ab94d028124c314736fb96276ece3f6bb` |
-| consumo/history/SV-07.json | 86.372 | `c8d8892537ab1be08ab8efb2d42d61d6b75ac92485e3e18ba8f8d7ae5e0448a7` |
-| consumo/history/SV-08.json | 312.277 | `541f2668980a43fbf6835132bd459858dfd24a0e581160bf2e953591e4076743` |
-| consumo/history/SV-09.json | 135.885 | `9aabc4f640e9ef211ee5f082cec9c3756fda4d8a016dda535a447c99dd491a6f` |
-| consumo/history/SV-10.json | 117.654 | `48aeeb8553cb97b0bc081ff2ff290d6f133025c1fadc3ca23a0a7c011cb510ed` |
-| consumo/history/SV-11.json | 132.901 | `253d6e753d647cb8fe183715b23e59f8937354e50e560c927e80318ca090649e` |
-| consumo/history/SV-12.json | 100.245 | `3036fd946c72cf42ec77a4f04ba01c28068aa9ea48295c725093a25c71e80ce2` |
-| consumo/history/SV-13.json | 88.108 | `a47a74f846a55c7604e79987c68b840cd898942d7cab53cea039e25a2c4ad404` |
-| consumo/history/SV-14.json | 126.888 | `22220e781422bc477f93b006ca576bc7c2a330c85fbc00146fe5e2d85a36f017` |
-| consumo/history/SV-15.json | 289.965 | `6dcf7bf3918ca22ec4f2f93de7d9c43e31e1df42e9d9867b5082450acb8016d5` |
-| consumo/history/SV-16.json | 101.597 | `1d1cf50de8406312f691c6d9205520140ae13f6bce78e979c88e7979c8d80cb9` |
-| consumo/history/SV-17.json | 114.646 | `e36229c6263777bda3c67d2b2a9935566cca804555e93c1f1cb83a8aa5e70166` |
-| consumo/history/SV-18.json | 174.429 | `0f6e89d1a5ee22720dc89562b9a233907575953db705123ff35d85c4dab52407` |
-| consumo/history/SV-19.json | 101.542 | `efb378b84e858ca5967b8ad24dd2e13059c5ee007a4eea1d3f5dc2a7aeca7cad` |
-| consumo/history/SV-20.json | 87.759 | `ccdb2b94abd9710bc8f7f41230022b4539d4abd3838fa998a9746253ddd41c81` |
-| consumo/history/SV-21.json | 93.443 | `c79199ce2a2b31f14a46dfbb3af3337bd99b4a887e1b67f03c4e6ad0d1e7ebdc` |
-| consumo/history/SV-22.json | 84.667 | `09ddba6c73a12d80a605ece5b56fda36af014b384a611229de7236b60143d8ed` |
-| consumo/history/SV-23.json | 102.547 | `ee0596090804671158ac02dbfc306ef1f2cd578b09bb8fa5b44f8ded263e441f` |
-| consumo/history/SV-24.json | 87.010 | `bba1263c29791b975db6133617cf333cc20395d9d44bb1d422dbbf86f25f35f5` |
-| consumo/history/SV-25.json | 83.343 | `c2c26d54fa1787eb27789ffcada3a67fdb29dc63a8f8fae1c3dcc8b76d84d165` |
-| consumo/indices_mensuales.csv | 731.526 | `a8c470f25813058a6091c790dcd4bdce65d036a94c94c8b10ffb1f944bb0ba27` |
+| datos/teselas_s2.json | 678 | `ae030f5c918f8862a22f3e5a96b58ab0bb4f6203cf6ecf838d9b632bf6937829` |
+| programas/absorcion_diaria.py | 5.631 | `6c5a8e630e523d264839c1fcf05578ce7b0dd4faae95cba985bf20702679d089` |
+| programas/celdas_csv.py | 1.224 | `fd9210dac197837cbf63d3f11f00ce43fb593d618fbaeb0258abfaea0adf7aff` |
+| programas/celdas_fecha.py | 2.359 | `306f4d2df2c038f9d7b212298f7b431bfe75444be8f2cd63a723b3abb02dbf49` |
+| programas/celdas_hist.py | 3.352 | `0fb4687a30ff5b21086ed523bc1f043074e506a02f538e79e6495c85d383410c` |
+| programas/celdas_s2.py | 2.758 | `9974be88e909122a4feda34904440a67afee10aeef8b95d1b347106e09325932` |
+| programas/celdas_s2_2022.py | 2.241 | `82529e3d13bce988207dbf1c18231f28f58a50ab8cf14690edd18345232d637b` |
+| programas/certifica_fuente.py | 2.303 | `77a96f81e7bdbed108d4c838b6b64e19f3bcd9f18998b083c05081dddce9d3c2` |
+| programas/certifica_historia.py | 4.435 | `3654e1d936a5969cf0fec4339dd8678ff83837a454ba23aa9fdc0751ef00f3c4` |
+| programas/co2_corregido.py | 4.350 | `380b350912555377b6f6dff6778327a398d4a10862e8e989d56b5e64c375cdb5` |
+| programas/evi_alcance.py | 2.895 | `8274625c8631bac47cd425c1a0cf14c7d7d0a6e71ef5ec24bddcb3e4805d5381` |
+| programas/evi_calidad_px.py | 6.331 | `6c90149c0bbc4ac43e4191231ab799ce017c1cb411e8381614b62b7de71d4b69` |
+| programas/evi_diferencias.py | 5.310 | `ec7b0ab9105383affb5006db1288375f4e8cbf29ca92a7cafc612b0de56c0a26` |
+| programas/evi_efecto.py | 2.974 | `ab07afcfaf707667a65cf653ed691548593c0e9ae92641d28ea24bf434c28ce9` |
+| programas/evi_informe.py | 5.739 | `e85cd3e85dc78010490a95a4c7552a832c219ccee0bc43335fc1c80f5a0ce75c` |
+| programas/evi_recalcula.py | 2.714 | `a150ae13a87dc3aa1a7b333b6c46d384c3e73e6017dc51e22b5f225aa3b19576` |
+| programas/evi_revision.py | 7.667 | `d29973542cdc532ab38214beb2b1683ed1279aadd58494bb9316ecc52d4de06e` |
+| programas/historial_main.py | 1.368 | `023e6239b82d7694a7ba02b47ed51846c54910a6300196a89310057ddd0cfc89` |
+| programas/historial_nativo.py | 1.492 | `153fa382ca43299f21fe916aec946675b58302796a90199a460a687b4d5a996f` |
+| programas/observaciones_s2.py | 1.880 | `6acf9c06b171f2e08e92f630edcbb1ea1442d067c5efcdffb1e0c333ca76ca90` |
+| verificacion/README.md | 728 | `1fae2550a2806accac37f2658ae86f35fb45802972a4df35d8c1b639c46e9964` |
+| verificacion/consumo.py | 9.728 | `96ee18281428d47a91847fb8c57e9d60abc5539c299a9195c3ca64c9b39462a7` |
+| verificacion/desde_github.py | 3.613 | `516ca8128f9e0a4c4295585f862aa1d47b28a07896c42d7f2f9de0a8757ac8fb` |
+| verificacion/fuentes_y_restricciones.md | 31.918 | `8eb72cd0b18a12e693901f620876f11e4925e57c0f3dc201524aa5187f5aa35c` |
+| verificacion/integracion_motores.json | 4.125 | `fd52f9d09823d7faa72bc8d83f737bdda39dab337c958d1da217ad374a2925d4` |
+| verificacion/integracion_tablero.json | 2.685 | `8ad1722441dbe25c37b56f42c91f9edb872952df054cc3aff63ff93216e324cb` |
+| verificacion/integridad_historica.md | 3.370 | `ff1065ce5e5cb9f6b15d43105ad9958cdf324d9a66a827696a4335ece809ce33` |

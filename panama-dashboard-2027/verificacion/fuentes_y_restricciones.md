@@ -1,6 +1,6 @@
 # Fuentes: licencia, cobertura, disponibilidad y calidad
 
-32 fuentes públicas. El uso actual es investigación, desarrollo tecnológico, pilotos y demostraciones.
+33 fuentes. El uso actual es investigación, desarrollo tecnológico, pilotos y demostraciones.
 
 ## Fuentes solo para uso no comercial
 
@@ -16,45 +16,45 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 
 ## Licencias por confirmar
 
-- World Coffee Research
 - Smithsonian ForestGEO
 
 ## Condiciones de cada fuente
 
-| Fuente | Licencia | Atribución | Redistribución | Demostración | Investigación | Uso comercial | Comprobación | Página o archivo | Qué hacer |
-|---|---|---|---|---|---|---|---|---|---|
-| Sentinel-2 L2A, Copernicus | Datos abiertos de Copernicus, con cita | «Contiene datos modificados de Copernicus Sentinel», con el año | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | sentinel.esa.int, Sentinel Data Legal Notice | Nada |
-| NASA POWER | Uso libre con cita | Se pide citar a NASA POWER | Sí | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | earthdata.nasa.gov/data-use-policy | Nada |
-| GPM IMERG, NASA | Uso libre con cita | Se pide citar a NASA GPM | Sí | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | earthdata.nasa.gov/data-use-policy | Nada |
-| GEOGLOWS v2, caudal diario | CC BY 4.0 | GEOGLOWS, con enlace a la licencia | Sí, con cita | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | registry.opendata.aws/geoglows-v2 | Nada |
-| GEOGLOWS, crecidas | CC BY-NC-SA 4.0 | GEOGLOWS, con enlace a la licencia | Sí, con cita, sin fines comerciales y con la misma licencia | Sí | Sí | No sin acuerdo con el titular | Texto leído en la fuente o en el archivo | Metadatos del archivo de crecidas. El registro de AWS indica CC BY 4.0 para el conjunto | Preguntar al titular: el archivo y el registro no dicen lo mismo. Mientras tanto vale la más estricta |
-| USDA WindNinja 3.13, método de DeltaX-EarthEngine | Programa de dominio público; relieve y viento regional abiertos | Se pide citar a USFS Missoula Fire Lab; relieve, «© DLR e.V.» | Sí, con cita | Sí | Sí | Sí | Política conocida; sin leer en esta etapa | github.com/firelab/windninja | Nada |
-| Simulación de aire del Biomuseo, DeltaX-EarthEngine | Propia de DeltaX | DeltaX | Sí | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | Repositorio DeltaX-EarthEngine | Nada |
-| Estudio del cafetal de 10 hectáreas, DeltaX-MRV | Propia de DeltaX; biomasa ESA CCI | DeltaX y ESA CCI | Sí, con cita | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | Repositorio DeltaX-MRV | Nada |
-| Parcelas candidatas, DeltaX-MRV | CC BY 4.0 en Fields of the World; imágenes Copernicus | Fields of the World y Copernicus | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | source.coop/ftw/global-data, CC BY 4.0 | Confirmar la licencia de los contornos en su ficha |
-| ESA CCI Biomass | Uso libre con cita | Proyecto ESA CCI Biomass | Sí, con cita | Sí | Sí | Sí, según la licencia general; en publicidad pide su aprobación | Extracto de la página oficial visto por buscador; el original no abre en este entorno | eds.hub.copernicus.eu/licences/cci; ficha CCI Biomass v5 | Leer la licencia propia de la versión usada antes de un uso publicitario |
-| NASA GEDI L4A | Uso libre con cita | Se pide citar a NASA y ORNL DAAC | Sí | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | earthdata.nasa.gov/data-use-policy | Nada |
-| Meta y WRI, CHMv2 | CC BY 4.0 | Meta, WRI e imágenes de Maxar o Vantor | Sí, con cita | Sí | Sí | Sí, si la versión 2 mantiene CC BY 4.0 | Extracto de la página oficial visto por buscador; el original no abre en este entorno | registry.opendata.aws/dataforgood-fb-forestsv2. La versión 1 indica CC BY 4.0; en la 2 no vi la licencia | Confirmar la licencia de la versión 2 |
-| Copernicus GLO-30 | Licencia abierta de Copernicus DEM, con cita | «Producido con Copernicus WorldDEM-30 © DLR e.V.», más el aviso de responsabilidad | Sí, con cita | Sí | Sí | Sí; el extracto no muestra límite comercial | Extracto de la página oficial visto por buscador; el original no abre en este entorno | documentation.dataspace.copernicus.eu, License-COPDEM-30.pdf | Nada |
-| ISRIC SoilGrids 2.0 | CC BY 4.0 | ISRIC | Sí, con cita | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | files.isric.org, CC BY 4.0 | Nada |
-| OpenLandMap | CC BY 4.0 | OpenLandMap | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | essd.copernicus.org/articles/18/989/2026, CC BY | Nada |
-| FAO GAEZ v5 | CC BY 4.0 | FAO e IIASA | Sí, con cita | Sí | Sí | Sí | Política conocida; sin leer en esta etapa | gaez.fao.org | Leer sus términos antes de un servicio de pago |
-| GBIF | CC0, CC BY 4.0 y CC BY-NC 4.0, según el registro | Cita con DOI de cada descarga y crédito a cada publicador | Según el registro: libre, con cita o sin fines comerciales | Sí | Sí | Solo los registros CC0 y CC BY | Texto leído en la fuente o en el archivo | Campo «license» de cada registro; gbif.org/terms | Antes de cobrar, retirar los registros CC BY-NC. Generar una descarga con DOI |
-| OpenCelliD | CC BY-SA 4.0 | OpenCelliD | Sí, con cita y con la misma licencia | Sí | Sí | Sí, con la misma licencia | Texto leído en la fuente o en el archivo | huggingface.co/datasets/yuiseki/opencellid, CC BY-SA 4.0 | Nada |
-| Speedtest by Ookla | CC BY-NC-SA 4.0 | Speedtest® by Ookla®, con fecha de acceso | Sí, con cita, sin fines comerciales y con la misma licencia | Sí | Sí | No sin acuerdo con el titular | Texto leído en la fuente o en el archivo | github.com/teamookla/ookla-open-data, CC BY-NC-SA 4.0 | Acordar con Ookla antes de un servicio de pago |
-| Google, probabilidad de café 2026a | CC BY 4.0 | «Producido por Google para Forest Data Partnership» | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | developers.google.com/earth-engine, coffee_model_2026a, CC BY 4.0 | Nada |
-| CAF2021 y DynACof | DynACof, GPL 3.0; CAF2021, sin licencia publicada | Vezy y otros, 2020; van Oijen | DynACof: sí, con GPL 3.0. CAF2021: sin licencia publicada | Sí | Sí | DynACof: sí, con GPL 3.0. CAF2021: no sin permiso del autor | Texto leído en la fuente o en el archivo | github.com/VEZY/DynACof; github.com/MarcelVanOijen/CAF2021 | Pedir permiso al autor de CAF2021 |
-| Embrapa, etapas del café | CC BY-NC 4.0 | Embrapa | Sí, con cita y sin fines comerciales | Sí | Sí | No sin acuerdo con el titular | Texto leído en la fuente o en el archivo | Archivo de licencia del modelo, CC BY-NC 4.0 | Acordar con Embrapa antes de un servicio de pago |
-| Salesforce Moirai 2.0 | CC BY-NC 4.0 | Salesforce | Sí, con cita y sin fines comerciales | Sí | Sí | No sin acuerdo con el titular | Texto leído en la fuente o en el archivo | huggingface.co, ficha del modelo, CC BY-NC 4.0 | Antes de cobrar, usar Chronos y TimesFM, que aciertan más |
-| Chronos y TimesFM | Apache 2.0 | Amazon y Google, con copia de la licencia | Sí | Sí | Sí | Sí | Política conocida; sin leer en esta etapa | huggingface.co, fichas de los modelos, Apache 2.0 | Nada |
-| BRACOL | CC BY 4.0 | Autores de BRACOL | Sí, con cita | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | Ficha del conjunto, CC BY 4.0 | Nada |
-| World Coffee Research | No indicada en el repositorio | World Coffee Research | No indicada | Por confirmar | Por confirmar | No sin permiso | Sin licencia publicada o sin leer | El repositorio no indica licencia | Pedir permiso por escrito |
-| Clay 1.5 | Apache 2.0 | Clay Foundation, con copia de la licencia | Sí | Sí | Sí | Sí | Texto leído en la fuente o en el archivo | huggingface.co/made-with-clay/Clay, Apache 2.0 | Nada |
-| FAOSTAT | CC BY 4.0 | FAO, con «Licence: CC-BY-4.0» | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | fao.org/contact-us/terms/db-terms-of-use, CC BY 4.0 | No dar a entender que la FAO respalda el producto |
-| Programa Mundial de Alimentos | CC BY con cita | WFP | Sí, con cita | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | data.humdata.org, CC BY para organismos internacionales | No usar el emblema del WFP |
-| UN Comtrade | Condiciones propias de UN Comtrade; gratis hasta 100.000 registros | UN Comtrade | Sí, gratis hasta 100.000 registros originales. Hay 55 | Sí | Sí | Sí, con menos de 100.000 registros originales | Extracto de la página oficial visto por buscador; el original no abre en este entorno | uncomtrade.org/docs/re-dissemination-of-data | Confirmar en la página original; su servidor no está permitido aquí |
-| Smithsonian ForestGEO | Por confirmar | Smithsonian | Sin leer | Sin leer | Sin leer | Sin leer | Sin licencia publicada o sin leer | smithsonian.dataone.org, no permitido aquí | Leerla antes de incorporar las fotos. Aún no están en el tablero |
-| NASA ICESat-2 | Uso libre con cita | Se pide citar a NASA y NSIDC | Sí | Sí | Sí | Sí | Extracto de la página oficial visto por buscador; el original no abre en este entorno | earthdata.nasa.gov/data-use-policy | Nada |
+| Fuente | Licencia | Atribución | Investigación | Desarrollo tecnológico | Demostración | Publicar resultados derivados | Redistribuir datos originales | Uso comercial | Comprobación | Documento | Qué hacer |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sentinel-2 L2A, Copernicus | Datos abiertos de Copernicus, con cita | «Contiene datos modificados de Copernicus Sentinel», con el año | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en otra página oficial; la del titular no abrió | dataspace.copernicus.eu/terms-and-conditions: acceso «libre, completo y abierto» | Nada |
+| NASA POWER | Uso libre con cita | Se pide citar a NASA POWER | Sí | Sí | Sí | Sí | Sí | Sí | Leída en otra página oficial; la del titular no abrió | power.larc.nasa.gov/docs/referencing; política de datos abiertos de NASA | Nada |
+| GPM IMERG, NASA | Uso libre con cita | Se pide citar a NASA GPM | Sí | Sí | Sí | Sí | Sí | Sí | Leída en otra página oficial; la del titular no abrió | developers.google.com/earth-engine, IMERG V07: «de uso público libre» | Nada |
+| GEOGLOWS v2, caudal diario | CC BY 4.0 | GEOGLOWS, con enlace a la licencia | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | registry.opendata.aws/geoglows-v2, CC BY 4.0 | Nada |
+| GEOGLOWS, crecidas | CC BY-NC-SA 4.0 | GEOGLOWS, con enlace a la licencia | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita, sin fines comerciales y con la misma licencia | Sí, con cita, sin fines comerciales y con la misma licencia | No, sin acuerdo con el titular | Leída en el documento oficial o en el archivo | Metadatos del archivo de crecidas, CC BY-NC-SA 4.0. El registro de AWS indica CC BY 4.0 para el conjunto | No se integra en el repositorio hasta que el titular aclare cuál vale. El tablero la usa sin fines comerciales |
+| USDA WindNinja 3.13, método de DeltaX-EarthEngine | Programa de dominio público; relieve y viento regional abiertos | Aviso de WindNinja y «© DLR e.V.» por el relieve | Sí | Sí | Sí | Sí, con cita | Sí | Sí | Leída en el documento oficial o en el archivo | github.com/firelab/windninja, LICENSE: dominio público y BSD | Nada |
+| Simulación de aire del Biomuseo, DeltaX-EarthEngine | Propia de DeltaX | DeltaX | Sí | Sí | Sí | Sí | Sí | Sí | Leída en el documento oficial o en el archivo | Repositorio DeltaX-EarthEngine | Nada |
+| Estudio del cafetal de 10 hectáreas, DeltaX-MRV | Propia de DeltaX; biomasa ESA CCI | DeltaX y ESA CCI | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | Repositorio DeltaX-MRV | Nada |
+| Parcelas candidatas, DeltaX-MRV | Según la colección de Fields of the World; imágenes Copernicus | Fields of the World y Copernicus | Sí | Sí | Sí | Sí, con cita | Según la colección: CC0, CC BY u otra | Sí | Leída en el documento oficial o en el archivo | source.coop/ftw/global-data: cada colección declara su licencia | Anotar la colección de la que salió cada contorno |
+| ESA CCI Biomass | Uso libre con cita | ESA Climate Change Initiative, proyecto Biomass, con el DOI | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | climate.esa.int/en/terms-and-conditions, «Use of ESA data»: cualquier usuario y cualquier fin | Citar el DOI de la versión |
+| NASA GEDI L4A | Uso libre con cita | Se pide citar a NASA y ORNL DAAC | Sí | Sí | Sí | Sí | Sí | Sí | Leída en otra página oficial; la del titular no abrió | developers.google.com/earth-engine, GEDI L4A: dominio público, sin restricción de uso ni distribución | Nada |
+| Meta y WRI, CHMv2 | CC BY 4.0 | Meta, WRI e «imágenes © 2016 Vantor» | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | registry.opendata.aws/dataforgood-fb-forestsv2, CC BY 4.0 | Nada |
+| Copernicus GLO-30 | Licencia abierta de Copernicus DEM, con cita | «Producido con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus 2014-2018», más el aviso de responsabilidad | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | License-COPDEM-30.pdf, artículos 4 y 6 | Nada |
+| ISRIC SoilGrids 2.0 | CC BY 4.0 | ISRIC | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | files.isric.org, CC BY 4.0 | Nada |
+| OpenLandMap | CC BY 4.0 | OpenLandMap | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | essd.copernicus.org/articles/18/989/2026, CC BY 4.0 | Nada |
+| FAO GAEZ v5 | Condiciones generales de la FAO: uso no comercial con cita | FAO e IIASA | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita y sin fines comerciales | Sí, con cita y sin fines comerciales | No, sin acuerdo con el titular | Leída en el documento oficial o en el archivo | fao.org/contact-us/terms: uso no comercial con cita. GAEZ no figura entre las bases con CC BY | Pedir permiso a la FAO antes de un servicio de pago |
+| GBIF | CC0, CC BY 4.0 y CC BY-NC 4.0, según el registro | Cita con DOI de cada descarga y crédito a cada publicador | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita y sin fines comerciales | Según el registro: libre, con cita o sin fines comerciales | Solo los registros CC0 y CC BY | Leída en el documento oficial o en el archivo | api.gbif.org, licencias admitidas; campo «license» de cada registro | Antes de cobrar, retirar los registros CC BY-NC |
+| OpenCelliD | CC BY-SA 4.0 | OpenCelliD, visible en el producto | Sí | Sí | Sí | Sí, con cita y con la misma licencia | Sí, con cita y con la misma licencia | Sí, con la misma licencia | Leída en el documento oficial o en el archivo | opencellid.org/downloads; CC BY-SA 4.0 | Nada |
+| Speedtest by Ookla | CC BY-NC-SA 4.0 | Speedtest® by Ookla®, con fecha de acceso | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita, sin fines comerciales y con la misma licencia | Sí, con cita, sin fines comerciales y con la misma licencia | No, sin acuerdo con el titular | Leída en el documento oficial o en el archivo | github.com/teamookla/ookla-open-data, CC BY-NC-SA 4.0 | Acordar con Ookla antes de un servicio de pago |
+| Google, probabilidad de café 2026a | CC BY 4.0 | «Producido por Google para Forest Data Partnership» | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | developers.google.com/earth-engine, coffee_model_2026a, CC BY 4.0 | Nada |
+| CAF2021 y DynACof | DynACof, GPL 3.0; CAF2021, sin licencia publicada | Vezy y otros, 2020; van Oijen | Sí | DynACof: sí, con GPL 3.0. CAF2021: por confirmar | Sí | Sí, con cita | DynACof: sí, con GPL 3.0. CAF2021: no | DynACof: sí, con GPL 3.0. CAF2021: no | Leída en el documento oficial o en el archivo | github.com/VEZY/DynACof, GPL 3.0; github.com/MarcelVanOijen/CAF2021, sin licencia | Pedir permiso al autor de CAF2021 |
+| Embrapa, etapas del café | CC BY-NC 4.0 | Embrapa | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita y sin fines comerciales | Sí, con cita y sin fines comerciales | No, sin acuerdo con el titular | Leída en el documento oficial o en el archivo | Archivo de licencia del modelo, CC BY-NC 4.0 | Acordar con Embrapa antes de un servicio de pago |
+| Salesforce Moirai 2.0 | CC BY-NC 4.0 | Salesforce | Sí | Sí, sin fines comerciales | Sí, sin fines comerciales | Sí, con cita y sin fines comerciales | Sí, con cita y sin fines comerciales | No, sin acuerdo con el titular | Leída en el documento oficial o en el archivo | huggingface.co, ficha del modelo, CC BY-NC 4.0 | Antes de cobrar, usar Chronos y TimesFM, que aciertan más |
+| Chronos y TimesFM | Apache 2.0 | Amazon y Google, con copia de la licencia | Sí | Sí | Sí | Sí | Sí | Sí | Leída en el documento oficial o en el archivo | huggingface.co, fichas de los modelos, Apache 2.0 | Nada |
+| BRACOL | CC BY 4.0 | Autores de BRACOL | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | Ficha del conjunto, CC BY 4.0 | Nada |
+| World Coffee Research | Panel genético CC0; catálogo de variedades sin licencia abierta | World Coffee Research; cita pedida | Sí | Sí | Sí | Sí | Panel genético: sí, CC0. Catálogo de variedades: sin licencia abierta | Panel genético: sí. Catálogo: no, sin permiso | Leída en el documento oficial o en el archivo | worldcoffeeresearch.org, panel KASP de arábica: CC0 | Pedir permiso para el catálogo de variedades |
+| Clay 1.5 | Apache 2.0 | Clay Foundation, con copia de la licencia | Sí | Sí | Sí | Sí | Sí | Sí | Leída en el documento oficial o en el archivo | huggingface.co/made-with-clay/Clay, Apache 2.0 | Nada |
+| FAOSTAT | CC BY 4.0 | FAO, con «Licence: CC-BY-4.0» | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí en el análisis; no para promover una empresa o un producto | Leída en el documento oficial o en el archivo | fao.org/contact-us/terms/db-terms-of-use, puntos 1 y 4 | No usar los datos en publicidad ni dar a entender respaldo de la FAO |
+| Programa Mundial de Alimentos | CC BY 3.0 IGO | WFP | Sí | Sí | Sí | Sí, con cita | Sí, con cita | Sí | Leída en el documento oficial o en el archivo | data.humdata.org, ficha del conjunto, CC BY 3.0 IGO | No usar el emblema del WFP |
+| UN Comtrade | Condiciones de UN Comtrade: hasta 100.000 registros, con cita | «Source: UN Comtrade» | Sí | Sí | Sí | Sí, con cita | Hasta 100.000 registros originales, gratis. Hay 55 | Sí, con menos de 100.000 registros originales. No como servicio de datos | Leída en el documento oficial o en el archivo | uncomtrade.org/docs, redistribución de datos | Nada mientras no se ofrezca como servicio de datos |
+| Control interno de las cooperativas | Privada | La cooperativa | Solo versión privada | Solo versión privada | Solo versión privada | No, sin permiso de la cooperativa | No: es privada | Con permiso de cada cooperativa | Leída en el documento oficial o en el archivo | Archivos de DeltaX | No publicar |
+| Smithsonian ForestGEO | Por confirmar | Smithsonian | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin confirmar | Sin licencia publicada | smithsonian.dataone.org abre, pero no muestra la licencia del conjunto | No incorporar las fotos hasta tener la licencia por escrito |
+| NASA ICESat-2 | Uso libre con cita | Se pide citar a NASA y NSIDC | Sí | Sí | Sí | Sí | Sí | Sí | Leída en otra página oficial; la del titular no abrió | Política de datos abiertos de NASA; sin restricción en los catálogos oficiales | Nada |
 
 ## Detalle
 
@@ -65,7 +65,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 10 y 20 metros; una imagen cada 2 a 5 días
 - **Período:** Enero 2020 a diciembre 2026
 - **Licencia:** Datos abiertos de Copernicus, con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en otra página oficial; la del titular no abrió
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Copia pública en AWS, sin cuenta
@@ -79,7 +79,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Unos 50 kilómetros
 - **Período:** Enero 2020 a diciembre 2026
 - **Licencia:** Uso libre con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en otra página oficial; la del titular no abrió
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta, sin cuenta
@@ -93,7 +93,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Unos 10 kilómetros
 - **Período:** Enero 2020 a septiembre 2026
 - **Licencia:** Uso libre con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en otra página oficial; la del titular no abrió
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta por NASA POWER
@@ -107,7 +107,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Tramo de río; un valor por día
 - **Período:** Enero 2020 a diciembre 2026
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta en AWS
@@ -121,9 +121,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Tramo de río
 - **Período:** 1940 a 2024
 - **Licencia:** CC BY-NC-SA 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí: investigación, desarrollo, pilotos y demostraciones
-- **Uso comercial:** No sin acuerdo con el titular
+- **Uso comercial:** No, sin acuerdo con el titular
 - **Disponibilidad:** Abierta en AWS
 - **Calidad y representatividad:** Simulación; no define zonas inundables
 - **Dónde se ve:** Agua en el Río de su Cuenca
@@ -135,7 +135,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Cuadros de 100 metros; relieve Copernicus de 30 metros
 - **Período:** 1 de diciembre de 2025
 - **Licencia:** Programa de dominio público; relieve y viento regional abiertos
-- **Comprobación de la licencia:** Política conocida; sin leer en esta etapa
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Se ejecuta sin costo
@@ -149,7 +149,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 10 metros
 - **Período:** Un instante
 - **Licencia:** Propia de DeltaX
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** En el repositorio
@@ -163,7 +163,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** De 2 a 100 metros según la capa
 - **Período:** 2023 a 2026
 - **Licencia:** Propia de DeltaX; biomasa ESA CCI
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Rama terminal-bloomberg-territorial
@@ -176,8 +176,8 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Cobertura y ubicación:** 247 parcelas, 199,2 hectáreas. Coinciden 185,5 con las de San Carlos Dos y 81,5 con las de SV-18
 - **Resolución original:** 10 y 20 metros
 - **Período:** Noviembre 2021 a octubre 2026
-- **Licencia:** CC BY 4.0 en Fields of the World; imágenes Copernicus
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Licencia:** Según la colección de Fields of the World; imágenes Copernicus
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Rama terminal-bloomberg-territorial
@@ -191,9 +191,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 100 metros
 - **Período:** 2015 a 2024
 - **Licencia:** Uso libre con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** Sí, según la licencia general; en publicidad pide su aprobación
+- **Uso comercial:** Sí
 - **Disponibilidad:** Abierta
 - **Calidad y representatividad:** Error del mismo orden que el valor en varias parcelas
 - **Dónde se ve:** Biomasa Año por Año
@@ -205,7 +205,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Huella de 25 metros
 - **Período:** Mayo 2019 a 2026
 - **Licencia:** Uso libre con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en otra página oficial; la del titular no abrió
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Las huellas nuevas piden cuenta gratuita de NASA
@@ -219,9 +219,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 1,2 metros en El Salvador; original en los parques
 - **Período:** Según la imagen de origen
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** Sí, si la versión 2 mantiene CC BY 4.0
+- **Uso comercial:** Sí
 - **Disponibilidad:** Abierta en AWS
 - **Calidad y representatividad:** Estimada por modelo
 - **Dónde se ve:** Relieve, Árboles y Aptitud; Alturas Originales
@@ -233,9 +233,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 30 metros
 - **Período:** Un modelo fijo
 - **Licencia:** Licencia abierta de Copernicus DEM, con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** Sí; el extracto no muestra límite comercial
+- **Uso comercial:** Sí
 - **Disponibilidad:** Abierta en AWS
 - **Calidad y representatividad:** Incluye copas y edificios
 - **Dónde se ve:** Relieve y Pendiente
@@ -247,7 +247,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 250 metros
 - **Período:** Modelo 2020
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta
@@ -261,7 +261,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 30 metros
 - **Período:** 2020 a 2022
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta
@@ -274,10 +274,10 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Cobertura y ubicación:** Aptitud y rendimiento en 16 cooperativas; clima en 28 territorios
 - **Resolución original:** 1 kilómetro hoy; 9 kilómetros a futuro
 - **Período:** 2001 a 2060
-- **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Política conocida; sin leer en esta etapa
-- **Uso actual:** Sí
-- **Uso comercial:** Sí
+- **Licencia:** Condiciones generales de la FAO: uso no comercial con cita
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
+- **Uso actual:** Sí, sin fines comerciales
+- **Uso comercial:** No, sin acuerdo con el titular
 - **Disponibilidad:** Abierta
 - **Calidad y representatividad:** El rendimiento vale para las parcelas de monitoreo y puede ser menor que la cosecha declarada
 - **Dónde se ve:** Relieve, Árboles y Aptitud; Clima que Viene
@@ -289,7 +289,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Punto con precisión igual o mejor que esa distancia
 - **Período:** 1911 a 2026
 - **Licencia:** CC0, CC BY 4.0 y CC BY-NC 4.0, según el registro
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí: investigación, desarrollo, pilotos y demostraciones
 - **Uso comercial:** Solo los registros CC0 y CC BY
 - **Disponibilidad:** Abierta
@@ -303,7 +303,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Posición estimada
 - **Período:** Octubre 2026
 - **Licencia:** CC BY-SA 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí, con la misma licencia
 - **Disponibilidad:** Copia pública en Hugging Face
@@ -317,9 +317,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Cuadro de unos 600 metros; un valor por trimestre
 - **Período:** 2020 a septiembre 2026
 - **Licencia:** CC BY-NC-SA 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí: investigación, desarrollo, pilotos y demostraciones
-- **Uso comercial:** No sin acuerdo con el titular
+- **Uso comercial:** No, sin acuerdo con el titular
 - **Disponibilidad:** Abierta en AWS
 - **Calidad y representatividad:** La miden usuarios. En 10 territorios hay menos de 30 pruebas móviles en el último trimestre
 - **Dónde se ve:** Antenas y Conexión
@@ -331,7 +331,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 10 metros
 - **Período:** 2026
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** En el repositorio
@@ -345,9 +345,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Diaria
 - **Período:** Según la corrida
 - **Licencia:** DynACof, GPL 3.0; CAF2021, sin licencia publicada
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** DynACof: sí, con GPL 3.0. CAF2021: no sin permiso del autor
+- **Uso comercial:** DynACof: sí, con GPL 3.0. CAF2021: no
 - **Disponibilidad:** En el repositorio
 - **Calidad y representatividad:** Simulación; no está calibrada con la finca
 - **Dónde se ve:** Café y Sombra, Día por Día
@@ -359,9 +359,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Según el ensayo
 - **Período:** Según el ensayo
 - **Licencia:** CC BY-NC 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí: investigación, desarrollo, pilotos y demostraciones
-- **Uso comercial:** No sin acuerdo con el titular
+- **Uso comercial:** No, sin acuerdo con el titular
 - **Disponibilidad:** El resumen, en el repositorio. Los modelos piden iniciar sesión en GitHub
 - **Calidad y representatividad:** Caso de referencia
 - **Dónde se ve:** Etapa del Café con Embrapa
@@ -373,9 +373,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Mensual
 - **Período:** 2020 a 2026
 - **Licencia:** CC BY-NC 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí: investigación, desarrollo, pilotos y demostraciones
-- **Uso comercial:** No sin acuerdo con el titular
+- **Uso comercial:** No, sin acuerdo con el titular
 - **Disponibilidad:** Abierta en Hugging Face
 - **Calidad y representatividad:** Gana al año anterior en 49 de 75 y 12 de 18 pruebas; Chronos y TimesFM aciertan más
 - **Dónde se ve:** Modelos que Anticipan el Vigor
@@ -387,7 +387,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Mensual y anual
 - **Período:** 1961 a 2026
 - **Licencia:** Apache 2.0
-- **Comprobación de la licencia:** Política conocida; sin leer en esta etapa
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta en Hugging Face
@@ -401,7 +401,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 1.401 fotos
 - **Período:** 2019
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta
@@ -414,10 +414,10 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Cobertura y ubicación:** Colección mundial, 1.420 muestras de 24 variedades
 - **Resolución original:** 45 marcadores
 - **Período:** Abril 2024
-- **Licencia:** No indicada en el repositorio
-- **Comprobación de la licencia:** Sin licencia publicada o sin leer
-- **Uso actual:** Por confirmar
-- **Uso comercial:** No sin permiso
+- **Licencia:** Panel genético CC0; catálogo de variedades sin licencia abierta
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
+- **Uso actual:** Sí
+- **Uso comercial:** Panel genético: sí. Catálogo: no, sin permiso
 - **Disponibilidad:** En el repositorio
 - **Calidad y representatividad:** No son muestras de las cooperativas
 - **Dónde se ve:** Marcadores de Variedades de Café
@@ -429,7 +429,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 10 metros
 - **Período:** 2026
 - **Licencia:** Apache 2.0
-- **Comprobación de la licencia:** Texto leído en la fuente o en el archivo
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta en Hugging Face
@@ -443,9 +443,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Nacional, anual
 - **Período:** 1961 a 2024
 - **Licencia:** CC BY 4.0
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** Sí
+- **Uso comercial:** Sí en el análisis; no para promover una empresa o un producto
 - **Disponibilidad:** Abierta
 - **Calidad y representatividad:** Es un promedio nacional; no describe a una cooperativa
 - **Dónde se ve:** Pronósticos e Historia
@@ -456,8 +456,8 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Cobertura y ubicación:** Cuatro países, 154 series
 - **Resolución original:** Mercado, mensual
 - **Período:** Según la serie
-- **Licencia:** CC BY con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Licencia:** CC BY 3.0 IGO
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Abierta
@@ -470,14 +470,27 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Cobertura y ubicación:** Cuatro países
 - **Resolución original:** Nacional, anual
 - **Período:** 2020 a 2025
-- **Licencia:** Condiciones propias de UN Comtrade; gratis hasta 100.000 registros
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Licencia:** Condiciones de UN Comtrade: hasta 100.000 registros, con cita
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
 - **Uso actual:** Sí
-- **Uso comercial:** Sí, con menos de 100.000 registros originales
+- **Uso comercial:** Sí, con menos de 100.000 registros originales. No como servicio de datos
 - **Disponibilidad:** Abierta, con límite de consultas
 - **Calidad y representatividad:** Referencia del país, no el precio de la cooperativa
 - **Dónde se ve:** Precio en Cada Mercado
 
+### Control interno de las cooperativas
+
+- **Qué aporta:** Socios, producción, ventas y deuda declaradas
+- **Cobertura y ubicación:** Las cooperativas que declararon
+- **Resolución original:** Cooperativa
+- **Período:** Según la declaración
+- **Licencia:** Privada
+- **Comprobación de la licencia:** Leída en el documento oficial o en el archivo
+- **Uso actual:** Solo versión privada
+- **Uso comercial:** Con permiso de cada cooperativa
+- **Disponibilidad:** Archivos de DeltaX
+- **Calidad y representatividad:** Declarada, sin verificar
+- **Dónde se ve:** Versión privada
 
 ### Smithsonian ForestGEO
 
@@ -486,9 +499,9 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** 6 centímetros
 - **Período:** 2023
 - **Licencia:** Por confirmar
-- **Comprobación de la licencia:** Sin licencia publicada o sin leer
-- **Uso actual:** Sin leer
-- **Uso comercial:** Sin leer
+- **Comprobación de la licencia:** Sin licencia publicada
+- **Uso actual:** Sin confirmar
+- **Uso comercial:** Sin confirmar
 - **Disponibilidad:** El servidor no está permitido en este entorno
 - **Calidad y representatividad:** Cero especies anotadas
 - **Dónde se ve:** Aún no está; brechas 11 y 12
@@ -500,7 +513,7 @@ Se usan hoy. Antes de un servicio de pago hay que acordarlo con su titular o ret
 - **Resolución original:** Segmentos de 100 metros
 - **Período:** Búsqueda de diciembre de 2026
 - **Licencia:** Uso libre con cita
-- **Comprobación de la licencia:** Extracto de la página oficial visto por buscador; el original no abre en este entorno
+- **Comprobación de la licencia:** Leída en otra página oficial; la del titular no abrió
 - **Uso actual:** Sí
 - **Uso comercial:** Sí
 - **Disponibilidad:** Pide cuenta gratuita de NASA
