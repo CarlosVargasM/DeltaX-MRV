@@ -648,8 +648,8 @@
   },
   {
    "archivo": "verificacion/README.md",
-   "bytes": 728,
-   "sha256": "1fae2550a2806accac37f2658ae86f35fb45802972a4df35d8c1b639c46e9964"
+   "bytes": 720,
+   "sha256": "23312dd8bde108a37c543e7ea2ba3522ef8e75768340ae93825dfc38d7136ede"
   },
   {
    "archivo": "verificacion/consumo.py",
