@@ -35,7 +35,7 @@
 - Calidad: Promedio de las imágenes del mes con al menos 70 % del círculo despejado, ponderado por píxeles.
 - Notas: Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027.
 - Licencia: Libre, con cita de Copernicus.
-- Actualización: Manual.
+- Actualización: Mensual, al cierre de cada mes, con el proceso `monthly-history.yml`. Diciembre de 2026 está incompleto: incluye imágenes hasta el día 9.
 
 **`circulos_por_imagen.csv.gz`** Círculos de las 25 cooperativas: indicadores por imagen. Ámbito: territorio completo.
 
@@ -45,7 +45,7 @@
 - Calidad: Valores originales de la Tarea 7, imagen por imagen, sin filtrar.
 - Notas: Sin CO2. Incluye las 179 imágenes de Marías 93 y El Sunza recuperadas el 1 de enero de 2027.
 - Licencia: Libre, con cita de Copernicus.
-- Actualización: Manual.
+- Actualización: Mensual, al cierre de cada mes, con el proceso `monthly-history.yml`. Diciembre de 2026 está incompleto: incluye imágenes hasta el día 9.
 
 ## Cómo se usan
 

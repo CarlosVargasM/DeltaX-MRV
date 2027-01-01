@@ -126,3 +126,67 @@ jobs:
         env:
           FAILED: ${{ steps.join.outputs.failed }}
         run: echo "::error::Not published:$FAILED"; exit 1
+  # Whole declared area of the 25 cooperatives, apart from the parcels. It starts after them, so the two never publish at once.
+  # Without a finished month to add it ends at once. The Task 7 engine is read at a fixed commit and is not changed.
+  whole-territory:
+    needs: [select, publish]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.select.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+    env:
+      PROGRAM: panama-dashboard-2027/programas/actualizar_circulos.py
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: pending
+        run: |
+          MONTH=$(python3 "$PROGRAM" pendientes | cut -d' ' -f1)
+          echo "month=$MONTH" >> "$GITHUB_OUTPUT"
+          echo "::notice::Whole territory, month to add: ${MONTH:-none}"
+      - if: steps.pending.outputs.month != ''
+        uses: actions/checkout@v4
+        with:
+          ref: a73fb7017ef0917d665ac712264a12ab937782b0
+          path: task7
+      - if: steps.pending.outputs.month != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read only the missing images, only inside each circle
+        if: steps.pending.outputs.month != ''
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+          MONTH: ${{ steps.pending.outputs.month }}
+        run: |
+          pip install -q -r task7/requirements.txt
+          python "$PROGRAM" extraer task7/engine "$MONTH" circles
+          git -C task7 diff --exit-code
+      - name: Keep the pixels in a release, which does not expire
+        if: steps.pending.outputs.month != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.pending.outputs.month }}
+          TAG: mrv-circulos-mensual
+        run: |
+          (cd circles && zip -q "../circulos-$MONTH.zip" SV-*.json SV-*.npz)
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title 'MRV circles, monthly pixels' --notes 'Compact copy of the pixels of each new month of the 25 analysis circles. Not cadastral limits.'
+          gh release upload "$TAG" "circulos-$MONTH.zip" --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Publish only the two tables and their catalogue
+        if: steps.pending.outputs.month != ''
+        env:
+          MONTH: ${{ steps.pending.outputs.month }}
+        run: |
+          python "$PROGRAM" unir circles "$MONTH"
+          git diff --exit-code -- engine/ data/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add panama-dashboard-2027/datos/cientificos
+          git commit -m "Add $MONTH to the whole-territory indicators"
+          python "$PROGRAM" catalogar "$(git rev-parse HEAD)"
+          git add panama-dashboard-2027
+          git commit -m "Point the catalogue to the whole-territory tables of $MONTH"
+          git push origin HEAD:main
