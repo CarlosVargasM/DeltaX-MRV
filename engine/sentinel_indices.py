@@ -20,6 +20,7 @@ import coverage_gate
 from vegetation_types import reference_grids,type_summary
 from marn_vegetation import marn_grid,summarize_marn
 from negative_review import screen
+import evi_quality
 from parameters import load
 RANGE_KIND={r['indicator']:r['range_kind'] for r in load()['indicator_parameters']}
 SPECS, SCL_ALLOWED = spectral_configuration()
@@ -57,6 +58,9 @@ def calculate(name, bands, scl, inside, min_coverage=.70, return_pixels=False, a
         "max":float(values.max()) if count else None,"median":float(np.median(values)) if count else None,
         "std":float(values.std()) if count else None}
     result['negative_review']=screen(name,pixels,scl,inside,den,num,keys,bands,RANGE_KIND[name])
+    if name=="EVI":
+        measured=np.isfinite(pixels)
+        result["evi_quality"]=evi_quality.summary(pixels[measured],evi_quality.flags(bands,pixels)[measured],total)
     return (result,pixels) if return_pixels else result
 def process(item,aoi,min_coverage=.70):
     assets=item["assets"];out={};errors={}

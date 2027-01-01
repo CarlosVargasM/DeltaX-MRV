@@ -4,6 +4,7 @@ Annual spatial/temporal holdouts assess annual agreement only.
 """
 from coverage_gate import require_research_opt_in
 from month_period import months as period
+from evi_quality import controlled
 import argparse,csv,gzip,json,math
 from collections import defaultdict,Counter
 from pathlib import Path
@@ -24,8 +25,8 @@ def read_obs(root,units):
                 o=json.loads(l);raw+=1;pid=o["parcel_id"];n=o["indicator"];day=o["datetime"][:10]
                 for c,r in o["hexagons"].items():
                     if (pid,c) not in units:continue
-                    v=good(r);source="hex"
-                    if v is None:v=good(o["parcel"]);source="parcel_proxy"
+                    r=controlled(n,r);v=good(r);source="hex"
+                    if v is None:v=good(controlled(n,o["parcel"]));source="parcel_proxy"
                     if v is None:continue
                     key=(pid,c,day,n);rank=(source=="hex",r.get("valid_pixels",0),o["scene"])
                     if key not in best or rank>best[key][0]:best[key]=(rank,v,source,o["datetime"],o["scene"])

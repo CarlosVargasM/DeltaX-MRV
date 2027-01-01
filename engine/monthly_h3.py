@@ -15,6 +15,7 @@ from parcel_indices import clusters,analyse_scene
 from sentinel_indices import SPECS
 from sentinel_ndvi import STAC,COLLECTION
 from hexagon_indices import intersections,summarize
+import evi_quality
 
 SCENES=4  # Scenes measured at the same time; they are recorded in the order of the catalogue
 
@@ -56,13 +57,17 @@ def discover_all(aoi,start,end):
         payload=({**payload,**link.get("body",{})} if link.get("merge") else link.get("body",{})) if method=="POST" else None
     raise RuntimeError("STAC pagination not exhausted")
 
-def obs_rank(o):
-    r=o["parcel"]
+def obs_rank(o,control=False):
+    r=evi_quality.controlled(o["indicator"],o["parcel"]) if control else o["parcel"]
     return (r["quality"]=="passes_coverage_screen",r["quality"]!="radiometry_review_required",r["valid_pixels"],r["valid_fraction"] or 0,o["scene"])
-def monthly_values(records,unit=None):
+def monthly_evi(original,controlled,unit=None):
+    """The mean uses the pixels that pass the quality control; the original statistics stay next to it."""
+    return {**monthly_values(controlled,unit,True),"original":monthly_values(original,unit)}
+def monthly_values(records,unit=None,control=False):
     vals=[];counts=[];totals=[];accepted=0
     for o in records:
         r=o["parcel"] if unit is None else o["hexagons"].get(unit,{})
+        if control:r=evi_quality.controlled(o["indicator"],r)
         if r.get("quality")=="passes_coverage_screen":
             vals.append(r["mean"]);counts.append(r["valid_pixels"]);totals.append(r["aoi_pixels"]);accepted+=1
     return {"accepted_days":accepted,"observed_days":len(records),"mean":float(np.mean(vals)) if vals else None,
@@ -75,7 +80,7 @@ def run(fs,month,out,shard=0,shards=1):
     out.mkdir(parents=True,exist_ok=True);parts={};areas={};cache={};errors=[];scene_ids=set();candidate_count=0;record_count=0
     for f in selected:
         pid=str(f["id"]);parts[pid],areas[pid]=intersections(f,10)
-    daily={}
+    daily={};daily_evi={}
     with gzip.open(out/"observations.jsonl.gz","wt",encoding="utf-8") as log:
         def capture(f,name,r,pixels,inside,tr,crs,item):
             pid=str(f["id"]);date=item["properties"]["datetime"];key=(pid,str(crs),tuple(tr),inside.shape)
@@ -88,16 +93,20 @@ def run(fs,month,out,shard=0,shards=1):
                 cache[key]=groups
             cells={};suspect=r["radiometry_status"]=="review_required"
             for c in parts[pid]:
-                a,b=cache[key].get(c,(np.array([],dtype=int),np.array([],dtype=int)));v=pixels[a,b];v=v[np.isfinite(v)]
+                a,b=cache[key].get(c,(np.array([],dtype=int),np.array([],dtype=int)));v=pixels[a,b];ok=np.isfinite(v);v=v[ok]
                 cells[c]=summarize(len(a),len(v),float(v.astype("float64").sum()),suspect=suspect)
+                if name=="EVI":cells[c]["evi_quality"]=evi_quality.summary(v,r["evi_flags"][a,b][ok],len(a),suspect)
             n=sum(x["valid_pixels"] for x in cells.values());total=sum(x["aoi_pixels"] for x in cells.values());s=sum(x["sum"] for x in cells.values())
             if n!=r["valid_pixels"] or total!=r["aoi_pixels"] or (n and not math.isclose(s/n,r["mean"],abs_tol=1e-6)):raise ValueError("H3 observation reconciliation")
-            return {"parcel_id":pid,"indicator":name,"scene":item["id"],"datetime":date,"resolution_m":r["resolution_m"],"parcel":summarize(total,n,s,suspect=suspect),"hexagons":cells,"radiometry_status":r["radiometry_status"]}
+            parcel=summarize(total,n,s,suspect=suspect)
+            if name=="EVI":parcel["evi_quality"]=evi_quality.summary(pixels[inside&np.isfinite(pixels)],r["evi_flags"][inside&np.isfinite(pixels)],total,suspect)
+            return {"parcel_id":pid,"indicator":name,"scene":item["id"],"datetime":date,"resolution_m":r["resolution_m"],"parcel":parcel,"hexagons":cells,"radiometry_status":r["radiometry_status"]}
         def commit(o):
             nonlocal record_count
             log.write(json.dumps(o,allow_nan=False)+"\n");record_count+=1
             day=o["datetime"][:10];k=(o["parcel_id"],o["indicator"],day)
             if k not in daily or obs_rank(o)>obs_rank(daily[k]):daily[k]=o
+            if o["indicator"]=="EVI" and (k not in daily_evi or obs_rank(o,True)>obs_rank(daily_evi[k],True)):daily_evi[k]=o
         for i,(key,group) in enumerate(clusters(fs)):
             if i%shards!=shard:continue
             aoi=mapping(unary_union([shape(f["geometry"]) for f in group]))
@@ -114,15 +123,17 @@ def run(fs,month,out,shard=0,shards=1):
             print(json.dumps({"month":month,"cluster":key,"catalog_scenes":len(items),"observations":record_count,"errors":len(errors)}),flush=True)
     grouped=defaultdict(list)
     for (pid,name,date),o in sorted(daily.items()):grouped[pid,name].append(o)
+    controlled=defaultdict(list)
+    for (pid,name,date),o in sorted(daily_evi.items()):controlled[pid].append(o)
+    def values(pid,unit=None):return {n:monthly_evi(grouped[pid,n],controlled[pid],unit) if n=="EVI" else monthly_values(grouped[pid,n],unit) for n in SPECS}
     parcels=[];hexes=[]
     for f in selected:
         pid=str(f["id"])
-        values={n:monthly_values(grouped[pid,n]) for n in SPECS}
-        parcels.append({"parcel_id":pid,"area_ha":areas[pid],"indices":values})
+        parcels.append({"parcel_id":pid,"area_ha":areas[pid],"indices":values(pid)})
         for c,p in parts[pid].items():
-            hexes.append({"parcel_id":pid,"h3_id":c,"area_ha":p["area_ha"],"indices":{n:monthly_values(grouped[pid,n],c) for n in SPECS}})
+            hexes.append({"parcel_id":pid,"h3_id":c,"area_ha":p["area_ha"],"indices":values(pid,c)})
     summary={"month":month,"shard":shard,"parcels":len(parcels),"hex_parcel_units":len(hexes),"unique_scenes":sorted(scene_ids),"cluster_scene_candidates":candidate_count,"scene_indicator_records":record_count,"errors":errors,
-    "method":"All paginated STAC scenes processed; duplicate same-day tile observations retained but monthly series uses highest-quality parcel observation per date; no gap filling; monthly mean of accepted daily values. Coverage screen >=70%, >=5 native pixels. Temporal SD is not uncertainty."}
+    "method":"All paginated STAC scenes processed; duplicate same-day tile observations retained but monthly series uses highest-quality parcel observation per date; no gap filling; monthly mean of accepted daily values. Coverage screen >=70%, >=5 native pixels. Temporal SD is not uncertainty. EVI means use the pixels that pass "+evi_quality.VERSION+"; the original statistics are kept in each EVI record."}
     (out/"month.json").write_text(json.dumps({"summary":summary,"parcels":parcels,"hexagons":hexes},allow_nan=False))
     print(json.dumps({k:v for k,v in summary.items() if k not in ("unique_scenes","errors")}|{"error_count":len(errors),"unique_scene_count":len(scene_ids)},allow_nan=False),flush=True)
     if errors:raise SystemExit("Some scenes or catalog queries failed: inspect artifact; month incomplete")
