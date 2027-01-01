@@ -1,0 +1,49 @@
+name: Recuperar periodos de Marias 93 y El Sunza
+on:
+  push:
+    branches: [claude/recuperar-periodos-circulos]
+permissions:
+  contents: read
+concurrency:
+  group: recuperar-periodos-circulos
+  cancel-in-progress: false
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        cooperativa: [SV-15, SV-08]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Motor existente, version fija y sin cambios
+        uses: actions/checkout@v4
+        with:
+          ref: a73fb7017ef0917d665ac712264a12ab937782b0
+          path: mrv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r mrv/requirements.txt
+      - name: Pedir solo las imagenes que faltan, solo el circulo
+        env:
+          COPERNICUS_CLIENT_ID: ${{ secrets.COPERNICUS_CLIENT_ID }}
+          COPERNICUS_CLIENT_SECRET: ${{ secrets.COPERNICUS_CLIENT_SECRET }}
+        run: python recuperar.py mrv/engine ${{ matrix.cooperativa }} salida
+      - name: El motor no cambio
+        if: always()
+        run: git -C mrv diff --exit-code && git -C mrv rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recuperacion-${{ matrix.cooperativa }}
+          path: |
+            salida/informes.json
+            salida/resumen.json
+            salida/pixeles_*.npz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recuperacion-${{ matrix.cooperativa }}-sql
+          path: salida/*.sqlite
