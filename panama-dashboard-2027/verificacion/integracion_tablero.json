@@ -3,10 +3,12 @@
   "DeltaX-MRV/datos/absorcion_diaria.json",
   "DeltaX-MRV/datos/absorcion_diaria_original.json",
   "DeltaX-MRV/datos/co2_corregido.json",
+  "DeltaX-MRV/datos/dosel_sv.json",
   "DeltaX-MRV/datos/evi_alcance.json",
   "DeltaX-MRV/datos/evi_corregido.json",
   "DeltaX-MRV/datos/evi_efecto.json",
   "DeltaX-MRV/datos/evi_revision.json",
+  "DeltaX-MRV/datos/gaez_sv.json",
   "DeltaX-MRV/datos/imagenes_por_fecha.csv",
   "DeltaX-MRV/datos/pixeles_10m/PA-ANCON-01.npz",
   "DeltaX-MRV/datos/pixeles_10m/PA-BIOMUSEO-01.npz",
@@ -37,15 +39,21 @@
   "DeltaX-MRV/datos/pixeles_10m/SV-24.npz",
   "DeltaX-MRV/datos/pixeles_10m/SV-25.npz",
   "DeltaX-MRV/datos/pixeles_10m/indice.json",
+  "DeltaX-MRV/datos/relieve_sv.json",
+  "DeltaX-MRV/datos/suelo_parcelas.json",
   "DeltaX-MRV/datos/teselas_s2.json",
   "DeltaX-EarthEngine/datos/viento_parcelas.json",
   "DeltaX-Meteorology/datos/clima_diario.json",
+  "DeltaX-Meteorology/datos/clima_futuro.json",
   "DeltaX-Meteorology/datos/lluvia_gpm.json",
   "DeltaX-NaturalResources/datos/caudal.json",
   "DeltaX-NaturalResources/datos/rio_tramos.json",
   "DeltaX-SocialImpact/datos/antenas.json",
   "DeltaX-SocialImpact/datos/internet_ookla.json",
+  "DeltaX-FinancialIntelligence/datos/arancel_eeuu.json",
+  "DeltaX-FinancialIntelligence/datos/flete_eeuu.json",
   "DeltaX-FinancialIntelligence/datos/precio_pesca.json",
+  "DeltaX-FinancialIntelligence/datos/precios_mercado.json",
   "DeltaX-AI/datos/vigor_84.json",
   "DeltaX-AI/datos/vigor_moirai.json",
   "DeltaX-AI/datos/vigor_parques.json",
@@ -84,12 +92,12 @@
  "meses_de_celdas_distintos": 0,
  "html": {
   "DeltaX_Panama_Dashboard_v6.html": [
-   "a426adbe8456b27221ee986d51a6ee4c4790e92c2b00a03d95a49775ab4d7509",
-   "a426adbe8456b27221ee986d51a6ee4c4790e92c2b00a03d95a49775ab4d7509"
+   "666e4b4d8c85ca71b764cbf4283706b83bf5886c75e245b1ee17f5336523f633",
+   "666e4b4d8c85ca71b764cbf4283706b83bf5886c75e245b1ee17f5336523f633"
   ],
   "DeltaX_Panama_Dashboard_v6_publico.html": [
-   "d31013b0f0875130f062804aaae2d5a8569031271cf888923f39fb3f4a1e8337",
-   "d31013b0f0875130f062804aaae2d5a8569031271cf888923f39fb3f4a1e8337"
+   "aab6816702e7e8a8e68252ff4a951561abc4e00c758ae3b2dc7e4af734692ba6",
+   "aab6816702e7e8a8e68252ff4a951561abc4e00c758ae3b2dc7e4af734692ba6"
   ]
  },
  "identicos": true
